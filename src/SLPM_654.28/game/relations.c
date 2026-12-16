@@ -220,3 +220,51 @@ void func_006A3B60(void) {
     }
 }
 #endif
+
+f32 func_00341860(f32 x);
+extern DrawObjFull D_00476DD0[];
+extern Npc D_003E8230[10];
+
+/* How far thing t is from player i: the frame's relation, or (unkC94 & 0x40, at another
+   height) measured flat. */
+f32 func_005794A0(Thing *t, s8 i) {
+    f32 dx;
+    f32 dz;
+
+    if (t == NULL) {
+        return 0.0f;
+    }
+    if ((t->unkC94 & 0x40) && t->pos[1] != D_00476DD0[i].unk38[1]) {
+        dx = D_00476DD0[i].unk38[0] - t->pos[0];
+        dz = D_00476DD0[i].unk38[2] - t->pos[2];
+        return func_00341860(dx * dx + dz * dz);
+    }
+    return D_00385490[i & 3][t->index].dist;
+}
+
+/* Whether player i is hidden from thing t (never with unkC94 & 0x10). */
+u8 func_005797A0(Thing *t, s8 i) {
+    if (t == NULL) {
+        return 0;
+    }
+    if (t->unkC94 & 0x10) {
+        return 0;
+    }
+    return D_00385490[i & 3][t->index].hidden;
+}
+
+/* As func_005794A0, for NPC i. */
+f32 func_00579870(Thing *t, s8 i) {
+    f32 dx;
+    f32 dz;
+
+    if (t == NULL) {
+        return 0.0f;
+    }
+    if ((t->unkC94 & 0x40) && t->pos[1] != D_003E8230[i].unk38[1]) {
+        dx = D_003E8230[i].unk38[0] - t->pos[0];
+        dz = D_003E8230[i].unk38[2] - t->pos[2];
+        return func_00341860(dx * dx + dz * dz);
+    }
+    return D_003844F0[i][t->index].dist;
+}
