@@ -1009,3 +1009,17 @@ void func_0066EA90(Thing *t) {
         break;
     }
 }
+
+void func_00604750(Thing *t, f32 a, f32 b, s32 c, u8 d);
+s32 func_00604000(Thing *t, s32 a);
+extern void (*D_006E4CF0[])(Thing *t);   /* by unk4 */
+
+/* An enemy's frame: func_00604750 (unless unkB9C is 1), func_00604000, then its unk4 kind's
+   function. */
+void func_00664D00(Thing *t) {
+    if (t->unkB9C != 1) {
+        func_00604750(t, t->unkBCC, t->unkBD0, t->unkC8C, t->unkD55);
+    }
+    func_00604000(t, 0xFA0);
+    D_006E4CF0[t->unk4](t);
+}
