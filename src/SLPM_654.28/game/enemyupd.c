@@ -693,8 +693,39 @@ void func_006880C0(void) {
     }
 }
 
+extern s16 D_006F78D0[8];
+extern u8 D_006F7740[4][8][8];      /* by difficulty, kind: frames (at 60 fps) */
+extern u8 D_006F79E0[];             /* percent, by the enemy's 0x142 */
+
+/* A random wait from D_006F78D0, in game frames (at least 1). */
 s16 func_00603480(void);
+#ifdef NON_MATCHING   /* v0/v1 swapped around the table load */
+s16 func_00603480(void) {
+    s32 r = func_001ADEF0(1) & 0xFFFF;
+    s16 v = D_006F78D0[r & 7] / D_0023BF7C;
+
+    if (v == 0) {
+        v = 1;
+    }
+    return v;
+}
+#endif
+
+/* A random wait of kind n for the difficulty (D_0048BF60.unkBA), scaled by the enemy's
+   percentage, in game frames (at least 1). */
 s16 func_00603260(Thing *t, u8 n);
+#ifdef NON_MATCHING   /* index arithmetic order and float register allocation */
+s16 func_00603260(Thing *t, u8 n) {
+    s32 r = func_001ADEF0(1) & 0xFFFF;
+    s16 v = (s16)(s32)(D_006F7740[D_0048BF60.unkBA & 3][n][r & 7] * 60.0f *
+                       (D_006F79E0[t->parts[0x142 - 0xF4]] / 100.0f)) / D_0023BF7C;
+
+    if (v == 0) {
+        v = 1;
+    }
+    return v;
+}
+#endif
 
 /* Action 1 step 0xD, at its start and with a target: a random 0-7 in unkC. */
 void func_00678280(Thing *t) {
