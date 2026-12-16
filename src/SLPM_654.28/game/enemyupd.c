@@ -468,7 +468,35 @@ void func_0067A500(Thing *t, s32 a) {
     func_00602250(t->unkC44, func_006022A0(t->pos, -1));
     func_00576690(t, 0x1E);
 }
-void func_00678180(Thing *t, s32 act, s32 step);
+void func_00678180(Thing *t, u8 act, u8 step);
+void func_0067A370(Thing *t, s32 n);
+
+/* An enemy's action set (the old one kept in unkBE8), then func_0067A370 with 5 (action 2
+   steps 0-2 and 8), 4 (coming from action 4 steps 8, 0xA, 0xB), 3 (other steps of 4) or 0. */
+#ifdef NON_MATCHING   /* step < 3: the original compares into $at (sltiu at) */
+void func_00678180(Thing *t, u8 act, u8 step) {
+    t->unkBE8[0] = t->act[0];
+    t->unkBE8[1] = t->act[1];
+    t->act[0] = act;
+    t->act[1] = step;
+    t->act[2] = 0;
+    t->act[3] = 0;
+    func_006782F0(t);
+    if (act == 2 && (step < 3U || step == 8)) {
+        func_0067A370(t, 5);
+        return;
+    }
+    if (t->unkBE8[0] == 4) {
+        if (t->unkBE8[1] == 8 || t->unkBE8[1] == 0xA || t->unkBE8[1] == 0xB) {
+            func_0067A370(t, 4);
+        } else {
+            func_0067A370(t, 3);
+        }
+    } else {
+        func_0067A370(t, 0);
+    }
+}
+#endif
 
 /* As func_0066FF40 below, held in motion 0x32, then to action 4 step 1. */
 void func_0066FDE0(Thing *t) {
