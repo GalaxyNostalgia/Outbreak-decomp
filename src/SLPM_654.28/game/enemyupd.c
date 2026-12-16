@@ -692,3 +692,110 @@ void func_006880C0(void) {
         }
     }
 }
+
+s16 func_00603480(void);
+s16 func_00603260(Thing *t, u8 n);
+
+/* Action 1 step 0xD, at its start and with a target: a random 0-7 in unkC. */
+void func_00678280(Thing *t) {
+    if (t->target != NULL && t->act[2] == 0 && t->act[0] == 1) {
+        switch (t->act[1]) {
+        case 0xD:
+            t->unkC = func_001ADEF0(1) & 0xFFFF & 7;
+            break;
+        }
+    }
+}
+
+/* An enemy's timers (unkC, unkE) for the action it starts. */
+void func_006782F0(Thing *t) {
+    u8 s;
+
+    t->unkE = 0;
+    t->unkC = 0;
+    switch (t->act[0]) {
+    case 1:
+        switch (t->act[1]) {
+        case 0:
+        case 0x19:
+            t->unkE = func_00603480();
+            break;
+        case 1:
+        case 0x1A:
+            t->unkE = ((func_001ADEF0(1) & 0xFFFF) % 600 + 300) / D_0023BF7C;
+            break;
+        case 2:
+        case 3:
+        case 7:
+        case 8:
+            t->unkE = (func_001ADEF0(1) & 0xFFFF & 1) + 2;
+            break;
+        case 0xD:
+            t->unkE = (func_001ADEF0(1) & 0xFFFF & 1) + 2;
+            t->unkE |= (s16)((func_001ADEF0(1) & 0xFFFF & 7) << 8);
+            break;
+        case 6:
+            t->unkC = 60 / D_0023BF7C;
+            t->unkE = (s32)(func_001ADEF0(1) & 0xFFFF) % 4 * 30 + 60;
+            break;
+        case 0x1C:
+            t->unkC = 180 / D_0023BF7C;
+            t->unkE = (s32)(func_001ADEF0(1) & 0xFFFF) % 5 * 30 + 120;
+            break;
+        case 4:
+            t->unkC = func_001ADEF0(1) & 0xFFFF & 7;
+            t->unkE = (func_001ADEF0(1) & 0xFFFF & 1) + 2;
+            break;
+        case 0xA:
+            t->unkC = func_001ADEF0(1) & 0xFFFF & 7;
+            t->unkE = (s32)(func_001ADEF0(1) & 0xFFFF) % 4 * 30 + 90;
+            break;
+        case 0x18:
+            t->unkE = 30;
+            break;
+        case 0x1D:
+            t->unkC = t->unk9A;
+            break;
+        case 0x1F:
+            t->unkC = 120 / D_0023BF7C;
+            t->unkE = ((func_001ADEF0(1) & 0xFFFF & 3) * 60 + 60) / D_0023BF7C;
+            break;
+        case 0x24:
+            t->unkE = 120 / D_0023BF7C;
+            break;
+        }
+        break;
+    case 2:
+        switch (t->act[1]) {
+        case 0:
+        case 1:
+            t->unkC = (func_001ADEF0(1) & 0xFFFF & 3) + 4;
+            break;
+        }
+        break;
+    case 3:
+        break;
+    case 4:
+        if (t->unk4 == 6) {
+            t->unkE = func_00603260(t, t->unkC2A);
+            break;
+        }
+        if ((t->unkB9B & 1) && t->hp < 0 && (t->act[1] == 0 || t->act[1] == 2)) {
+            t->act[2] = t->act[1] / 2;
+            t->act[1] = 7;
+            break;
+        }
+        s = t->act[1];
+        if ((s < 4 && !(s & 1)) || s == 9) {
+            if (t->hp > 0) {
+                t->unkE = func_00603260(t, t->unkC2A);
+            } else {
+                t->unkE = -1;
+            }
+        }
+        break;
+    case 5:
+        break;
+    }
+    func_00678280(t);
+}

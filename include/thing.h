@@ -35,7 +35,7 @@ typedef struct Thing {
     u8 index; /* 0x006: in D_003FFCA0 */
     u8 pad007;
     u8 act[4]; /* 0x008: action, its step and sub-steps */
-    u8 unkC[2]; /* 0x00C */
+    s16 unkC; /* 0x00C: (a timer) */
     s16 unkE; /* 0x00E: (a timer) */
     u8 unk10[4];
     void *update; /* 0x014: (per kind) */
@@ -53,7 +53,9 @@ typedef struct Thing {
     f32 mtx[16]; /* 0x050: rotation (from rot) */
     s16 rot[3]; /* 0x090 */
     s16 unk96; /* 0x096 */
-    u8 pad098[0x0A0 - 0x098];
+    u8 pad098[0x09A - 0x098];
+    s16 unk9A; /* 0x09A */
+    u8 pad09C[0x0A0 - 0x09C];
     s16 prevRot[4]; /* 0x0A0: rot when the frame began */
     u8 pad0A8[0x0B4 - 0x0A8];
     f32 scale[3]; /* 0x0B4 */
