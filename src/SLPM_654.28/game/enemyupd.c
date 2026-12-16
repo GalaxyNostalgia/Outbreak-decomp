@@ -2137,3 +2137,49 @@ extern void (*D_006E5340[])(Thing *t);  /* by act[2] */
 void func_00667350(Thing *t) {
     D_006E5340[t->act[2]](t);
 }
+
+/* Eases both pushes (pushA, pushB) toward 0 by 200, from the side the turn flag unkD45 says. */
+void func_00679CE0(Thing *t) {
+    if (t->unkD45 == 1) {
+        t->pushA.v += 200;
+        if (t->pushA.v > 0) {
+            t->pushA.v = 0;
+        }
+        t->pushB.v += 200;
+        if (t->pushB.v > 0) {
+            t->pushB.v = 0;
+        }
+    } else {
+        t->pushA.v -= 200;
+        if (t->pushA.v < 0) {
+            t->pushA.v = 0;
+        }
+        t->pushB.v -= 200;
+        if (t->pushB.v < 0) {
+            t->pushB.v = 0;
+        }
+    }
+}
+
+/* An enemy action (motion 0x37, then back to 1 / 0 when it ends): sets flag 4 on unk54A every
+   frame; a turn flag (unkD45) past motion frame 50 calls func_00679CE0. */
+void func_0066E500(Thing *t) {
+    t->unk54A = 4;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->unkBA3 = 2;
+        func_00679370(t, 0x37, 0);
+        D_00386310[t->set] = 0xFF;
+        t->unkC2E = 0;
+        break;
+    case 1:
+        if (func_0055C030(t, 1.0f) > 0) {
+            t->unkBA3 = 0;
+            func_00678180(t, 1, 0);
+        } else if (t->unkD45 != 0 && !(t->layers[0].unk0 <= 50.0f)) {
+            func_00679CE0(t);
+        }
+        break;
+    }
+}
