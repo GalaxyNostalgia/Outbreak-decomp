@@ -715,9 +715,9 @@ s32 func_005A1260(EnemySetRoom *e, Mark *m);
 s32 func_005A1370(EnemySetRoom *e, Mark *m);
 s32 func_006A23D0(EnemySetRoom *e, Mark *m);
 
-s32 func_006A1ED0(EnemySetRoom *e);
-s8 func_006A1F80(s8 room, s32 h);
-void func_006A2D30(EnemySetRoom *e, s32 h, s8 n, s8 *out);
+s8 *func_006A1ED0(EnemySetRoom *e);
+s8 func_006A1F80(s8 room, s8 *route);
+void func_006A2D30(EnemySetRoom *e, s8 *route, s8 n, s8 *out);
 s32 func_006A2080(EnemySetRoom *e);
 s32 func_006A20A0(EnemySetRoom *e);
 s32 func_005A0D00(s8 a);
@@ -737,14 +737,14 @@ extern u8 D_00386310[];
 #ifdef NON_MATCHING   /* e and m swapped between s2 and s3; the rest matches */
 s32 func_005A07C0(EnemySetRoom *e, Mark *m) {
     s32 r = 0;
-    s32 h;
+    s8 *h;
     s8 n;
     f32 pos[3];
     s8 buf[4];
     u8 k;
     s8 *p;
 
-    if ((h = func_006A1ED0(e)) == 0) {
+    if ((h = func_006A1ED0(e)) == NULL) {
         return 0;
     }
     if ((n = func_006A1F80(e->room, h)) < 0) {
@@ -1510,6 +1510,33 @@ void func_0064FDD0(u8 player) {
     for (m = D_0070F9F8, i = 0; i < 0x40; i++, m++) {
         if (m->used == 1 && m->unk3 == player + 1) {
             m->unk3 = 0xFF;
+        }
+    }
+}
+
+/* Around place n of a route (rooms, 0 or less ends it): out[1] the set's room, out[0] the room
+   before (or the room itself / the last one), out[2] the room after (or the room / the first). */
+void func_006A2D30(EnemySetRoom *e, s8 *route, s8 n, s8 *out) {
+    s32 i;
+
+    out[1] = e->room;
+    i = (s8)(n - 1);
+    if (i < 0) {
+        for (i = 0; route[(s8)i] > 0; i = (s8)(i + 1)) {
+        }
+    }
+    if ((out[0] = route[(s8)i]) <= 0) {
+        if (out[0] == 0) {
+            out[0] = out[1];
+        } else {
+            out[0] = route[(s8)i - 1];
+        }
+    }
+    if ((out[2] = route[n + 1]) <= 0) {
+        if (out[2] == 0) {
+            out[2] = out[1];
+        } else {
+            out[2] = route[0];
         }
     }
 }
