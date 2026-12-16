@@ -1558,3 +1558,22 @@ void func_00664DF0(Thing *t) {
     t->unkD7B = n - 1;
     func_006651B0(t);
 }
+
+extern void (*D_006E51E8[])(Thing *t);   /* by act[2] */
+u8 func_00679430(Thing *t);
+
+/* Kind 0 action step (D_006E4A10[0]): by act[2]. */
+void func_00665870(Thing *t) {
+    D_006E51E8[t->act[2]](t);
+}
+
+/* ... its act[2] 0: motion unkC38 (picked again unless coming from action 1 step 0 or 6). */
+void func_00665890(Thing *t) {
+    t->act[2]++;
+    if (t->unkBE8[0] != 1 || (t->unkBE8[1] != 0 && t->unkBE8[1] != 6)) {
+        t->unkC38 = func_00679430(t);
+    }
+    func_00678E60(t, t->unkC38, 0);
+    func_0055C4E0(t);
+    t->unkC37 = 0;
+}

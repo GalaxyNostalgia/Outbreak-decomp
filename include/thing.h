@@ -166,7 +166,8 @@ typedef struct Thing {
     u8 padC34[0xC36 - 0xC34];
     s8 unkC36; /* 0xC36 */
     u8 unkC37; /* 0xC37 */
-    u8 padC38[0xC3C - 0xC38];
+    u8 unkC38; /* 0xC38: its walk motion */
+    u8 padC39[0xC3C - 0xC39];
     f32 unkC3C; /* 0xC3C: unkBD4 last frame */
     u8 padC40[0xC44 - 0xC40];
     f32 unkC44[3]; /* 0xC44: where it heads (a route node) */
