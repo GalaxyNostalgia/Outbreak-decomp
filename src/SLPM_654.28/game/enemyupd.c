@@ -1397,3 +1397,17 @@ s32 func_00604000(Thing *t, s32 a) {
     return 1;
 }
 #endif
+
+extern void (*D_006E4A10[])(Thing *t);   /* kind 0's action-1... per step */
+extern void (*D_0023AD60[2])(Thing *t);  /* by unkD58 */
+
+/* Enemy kind 0 (D_006E4CF0): its action step's function. */
+void func_00664D70(Thing *t) {
+    D_006E4A10[t->act[1]](t);
+}
+
+/* Enemy kind 1: D_0023AD60[unkD58] first, then its action step's function. */
+void func_00664D90(Thing *t) {
+    D_0023AD60[t->unkD58](t);
+    D_006E4A10[t->act[1]](t);
+}
