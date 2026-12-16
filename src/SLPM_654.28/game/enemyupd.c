@@ -1538,6 +1538,88 @@ void func_006651B0(Thing *t) {
     t->unkC36 = 0x34;
 }
 
+extern u32 D_48AD90[];               /* D_0048AC10.unk180 on: flag bits */
+#define FLAG_ON(n) (D_48AD90[(s16)(n) >> 5] & (1 << ((s16)(n) & 0x1F)))
+f32 func_00341860(f32 x);
+
+/* Enemy kind 1's route step: runs the next ops (func_006651B0) once the set's step count is
+   behind, or when the current op is done: 0 a wait, 1 and 5 a wait cut short by a flag, 2 and 6
+   a point reached (within 50), 3 and 4 a route point reached (unkD7A). */
+void func_00664EF0(Thing *t);
+#ifdef NON_MATCHING   /* register allocation in the set-count test and the flag-bit address order */
+void func_00664EF0(Thing *t) {
+    f32 dx;
+    f32 dz;
+
+    if (t->unkD7B < D_0071A030[t->set].unk39) {
+        func_006651B0(t);
+        return;
+    }
+    switch (t->unkD60[0]) {
+    case 0:
+        if (--t->unkD6A <= 0) {
+            func_006651B0(t);
+        }
+        break;
+    case 1:
+        if (t->unkD6A >= 0) {
+            if (--t->unkD6A <= 0) {
+                func_006651B0(t);
+                break;
+            }
+        }
+        if (t->unkD60[3] >= 0 && t->unkD78 == 0 && FLAG_ON(t->unkD60[3])) {
+            if (t->unkD60[4] >= t->unkD6A) {
+                func_006651B0(t);
+            } else {
+                t->unkD6A = t->unkD60[4];
+                t->unkD78 = 1;
+            }
+        }
+        break;
+    case 2:
+        dx = t->unkD6C[0] - t->pos[0];
+        dz = t->unkD6C[2] - t->pos[2];
+        if (func_00341860(dx * dx + dz * dz) <= 50.0f) {
+            func_006651B0(t);
+        }
+        break;
+    case 3:
+    case 4:
+        if (t->unkD7A) {
+            func_006651B0(t);
+        }
+        break;
+    case 5:
+        if (t->unkD6A >= 0) {
+            if (--t->unkD6A <= 0) {
+                func_006651B0(t);
+                break;
+            }
+        }
+        if (t->unkD60[2] >= 0 && t->unkD78 == 0 && FLAG_ON(t->unkD60[2])) {
+            if (t->unkD60[3] >= t->unkD6A) {
+                func_006651B0(t);
+            } else {
+                t->unkD6A = t->unkD60[3];
+                t->unkD78 = 1;
+            }
+        }
+        break;
+    case 6:
+        dx = t->unkD6C[0] - t->pos[0];
+        dz = t->unkD6C[2] - t->pos[2];
+        if (func_00341860(dx * dx + dz * dz) <= 50.0f) {
+            func_006651B0(t);
+        }
+        break;
+    case 7:
+    case 8:
+        break;
+    }
+}
+#endif
+
 /* Enemy kind 1's first D_0023AD60 step: unkD5C picked for its room, func_00665240 once for each
    of its set's unk39, then func_006651B0. */
 void func_00664DF0(Thing *t) {
