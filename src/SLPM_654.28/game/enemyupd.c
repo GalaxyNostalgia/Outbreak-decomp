@@ -2080,3 +2080,53 @@ void func_00667980(Thing *t) {
     t->unkC37 = 1;
 }
 #endif
+
+s32 func_00346C50(const f32 *a, const f32 *b);
+
+/* Turns t by d, at most by turn; 1 when it got all the way. */
+u8 func_00679E60(Thing *t, s16 d, s16 turn) {
+    u8 r;
+
+    if (d <= turn && d >= -turn) {
+        t->rot[1] += d;
+        r = 1;
+    } else {
+        if (d > 0) {
+            t->rot[1] += turn;
+        } else {
+            t->rot[1] -= turn;
+        }
+        r = 0;
+    }
+    return r;
+}
+
+/* Turns t toward the point to, at most by turn. */
+void func_00679ED0(Thing *t, f32 *to, s16 turn) {
+    func_00679E60(t, (s16)func_00346C50(t->pos, to) - t->rot[1], turn);
+}
+
+/* Its second step: walks (motion at speed 1); unless it goes for its target, turns toward the
+   node unkC44 and, within 50 of it, func_00677260; a turn flag (unkD45) changes the action to
+   1 / 15 or 1 / 16. */
+void func_00667A80(Thing *t) {
+    f32 dx;
+    f32 dz;
+
+    func_0055C030(t, 1.0f);
+    if (func_00679F30(t) != 0 && func_0067A010(t) != 0) {
+        return;
+    }
+    func_00679ED0(t, t->unkC44, t->unkBDA);
+    dx = t->unkC44[0] - t->pos[0];
+    dz = t->unkC44[2] - t->pos[2];
+    if (func_00341860(dx * dx + dz * dz) <= 50.0f) {
+        func_00677260(t);
+        return;
+    }
+    if (t->unkD45 == 1) {
+        func_00678180(t, 1, 0xF);
+    } else if (t->unkD45 == -1) {
+        func_00678180(t, 1, 0x10);
+    }
+}
