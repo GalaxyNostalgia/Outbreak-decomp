@@ -3,6 +3,7 @@
 #include "object.h"
 #include "options.h"
 #include "game.h"
+#include "enemy.h"
 
 /* GAME.BIN: the per-frame update of one enemy kind: bookkeeping around its state handler
    (D_006E49E0, by action). */
@@ -1560,7 +1561,46 @@ void func_00664DF0(Thing *t) {
 }
 
 extern void (*D_006E51E8[])(Thing *t);   /* by act[2] */
-s32 func_0055D050(Thing *t, u16 motion);
+/* Motion m's handle in t's motion set h, 0 when it has none. Motions are numbered n * 100 + v:
+   v's per row of block n (for players and NPCs, unk2 0/1); a set with count 0 maps the number
+   through the table at 0xFA4 and takes the first variant it has. */
+u16 func_0055CEF0(Thing *t, EnemyMotions *h, u16 m);
+#ifdef NON_MATCHING   /* the original shares the n*100+v lookup between its two entries */
+u16 func_0055CEF0(Thing *t, EnemyMotions *h, u16 m) {
+    u8 i;
+    u16 v;
+    u16 *row;
+    s32 base;
+
+    if (t->type == 1 || t->type == 0) {
+        if (h->per != 1) {
+            if (h->count == 0) {
+                row = (u16 *)((u8 *)h + (m & 0x7FFF) * 2 + 0xFA4);
+                for (i = 0; i < h->per; i++) {
+                    if ((v = h->anims[*row + i]) != 0) {
+                        return v;
+                    }
+                }
+                return 0;
+            }
+            return h->anims[m / 100 * 200 + m % 100 * h->per - h->count];
+        }
+        return h->anims[m / 100 * 200 + m % 100 * h->per - h->count];
+    }
+    base = m / 100 * 200 + m % 100 * h->per;
+    for (i = 0; i < h->per; i++) {
+        if ((v = h->anims[i - h->count + base]) != 0) {
+            return v;
+        }
+    }
+    return 0;
+}
+#endif
+
+/* Whether thing t has motion m (its handle). */
+u16 func_0055D050(Thing *t, u16 m) {
+    return func_0055CEF0(t, t->anims, m);
+}
 
 /* A random one of the motions in list (ended by 0xFFFF, at most 16) that thing t has; 0 when
    none. */
