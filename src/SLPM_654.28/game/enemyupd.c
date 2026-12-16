@@ -1,5 +1,6 @@
 #include "common.h"
 #include "thing.h"
+#include "object.h"
 #include "options.h"
 #include "game.h"
 
@@ -1025,10 +1026,108 @@ void func_00664D00(Thing *t) {
 }
 
 s32 func_00688C10(void);
+s32 func_00634640(DrawObjFull *p, s32 a);
+f32 func_005794A0(Thing *t, s8 i);
+f32 func_00579870(Thing *t, s8 i);
+void func_006054B0(Thing *t, u32 v, u8 c, s32 npc, u8 i);
+void func_00604D40(Thing *t, DrawObjFull *o, s32 c, f32 *pos, s32 npc, u8 i, f32 a, f32 b);
+extern s16 D_0023BF04;
+extern s16 D_0023BF08;
+extern s16 D_0070F540[2][10];
+extern Npc D_003E8230[10];
+extern DrawObjFull D_00476DD0[];
+
+typedef struct {
+    f32 m[16];
+} EnemyMtx;
+
+/* How much enemy t notices each player and NPC (unkBF8, unkC0C): from its bone d's place
+   (func_00604D40 for those in its room, func_006054B0 for the others). While unkC94 & 0x20
+   lasts (unkC30 frames) it only notices player unkC26. */
 void func_00604870(Thing *t, f32 a, f32 b, s32 c, u8 d);
+#ifdef NON_MATCHING   /* the NPC loop's index and pointer registers swapped (s2/s3); an early-return layout */
+void func_00604870(Thing *t, f32 a, f32 b, s32 c, u8 d) {
+    EnemyMtx mtx;
+    f32 pos[3];
+    s8 j;
+    s8 i;
+    Npc *n;
+    DrawObjFull *pl;
+
+    if (t->unkB9C == 1) {
+        return;
+    }
+    if (c == 0) {
+        return;
+    }
+    if (t->unkC94 & 0x20) {
+        if (--t->unkC30 >= 0) {
+            for (i = 0; i < 4; i++) {
+                t->unkBF8[i] = 0;
+            }
+            for (i = 0; i < 10; i++) {
+                t->unkC0C[i] = 0;
+            }
+            t->unkBF8[t->unkC26 & 3] = 0x1FFF;
+            if (--t->unkC32 < 0) {
+                t->unkC32 = 0;
+            }
+            return;
+        }
+        t->unkC94 &= ~0x20;
+        t->unkC30 = 0;
+    }
+    t->unkC32 = 0;
+    mtx = *((EnemyMtx **)t->model->unk820)[d];
+    D_0023BF08 = -1;
+    D_0023BF04 = 0x7FFF;
+    pos[0] = mtx.m[12];
+    pos[1] = mtx.m[13];
+    pos[2] = mtx.m[14];
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 10; j++) {
+            D_0070F540[i][j] = 0;
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        pl = &D_00476DD0[i];
+        if (func_00634640(pl, 0) != 0 || pl->unk54F == 10 || (pl->unkBA0 & 8)) {
+            t->unkBF8[i] = 0;
+        } else if (pl->unk1E2 != t->scenario || pl->visible == 0) {
+            if (t->unkB9A != 0) {
+                func_006054B0(t, func_005794A0(t, i), t->unkC8A, 0, i);
+            } else {
+                t->unkBF8[i] = 0;
+            }
+        } else {
+            func_00604D40(t, pl, c, pos, 0, i, a, b);
+        }
+    }
+    if (t->unkBA4 == 0) {
+        return;
+    }
+    for (j = 0; j < 10; j++) {
+        n = &D_003E8230[j];
+        if (n->active == 0 || (n->unkBA0 & 0x80)) {
+            t->unkC0C[j] = 0;
+        } else if (n->unk1E2 != t->scenario || n->visible == 0) {
+            if (t->unkB9A != 0) {
+                func_006054B0(t, func_00579870(t, j), t->unkC8A, 1, j);
+            } else {
+                t->unkC0C[j] = 0;
+            }
+        } else {
+            if (func_00634640((DrawObjFull *)n, 0) != 0) {
+                return;
+            }
+            func_00604D40(t, (DrawObjFull *)n, c, pos, 1, j, a, b);
+        }
+    }
+}
+#endif
 extern s8 D_0023BF84[4];
 
-/* func_00604870 for an enemy; for kind 1 with func_00688C10, part unkC26 only three times
+/* func_00604870 for an enemy; for kind 1 with func_00688C10, player unkC26 only three times
    (each time its unkBF8 reaches 4000), then it's kept at 0. */
 void func_00604750(Thing *t, f32 a, f32 b, s32 c, u8 d) {
     if (func_00688C10() != 0) {

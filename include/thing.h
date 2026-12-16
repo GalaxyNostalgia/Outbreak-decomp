@@ -141,10 +141,9 @@ typedef struct Thing {
     u8 padBDE[0xBE8 - 0xBDE];
     u8 unkBE8[4]; /* 0xBE8 */
     u8 padBEC[0xBF8 - 0xBEC];
-    s16 unkBF8[6]; /* 0xBF8: per part (damage taken) */
-    u8 padC04[0xC0C - 0xC04];
-    s16 unkC0C[6]; /* 0xC0C */
-    u8 padC18[0xC20 - 0xC18];
+    s16 unkBF8[4]; /* 0xBF8: per player (how much it notices them) */
+    u8 padC00[0xC0C - 0xC00];
+    s16 unkC0C[10]; /* 0xC0C: per NPC */
     s8 unkC20; /* 0xC20 */
     s8 unkC21; /* 0xC21 */
     s8 unkC22; /* 0xC22 */
@@ -160,7 +159,9 @@ typedef struct Thing {
     u8 unkC2C; /* 0xC2C: told the others (func_00576A70) */
     u8 padC2D;
     s16 unkC2E; /* 0xC2E */
-    u8 padC30[0xC36 - 0xC30];
+    s16 unkC30; /* 0xC30 */
+    s16 unkC32; /* 0xC32 */
+    u8 padC34[0xC36 - 0xC34];
     s8 unkC36; /* 0xC36 */
     u8 unkC37; /* 0xC37 */
     u8 padC38[0xC3C - 0xC38];
