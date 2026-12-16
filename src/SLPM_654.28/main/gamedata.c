@@ -425,6 +425,10 @@ void func_001B0C50(u16 *anims) {
     func_001B0BE0(anims, 0, 0x640);
 }
 
+void func_001B0CB0(u16 *anims) {
+    func_001B0BE0(anims, 0, 500);
+}
+
 extern MotionRange D_00216910[];
 
 void func_001B0CC0(MotionSet *set, u8 mode) {
@@ -636,4 +640,39 @@ void func_001D5B40(u32 *b, ModelPart *part) {
     part->unk8B = b[13];
     part->unk8C = (s32)b[16] >> 16;
     part->unk8F = b[15];
+}
+
+s32 func_001D2C60(u16 anim);
+
+/* The six enemy motion buffers let go (their anims freed unless one is still in use), and
+   every type's buffer forgotten. */
+void func_001B0FB0(void) {
+    s32 i;
+    s32 j;
+    u8 *a;
+    u8 *b;
+
+    for (i = 0; i < 6; i++) {
+        j = 0;
+        a = D_0048FDB0[i];
+        for (; j < 0x640; j++) {
+            if (func_001D2C60(((u16 *)a)[j + 2]) == 1) {
+                break;
+            }
+        }
+        if (j == 0x640) {
+            func_001B0C50((u16 *)(a + 4));
+        } else {
+            memset(a + 4, 0, 0xC80);
+        }
+        a[0] = 0;
+        a[1] = 0;
+        b = D_0048E620[i];
+        func_001B0CB0((u16 *)(b + 4));
+        b[0] = 0;
+        b[1] = 0;
+    }
+    for (i = 0x3D; i >= 0; i--) {
+        D_0048C030[i] = 0xFF;
+    }
 }
