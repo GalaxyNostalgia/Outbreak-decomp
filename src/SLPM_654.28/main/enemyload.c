@@ -610,6 +610,22 @@ s32 func_001D2870(Slot1468 *m) {
     return 0;
 }
 
+/* The same test as func_001D2870 (another caller's copy). */
+s32 func_001D3470(Slot1468 *m) {
+    EnemyModel *e;
+    s32 i;
+
+    if (m == NULL) {
+        return 0;
+    }
+    for (e = D_00321390, i = 0; i < 0x10; i++, e++) {
+        if (e->refs != 0 && (e->flags & 4) && e->model != NULL && func_001D27B0(e->model, m) != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /* Motion buffers. */
 
 void func_001B0C50(u16 *anims);
