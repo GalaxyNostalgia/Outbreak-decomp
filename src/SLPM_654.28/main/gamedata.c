@@ -344,6 +344,50 @@ void func_001B08C0(Slot1468 *m) {
     m->nparts = 0;
 }
 
+s32 func_001D2870(Slot1468 *m);
+
+/* A model's parts let go, their packet groups too unless func_001D2870 says they're kept
+   (then 1 is returned, also when there were no parts). */
+s32 func_001B0620(Slot1468 *m) {
+    s32 i;
+    s32 kept;
+    s32 off;
+    s32 g;
+
+    if (m->buf == NULL) {
+        return 1;
+    }
+    kept = func_001D2870(m) == 1;
+    for (i = 0; i < m->nparts; i++) {
+        off = i * 0x98;
+        g = *(s32 *)(m->buf + off);
+        if (g != -1 && g != 0) {
+            if (!kept) {
+                func_0018BF70(g);
+                func_001B0120(*(s32 *)(m->buf + off));
+            }
+            *(s32 *)(m->buf + off) = 0;
+        }
+    }
+    if (m->unk80C != 0) {
+        func_00191F50(m->unk80C);
+        func_001B01F0(m->unk80C);
+        m->unk80C = 0;
+    }
+    func_001B1BF0(m->buf);
+    m->buf = NULL;
+    m->nparts = 0;
+    return kept;
+}
+
+/* A thing's model let go (its ids kept when the parts were). */
+void func_001B0730(Slot1468 *m) {
+    if (func_001B0620(m) != 1) {
+        func_001B0B30(m);
+    }
+    func_001B0A70(m);
+}
+
 /* What a character holds: frees its model when there's one. */
 void func_001B1320(s8 *held) {
     if (*held != 0) {
