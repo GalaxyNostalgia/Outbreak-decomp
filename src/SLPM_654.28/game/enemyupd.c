@@ -1735,7 +1735,23 @@ void func_00665890(Thing *t) {
     t->unkC37 = 0;
 }
 
+u16 func_001ADEF0(s32 n);
+extern s16 D_006F7840[][8];         /* by kind, 8 frame counts at 60 fps */
+
+/* One of row n's 8 frame counts at random, in game frames (at least 1). */
 s16 func_006033A0(u8 n);
+#ifdef NON_MATCHING   /* v0/v1 swapped for the row address and the divisor */
+s16 func_006033A0(u8 n) {
+    u16 i = func_001ADEF0(1);
+    s16 r = D_006F7840[n][i & 7] / D_0023BF7C;
+
+
+    if (r == 0) {
+        r = 1;
+    }
+    return r;
+}
+#endif
 
 /* A kind-1 enemy's action step: once its motion ends (2), counts unkE down and moves on
    (func_00676B70) past 0; on a motion frame with flag 0x800, a new sub-step and its timer. */
