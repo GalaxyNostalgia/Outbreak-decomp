@@ -160,6 +160,17 @@ void func_001B1DE0(void) {
     memset(D_0048A810, 0xFF, sizeof(D_0048A810));
 }
 
+extern s16 D_0048B9B8[];
+extern s16 D_0048B9BA[];
+
+void func_001B1E30(void) {
+    D_0048B9BC[0] = 0;
+    D_0048B9BE[0] = 0;
+    D_0048B9B8[0] = 0;
+    D_0048B9BA[0] = 0;
+    memset(D_0048A810, 0xFF, sizeof(D_0048A810));
+}
+
 /* Freeing a model. */
 #include "model.h"
 
