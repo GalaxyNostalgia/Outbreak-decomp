@@ -923,6 +923,70 @@ void func_001D33D0(void) {
     }
 }
 
+/* The NPC models and textures (group 2) held. */
+void func_001D31F0(u16 *models, u16 *texs) {
+    EnemyModel *m = D_00321390;
+    EnemyTex *t = D_00321450;
+    s32 i;
+
+    for (i = 0; i < 0x10; i++, m++, t++) {
+        if (m->refs != 0 && m->group == 2) {
+            *models++ = m->id;
+        }
+        if (t->refs != 0 && t->group == 2) {
+            *texs++ = t->id;
+        }
+    }
+}
+
+/* The NPC models and textures (group 2) no longer needed by the scenario's NPCs let go. */
+void func_001D3270(void);
+#ifdef NON_MATCHING   /* 0xFFFF loaded with dli where the original has ori, and the texture loop's address CSE differs */
+void func_001D3270(void) {
+    u16 models[0x10];
+    u16 texs[0x10];
+    NpcModel *m;
+    s32 j;
+    s32 i;
+    s32 id;
+    s32 b;
+    EnemyTex *t;
+
+    memset(models, 0xFF, sizeof(models));
+    memset(texs, 0xFF, sizeof(texs));
+    func_001D31F0(models, texs);
+    for (i = 0, m = D_0048A010[D_00306590.unk22]; i < 4; i++) {
+        id = m->model;
+        b = m->unk2;
+        m++;
+        if (id == 0xFFFF && b == 0) {
+            continue;
+        }
+        if (id != 0xFFFF) {
+            for (j = 0; j < 0x10; j++) {
+                if (id == models[j]) {
+                    models[j] = 0xFFFF;
+                }
+                if (id == texs[j]) {
+                    texs[j] = 0xFFFF;
+                }
+            }
+        }
+    }
+    for (j = 0; j < 0x10; j++) {
+        if (models[j] != 0xFFFF) {
+            func_001D1EF0(4, 2, models[j]);
+        }
+        if (texs[j] != 0xFFFF) {
+            if ((t = func_001D1970(2, texs[j])) != NULL) {
+                t->refs = 1;
+            }
+            func_001D1A90(4, 2, texs[j]);
+        }
+    }
+}
+#endif
+
 /* A model of enemy type n (kind 0) or NPC type n (kind 1, D_00357E60), variant sub, into slot
    (textures from 0x1200/0x1300 + slot * 4); shared models (D_0023BB98 not 1) get 0x80000000. */
 extern ThingKind D_00357E60[];
