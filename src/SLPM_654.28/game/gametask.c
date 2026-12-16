@@ -2255,3 +2255,15 @@ void func_0064A670(void) {
     memset(D_0070F670, 0, sizeof(D_0070F670));
     D_0070F670[0] = (s32)(D_00306590.unk74 + 0x6000);
 }
+
+/* The room's variant set up again (Options.unk1E from unk1C), with unk10[2] set meanwhile. */
+void func_005CE280(void) {
+    D_00306590.unk10[2] = 1;
+    func_005A74C0();
+    D_00306590.unk1E = D_0048AEB0[D_00306590.unk1C];
+    func_005BAB70();
+    func_005BAC20();
+    func_00345480();
+    func_0018D730();
+    D_00306590.unk10[2] = 0;
+}
