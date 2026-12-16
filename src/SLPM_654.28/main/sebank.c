@@ -697,6 +697,13 @@ void func_001B7250(DrawObjFull *o, s32 se) {
     }
 }
 
+/* An enemy's sound se (bank 0xC) at its position, when it has a sound set (0x554) or 0x33. */
+void func_001B79B0(DrawObjFull *o, s32 se) {
+    if (o->unk554[0] != 0 || o->unk31[2] != 0) {
+        func_001B7A70(0xC, se, o->unk554[0] & 0xFF, o->unk38, 1, 0, o->unk31[2]);
+    }
+}
+
 u16 func_001ADEF0(s32 n);
 extern s8 D_006FCF50[][2];      /* (GAME.BIN) per NPC model: [1] its footstep sound's offset */
 extern s8 D_006FD080[][3];      /* (GAME.BIN) per character and costume */
