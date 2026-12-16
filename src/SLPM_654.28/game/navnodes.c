@@ -75,6 +75,11 @@ void func_00601FE0(s32 *f, s32 x) {
 }
 
 /* How many route nodes there are. */
+/* D_0070F140[b][a] (the 32x32 node table func_00602040 fills). */
+s8 func_00602230(s32 a, s32 b) {
+    return *(s8 *)(a + (s32)&D_0070F140[b * 32]);
+}
+
 s32 func_00602210(void) {
     return D_0023BED8;
 }
