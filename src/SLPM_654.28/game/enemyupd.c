@@ -2235,3 +2235,43 @@ void func_00676C30(Thing *t) {
     func_006782F0(t);
     func_0067A370(t, 0);
 }
+
+extern s16 D_006E5330[];            /* heading offsets, by unkC */
+extern s8 D_006E5230[][8];          /* by unkBA7, by unkE >> 8 */
+
+/* Its first step: heads for the target (around what's in the way through func_00602A20, else
+   its direction plus an offset), motion 5 for a turn past a quarter, else 8; the next timers. */
+void func_00667370(Thing *t) {
+    DrawObjFull *e = t->target;
+    f32 from[3];
+    f32 to[3];
+    s32 hit;
+    s16 d;
+
+    t->act[2]++;
+    t->unkC40 = 1.5f;
+    *(Vec3 *)from = *(Vec3 *)t->pos;
+    *(Vec3 *)to = *(Vec3 *)e->unk38;
+    from[1] += 20.0f;
+    to[1] += 20.0f;
+    if (func_00549860(from, to, 0x20FFFF, 0, &hit) == 1) {
+        t->unkC39 = 1;
+        t->unkC9B = func_00602A20(t->unkC44, e->unk38, t->pos);
+        t->unk10 = func_00346C50(t->pos, t->unkC44);
+    } else {
+        t->unkC39 = 0;
+        t->unk10 = t->unkBD8 + t->rot[1] + D_006E5330[t->unkC];
+    }
+    d = t->unk10 - t->rot[1];
+    if (d >= 0x4000 || d < -0x3FFF) {
+        func_00678E60(t, 5, 0);
+        func_0055C4E0(t);
+        t->unkC37 = 0;
+    } else {
+        func_00678E60(t, 8, 0);
+        func_0055C4E0(t);
+        t->unkC37 = 1;
+    }
+    t->unkC = ((s8 *)D_006E5230 + ((t->unkE >> 8) & 7))[t->unkBA7 * 8];
+    t->unkE = (u8)t->unkE;
+}

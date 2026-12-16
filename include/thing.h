@@ -37,7 +37,8 @@ typedef struct Thing {
     u8 act[4]; /* 0x008: action, its step and sub-steps */
     s16 unkC; /* 0x00C: (a timer) */
     s16 unkE; /* 0x00E: (a timer) */
-    u8 unk10[4];
+    s16 unk10; /* 0x010: a heading it turns to */
+    u8 unk12[2];
     void *update; /* 0x014: (per kind) */
     void *draw; /* 0x018 */
     struct Thing *next; /* 0x01C */
@@ -167,9 +168,10 @@ typedef struct Thing {
     s8 unkC36; /* 0xC36 */
     u8 unkC37; /* 0xC37 */
     u8 unkC38; /* 0xC38: its walk motion */
-    u8 padC39[0xC3C - 0xC39];
+    u8 unkC39; /* 0xC39: 1 when it walks around something */
+    u8 padC3A[0xC3C - 0xC3A];
     f32 unkC3C; /* 0xC3C: unkBD4 last frame */
-    u8 padC40[0xC44 - 0xC40];
+    f32 unkC40; /* 0xC40: (speed) */
     f32 unkC44[3]; /* 0xC44: where it heads (a route node) */
     u8 padC50[0xC70 - 0xC50];
     Vec4f unkC70; /* 0xC70 */
