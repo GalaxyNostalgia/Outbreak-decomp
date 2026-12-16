@@ -306,7 +306,7 @@ void func_00664600(Thing *t) {
     t->unkD2C = 0;
     t->unkD40 = 0;
     memset(t->unkBE8, 0, 4);
-    memset(t->unkC, 0, 8);
+    memset(&t->unkC, 0, 8);
     func_005AF010(t, 3);
     if (D_00306590.unk1C != D_0071A030[t->set].room) {
         t->act[0] = 5;
