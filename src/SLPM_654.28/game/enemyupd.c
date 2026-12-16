@@ -486,6 +486,66 @@ void func_0066FDE0(Thing *t) {
     }
 }
 
+void func_00676B70(Thing *t);
+
+/* A hidden enemy that waits for its set's 0x2E, then its 0x41 seconds, then shows itself
+   (motion 0x36 in room 1-1-1, else motion 8 for unkBAC[5] seconds) and goes on to 0x68 and
+   action 4 step 0xC. */
+void func_00673030(Thing *t) {
+    t->unk54A = 5;
+    t->unkBA5 = 1;
+    t->unk32 = 0xFF;
+    t->unkC94 |= 0x201;
+    t->unkC94 |= 8;
+    switch (t->act[2]) {
+    case 0:
+        t->visible = 0;
+        if (D_0071A030[t->set].unk2E != 0) {
+            t->act[2]++;
+            t->unkE = (s16)D_0071A030[t->set].unk41 * 60 / D_0023BF7C;
+            func_0067A500(t, 1);
+        }
+        break;
+    case 1:
+        if (--t->unkE <= 0) {
+            t->visible = 1;
+            if (D_00306590.unk1A == 1 && D_00306590.unk1C == 1 && D_00306590.unk1E == 1) {
+                t->act[2] = 3;
+                func_00678E60(t, 0x36, 0);
+            } else {
+                t->act[2]++;
+                t->unkE = t->unkBAC[5] * 60 / D_0023BF7C;
+                func_00679370(t, 8, 0);
+                func_0055C4E0(t);
+            }
+        }
+        break;
+    case 2:
+        func_0055C030(t, 1.0f);
+        if (--t->unkE <= 0) {
+            func_00676B70(t);
+        }
+        break;
+    case 3:
+        if (func_0055C030(t, 1.0f) > 0) {
+            t->act[2]++;
+            func_00678E60(t, 8, 0);
+        }
+        break;
+    case 4:
+        if (func_0055C030(t, 1.0f) > 0) {
+            t->act[2]++;
+            func_00678E60(t, 0x68, 0);
+        }
+        break;
+    case 5:
+        if (func_0055C030(t, 1.0f) > 0) {
+            func_00678180(t, 4, 0xC);
+        }
+        break;
+    }
+}
+
 /* An enemy held in motion 0x38 until its set's 0x2E: then, after its set's 0x41 seconds, it
    goes to action 4 step 5. */
 void func_0066FF40(Thing *t) {
