@@ -159,7 +159,9 @@ typedef struct Thing {
     u8 unkC37; /* 0xC37 */
     u8 padC38[0xC3C - 0xC38];
     f32 unkC3C; /* 0xC3C: unkBD4 last frame */
-    u8 padC40[0xC70 - 0xC40];
+    u8 padC40[0xC44 - 0xC40];
+    f32 unkC44[3]; /* 0xC44: where it heads (a route node) */
+    u8 padC50[0xC70 - 0xC50];
     Vec4f unkC70; /* 0xC70 */
     u8 unkC80; /* 0xC80 */
     u8 padC81;

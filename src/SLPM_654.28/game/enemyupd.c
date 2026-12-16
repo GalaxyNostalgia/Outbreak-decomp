@@ -454,6 +454,20 @@ void func_00672060(Thing *t) {
 
 extern u8 D_0023BF7C;           /* frames per game frame */
 void func_0067A500(Thing *t, s32 a);
+s8 func_006022A0(const f32 *pos, s8 group);
+void func_00602250(f32 *out, u8 i);
+
+/* An enemy set going: unkC2B cleared; with a, it heads to the nearest route node (unkC44)
+   and plays sound 0x1E, else sound 0x32. */
+void func_0067A500(Thing *t, s32 a) {
+    t->unkC2B = 0;
+    if (a == 0) {
+        func_00576690(t, 0x32);
+        return;
+    }
+    func_00602250(t->unkC44, func_006022A0(t->pos, -1));
+    func_00576690(t, 0x1E);
+}
 void func_00678180(Thing *t, s32 act, s32 step);
 
 /* As func_0066FF40 below, held in motion 0x32, then to action 4 step 1. */

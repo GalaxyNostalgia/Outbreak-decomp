@@ -74,12 +74,12 @@ void func_00601FE0(s32 *f, s32 x) {
     D_0023BED8 = func_00602040(f, x, D_00394F20, 32, D_0070F140);
 }
 
-/* How many route nodes there are. */
 /* D_0070F140[b][a] (the 32x32 node table func_00602040 fills). */
 s8 func_00602230(s32 a, s32 b) {
     return *(s8 *)(a + (s32)&D_0070F140[b * 32]);
 }
 
+/* How many route nodes there are. */
 s32 func_00602210(void) {
     return D_0023BED8;
 }
@@ -89,11 +89,28 @@ NavNode *func_00602220(void) {
     return D_00394F20;
 }
 
+/* Node i's position. */
+void func_00602250(f32 *out, s32 i);
+#ifdef NON_MATCHING   /* the original keeps a0/a1 across func_00602220 (static there?) */
+void func_00602250(f32 *out, u8 i) {
+    NavNode *n = func_00602220();
+
+    out[0] = n[i].pos[0];
+    out[1] = n[i].pos[1];
+    out[2] = n[i].pos[2];
+}
+#endif
+
 s8 func_006022B0(const f32 *pos, s8 group, s16 ang, s32 flags);
 
 /* The node nearest pos. */
 s8 func_00602290(const f32 *pos) {
     return func_006022B0(pos, -1, 0, 0);
+}
+
+/* The node nearest pos in group. */
+s8 func_006022A0(const f32 *pos, s8 group) {
+    return func_006022B0(pos, group, 0, 0);
 }
 
 f32 func_001916E0(const f32 *a, const f32 *b);
