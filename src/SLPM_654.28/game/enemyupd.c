@@ -1166,7 +1166,7 @@ void func_00604750(Thing *t, f32 a, f32 b, s32 c, u8 d) {
 }
 
 u8 func_005797A0(Thing *t, s8 i);
-u8 func_00636F60(DrawObjFull *o);
+s32 func_00636F60(DrawObjFull *o);
 s16 func_00602F10(Thing *t, f32 x, f32 z);
 void func_00605140(Thing *t, DrawObjFull *o, u32 d, u8 c, u8 npc, u8 i, f32 k);
 extern s16 D_006DC770[];            /* by the character's unkD10[0]: how loud */
@@ -1191,7 +1191,7 @@ void func_00604D40(Thing *t, DrawObjFull *o, u32 c, f32 *pos, s32 npc, u8 i, f32
             *p = 0x1FFF;
         }
     }
-    if (func_005797A0(t, o->kind) != 0 || a < d || func_00636F60(o) != 0 ||
+    if (func_005797A0(t, o->kind) != 0 || a < d || (u8)func_00636F60(o) != 0 ||
         (o->unkBA0 & 0x20000000)) {
         func_006054B0(t, d, t->unkC8A, npc, i);
         return;
@@ -1223,7 +1223,29 @@ void func_00604D40(Thing *t, DrawObjFull *o, u32 c, f32 *pos, s32 npc, u8 i, f32
 extern u8 D_0023BEEC;               /* the target picked: an NPC */
 extern u8 D_0023BEF0;               /* its slot (0x7F: none) */
 extern f32 D_0023BEE0;              /* its distance */
-s8 func_00604690(Thing *t, u8 p);
+s32 func_00636F60(DrawObjFull *o);
+
+/* Whether player p can be a target: 1, or -1 when it's in another room or out of play. */
+s8 func_00604690(Thing *t, s16 p) {
+    DrawObjFull *pl = &D_00476DD0[p];
+
+    if (pl->unk1E2 != t->scenario) {
+        return -1;
+    }
+    if (func_00634640(pl, 0) != 0) {
+        return -1;
+    }
+    if (pl->unkBA0 & 8) {
+        return -1;
+    }
+    if (func_00636F60(pl) != 0) {
+        return -1;
+    }
+    if (pl->unk54F == 10) {
+        return -1;
+    }
+    return 1;
+}
 extern u16 D_006FB590[];            /* by kind: its reach */
 extern f32 D_0023BEE8;
 
