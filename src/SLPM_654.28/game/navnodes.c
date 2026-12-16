@@ -90,7 +90,7 @@ NavNode *func_00602220(void) {
 }
 
 /* Node i's position. */
-void func_00602250(f32 *out, s32 i);
+void func_00602250(f32 *out, u8 i);
 #ifdef NON_MATCHING   /* the original keeps a0/a1 across func_00602220 (static there?) */
 void func_00602250(f32 *out, u8 i) {
     NavNode *n = func_00602220();
