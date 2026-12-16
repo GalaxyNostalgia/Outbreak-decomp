@@ -2073,6 +2073,135 @@ void func_005BAFB0(s32 keep) {
     func_0018D730();
 }
 
+#include "model.h"
+
+extern s16 D_0023BDBC;
+extern u8 D_004B9AF0[];             /* motion sets: count, per, then the anims */
+extern u8 D_0048D990[];
+extern u8 D_0048CD00[];
+extern u8 D_0048C070[];
+void func_001D03A0(s32 base);
+void func_001B0540(Slot1468 *m);
+void func_001B1BF0(u8 *buf);
+void func_006201F0(u8 list);
+void func_001B0450(Slot1468 *m);
+void func_001B0730(ObjModel *model);
+s32 func_00191F70(u16 handle);
+void func_001B0EF0(void);
+void func_001B0C50(u16 *anims);
+
+/* A message's end: its scene's models and memory let go, the players it lists worked out again
+   and the room's things and motions let go. */
+#ifdef NON_MATCHING   /* the who2 4/5 test: t registers swapped (t4/t7) around the owner's unk1E2 */
+void func_005BC7D0(void) {
+    Slot1468 *m;
+    s32 i;
+    u8 *t;
+    s32 n;
+    s32 cnt;
+    s32 st;
+    DrawObjFull *o;
+    s32 j;
+    u8 *q;
+    s32 h;
+
+    func_001D03A0(0xC);
+    m = (Slot1468 *)(D_00306590.unk4C + 0x2FF000);
+    func_001B0540(m);
+    if (m->buf != NULL) {
+        func_001B1BF0(m->buf);
+        m->buf = NULL;
+    }
+    func_006201F0(0);
+    D_0023BDBC = 0x100;
+    memset(D_00306590.unk84, 0, 0x10000);
+    t = D_0035FFD0.things;
+    if (t != NULL) {
+        for (i = 0; i < D_0035FFD0.unk18; i++, t += 0x11A0) {
+            func_001B0450((Slot1468 *)(t + 0x70));
+        }
+    }
+    cnt = D_0023BE14;
+    D_0035FFD0.n = 0;
+    for (i = 0, n = 0; i < cnt; i++) {
+        o = &D_00476DD0[i];
+        o->visible = 0;
+        st = o->unkBA0;
+        if (st & 0x5E0) {
+            continue;
+        }
+        if (D_0035FFD0.who2 == 4 || D_0035FFD0.who2 == 5) {
+            if (D_0035FFD0.owner == 0) {
+                continue;
+            }
+            if (D_00476DD0[D_0035FFD0.owner - 1].unk1E2 != o->unk1E2) {
+                continue;
+            }
+        } else if (D_0035FFD0.who2 == 6) {
+            if (D_0035FFD0.owner - 1 != i && D_0048AC10.players[D_0035FFD0.owner - 1][1] != o->unk1E2) {
+                continue;
+            }
+        }
+        D_0035FFD0.chr[n] = o->unkB98;
+        D_0035FFD0.status[n] = st;
+        D_0035FFD0.pl[n] = o->kind;
+        n++;
+        D_0035FFD0.n++;
+    }
+    if (D_00306590.unk1A == 0x23 && D_0035FFD0.who2 == 6 && D_0035FFD0.n == 1) {
+        for (i = 0; i < cnt; i++) {
+            if (D_00476DD0[i].unk1E2 == 0x13) {
+                D_0035FFD0.chr[1] = D_00476DD0[i].unkB98;
+                D_0035FFD0.status[1] = D_00476DD0[i].unkBA0;
+                D_0035FFD0.pl[1] = D_00476DD0[i].kind;
+                D_0035FFD0.n++;
+                break;
+            }
+        }
+    }
+    if (D_0035FFD0.owner != 0) {
+        for (i = 0; i < D_0035FFD0.n; i++) {
+            if (D_0035FFD0.pl[i] == D_0035FFD0.owner - 1) {
+                D_0035FFD0.owner = i + 1;
+                break;
+            }
+        }
+    }
+    func_001D03A0(0x10);
+    q = D_0035FFD0.things;
+    if (q != NULL) {
+        for (j = 0; j < 0x10; j++, q += 0x11A0) {
+            if (*(s32 *)(q + 0x878) != 0) {
+                func_001B0730((ObjModel *)(q + 0x70));
+            }
+            if ((h = *(u16 *)(q + 0x1170)) != 0) {
+                func_00191F70(h);
+            }
+        }
+    }
+    func_001B0EF0();
+    func_001B0C50((u16 *)(D_004B9AF0 + 4));
+    D_004B9AF0[0] = 0;
+    D_004B9AF0[1] = 0;
+    func_001B0C50((u16 *)(D_0048D990 + 4));
+    D_0048D990[0] = 0;
+    D_0048D990[1] = 0;
+    func_001B0C50((u16 *)(D_0048CD00 + 4));
+    D_0048CD00[0] = 0;
+    D_0048CD00[1] = 0;
+    func_001B0C50((u16 *)(D_0048C070 + 4));
+    D_0048C070[0] = 0;
+    D_0048C070[1] = 0;
+    func_005C05B0();
+    func_005BAFB0(0);
+    if (D_0023BB98 == 1) {
+        func_005BB0C0(0);
+    }
+    func_001B1C90();
+    func_0064A670();
+}
+#endif
+
 extern u8 D_0048AE90[][3];          /* per player: the room variant used for messages */
 void func_001BA0B0(s32 a, s32 b);
 
