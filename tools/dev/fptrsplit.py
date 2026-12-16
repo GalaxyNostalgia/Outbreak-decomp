@@ -45,12 +45,15 @@ def table(addr):
 
 
 new = set()
-words = {int(w, 16) for w in re.findall(r"\.word\s+(0x[0-9A-Fa-f]{8})", data)}
+# tables in the main .sdata ($gp-relative, `jtbl_23AD78`) hold overlay functions too
+mdir = os.path.join(ROOT, "asm/SLPM_654.28/main/data")
+mdata = "".join(open(os.path.join(mdir, f)).read() for f in os.listdir(mdir)) if ovl != "main" else ""
+words = {int(w, 16) for w in re.findall(r"\.word\s+(0x[0-9A-Fa-f]{8})", data + mdata)}
 for name, ins in funcs:
     for k in range(min(10, len(ins) - 2)):
         if re.match(r"jr\s+\$v[01]$", ins[k][1]):
             pre = " ".join(x[1] for x in ins[:k])
-            m = re.search(r"jtbl_(00[0-9A-F]{6})", pre)
+            m = re.search(r"jtbl_([0-9A-F]{6,8})", pre)
             if m and "$sp" not in pre and len(ins) > k + 2:
                 # the function right after the dispatcher's jr/nop, when its table points there
                 after = {int(x[0], 16) for x in ins[k + 2:k + 6]}

@@ -2036,3 +2036,47 @@ void func_00666770(Thing *t) {
         func_0067A010(t);
     }
 }
+
+s32 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+s32 func_00602A20(f32 *out, f32 *a, f32 *b);
+extern void (*D_0023AD98[2])(Thing *t);  /* by act[2] */
+
+/* A kind-1 enemy's action 1 / 14 (walk to its route point): its sub-step's function. */
+void func_00667960(Thing *t) {
+    D_0023AD98[t->act[2]](t);
+}
+
+/* Its first step: heads for the point unkD6C (straight when nothing is in the way, else
+   through func_00602A20, which picks the next node into unkC44), with motion 8. */
+void func_00667980(Thing *t);
+#ifdef NON_MATCHING   /* the vector copies go through pointers in the original, with the loads grouped */
+void func_00667980(Thing *t) {
+    f32 from[3];
+    f32 to[3];
+    s32 hit;
+    f32 *a;
+    f32 *b;
+
+    t->act[2]++;
+    a = from;
+    a[0] = t->pos[0];
+    a[1] = t->pos[1];
+    a[2] = t->pos[2];
+    b = to;
+    b[0] = t->unkD6C[0];
+    b[1] = t->unkD6C[1];
+    b[2] = t->unkD6C[2];
+    from[1] += 20.0f;
+    to[1] += 20.0f;
+    if (func_00549860(from, to, 0x20FFFF, 0, &hit) == 1) {
+        t->unkC9B = func_00602A20(t->unkC44, t->unkD6C, t->pos);
+    } else {
+        t->unkC44[0] = t->unkD6C[0];
+        t->unkC44[1] = t->unkD6C[1];
+        t->unkC44[2] = t->unkD6C[2];
+    }
+    func_00678E60(t, 8, 0);
+    func_0055C4E0(t);
+    t->unkC37 = 1;
+}
+#endif
