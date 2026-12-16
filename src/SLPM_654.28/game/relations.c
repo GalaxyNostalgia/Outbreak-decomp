@@ -268,3 +268,25 @@ f32 func_00579870(Thing *t, s8 i) {
     }
     return D_003844F0[i][t->index].dist;
 }
+
+/* Player i's direction from thing t, relative to its heading (or unkBD8 with unkC94 & 0x80). */
+u16 func_00579660(Thing *t, s8 i) {
+    if (t == NULL) {
+        return 0;
+    }
+    if (t->unkC94 & 0x80) {
+        return t->unkBD8;
+    }
+    return (u16)D_00385490[i & 3][t->index].angle + 0x7FFF + 1 - t->rot[1];
+}
+
+/* As func_00579660, for NPC i. */
+u16 func_005799C0(Thing *t, s8 i) {
+    if (t == NULL) {
+        return 0;
+    }
+    if (t->unkC94 & 0x80) {
+        return t->unkBD8;
+    }
+    return (u16)D_003844F0[i][t->index].angle + 0x7FFF + 1 - t->rot[1];
+}
