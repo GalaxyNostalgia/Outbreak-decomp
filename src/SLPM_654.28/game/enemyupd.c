@@ -1023,3 +1023,31 @@ void func_00664D00(Thing *t) {
     func_00604000(t, 0xFA0);
     D_006E4CF0[t->unk4](t);
 }
+
+s32 func_00688C10(void);
+void func_00604870(Thing *t, f32 a, f32 b, s32 c, u8 d);
+extern s8 D_0023BF84[4];
+
+/* func_00604870 for an enemy; for kind 1 with func_00688C10, part unkC26 only three times
+   (each time its unkBF8 reaches 4000), then it's kept at 0. */
+void func_00604750(Thing *t, f32 a, f32 b, s32 c, u8 d) {
+    if (func_00688C10() != 0) {
+        switch (t->kind) {
+        case 1:
+            if (D_0023BF84[t->unkC26] >= 3) {
+                t->unkBF8[t->unkC26] = 0;
+            } else {
+                func_00604870(t, a, b, c, d);
+                if (t->unkBF8[t->unkC26] >= 0xFA0) {
+                    D_0023BF84[t->unkC26]++;
+                }
+            }
+            break;
+        default:
+            func_00604870(t, a, b, c, d);
+            break;
+        }
+    } else {
+        func_00604870(t, a, b, c, d);
+    }
+}

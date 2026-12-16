@@ -140,7 +140,11 @@ typedef struct Thing {
     s16 unkBDC; /* 0xBDC */
     u8 padBDE[0xBE8 - 0xBDE];
     u8 unkBE8[4]; /* 0xBE8 */
-    u8 padBEC[0xC20 - 0xBEC];
+    u8 padBEC[0xBF8 - 0xBEC];
+    s16 unkBF8[6]; /* 0xBF8: per part (damage taken) */
+    u8 padC04[0xC0C - 0xC04];
+    s16 unkC0C[6]; /* 0xC0C */
+    u8 padC18[0xC20 - 0xC18];
     s8 unkC20; /* 0xC20 */
     s8 unkC21; /* 0xC21 */
     s8 unkC22; /* 0xC22 */
