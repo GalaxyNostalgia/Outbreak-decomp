@@ -1977,3 +1977,22 @@ void func_00677550(Thing *t) {
     func_006782F0(t);
     func_0067A370(t, 0);
 }
+
+extern void (*D_0023AD78[2])(Thing *t);  /* by act[2] */
+
+/* A kind-1 enemy's action 1 / 6: its sub-step's function. */
+void func_006666D0(Thing *t) {
+    D_0023AD78[t->act[2]](t);
+}
+
+/* Its first step: the walk motion (picked again unless coming from 1 / 6), a timer of a second. */
+void func_006666F0(Thing *t) {
+    t->act[2]++;
+    if (t->unkBE8[1] != 6) {
+        t->unkC38 = func_00679430(t);
+    }
+    func_00678E60(t, t->unkC38, 0);
+    func_0055C4E0(t);
+    t->unkC37 = 0;
+    t->unkC = 60 / D_0023BF7C;
+}
