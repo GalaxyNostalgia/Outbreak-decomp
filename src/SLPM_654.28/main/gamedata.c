@@ -566,6 +566,24 @@ void func_001B0EC0(void) {
     func_001B0D50(2);
 }
 
+/* Every motion set let go and emptied. */
+void func_001B0EF0(void) {
+    u32 i;
+    MotionSet *set;
+
+    func_001B0E90();
+    func_001B0EC0();
+    ((MotionSet *)D_004B7BA0)->per = 0;
+    ((MotionSet *)D_004B7BA0)->count = 0;
+    ((MotionSet *)D_004B9AF0)->per = 0;
+    ((MotionSet *)D_004B9AF0)->count = 0;
+    for (i = 0; i < 8; i++) {
+        set = (MotionSet *)D_004A8180[i];
+        set->count = 0;
+        set->per = 0;
+    }
+}
+
 s32 func_001A2800(void *p);
 void *func_001A2900(void *p, u32 n);
 void *func_001A29D0(void *p, u32 n);
