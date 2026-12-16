@@ -1734,3 +1734,18 @@ void func_00665890(Thing *t) {
     func_0055C4E0(t);
     t->unkC37 = 0;
 }
+
+s16 func_006033A0(u8 n);
+
+/* A kind-1 enemy's action step: once its motion ends (2), counts unkE down and moves on
+   (func_00676B70) past 0; on a motion frame with flag 0x800, a new sub-step and its timer. */
+void func_00665910(Thing *t) {
+    if (func_0055C030(t, 1.0f) == 2) {
+        if (--t->unkE < 0) {
+            func_00676B70(t);
+        }
+    } else if (t->unkC94 & 0x800) {
+        t->act[2]++;
+        t->unkC = func_006033A0(t->unkC86);
+    }
+}
