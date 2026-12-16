@@ -912,3 +912,19 @@ void func_006094A0(Thing *t) {
         func_001AF000(8, D_0071A000, 0, n);
     }
 }
+
+s32 func_001AF510(void);
+
+/* Whether enemy t is ours to run: not when func_001AF510() is 1 and its scenario's room belongs
+   to another player. */
+s32 func_0060EF30(Thing *t);
+#ifdef NON_MATCHING   /* ours reads D_0048BF60.unk1D before the call into s0; the original after it */
+s32 func_0060EF30(Thing *t) {
+    if (func_001AF510() == 1) {
+        if (func_001AF440(t->scenario) != D_0048BF60.unk1D) {
+            return 0;
+        }
+    }
+    return 1;
+}
+#endif
