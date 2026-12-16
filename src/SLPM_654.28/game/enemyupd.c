@@ -2048,38 +2048,25 @@ void func_00667960(Thing *t) {
 
 /* Its first step: heads for the point unkD6C (straight when nothing is in the way, else
    through func_00602A20, which picks the next node into unkC44), with motion 8. */
-void func_00667980(Thing *t);
-#ifdef NON_MATCHING   /* the vector copies go through pointers in the original, with the loads grouped */
 void func_00667980(Thing *t) {
     f32 from[3];
     f32 to[3];
     s32 hit;
-    f32 *a;
-    f32 *b;
 
     t->act[2]++;
-    a = from;
-    a[0] = t->pos[0];
-    a[1] = t->pos[1];
-    a[2] = t->pos[2];
-    b = to;
-    b[0] = t->unkD6C[0];
-    b[1] = t->unkD6C[1];
-    b[2] = t->unkD6C[2];
+    *(Vec3 *)from = *(Vec3 *)t->pos;
+    *(Vec3 *)to = *(Vec3 *)t->unkD6C;
     from[1] += 20.0f;
     to[1] += 20.0f;
     if (func_00549860(from, to, 0x20FFFF, 0, &hit) == 1) {
         t->unkC9B = func_00602A20(t->unkC44, t->unkD6C, t->pos);
     } else {
-        t->unkC44[0] = t->unkD6C[0];
-        t->unkC44[1] = t->unkD6C[1];
-        t->unkC44[2] = t->unkD6C[2];
+        *(Vec3 *)t->unkC44 = *(Vec3 *)t->unkD6C;
     }
     func_00678E60(t, 8, 0);
     func_0055C4E0(t);
     t->unkC37 = 1;
 }
-#endif
 
 s32 func_00346C50(const f32 *a, const f32 *b);
 
@@ -2184,7 +2171,41 @@ void func_0066E500(Thing *t) {
     }
 }
 
-s32 func_005E6200(Thing *t, f32 *ofs, s16 ang, f32 *hit, f32 *n);
+f32 func_00191950(u32 a);
+void func_0018FB70(f32 a, f32 *m);
+void func_001913A0(f32 *out, const f32 *v, const f32 *m);
+s32 func_005494C0(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, u32 *kind);
+typedef struct {
+    u8 pad0[0x898];
+    u16 unk898;                     /* 2 bits per wall kind */
+} RoomWork898;
+extern RoomWork898 D_00470090;
+extern s16 D_00472FB0[][0x18];      /* by room variant, by wall kind */
+
+/* A probe from t at ofs (turned by ang, from its height ofs[1]): 0 when it hits nothing, else
+   the 2 bits D_00470090.unk898 keeps for the wall's kind (when the room has that kind). */
+s32 func_005E6200(Thing *t, f32 *ofs, s16 ang, f32 *hit, f32 *n) {
+    f32 to[4];
+    f32 m[16];
+    f32 from[3];
+    u32 kind;
+
+    func_0018F7C0(m);
+    func_0018FB70(func_00191950((u16)ang), m);
+    func_001913A0(to, ofs, m);
+    *(Vec3 *)from = *(Vec3 *)t->pos;
+    from[1] += ofs[1];
+    to[0] += t->pos[0];
+    to[1] += t->pos[1];
+    to[2] += t->pos[2];
+    if (func_005494C0(from, to, hit, n, -1, 0, &kind) != 0 && (kind & 0x4000)) {
+        kind = ((kind >> 16) & 0xF00) >> 8;
+        if (D_00472FB0[D_00306590.unk1C][kind] > 0) {
+            return (D_00470090.unk898 >> (kind * 2)) & 3;
+        }
+    }
+    return 0;
+}
 
 /* Kind 1 picks its next idle action: 1 / 18 when something is right in front of it (a probe at
    110 up, 120 ahead), else 1 / 0..3 (0 on a coin flip, 2 / 3 by the turn flag, else 1). */
