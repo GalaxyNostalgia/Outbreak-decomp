@@ -1969,3 +1969,64 @@ void func_005CE2F0(void) {
     }
 }
 #endif
+
+void func_001D2190(s32 mode, s32 group);
+void func_001D1B60(s32 mode, s32 group);
+void func_001D29A0(void);
+
+/* The enemy loader run in mode 1, 5 or 7 for kind 1, 4 or 2. */
+void func_005BB110(s32 kind, s32 group) {
+    u8 mode;
+
+    switch (kind) {
+    case 1:
+        mode = 1;
+        break;
+    case 4:
+        mode = 5;
+        break;
+    case 2:
+        mode = 7;
+        break;
+    default:
+        return;
+    }
+    func_001D2190(mode, group);
+    func_001D1B60(mode, group);
+    if (kind == 4 || kind == 2) {
+        func_001D29A0();
+    }
+    func_0018D730();
+}
+
+extern DrawObjFull *D_0023BDF4;     /* the things */
+void func_001B0730(ObjModel *model);
+void func_001B0FB0(void);
+
+/* The things' models let go (mode 1 with which 1 or -1), then the pools reset around
+   func_001B0FB0. */
+void func_005BB1D0(s32 mode, s32 which) {
+    DrawObjFull *p = D_0023BDF4;
+
+    if (mode == 1 && (which == 1 || which == -1)) {
+        for (; p != NULL; p = p->next) {
+            if (p->model != NULL) {
+                func_001B0730(p->model);
+            }
+        }
+    }
+    func_00687E90();
+    func_001B0FB0();
+    func_00687E90();
+}
+
+/* On leaving a room: the things' models let go, then the enemy loader as kind 4, or kind 1
+   when keep is set. */
+void func_005BB0C0(s32 keep) {
+    func_005BB1D0(1, -1);
+    if (keep == 0) {
+        func_005BB110(4, 1);
+        return;
+    }
+    func_005BB110(1, 1);
+}
