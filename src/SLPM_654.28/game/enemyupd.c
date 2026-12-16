@@ -1411,3 +1411,32 @@ void func_00664D90(Thing *t) {
     D_0023AD60[t->unkD58](t);
     D_006E4A10[t->act[1]](t);
 }
+
+extern u8 *D_0023AD58[2];           /* by unkBAF: per room, an index */
+extern s32 D_006E5180[];
+extern s32 D_006E5160[];
+s32 func_001AF4D0(void);
+void func_00665240(Thing *t);
+void func_006651B0(Thing *t);
+
+/* Enemy kind 1's first D_0023AD60 step: unkD5C picked for its room, func_00665240 once for each
+   of its set's unk39, then func_006651B0. */
+void func_00664DF0(Thing *t) {
+    u8 k;
+    u8 n;
+    s8 i;
+
+    t->unkD58++;
+    k = D_0023AD58[t->unkBAC[3]][t->scenario];
+    if (func_001AF4D0() == 1) {
+        t->unkD5C = D_006E5180[k];
+    } else {
+        t->unkD5C = D_006E5160[k];
+    }
+    n = D_0071A030[t->set].unk39;
+    for (i = 0; i < n; i++) {
+        func_00665240(t);
+    }
+    t->unkD7B = n - 1;
+    func_006651B0(t);
+}

@@ -205,7 +205,11 @@ typedef struct Thing {
     u8 unkD55; /* 0xD55 */
     u8 padD56[0xD58 - 0xD56];
     s8 unkD58; /* 0xD58 */
-    u8 padD59[0xD7D - 0xD59];
+    u8 padD59[0xD5C - 0xD59];
+    s32 unkD5C; /* 0xD5C */
+    u8 padD60[0xD7B - 0xD60];
+    u8 unkD7B; /* 0xD7B */
+    u8 padD7C[0xD7D - 0xD7C];
     u8 unkD7D; /* 0xD7D: standing on a kind-0x81 floor */
     u8 padD7E[0xD90 - 0xD7E];
 } Thing;                /* 0xD90 */
