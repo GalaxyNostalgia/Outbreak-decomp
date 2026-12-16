@@ -2130,3 +2130,10 @@ void func_00667A80(Thing *t) {
         func_00678180(t, 1, 0x10);
     }
 }
+
+extern void (*D_006E5340[])(Thing *t);  /* by act[2] */
+
+/* A kind-1 enemy's action 1 / 13 (go for its target): its sub-step's function. */
+void func_00667350(Thing *t) {
+    D_006E5340[t->act[2]](t);
+}
