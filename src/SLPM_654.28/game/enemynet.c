@@ -2,6 +2,7 @@
 #include "game.h"
 #include "thing.h"
 #include "enemy.h"
+#include "options.h"
 
 /* GAME.BIN: an enemy's events passed to the other players. Each event fills the message at
    D_0071A000 (0x30 bytes: the event, its kind, the enemy's set, then what the event needs),
@@ -928,3 +929,96 @@ s32 func_0060EF30(Thing *t) {
     return 1;
 }
 #endif
+
+/* Unpacks n bits at bit `bit` of *p into *out (func_0060E700's reverse). */
+u8 *func_0060E830(s32 *out, u8 *p, s8 bit, s8 n, s8 *outbit);
+#ifdef NON_MATCHING   /* s8 locals' registers and re-extensions (as func_0060E700) */
+u8 *func_0060E830(s32 *out, u8 *p, s8 bit, s8 n, s8 *outbit) {
+    s32 v;
+    s8 done;
+    s8 k;
+
+    if (p == NULL) {
+        return p;
+    }
+    if (n <= 0 || n > 32) {
+        return p;
+    }
+    if (bit < 0 || bit >= 8) {
+        return p;
+    }
+    v = 0;
+    for (done = 0; done < n; done += k) {
+        k = 8 - bit;
+        if (k >= n - done) {
+            k = n - done;
+        }
+        v &= (1 << done) - 1;
+        v |= ((*p >> bit) & ((1 << k) - 1)) << done;
+        bit += k;
+        if (bit >= 8) {
+            p++;
+            bit = 0;
+        }
+    }
+    *out = v;
+    *outbit = bit;
+    return p;
+}
+#endif
+
+/* Unpacks a position: three signed 18-bit values. */
+u8 *func_0060E9D0(s32 *out, u8 *p, s8 bit, s8 *outbit) {
+    s32 v;
+    u16 i;
+    s8 b = bit;
+
+    for (i = 0; i < 3; i++) {
+        p = func_0060E830(&v, p, b, 18, &b);
+        if (v & 0x20000) {
+            v = (v & 0x3FFFF) | 0xFFFC0000;
+        }
+        *out++ = v;
+    }
+    *outbit = b;
+    return p;
+}
+
+extern Thing D_003FFCA0[50];
+
+/* Set e's thing, when it's here to be updated: not while the room is being set up, nor when
+   it's in another room variant (then it's only put at the set's place). */
+Thing *func_0060D670(EnemySet *e) {
+    Thing *t;
+    s8 i;
+    Thing *x;
+
+    if (D_00306590.unk10[2] == 1) {
+        return NULL;
+    }
+    if (e->obj == 0xFF) {
+        return NULL;
+    }
+    t = NULL;
+    for (i = 0; i < 50; i++) {
+        x = &D_003FFCA0[i];
+        if (x->active != 0 && e->index == x->set) {
+            t = x;
+            break;
+        }
+    }
+    if (t == NULL) {
+        return NULL;
+    }
+    if (D_00306590.unk1C != e->room) {
+        t->pos[0] = e->pos[0];
+        t->pos[1] = e->pos[1];
+        t->pos[2] = e->pos[2];
+        return NULL;
+    }
+    if (t->act[0] == 0) {
+        return NULL;
+    }
+    t->unkC98 = 1;
+    return t;
+}
