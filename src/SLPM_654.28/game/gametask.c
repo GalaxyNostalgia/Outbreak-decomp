@@ -2030,3 +2030,45 @@ void func_005BB0C0(s32 keep) {
     }
     func_005BB110(1, 1);
 }
+
+extern Npc D_003E8230[10];
+void func_001B0780(ObjModel *model);
+void func_001B08C0(u8 *model);
+extern u8 D_0023BDF8[4];
+
+void func_00651EC0(u8 held) {
+    if (held != 0xFF && held < 4) {
+        D_0023BDF8[held] = 0;
+    }
+}
+void func_001D3270(void);
+
+/* On leaving a room: the NPCs' models let go, and what they held; then the enemy loader as
+   kind 4 (kind 1 when keep is set) for group 2. */
+void func_005BAFB0(s32 keep) {
+    Npc *n;
+    s32 i;
+    u8 *h;
+
+    for (n = D_003E8230, i = 0; i < 10; i++, n++) {
+        if (n->model != NULL) {
+            func_001B0780(n->model);
+        }
+        if (n->unk54D == 1 && n->held != 0xFF && n->active != 0) {
+            h = D_003B9490 + n->held * 0x824;
+            if (*(s32 *)(h + 0x80C) != 0) {
+                func_001B08C0(h + 4);
+                func_00651EC0(n->held);
+            }
+        }
+    }
+    func_001D0300(0x1600, 0x200);
+    func_00651040();
+    if (keep == 0) {
+        func_005BB110(4, 2);
+    } else {
+        func_005BB110(1, 2);
+    }
+    func_001D3270();
+    func_0018D730();
+}
