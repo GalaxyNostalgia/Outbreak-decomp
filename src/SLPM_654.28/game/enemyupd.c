@@ -1766,6 +1766,31 @@ void func_00665910(Thing *t) {
     }
 }
 
+extern void (*D_006E5740[])(Thing *t);  /* by kind */
+
+/* Like func_00677190 (after func_00665910's count), but the old action is kept first. */
+void func_00676B70(Thing *t) {
+    t->unkBE8[0] = t->act[0];
+    t->unkBE8[1] = t->act[1];
+    t->act[2] = 0;
+    t->act[3] = 0;
+    if (func_0060EF30(t) == 0) {
+        if (t->unk4 == 6) {
+            t->act[0] = 1;
+            t->act[1] = 0x18;
+        } else if (t->unk4 == 9) {
+            t->act[0] = 1;
+            t->act[1] = 0x19;
+        } else {
+            t->act[0] = 1;
+            t->act[1] = 0;
+        }
+        func_006782F0(t);
+        return;
+    }
+    D_006E5740[t->unk4](t);
+}
+
 extern void (*D_006E5770[])(Thing *t);  /* by kind */
 
 /* After func_006659B0's timer: when the enemy isn't ours, back to action 1 (24 for kind 6,
