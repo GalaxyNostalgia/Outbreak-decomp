@@ -137,7 +137,9 @@ void func_0064E600(s32 i, s32 take, s16 value) {
 #endif
 
 typedef struct {
-    u8 unk0[0x210];
+    u8 unk0[0x180];
+    u32 unk180;             /* 0x180: (room 1: 0x1000 / 0x2000) */
+    u8 unk184[0x210 - 0x184];
     u8 owner[0x10];         /* 0x210 */
     s16 timer[0x10];        /* 0x220 */
     s16 unk240[0x10];       /* 0x240 */
@@ -623,10 +625,22 @@ typedef struct {
 } Rec3614F0;
 
 typedef struct {
-    u8 unk0[0x22];
+    u8 unk0;            /* 0x00 */
+    u8 unk1[0x1C - 1];
+    s16 hp;             /* 0x1C */
+    s16 maxHp;          /* 0x1E */
+    u8 unk20[2];
     u8 room;            /* 0x22 */
-    u8 unk23[0x60 - 0x23];
-} EnemySetRoom;
+    u8 unk23[0x2E - 0x23];
+    u8 unk2E;           /* 0x2E */
+    u8 unk2F[0x39 - 0x2F];
+    u8 unk39;           /* 0x39 */
+    u8 unk3A[2];
+    s16 unk3C;          /* 0x3C */
+    u8 unk3E[0x45 - 0x3E];
+    u8 unk45;           /* 0x45 */
+    u8 unk46[0x60 - 0x46];
+} EnemySetRoom;         /* an enemy set entry (EnemySet) */
 
 extern Rec3614F0 D_003614F0[];
 extern EnemySetRoom D_0071A030[];
@@ -700,6 +714,141 @@ s32 func_005A07C0(EnemySetRoom *e, Mark *m);
 s32 func_005A1260(EnemySetRoom *e, Mark *m);
 s32 func_005A1370(EnemySetRoom *e, Mark *m);
 s32 func_006A23D0(EnemySetRoom *e, Mark *m);
+
+s32 func_006A1ED0(EnemySetRoom *e);
+s8 func_006A1F80(s8 room, s32 h);
+void func_006A2D30(EnemySetRoom *e, s32 h, s8 n, s8 *out);
+s32 func_006A2080(EnemySetRoom *e);
+s32 func_006A20A0(EnemySetRoom *e);
+s32 func_005A0D00(s8 a);
+s8 func_005CD130(f32 *out, s8 a, s8 b, s8 c, s8 d);
+void func_00576CC0(EnemySetRoom *e, f32 *pos);
+u8 func_005A0DD0(Mark *m, s8 a);
+void func_00576E30(EnemySetRoom *e, u8 n);
+s8 func_005A1000(EnemySetRoom *e, Mark *m, s8 a);
+s32 func_005A1100(EnemySetRoom *e, Mark *m, s8 a);
+void func_005403E0(s32 id, s32 arg);
+void func_005A0BD0(EnemySetRoom *e, Mark *m, s32 a);
+void func_006A20F0(EnemySetRoom *e, Mark *m);
+void func_006A2240(EnemySetRoom *e, Mark *m, s32 hp, u8 flags, s8 *buf, u8 n);
+extern u8 D_00386310[];
+
+/* Room 1's enemy marks (b 1): an enemy set's spawning steps (Mark.unk18[0]). */
+#ifdef NON_MATCHING   /* e and m swapped between s2 and s3; the rest matches */
+s32 func_005A07C0(EnemySetRoom *e, Mark *m) {
+    s32 r = 0;
+    s32 h;
+    s8 n;
+    f32 pos[3];
+    s8 buf[4];
+    u8 k;
+    s8 *p;
+
+    if ((h = func_006A1ED0(e)) == 0) {
+        return 0;
+    }
+    if ((n = func_006A1F80(e->room, h)) < 0) {
+        return 0;
+    }
+    func_006A2D30(e, h, n, buf);
+    switch (m->unk18[0]) {
+    case 0:
+        if (e->unk2E == 0) {
+            m->unk18[0] = 8;
+            break;
+        }
+        if (e->unk45 & 1) {
+            if (func_006A2080(e) != 0) {
+                m->unk18[0] = 0x14;
+            } else {
+                m->unk18[0] = 0x15;
+            }
+            break;
+        }
+        if (e->unk45 & 2) {
+            m->unk18[0] = 0x16;
+            break;
+        }
+        if (D_0048BF60.unk28 != 0) {
+            m->unk18[0] = 0xA;
+            break;
+        }
+        p = &buf[1];
+        if (m->unk16 < 0) {
+            return 0;
+        }
+        if (func_005A0D00(*p) != 0) {
+            if (--m->unk12 <= 0) {
+                m->unk12 = e->unk3C * 30;
+                if (m->unk16 == 0) {
+                    m->unk10++;
+                    m->unk16 = func_005CD130(pos, *p, buf[2], buf[0], (s8)m->unk10);
+                    func_00576CC0(e, pos);
+                    k = func_005A0DD0(m, *p);
+                    if (e->unk39 < k) {
+                        e->unk39 = k;
+                        func_00576E30(e, e->unk39);
+                    }
+                } else {
+                    m->unk18[0]++;
+                    m->unk12 = 0x96;
+                }
+            }
+        }
+        break;
+    case 1:
+        switch (func_005A1000(e, m, buf[2])) {
+        case 1:
+            r = 1;
+            if (buf[1] == 0xB && !(D_0048AC10.unk180 & 0x1000) && !(D_0048AC10.unk180 & 0x2000)) {
+                func_005403E0(0xC, 1);
+                func_005403E0(0xD, r);
+            }
+            break;
+        case -1:
+            m->unk18[0]++;
+            break;
+        }
+        break;
+    case 2:
+        if (func_005A1100(e, m, buf[2]) != 0) {
+            r = 1;
+            if (buf[1] == 0xB && !(D_0048AC10.unk180 & 0x1000) && !(D_0048AC10.unk180 & 0x2000)) {
+                func_005403E0(0xC, r);
+                func_005403E0(0xD, r);
+            }
+        }
+        break;
+    case 8:
+        if (e->unk2E != 0) {
+            func_005A0BD0(e, m, 1);
+        }
+        break;
+    case 0xA:
+        if (D_0048BF60.unk28 == 0) {
+            m->unk18[0] = 0;
+        }
+        break;
+    case 0x14:
+        if (func_006A20A0(e) != 0) {
+            m->unk18[0] = 0;
+            func_006A20F0(e, m);
+        }
+        break;
+    case 0x15:
+        if (D_00386310[e->unk0] == 0xFF) {
+            func_006A2240(e, m, e->maxHp, 0, buf, n);
+            m->unk18[0] = 0;
+        }
+        break;
+    case 0x16:
+        func_006A2240(e, m, e->hp, e->unk45 & ~2, buf, n);
+        m->unk18[0] = 0;
+        break;
+    }
+    return r;
+}
+#endif
 
 s32 func_005A1250(EnemySetRoom *e, Mark *m) {
     return 0;
