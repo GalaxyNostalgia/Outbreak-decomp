@@ -1029,7 +1029,21 @@ s32 func_00688C10(void);
 s32 func_00634640(DrawObjFull *p, s32 a);
 f32 func_005794A0(Thing *t, s8 i);
 f32 func_00579870(Thing *t, s8 i);
-void func_006054B0(Thing *t, u32 v, u8 c, s32 npc, u8 i);
+extern u32 D_006FB4C0[];
+
+/* Enemy t forgetting player or NPC (npc, i) it doesn't notice: by 2500 / D_006FB4C0[c] + 1 a
+   frame (d, the distance, unused). */
+void func_006054B0(Thing *t, u32 d, u8 c, u8 npc, u8 i);
+#ifdef NON_MATCHING   /* evaluation order of the divisor; compare into $at */
+void func_006054B0(Thing *t, u32 d, u8 c, u8 npc, u8 i) {
+    s16 *p = &((s16 (*)[10])t->unkBF8)[npc][i];
+
+    *p -= (s16)(2500 / D_006FB4C0[c] + 1);
+    if (*p < 0 || *p >= 0x2000) {
+        *p = 0;
+    }
+}
+#endif
 void func_00604D40(Thing *t, DrawObjFull *o, u32 c, f32 *pos, s32 npc, u8 i, f32 a, f32 b);
 extern s16 D_0023BF04;
 extern s16 D_0023BF08;
@@ -1154,7 +1168,7 @@ void func_00604750(Thing *t, f32 a, f32 b, s32 c, u8 d) {
 u8 func_005797A0(Thing *t, s8 i);
 u8 func_00636F60(DrawObjFull *o);
 s16 func_00602F10(Thing *t, f32 x, f32 z);
-void func_00605140(Thing *t, DrawObjFull *o, u32 d, u8 c, s32 npc, u8 i, f32 k);
+void func_00605140(Thing *t, DrawObjFull *o, u32 d, u8 c, u8 npc, u8 i, f32 k);
 extern s16 D_006DC770[];            /* by the character's unkD10[0]: how loud */
 extern s8 D_0023BEF4;
 extern s8 D_0023BEF8;
