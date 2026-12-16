@@ -872,3 +872,92 @@ void func_0067A370(Thing *t, s8 n) {
     t->unkC36 = e;
 }
 #endif
+
+extern void (*D_006E4B20[])(Thing *t);   /* per action-1 step */
+
+/* Action 1: the step's function. */
+void func_0066E140(Thing *t) {
+    D_006E4B20[t->act[1]](t);
+}
+
+void func_006050D0(Thing *t);
+extern u8 D_00386310[];
+
+/* Action 1 step 0: a hidden enemy (motion 0x32) waiting; when its unkE runs out and it's ours,
+   it attacks (action 4 step 1); step 3 waits until its set may come back, with full hp. */
+void func_0066E160(Thing *t) {
+    t->unkC94 |= 0x201;
+    t->unk54A = 4;
+    if (t->hp <= 0) {
+        t->unk32 = 0xFF;
+    }
+    D_0071A030[t->set].unk45 &= 0xF7;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->unkBA3 = 2;
+        func_006050D0(t);
+        if (t->act[3] != 0) {
+            func_00678E60(t, 0x32, 0);
+        } else {
+            func_00679370(t, 0x32, 0);
+        }
+        func_0055C4E0(t);
+        if (t->hp <= 0) {
+            t->act[2] = 3;
+        }
+        break;
+    case 1:
+        if (t->unkE >= 0) {
+            t->unkE--;
+        }
+        if (func_0060EF30(t) != 0 && t->unkE < 0) {
+            D_0071A030[t->set].unk45 = 0;
+            func_00678180(t, 4, 1);
+        } else if (--t->unkC < 0) {
+            t->act[2] = 2;
+        }
+        func_0055C030(t, 0.0f);
+        break;
+    case 2:
+        if (t->unkE >= 0) {
+            t->unkE--;
+        }
+        if (func_0060EF30(t) != 0 && t->unkE < 0) {
+            D_0071A030[t->set].unk45 = 0;
+            func_00678180(t, 4, 1);
+            break;
+        }
+        if (func_0055C030(t, 1.0f) == 1) {
+            t->act[2] = 1;
+            t->unkC = ((func_001ADEF0(1) & 0xFFFF) % 120 + 60) / D_0023BF7C;
+        }
+        break;
+    case 3:
+        if (func_0060EF30(t) != 0 && D_00386310[t->set] == 0xFF) {
+            D_0071A030[t->set].unk45 = 0;
+            t->hp = D_0071A030[t->set].maxHp;
+            t->unkBE8[0] = t->act[0];
+            t->unkBE8[1] = t->act[1];
+            t->act[0] = 4;
+            t->act[1] = 1;
+            t->act[2] = 0;
+            func_006782F0(t);
+            func_0067A370(t, 3);
+        }
+        func_0055C030(t, 0.0f);
+        break;
+    case 5:
+        t->act[2] = 3;
+        func_00678E60(t, 0x32, 0);
+        t->unkBA3 = 2;
+        break;
+    case 6:
+        t->act[2] = 1;
+        t->unkE = func_00603260(t, t->unkC2A);
+        t->unkC = ((func_001ADEF0(1) & 0xFFFF) % 120 + 60) / D_0023BF7C;
+        func_00678E60(t, 0x32, 0);
+        t->unkBA3 = 2;
+        break;
+    }
+}
