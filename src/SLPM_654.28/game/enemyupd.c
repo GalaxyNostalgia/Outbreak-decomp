@@ -1996,3 +1996,20 @@ void func_006666F0(Thing *t) {
     t->unkC37 = 0;
     t->unkC = 60 / D_0023BF7C;
 }
+
+void func_00677260(Thing *t);
+
+/* Its second step: when its timer (unkE) runs out, func_00677260; at a motion's end, once the
+   second has passed, func_0067A010 if it can go for its target. */
+void func_00666770(Thing *t) {
+    if (--t->unkC <= 0) {
+        t->unkC = 0;
+    }
+    if (--t->unkE < 0) {
+        func_00677260(t);
+        return;
+    }
+    if (func_0055C030(t, 1.0f) == 2 && t->unkC <= 0 && func_00679F30(t) != 0) {
+        func_0067A010(t);
+    }
+}
