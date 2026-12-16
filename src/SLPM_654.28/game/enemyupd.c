@@ -1030,7 +1030,7 @@ s32 func_00634640(DrawObjFull *p, s32 a);
 f32 func_005794A0(Thing *t, s8 i);
 f32 func_00579870(Thing *t, s8 i);
 void func_006054B0(Thing *t, u32 v, u8 c, s32 npc, u8 i);
-void func_00604D40(Thing *t, DrawObjFull *o, s32 c, f32 *pos, s32 npc, u8 i, f32 a, f32 b);
+void func_00604D40(Thing *t, DrawObjFull *o, u32 c, f32 *pos, s32 npc, u8 i, f32 a, f32 b);
 extern s16 D_0023BF04;
 extern s16 D_0023BF08;
 extern s16 D_0070F540[2][10];
@@ -1066,7 +1066,7 @@ void func_00604870(Thing *t, f32 a, f32 b, s32 c, u8 d) {
                 t->unkBF8[i] = 0;
             }
             for (i = 0; i < 10; i++) {
-                t->unkC0C[i] = 0;
+                t->unkBF8[10 + i] = 0;
             }
             t->unkBF8[t->unkC26 & 3] = 0x1FFF;
             if (--t->unkC32 < 0) {
@@ -1109,12 +1109,12 @@ void func_00604870(Thing *t, f32 a, f32 b, s32 c, u8 d) {
     for (j = 0; j < 10; j++) {
         n = &D_003E8230[j];
         if (n->active == 0 || (n->unkBA0 & 0x80)) {
-            t->unkC0C[j] = 0;
+            t->unkBF8[10 + j] = 0;
         } else if (n->unk1E2 != t->scenario || n->visible == 0) {
             if (t->unkB9A != 0) {
                 func_006054B0(t, func_00579870(t, j), t->unkC8A, 1, j);
             } else {
-                t->unkC0C[j] = 0;
+                t->unkBF8[10 + j] = 0;
             }
         } else {
             if (func_00634640((DrawObjFull *)n, 0) != 0) {
@@ -1150,3 +1150,58 @@ void func_00604750(Thing *t, f32 a, f32 b, s32 c, u8 d) {
         func_00604870(t, a, b, c, d);
     }
 }
+
+u8 func_005797A0(Thing *t, s8 i);
+u8 func_00636F60(DrawObjFull *o);
+s16 func_00602F10(Thing *t, f32 x, f32 z);
+void func_00605140(Thing *t, DrawObjFull *o, u32 d, u8 c, s32 npc, u8 i, f32 k);
+extern s16 D_006DC770[];            /* by the character's unkD10[0]: how loud */
+extern s8 D_0023BEF4;
+extern s8 D_0023BEF8;
+extern s8 D_0023BEFC;
+extern s8 D_0023BF00;
+
+/* Enemy t noticing player or NPC o (npc, slot i) in its room: heard within 800 (by how loud it
+   is), seen when near enough (closer than a, in its view c, and not hidden): func_00605140;
+   else func_006054B0. The healthiest and the weakest one it sees are kept (D_0023BEF4..). */
+#ifdef NON_MATCHING   /* the loudness sum's scheduling, compares into $at, branch layout */
+void func_00604D40(Thing *t, DrawObjFull *o, u32 c, f32 *pos, s32 npc, u8 i, f32 a, f32 b) {
+    f32 d;
+    s16 *p;
+
+    d = func_005794A0(t, o->kind);
+    if (d <= 800.0f && D_006DC770[o->unkD10[0]] != 0) {
+        p = &t->unkBF8[(u8)npc * 10 + i];
+        *p += (s16)(D_006DC770[o->unkD10[0]] * D_0071A030[t->set].unk5B[1]);
+        if (*p >= 0x2000) {
+            *p = 0x1FFF;
+        }
+    }
+    if (func_005797A0(t, o->kind) != 0 || a < d || func_00636F60(o) != 0 ||
+        (o->unkBA0 & 0x20000000)) {
+        func_006054B0(t, d, t->unkC8A, npc, i);
+        return;
+    }
+    if (c < (u16)((u16)func_00602F10(t, o->unk38[0], o->unk38[2]) + (u16)(c >> 1))) {
+        if (b < d) {
+            func_006054B0(t, d, t->unkC8A, npc, i);
+        } else {
+            func_00605140(t, o, d, t->unkC89, npc, i, 2.0f);
+        }
+        return;
+    }
+    func_00605140(t, o, d, t->unkC89, npc, i, 1.0f);
+    if (t->unkC23 & ((u8)npc + 1)) {
+        if (D_0023BF08 < o->unk544) {
+            D_0023BF00 = npc;
+            D_0023BEFC = i;
+            D_0023BF08 = o->unk544;
+        }
+        if (o->unk544 < D_0023BF04) {
+            D_0023BEF8 = npc;
+            D_0023BEF4 = i;
+            D_0023BF04 = o->unk544;
+        }
+    }
+}
+#endif
