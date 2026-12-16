@@ -139,7 +139,8 @@ void func_0064E600(s32 i, s32 take, s16 value) {
 typedef struct {
     u8 unk0[0x180];
     u32 unk180;             /* 0x180: (room 1: 0x1000 / 0x2000) */
-    u8 unk184[0x210 - 0x184];
+    u32 unk184;             /* 0x184: (room 1: per route room) */
+    u8 unk188[0x210 - 0x188];
     u8 owner[0x10];         /* 0x210 */
     s16 timer[0x10];        /* 0x220 */
     s16 unk240[0x10];       /* 0x240 */
@@ -720,7 +721,37 @@ s8 func_006A1F80(s8 room, s8 *route);
 void func_006A2D30(EnemySetRoom *e, s8 *route, s8 n, s8 *out);
 s32 func_006A2080(EnemySetRoom *e);
 s32 func_006A20A0(EnemySetRoom *e);
-s32 func_005A0D00(s8 a);
+/* Room 1: whether route room a is open (D_0048AC10.unk184's bits). */
+s8 func_005A0D00(s8 a) {
+    s8 r = 0;
+
+    switch (a) {
+    case 1:
+        if (D_0048AC10.unk184 & 0x4000) {
+            r = 1;
+        }
+        break;
+    case 5:
+        if (D_0048AC10.unk184 & 0x8000) {
+            r = 1;
+        }
+        break;
+    case 0xB:
+        if (D_0048AC10.unk184 & 0x10000) {
+            r = 1;
+        }
+        break;
+    case 0xD:
+        if (D_0048AC10.unk184 & 0x400000) {
+            r = 1;
+        }
+        break;
+    case 2:
+        r = 1;
+        break;
+    }
+    return r;
+}
 s8 func_005CD130(f32 *out, s8 a, s8 b, s8 c, s8 d);
 void func_00576CC0(EnemySetRoom *e, f32 *pos);
 u8 func_005A0DD0(Mark *m, s8 a);
