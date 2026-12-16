@@ -103,7 +103,11 @@ typedef struct Thing {
     u8 unk554; /* 0x554 */
     u8 pad555[0xAA8 - 0x555];
     f32 unkAA8; /* 0xAA8: gravity */
-    u8 padAAC[0xAEC - 0xAAC];
+    u8 padAAC[0xAC8 - 0xAAC];
+    s32 unkAC8; /* 0xAC8: a heading (func_00551550) */
+    u8 padACC[0xAD0 - 0xACC];
+    u8 unkAD0; /* 0xAD0: a route point */
+    u8 padAD1[0xAEC - 0xAD1];
     u8 unkAEC[4]; /* 0xAEC */
     u8 padAF0[0xB28 - 0xAF0];
     f32 unkB28[3]; /* 0xB28: carried along (0x54A bit 5) */
@@ -201,15 +205,22 @@ typedef struct Thing {
     u8 unkD40; /* 0xD40 */
     u8 padD41[0xD45 - 0xD41];
     s8 unkD45; /* 0xD45 */
-    u8 padD46[0xD55 - 0xD46];
+    u8 padD46[0xD48 - 0xD46];
+    f32 unkD48[3]; /* 0xD48: a route point's place (func_00551550) */
+    u8 padD54;
     u8 unkD55; /* 0xD55 */
     u8 padD56[0xD58 - 0xD56];
-    s8 unkD58; /* 0xD58 */
+    s8 unkD58; /* 0xD58: route step (D_0023AD60) */
     u8 padD59[0xD5C - 0xD59];
-    s32 unkD5C; /* 0xD5C */
-    u8 padD60[0xD7B - 0xD60];
+    s16 *unkD5C; /* 0xD5C: its route script */
+    s16 unkD60[5]; /* 0xD60: the script's op and its arguments */
+    s16 unkD6A; /* 0xD6A */
+    f32 unkD6C[3]; /* 0xD6C: where it goes */
+    u8 unkD78; /* 0xD78 */
+    u8 unkD79; /* 0xD79 */
+    u8 unkD7A; /* 0xD7A */
     u8 unkD7B; /* 0xD7B */
-    u8 padD7C[0xD7D - 0xD7C];
+    u8 padD7C;
     u8 unkD7D; /* 0xD7D: standing on a kind-0x81 floor */
     u8 padD7E[0xD90 - 0xD7E];
 } Thing;                /* 0xD90 */

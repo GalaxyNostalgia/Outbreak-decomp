@@ -1413,11 +1413,129 @@ void func_00664D90(Thing *t) {
 }
 
 extern u8 *D_0023AD58[2];           /* by unkBAF: per room, an index */
-extern s32 D_006E5180[];
-extern s32 D_006E5160[];
+extern s16 *D_006E5180[];          /* route scripts (online) */
+extern s16 *D_006E5160[];          /* route scripts */
 s32 func_001AF4D0(void);
-void func_00665240(Thing *t);
 void func_006651B0(Thing *t);
+
+/* The route script's next op into unkD60[0] and its arguments (ops 1: 4, 5: 3, 6: 2, else 1;
+   none for 8 and up) after it. */
+void func_00665240(Thing *t) {
+    t->unkD60[0] = *t->unkD5C++;
+    switch (t->unkD60[0]) {
+    case 0:
+    case 2:
+    case 3:
+    case 4:
+    case 7:
+        t->unkD60[1] = *t->unkD5C++;
+        break;
+    case 6:
+        t->unkD60[1] = *t->unkD5C++;
+        t->unkD60[2] = *t->unkD5C++;
+        break;
+    case 5:
+        t->unkD60[1] = *t->unkD5C++;
+        t->unkD60[2] = *t->unkD5C++;
+        t->unkD60[3] = *t->unkD5C++;
+        break;
+    case 1:
+        t->unkD60[1] = *t->unkD5C++;
+        t->unkD60[2] = *t->unkD5C++;
+        t->unkD60[3] = *t->unkD5C++;
+        t->unkD60[4] = *t->unkD5C++;
+        break;
+    }
+}
+
+extern s16 *D_006E4E60[];           /* points, by D62: by unkBA7, x y z */
+extern s16 *D_0023AD48[2];
+s32 func_00551550(u8 n, Thing *t, f32 *pos, s32 *rot, s32 x);
+
+/* The op unkD60 run: 0 when the script changes the enemy's kind (op 7), else 1. */
+s8 func_00665360(Thing *t);
+#ifdef NON_MATCHING   /* one delay slot: the failed-route-point path's return */
+s8 func_00665360(Thing *t) {
+    s8 r = 1;
+    s16 *p;
+    f32 x;
+    f32 y;
+    f32 z;
+
+    switch (t->unkD60[0]) {
+    case 0:
+        t->unkD6A = t->unkD60[1];
+        break;
+    case 1:
+        t->unkD6A = t->unkD60[1];
+        t->unkD79 = t->unkD60[2];
+        break;
+    case 2:
+        p = D_006E4E60[t->unkD60[1]];
+        t->unkD6C[0] = p[t->unkBA7 * 3];
+        t->unkD6C[1] = p[t->unkBA7 * 3 + 1];
+        t->unkD6C[2] = p[t->unkBA7 * 3 + 2];
+        break;
+    case 3:
+        t->unkD7A = 0;
+        t->unkAD0 = t->unkD60[1];
+        if (func_00551550(t->unkD60[1], t, t->unkD48, &t->unkAC8, 0) == 0) {
+            func_006651B0(t);
+            break;
+        }
+        x = t->unkD48[0];
+        y = t->unkD48[1];
+        z = t->unkD48[2];
+        t->unkD6C[0] = x;
+        t->unkD6C[1] = y;
+        t->unkD6C[2] = z;
+        break;
+    case 4:
+        t->unkD7A = 0;
+        t->unkAD0 = t->unkD60[1];
+        if (func_00551550(t->unkD60[1] + 0x10, t, t->unkD48, &t->unkAC8, 0) == 0) {
+            func_006651B0(t);
+            return r;
+        }
+        x = t->unkD48[0];
+        y = t->unkD48[1];
+        z = t->unkD48[2];
+        t->unkD6C[0] = x;
+        t->unkD6C[1] = y;
+        t->unkD6C[2] = z;
+        break;
+    case 5:
+        t->unkD6A = t->unkD60[1];
+        break;
+    case 6:
+        p = D_0023AD48[t->unkD60[1]];
+        t->unkD6C[0] = p[0];
+        t->unkD6C[1] = p[1];
+        t->unkD6C[2] = p[2];
+        break;
+    case 7:
+        r = 0;
+        t->unk4 = t->unkD60[1];
+        break;
+    }
+    return r;
+}
+#endif
+
+/* Runs route ops (on past kind changes, op 7); the steps counted into the set's unk39, then
+   event 0x34. */
+void func_006651B0(Thing *t) {
+    s8 done = 0;
+
+    while (!done) {
+        func_00665240(t);
+        done = func_00665360(t);
+        t->unkD7B++;
+    }
+    t->unkD78 = 0;
+    D_0071A030[t->set].unk39 = t->unkD7B;
+    t->unkC36 = 0x34;
+}
 
 /* Enemy kind 1's first D_0023AD60 step: unkD5C picked for its room, func_00665240 once for each
    of its set's unk39, then func_006651B0. */
