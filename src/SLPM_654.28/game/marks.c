@@ -693,7 +693,57 @@ void func_0055D330(Mark *m) {
 
 s8 func_005CCE40(s8 room, s8 a, u8 *out);
 void func_00576B30(EnemySetRoom *e, u8 a, u8 b);
-s32 func_005A1410(EnemySetRoom *e, Mark *m, s32 a, s32 b);
+s32 func_005A0720(EnemySetRoom *e, Mark *m);
+s32 func_005A12D0(EnemySetRoom *e, Mark *m);
+s32 func_006A2330(EnemySetRoom *e, Mark *m);
+s32 func_005A07C0(EnemySetRoom *e, Mark *m);
+s32 func_005A1260(EnemySetRoom *e, Mark *m);
+s32 func_005A1370(EnemySetRoom *e, Mark *m);
+s32 func_006A23D0(EnemySetRoom *e, Mark *m);
+
+s32 func_005A1250(EnemySetRoom *e, Mark *m) {
+    return 0;
+}
+
+/* Room 1's marks: by kind a, b 0 or 1 picks the handler set. */
+s32 func_005A1410(EnemySetRoom *e, Mark *m, s32 a, s32 b) {
+    s32 r = 0;
+    u8 k = b;
+
+    if (k == 0) {
+        switch ((u8)a) {
+        case 0:
+            r = func_005A0720(e, m);
+            break;
+        case 1:
+            r = func_005A1250(e, m);
+            break;
+        case 2:
+            r = func_005A12D0(e, m);
+            break;
+        case 3:
+            r = func_006A2330(e, m);
+            break;
+        }
+    }
+    if (k == 1) {
+        switch ((u8)a) {
+        case 0:
+            r = func_005A07C0(e, m);
+            break;
+        case 1:
+            r = func_005A1260(e, m);
+            break;
+        case 2:
+            r = func_005A1370(e, m);
+            break;
+        case 3:
+            r = func_006A23D0(e, m);
+            break;
+        }
+    }
+    return r;
+}
 s32 func_006A1E40(EnemySetRoom *e, Mark *m, s32 a, s32 b);
 s32 func_00543300(EnemySetRoom *e, Mark *m, s32 a, s32 b);
 s32 func_005433B0(EnemySetRoom *e, Mark *m, s32 a, s32 b);
