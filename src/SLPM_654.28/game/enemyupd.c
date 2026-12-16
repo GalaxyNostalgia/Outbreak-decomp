@@ -2275,3 +2275,177 @@ void func_00667370(Thing *t) {
     t->unkC = ((s8 *)D_006E5230 + ((t->unkE >> 8) & 7))[t->unkBA7 * 8];
     t->unkE = (u8)t->unkE;
 }
+
+/* Action dispatchers: a sub-step's function by act[n]. */
+extern void (*D_006E5200[])(Thing *t);
+extern void (*D_006E5270[])(Thing *t);
+extern void (*D_0023AD70[2])(Thing *t);
+extern void (*D_0023AD90[2])(Thing *t);
+extern void (*D_006E5300[])(Thing *t);
+extern void (*D_006E5310[])(Thing *t);
+extern void (*D_0023ADB0[2])(Thing *t);
+extern void (*D_006E5360[])(Thing *t);
+extern void (*D_006E53C0[])(Thing *t);
+extern void (*D_0023ADB8[2])(Thing *t);
+extern void (*D_0023ADC0[2])(Thing *t);
+extern void (*D_0023ADC8[2])(Thing *t);
+extern void (*D_006E53E8[])(Thing *t);
+extern void (*D_006E53F8[])(Thing *t);
+extern void (*D_0023ADD8[2])(Thing *t);
+extern void (*D_0023ADE0[2])(Thing *t);
+extern void (*D_0023ADF0[2])(Thing *t);
+extern void (*D_0023ADF8[2])(Thing *t);
+extern void (*D_006E5518[])(Thing *t);
+extern void (*D_0023AE00[2])(Thing *t);
+extern void (*D_0023AE08[2])(Thing *t);
+extern void (*D_006E5530[])(Thing *t);
+extern void (*D_006E55B0[])(Thing *t);
+extern void (*D_006E55E0[])(Thing *t);
+extern void (*D_006E4C40[])(Thing *t);
+extern void (*D_0023AE28[2])(Thing *t);
+extern void (*D_006E4C60[])(Thing *t);
+
+/* An enemy action: its act[1] step's function. */
+void func_006657A0(Thing *t) {
+    D_006E4A10[t->act[1]](t);
+}
+
+/* An enemy action: its act[1] step's function. */
+void func_00665810(Thing *t) {
+    D_006E4A10[t->act[1]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_00665A20(Thing *t) {
+    D_006E5200[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_00666120(Thing *t) {
+    D_006E5270[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_006665B0(Thing *t) {
+    D_0023AD70[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_00666B00(Thing *t) {
+    D_0023AD90[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_00666C20(Thing *t) {
+    D_006E5300[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_00666F90(Thing *t) {
+    D_006E5310[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_00667F60(Thing *t) {
+    D_0023ADB0[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_006681E0(Thing *t) {
+    D_006E5360[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_00668580(Thing *t) {
+    D_006E53C0[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_00668A20(Thing *t) {
+    D_0023ADB8[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_00668BC0(Thing *t) {
+    D_0023ADC0[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_00669150(Thing *t) {
+    D_0023ADC8[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_006693A0(Thing *t) {
+    D_006E53E8[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_00669510(Thing *t) {
+    D_006E53F8[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_006696F0(Thing *t) {
+    D_0023ADD8[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_00669820(Thing *t) {
+    D_0023ADE0[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_00669EC0(Thing *t) {
+    D_0023ADF0[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_0066A6D0(Thing *t) {
+    D_0023ADF8[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_0066BF00(Thing *t) {
+    D_006E5518[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_0066C050(Thing *t) {
+    D_0023AE00[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_0066C190(Thing *t) {
+    D_0023AE08[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_0066C2A0(Thing *t) {
+    D_006E5530[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_0066D130(Thing *t) {
+    D_006E55B0[t->act[2]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_0066D5F0(Thing *t) {
+    D_006E55E0[t->act[2]](t);
+}
+
+/* An enemy action: its act[1] step's function. */
+void func_00673C10(Thing *t) {
+    D_006E4C40[t->act[1]](t);
+}
+
+/* An enemy action: its act[2] step's function. */
+void func_00674E30(Thing *t) {
+    D_0023AE28[t->act[2]](t);
+}
+
+/* An enemy action: its act[1] step's function. */
+void func_006761D0(Thing *t) {
+    D_006E4C60[t->act[1]](t);
+}
