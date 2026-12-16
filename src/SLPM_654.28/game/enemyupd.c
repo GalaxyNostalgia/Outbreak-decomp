@@ -150,7 +150,7 @@ void func_00664290(Thing *t) {
 s32 func_0060EF30(Thing *t);
 s32 func_0067A830(Thing *t);
 void func_00577CA0(Thing *t, u8 motion);
-void func_0067A370(Thing *t, s32 n);
+void func_0067A370(Thing *t, s8 n);
 
 /* While its enemy set is flagged (0x8) to wither: a thing standing (action 1, or 2 at step 7)
    loses 5 hp a frame and, when that would kill it (and func_0060EF30 allows), goes down. */
@@ -469,7 +469,7 @@ void func_0067A500(Thing *t, s32 a) {
     func_00576690(t, 0x1E);
 }
 void func_00678180(Thing *t, u8 act, u8 step);
-void func_0067A370(Thing *t, s32 n);
+void func_0067A370(Thing *t, s8 n);
 
 /* An enemy's action set (the old one kept in unkBE8), then func_0067A370 with 5 (action 2
    steps 0-2 and 8), 4 (coming from action 4 steps 8, 0xA, 0xB), 3 (other steps of 4) or 0. */
@@ -799,3 +799,76 @@ void func_006782F0(Thing *t) {
     }
     func_00678280(t);
 }
+
+s32 func_0060EF30(Thing *t);
+
+/* The event (unkC36, sent on by func_00576690) for an enemy's action change n; 0 only when
+   func_0060EF30 says the enemy is ours. Kind 6 has its own. */
+#ifdef NON_MATCHING   /* each if/else on unk4 == 6 keeps a dead copy of the else assignment after the then-branch's b */
+void func_0067A370(Thing *t, s8 n) {
+    u8 e;
+
+    switch (n) {
+    case 0:
+        if (func_0060EF30(t) == 0) {
+            return;
+        }
+        if (t->unkB9C != 0) {
+            return;
+        }
+        if (t->unkBA4 != 0) {
+            if (t->unk4 == 6) {
+                e = 0x2C;
+            } else {
+                e = 0x29;
+            }
+        } else {
+            if (t->unk4 == 6) {
+                e = 0x2B;
+            } else {
+                e = 0x28;
+            }
+        }
+        break;
+    case 1:
+        if (t->unkB9C != 0) {
+            return;
+        }
+        if (t->unk4 == 6) {
+            e = 0x2D;
+        } else {
+            e = 0x2A;
+        }
+        break;
+    case 3:
+        if (t->unkB9C != 0) {
+            return;
+        }
+        e = 0xA;
+        break;
+    case 4:
+        if (t->unkB9C != 0) {
+            return;
+        }
+        if (t->unk4 == 6) {
+            e = 0x21;
+        } else {
+            e = 0x1F;
+        }
+        break;
+    case 5:
+        if (t->unkB9C != 0) {
+            return;
+        }
+        if (t->unk4 == 6) {
+            e = 0x2F;
+        } else {
+            e = 0x2E;
+        }
+        break;
+    default:
+        return;
+    }
+    t->unkC36 = e;
+}
+#endif
