@@ -1576,3 +1576,11 @@ s16 func_005C6480(u8 *c, DrawObjFull *p) {
     return r;
 }
 #endif
+
+/* Whether character o (character 2 only) is in state 0x41. */
+s32 func_00636F60(DrawObjFull *o) {
+    if (o->unkB98 != 2) {
+        return 0;
+    }
+    return o->unk54F == 0x41;
+}
