@@ -1997,7 +1997,30 @@ void func_006666F0(Thing *t) {
     t->unkC = 60 / D_0023BF7C;
 }
 
-void func_00677260(Thing *t);
+extern void (*D_006E57A0[])(Thing *t);  /* by kind */
+
+/* After func_00666770's timer: like func_00677190, but kind 6 goes to action 2 / 7. */
+void func_00677260(Thing *t) {
+    if (func_0060EF30(t) == 0) {
+        t->unkBE8[0] = t->act[0];
+        t->unkBE8[1] = t->act[1];
+        t->act[2] = 0;
+        t->act[3] = 0;
+        if (t->unk4 == 6) {
+            t->act[0] = 2;
+            t->act[1] = 7;
+        } else if (t->unk4 == 9) {
+            t->act[0] = 1;
+            t->act[1] = 0x19;
+        } else {
+            t->act[0] = 1;
+            t->act[1] = 0;
+        }
+        func_006782F0(t);
+        return;
+    }
+    D_006E57A0[t->unk4](t);
+}
 
 /* Its second step: when its timer (unkE) runs out, func_00677260; at a motion's end, once the
    second has passed, func_0067A010 if it can go for its target. */
