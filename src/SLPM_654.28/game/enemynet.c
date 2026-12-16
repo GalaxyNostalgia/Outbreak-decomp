@@ -877,3 +877,38 @@ void func_00606500(Thing *t, s8 se, u8 *done) {
     }
 }
 #endif
+
+s32 func_0064FD50(s32 type, s32 id);
+s32 func_001AF440(u16 room);
+void func_001AF000(s32 to, void *msg, s32 kind, s32 a3);
+
+/* The message func_00606500 filled sent on (kind 8), when the enemy's slot (or its scenario's
+   room) is ours. */
+void func_006094A0(Thing *t) {
+    s32 n;
+
+    switch (t->kind) {
+    case 0x13:
+    case 0x14:
+    case 0x1D:
+    case 0x2B:
+    case 0x34:
+        n = 3;
+        break;
+    default:
+        n = 2;
+        break;
+    }
+    if (t->unkB9A != 0) {
+        if (func_0064FD50(2, t->set) == 0) {
+            return;
+        }
+    } else if (D_0048BF60.unk1D != func_001AF440(t->scenario)) {
+        return;
+    }
+    if (D_0071A000[0] == 0x32) {
+        func_001AF000(8, D_0071A000, 0, 4);
+    } else {
+        func_001AF000(8, D_0071A000, 0, n);
+    }
+}
