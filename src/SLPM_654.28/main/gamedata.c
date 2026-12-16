@@ -300,6 +300,29 @@ void func_001B1BF0(u8 *buf) {
     }
 }
 
+/* The part buffers after the last one in use handed back. */
+void func_001B1C90(void) {
+    GameWork *w = &D_0029B140;
+    s32 i;
+    s32 n;
+
+    for (i = 99; i >= 0; i--) {
+        if (w->owner[i] != 0) {
+            break;
+        }
+    }
+    if (i >= 0) {
+        for (i++; i < 100; i++) {
+            if ((n = w->counts[i]) != 0) {
+                w->bufs[i] = NULL;
+                w->counts[i] = 0;
+                w->used -= (s16)n;
+                w->nbufs--;
+            }
+        }
+    }
+}
+
 s32 func_0018BF70(u32 n);
 s32 func_00191F50(s32 handle);
 
