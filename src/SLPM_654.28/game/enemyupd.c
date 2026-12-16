@@ -1560,7 +1560,42 @@ void func_00664DF0(Thing *t) {
 }
 
 extern void (*D_006E51E8[])(Thing *t);   /* by act[2] */
-u8 func_00679430(Thing *t);
+s32 func_0055D050(Thing *t, u16 motion);
+
+/* A random one of the motions in list (ended by 0xFFFF, at most 16) that thing t has; 0 when
+   none. */
+s32 func_0060E0D0(Thing *t, u16 *list) {
+    u16 ok[16];
+    s32 n = 0;
+
+    while (*list != 0xFFFF && n < 16) {
+        if ((u16)func_0055D050(t, *list) != 0) {
+            ok[n++] = *list;
+        }
+        list++;
+    }
+    if (n != 0) {
+        n = ok[(func_001ADEF0(1) & 0xFFFF) % n];
+    }
+    return n;
+}
+
+typedef struct {
+    u16 m[4];
+} MotionList;
+
+extern MotionList D_0023AE38;       /* the walk motions (0x65..) */
+
+/* A walk motion for t, as a motion number (the list's ids less 100); 0 when it has none. */
+s32 func_00679430(Thing *t) {
+    MotionList l = D_0023AE38;
+    s32 m = func_0060E0D0(t, l.m);
+
+    if (m != 0) {
+        m -= 100;
+    }
+    return m;
+}
 
 /* Kind 0 action step (D_006E4A10[0]): by act[2]. */
 void func_00665870(Thing *t) {
