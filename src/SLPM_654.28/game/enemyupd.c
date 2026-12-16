@@ -1804,3 +1804,93 @@ void func_006659B0(Thing *t) {
     }
     func_0055C030(t, 1.0f);
 }
+
+s32 func_00679F30(Thing *t);
+s32 func_0067A010(Thing *t);
+s32 func_00678010(Thing *t, Thing *e);
+
+#define ACT(a, b) t->act[0] = (a); t->act[1] = (b)
+
+/* A kind-1 enemy's next action by its route op (unkD60[0]): mostly action 1 / 6, 1 / 13 to go
+   for its target, 1 / 14 or 1 / 17 to walk on, 7 at a route point; left alone when
+   func_00679F30 and func_0067A010 both say so. Then the action-change event. */
+void func_00677550(Thing *t) {
+    Thing *e = t->target;
+    f32 d;
+    f32 dx;
+    f32 dz;
+
+    t->unkBE8[0] = t->act[0];
+    t->unkBE8[1] = t->act[1];
+    t->act[2] = 0;
+    t->act[3] = 0;
+    switch (t->unkD60[0]) {
+    case 0:
+    case 5:
+        if (func_00679F30(t) != 0 && func_0067A010(t) != 0) {
+            return;
+        }
+        ACT(1, 6);
+        break;
+    case 1:
+        if (e == NULL && ((s16 (*)[10])t->unkBF8)[(u8)t->unkC25][t->unkC26] < 0xFA0) {
+            ACT(1, 6);
+            break;
+        }
+        if (func_00679F30(t) != 0 && func_0067A010(t) != 0) {
+            return;
+        }
+        dx = e->pos[0] - t->pos[0];
+        dz = e->pos[2] - t->pos[2];
+        d = func_00341860(dx * dx + dz * dz);
+        if (t->act[1] != 0xD && func_00678010(t, e) != 0 && !(d <= 50.0f)) {
+            ACT(1, 0xD);
+            break;
+        }
+        ACT(1, 6);
+        break;
+    case 2:
+        if (func_00679F30(t) != 0 && func_0067A010(t) != 0) {
+            return;
+        }
+        ACT(1, 0xE);
+        break;
+    case 3:
+        dx = t->unkD48[0] - t->pos[0];
+        dz = t->unkD48[2] - t->pos[2];
+        if (func_00341860(dx * dx + dz * dz) <= 50.0f) {
+            ACT(7, 0);
+            break;
+        }
+        if (func_00679F30(t) != 0 && func_0067A010(t) != 0) {
+            return;
+        }
+        ACT(1, 0xE);
+        break;
+    case 4:
+        dx = t->unkD48[0] - t->pos[0];
+        dz = t->unkD48[2] - t->pos[2];
+        if (func_00341860(dx * dx + dz * dz) <= 50.0f) {
+            ACT(7, 1);
+            break;
+        }
+        if (func_00679F30(t) != 0 && func_0067A010(t) != 0) {
+            return;
+        }
+        ACT(1, 0xE);
+        break;
+    case 6:
+        if (func_00679F30(t) != 0 && func_0067A010(t) != 0) {
+            return;
+        }
+        ACT(1, 0x11);
+        break;
+    case 7:
+        break;
+    case 8:
+        ACT(1, 6);
+        break;
+    }
+    func_006782F0(t);
+    func_0067A370(t, 0);
+}
