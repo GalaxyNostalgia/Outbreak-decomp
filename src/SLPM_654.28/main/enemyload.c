@@ -177,6 +177,13 @@ void func_001D1B60(s32 mode, s32 group) {
 
 void func_001D0300(s32 first, s32 n);
 
+extern s32 D_00218DA0[][2];         /* texture ranges: first, count */
+
+/* func_001D0300 on texture range i. */
+void func_001D03A0(s32 i) {
+    func_001D0300(D_00218DA0[i][0], D_00218DA0[i][1]);
+}
+
 void func_001D1C30(s16 *tex) {
     s32 i;
 
