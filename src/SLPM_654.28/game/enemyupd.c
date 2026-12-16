@@ -1312,7 +1312,43 @@ void func_00604220(Thing *t, s16 a) {
     }
 }
 #endif
-void func_00604520(Thing *t, s32 a);
+extern f32 D_0023BEE4;
+
+/* func_00604000 among the NPCs: the nearest one noticed above a (within 170 in height unless
+   unkC94 & 0x40). */
+void func_00604520(Thing *t, s16 a) {
+    Npc *n;
+    s16 i;
+
+    for (i = 0; i < 10; i++) {
+        n = &D_003E8230[i];
+        if (func_00634640((DrawObjFull *)n, 0) != 0) {
+            continue;
+        }
+        if (a >= t->unkBF8[10 + i]) {
+            continue;
+        }
+        D_0023BEE4 = func_00579870(t, i);
+        if (D_0023BEF0 == 0x7F) {
+            D_0023BEF0 = i;
+            D_0023BEEC = 1;
+            D_0023BEE0 = D_0023BEE4;
+            continue;
+        }
+        if (D_0023BEE0 <= D_0023BEE4) {
+            continue;
+        }
+        D_0023BEE8 = n->unk38[1] - t->pos[1];
+        if (D_0023BEE8 < 0.0f) {
+            D_0023BEE8 = D_0023BEE8 * -1.0f;
+        }
+        if ((t->unkC94 & 0x40) || D_0023BEE8 < 170.0f) {
+            D_0023BEF0 = i;
+            D_0023BEE0 = D_0023BEE4;
+            D_0023BEEC = 1;
+        }
+    }
+}
 s16 func_00579660(Thing *t, s8 i);
 s16 func_005799C0(Thing *t, s8 i);
 
