@@ -1223,7 +1223,73 @@ void func_00604D40(Thing *t, DrawObjFull *o, u32 c, f32 *pos, s32 npc, u8 i, f32
 extern u8 D_0023BEEC;               /* the target picked: an NPC */
 extern u8 D_0023BEF0;               /* its slot (0x7F: none) */
 extern f32 D_0023BEE0;              /* its distance */
-void func_00604220(Thing *t, s32 a);
+s8 func_00604690(Thing *t, u8 p);
+extern u16 D_006FB590[];            /* by kind: its reach */
+extern f32 D_0023BEE8;
+
+/* func_00604000 among the players (in unkBB6's order): one within reach (by
+   func_00604690 1, while unkC32 is 0) is taken at once; else the first noticed above a (and,
+   unless unkC94 & 0x40, within 170 in height). */
+void func_00604220(Thing *t, s16 a);
+#ifdef NON_MATCHING   /* register allocation of the loop's index/pointers */
+void func_00604220(Thing *t, s16 a) {
+    s8 st[4];
+    s16 i;
+    s16 j;
+    u8 p;
+    DrawObjFull *pl;
+
+    for (i = 0; i < 4; i++) {
+        st[i] = 0;
+    }
+    if (t->unkC32 == 0) {
+        for (i = 0; i < 4; i++) {
+            st[i] = func_00604690(t, t->unkBB6[i]);
+            p = t->unkBB6[i];
+            pl = &D_00476DD0[p];
+            if (st[i] != 1) {
+                continue;
+            }
+            if (func_005794A0(t, p) - (f32)D_006FB590[t->kind] > 100.0f) {
+                continue;
+            }
+            if (pl->unkBA0 & 0x20000000) {
+                continue;
+            }
+            D_0023BEEC = 0;
+            D_0023BEF0 = t->unkBB6[i];
+            for (j = 0; j < 4; j++) {
+                t->unkBF8[j] = 0;
+            }
+            t->unkBF8[D_0023BEF0] = 0x1FFF;
+            return;
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        if (st[i] == -1) {
+            continue;
+        }
+        if (st[i] == 0) {
+            st[i] = func_00604690(t, t->unkBB6[i]);
+            if (st[i] == -1) {
+                continue;
+            }
+        }
+        p = t->unkBB6[i];
+        if (a < t->unkBF8[p]) {
+            D_0023BEE8 = D_00476DD0[p].unk38[1] - t->pos[1];
+            if (D_0023BEE8 < 0.0f) {
+                D_0023BEE8 = D_0023BEE8 * -1.0f;
+            }
+            if ((t->unkC94 & 0x40) || D_0023BEE8 < 170.0f) {
+                D_0023BEEC = 0;
+                D_0023BEF0 = t->unkBB6[i];
+                return;
+            }
+        }
+    }
+}
+#endif
 void func_00604520(Thing *t, s32 a);
 s16 func_00579660(Thing *t, s8 i);
 s16 func_005799C0(Thing *t, s8 i);
