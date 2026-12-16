@@ -2240,3 +2240,18 @@ void func_005BCBF0(void) {
     func_001B8F00();
     func_001BA0F0(0);
 }
+
+extern s32 D_0023BF18;
+extern s32 D_0023BF1C;
+extern u8 D_0070F7B0[0x100];
+extern u8 D_0070F770[0x40];
+extern s32 D_0070F670[0x40];
+
+void func_0064A670(void) {
+    D_0023BF1C = 0;
+    D_0023BF18 = 0;
+    memset(D_0070F7B0, 0, sizeof(D_0070F7B0));
+    memset(D_0070F770, 0, sizeof(D_0070F770));
+    memset(D_0070F670, 0, sizeof(D_0070F670));
+    D_0070F670[0] = (s32)(D_00306590.unk74 + 0x6000);
+}
