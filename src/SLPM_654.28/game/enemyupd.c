@@ -456,6 +456,36 @@ extern u8 D_0023BF7C;           /* frames per game frame */
 void func_0067A500(Thing *t, s32 a);
 void func_00678180(Thing *t, s32 act, s32 step);
 
+/* As func_0066FF40 below, held in motion 0x32, then to action 4 step 1. */
+void func_0066FDE0(Thing *t) {
+    t->unk54A = 5;
+    t->unk32 = 0xFF;
+    t->unkC94 |= 0x201;
+    t->unkBA5 = 1;
+    t->unkC94 |= 8;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->unkBA3 = 2;
+        func_00678E60(t, 0x32, 0);
+        break;
+    case 1:
+        if (D_0071A030[t->set].unk2E != 0) {
+            t->act[2]++;
+            t->unkE = (s16)D_0071A030[t->set].unk41 * 60 / D_0023BF7C;
+            func_0067A500(t, 0);
+        }
+        func_0055C030(t, 0.0f);
+        break;
+    case 2:
+        func_0055C030(t, 0.0f);
+        if (--t->unkE <= 0) {
+            func_00678180(t, 4, 1);
+        }
+        break;
+    }
+}
+
 /* An enemy held in motion 0x38 until its set's 0x2E: then, after its set's 0x41 seconds, it
    goes to action 4 step 5. */
 void func_0066FF40(Thing *t) {
