@@ -218,7 +218,7 @@ typedef struct Thing {
     s16 unkD6A; /* 0xD6A */
     f32 unkD6C[3]; /* 0xD6C: where it goes */
     u8 unkD78; /* 0xD78 */
-    u8 unkD79; /* 0xD79 */
+    s8 unkD79; /* 0xD79: a box (D_006E5040), -1 none */
     u8 unkD7A; /* 0xD7A */
     u8 unkD7B; /* 0xD7B */
     u8 padD7C;

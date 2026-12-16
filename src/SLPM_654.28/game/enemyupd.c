@@ -1865,7 +1865,32 @@ s32 func_00679F30(Thing *t) {
 }
 #endif
 s32 func_0067A010(Thing *t);
+extern s16 *D_006E5040[];           /* boxes: by unkBA7, x0 z0 x1 z1 */
+
+/* Whether e stands in t's box unkD79 (always when it has none). */
 s32 func_00678010(Thing *t, Thing *e);
+#ifdef NON_MATCHING   /* the box index is sign-extended again and the ending keeps a b/nop */
+s32 func_00678010(Thing *t, Thing *e) {
+    s16 *b;
+    f32 x0;
+    f32 z0;
+    f32 x1;
+    f32 z1;
+
+    if (t->unkD79 >= 0) {
+        b = D_006E5040[t->unkD79] + t->unkBA7 * 4;
+        x0 = b[0];
+        z0 = b[1];
+        x1 = b[2];
+        z1 = b[3];
+        if (e->pos[0] < x0 || !(e->pos[0] <= x1) || e->pos[2] < z0 || !(e->pos[2] <= z1)) {
+            return 0;
+        }
+        return 1;
+    }
+    return 1;
+}
+#endif
 
 #define ACT(a, b) t->act[0] = (a); t->act[1] = (b)
 
