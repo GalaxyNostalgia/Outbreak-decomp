@@ -1765,3 +1765,18 @@ void func_00665910(Thing *t) {
         t->unkC = func_006033A0(t->unkC86);
     }
 }
+
+void func_00677190(Thing *t);
+
+/* The sub-step after func_00665910's: when its timer (unkC) runs out, func_00677190 on a motion
+   frame with flag 0x800, else back to sub-step 1; then the motion. */
+void func_006659B0(Thing *t) {
+    if (--t->unkC < 0) {
+        if (t->unkC94 & 0x800) {
+            func_00677190(t);
+        } else {
+            t->act[2] = 1;
+        }
+    }
+    func_0055C030(t, 1.0f);
+}
