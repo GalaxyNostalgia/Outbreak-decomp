@@ -1805,7 +1805,40 @@ void func_006659B0(Thing *t) {
     func_0055C030(t, 1.0f);
 }
 
+/* Whether a kind-1 enemy can go for its target player: one it has noticed (unkBF8 at 4000), not
+   too far above it, not in actions 0 / 2, the player not in a state of 0x22000178 nor in action
+   5. */
 s32 func_00679F30(Thing *t);
+#ifdef NON_MATCHING   /* the result shares v0 with the last tests' temps in the original */
+s32 func_00679F30(Thing *t) {
+    DrawObjFull *p = t->target;
+    s32 r;
+
+    if (p == NULL) {
+        return 0;
+    }
+    if (((s16 (*)[10])t->unkBF8)[(u8)t->unkC25][t->unkC26] < 0xFA0) {
+        return 0;
+    }
+    if (t->act[0] == 0) {
+        return 0;
+    }
+    if (t->act[0] == 2) {
+        return 0;
+    }
+    if ((s32)(t->pos[1] + 100.0f) < (s32)p->unk38[1]) {
+        return 0;
+    }
+    r = 0;
+    if (!(p->unkBA0 & 0x22000178)) {
+        r = 1;
+        if (p->act[0] == 5) {
+            r = 0;
+        }
+    }
+    return r;
+}
+#endif
 s32 func_0067A010(Thing *t);
 s32 func_00678010(Thing *t, Thing *e);
 
