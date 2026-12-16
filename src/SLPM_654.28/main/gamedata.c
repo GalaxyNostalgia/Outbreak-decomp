@@ -321,6 +321,33 @@ void func_001B0450(Slot1468 *m) {
     m->nparts = 0;
 }
 
+/* A model's parts let go, keeping its buffer and blocks. */
+void func_001B0540(Slot1468 *m) {
+    s32 i;
+    s32 g;
+    s32 off;
+
+    if (m->buf == NULL) {
+        return;
+    }
+    for (i = 0; i < m->nparts; i++) {
+        off = i * 0x98;
+        g = *(s32 *)(m->buf + off);
+        if (g != -1 && g != 0) {
+            func_0018BF70(g);
+            func_001B0120(*(s32 *)(m->buf + off));
+            *(s32 *)(m->buf + off) = 0;
+        }
+    }
+    func_001B0B30(m);
+    if (m->unk80C != 0) {
+        func_00191F50(m->unk80C);
+        func_001B01F0(m->unk80C);
+        m->unk80C = 0;
+    }
+    m->nparts = 0;
+}
+
 void func_001B08C0(Slot1468 *m) {
     s32 i;
     s32 g;
