@@ -2183,3 +2183,34 @@ void func_0066E500(Thing *t) {
         break;
     }
 }
+
+s32 func_005E6200(Thing *t, f32 *ofs, s16 ang, f32 *hit, f32 *n);
+
+/* Kind 1 picks its next idle action: 1 / 18 when something is right in front of it (a probe at
+   110 up, 120 ahead), else 1 / 0..3 (0 on a coin flip, 2 / 3 by the turn flag, else 1). */
+void func_00676C30(Thing *t) {
+    f32 hit[4];
+    f32 n[4];
+    f32 ofs[4];
+
+    ofs[0] = 0.0f;
+    ofs[1] = 110.0f;
+    ofs[2] = 120.0f;
+    if (func_005E6200(t, ofs, t->rot[1], hit, n) == 1) {
+        func_00678180(t, 1, 0x12);
+        return;
+    }
+    if ((func_001ADEF0(1) & 0xFFFF) & 1) {
+        t->unkBA0 = 0;
+    } else if (t->unkD45 == 1) {
+        t->unkBA0 = 2;
+    } else if (t->unkD45 == -1) {
+        t->unkBA0 = 3;
+    } else {
+        t->unkBA0 = 1;
+    }
+    t->act[0] = 1;
+    t->act[1] = t->unkBA0;
+    func_006782F0(t);
+    func_0067A370(t, 0);
+}

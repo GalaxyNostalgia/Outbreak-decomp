@@ -120,7 +120,7 @@ typedef struct Thing {
     u8 unkB9D; /* 0xB9D */
     u8 unkB9E; /* 0xB9E */
     s8 unkB9F; /* 0xB9F */
-    u8 padBA0[0xBA1 - 0xBA0];
+    u8 unkBA0; /* 0xBA0: an action step picked at random */
     u8 unkBA1; /* 0xBA1 */
     u8 padBA2[0xBA3 - 0xBA2];
     u8 unkBA3; /* 0xBA3 */
