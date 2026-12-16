@@ -961,3 +961,20 @@ void func_0066E160(Thing *t) {
         break;
     }
 }
+
+/* Action 1 step 4: motion 0x52 played out (the set's slot freed), then step 0. */
+void func_0066EA90(Thing *t) {
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->unkBA3 = 1;
+        func_00678E60(t, 0x52, 0);
+        D_00386310[t->set] = 0xFF;
+        break;
+    case 1:
+        if (func_0055C030(t, 1.0f) > 0) {
+            func_00678180(t, 1, 0);
+        }
+        break;
+    }
+}
