@@ -1219,3 +1219,57 @@ void func_00604D40(Thing *t, DrawObjFull *o, u32 c, f32 *pos, s32 npc, u8 i, f32
     }
 }
 #endif
+
+extern u8 D_0023BEEC;               /* the target picked: an NPC */
+extern u8 D_0023BEF0;               /* its slot (0x7F: none) */
+extern f32 D_0023BEE0;              /* its distance */
+void func_00604220(Thing *t, s32 a);
+void func_00604520(Thing *t, s32 a);
+s16 func_00579660(Thing *t, s8 i);
+s16 func_005799C0(Thing *t, s8 i);
+
+/* Enemy t picks its target (unkBA4: 0 players, 1 players then NPCs, 2 NPCs then players):
+   kept in unkC25/unkC26 and target, with its direction and distance. 0 when there's none. */
+#ifdef NON_MATCHING   /* one instruction left (the kind loads go through D_00476DD3 / D_003E8233 there) */
+s32 func_00604000(Thing *t, s32 a) {
+    if (t->unkB9C == 1) {
+        return 0;
+    }
+    D_0023BEEC = 0;
+    D_0023BEE0 = 100000000;
+    D_0023BEF0 = 0x7F;
+    switch (t->unkBA4) {
+    case 0:
+        func_00604220(t, a);
+        break;
+    case 1:
+        func_00604220(t, a);
+        if (D_0023BEF0 == 0x7F) {
+            func_00604520(t, a);
+        }
+        break;
+    case 2:
+        func_00604520(t, a);
+        if (D_0023BEF0 == 0x7F) {
+            func_00604220(t, a);
+        }
+        break;
+    }
+    if (D_0023BEF0 == 0x7F) {
+        return 0;
+    }
+    t->unkC25 = D_0023BEEC;
+    t->unkC26 = D_0023BEF0;
+    if (D_0023BEEC == 0) {
+        t->target = &D_00476DD0[D_0023BEF0];
+        t->unkBD8 = func_00579660(t, D_00476DD0[D_0023BEF0].kind);
+        t->unkBD4 = func_005794A0(t, D_00476DD0[D_0023BEF0].kind);
+    } else {
+        t->target = (DrawObjFull *)&D_003E8230[D_0023BEF0];
+        t->unkBD8 = func_005799C0(t, D_003E8230[D_0023BEF0].kind);
+        t->unkBD4 = func_00579870(t, D_003E8230[D_0023BEF0].kind);
+    }
+    t->unkC94 |= 0x800;
+    return 1;
+}
+#endif
