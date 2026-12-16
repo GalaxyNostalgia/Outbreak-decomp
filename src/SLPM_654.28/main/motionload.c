@@ -91,8 +91,8 @@ void func_001D4880(u8 *base, MotionSet *set, MotionGroup *g, s32 size, u8 mode) 
             }
             if (j == set->per - 1) {
                 if (used) {
+                    anim += set->per;
                 }
-                anim += set->per;
             }
         }
     }
