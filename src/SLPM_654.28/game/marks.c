@@ -693,7 +693,42 @@ void func_0055D330(Mark *m) {
 
 s8 func_005CCE40(s8 room, s8 a, u8 *out);
 void func_00576B30(EnemySetRoom *e, u8 a, u8 b);
-void func_0055D5F0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 func_005A1410(EnemySetRoom *e, Mark *m, s32 a, s32 b);
+s32 func_006A1E40(EnemySetRoom *e, Mark *m, s32 a, s32 b);
+s32 func_00543300(EnemySetRoom *e, Mark *m, s32 a, s32 b);
+s32 func_005433B0(EnemySetRoom *e, Mark *m, s32 a, s32 b);
+s32 func_0069C9C0(EnemySetRoom *e, Mark *m, s32 a, s32 b);
+s32 func_0058A9E0(EnemySetRoom *e, Mark *m, s32 a, s32 b);
+
+/* The room's own handler for a mark (rooms 1, 2, 6, 0x1A, 0x1C, 0x23 and 0x29). */
+s32 func_0055D5F0(EnemySetRoom *e, Mark *m, s32 a, s32 b) {
+    s32 r = 0;
+
+    switch (D_00306590.unk1A) {
+    case 1:
+        r = func_005A1410(e, m, a, b);
+        break;
+    case 2:
+        r = func_006A1E40(e, m, a, b);
+        break;
+    case 6:
+        r = func_00543300(e, m, a, b);
+        break;
+    case 0x1A:
+        r = func_005433B0(e, m, a, b);
+        break;
+    case 0x1C:
+        r = func_0069C9C0(e, m, a, b);
+        break;
+    case 0x23:
+        r = func_0058A9E0(e, m, a, b);
+        break;
+    case 0x29:
+        r = func_0058A9E0(e, m, a, b);
+        break;
+    }
+    return r;
+}
 
 typedef struct {
     u8 unk0;
