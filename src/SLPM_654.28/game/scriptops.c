@@ -2612,3 +2612,11 @@ s32 func_0065D440(u32 *args) {
     }
     return 0;
 }
+
+extern u8 D_00470930[];
+
+/* Script op: bit 7 of the door flag for model args[0] cleared. */
+s32 func_0065E670(u8 *args) {
+    D_00470930[func_00551690(args[0])] &= 0x7F;
+    return 0;
+}
