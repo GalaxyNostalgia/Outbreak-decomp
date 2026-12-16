@@ -2072,3 +2072,42 @@ void func_005BAFB0(s32 keep) {
     func_001D3270();
     func_0018D730();
 }
+
+extern u8 D_0048AE90[][3];          /* per player: the room variant used for messages */
+void func_001BA0B0(s32 a, s32 b);
+
+/* A message ended: the characters it moved put back, the room it's shown in made current. */
+void func_005BCBF0(void) {
+    s32 i;
+    DrawObjFull *o;
+    u32 j;
+
+    D_0048BF60.unk28 = 0;
+    D_0048BF60.unkCA = 0;
+    D_0048BF60.unk3D[1] = 0;
+    func_005BC7D0();
+    func_001BA0B0(1, 1);
+    for (i = 0; i < 0x10; i++) {
+        if (D_0035FFD0.sets[i].type == 0 && (s8)D_0035FFD0.sets[i].unk1[1] != 0) {
+            o = (DrawObjFull *)D_0035FFD0.sets[i].id;
+            func_005BB710(o->kind, o);
+        }
+    }
+    func_001B0E90();
+    D_00306590.unk1A = D_0035FFD0.room[0];
+    D_00306590.unk1E = D_0035FFD0.room[2];
+    if (D_0048AE90[D_0048BF60.unk1D][0] != 0) {
+        D_00306590.unk1C = D_0035FFD0.room[1];
+    } else {
+        D_00306590.unk1C = D_0048AE90[D_0048BF60.unk1D][1];
+    }
+    for (j = 0; j < D_0023BE14; j++) {
+        D_00476DD0[j].unkBA4 |= 0x80;
+    }
+    D_0035FFD0.objs = NULL;
+    D_0035FFD0.things = NULL;
+    func_001B2CC0();
+    func_0018D730();
+    func_001B8F00();
+    func_001BA0F0(0);
+}
