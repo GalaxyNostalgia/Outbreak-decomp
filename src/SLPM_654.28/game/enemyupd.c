@@ -3618,3 +3618,28 @@ s32 func_006057B0(Thing *t, u8 n) {
     t->unkC32 = 300 / D_0023BF7C;
     return 1;
 }
+
+/* A small twitch (0x14 bytes, two at Thing 0xD1C): which bone, on, for how long. */
+typedef struct {
+    u8 pad0[0x10];
+    u8 on;      /* 0x10 */
+    u8 id;      /* 0x11: 0xFF none */
+    u8 time;    /* 0x12 */
+    u8 pad13;
+} Twitch;
+
+/* An enemy shrugs a hit off: two twitches from a random pair of tbl. */
+void func_005777B0(void *tbl, void *w) {
+    s8 i;
+    u8 *p = (u8 *)tbl + (func_001ADEF0(1) & 0xFFFF & 3) * 2;
+    Twitch *tw = w;
+
+    for (i = 0; i < 2; i++) {
+        tw[i].id = p[i];
+        tw[i].on = 1;
+        tw[i].time = 2 / D_0023BF7C;
+        if (tw[i].id == 0xFF) {
+            tw[i].on = 0;
+        }
+    }
+}
