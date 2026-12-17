@@ -7939,6 +7939,82 @@ void func_006465A0(DrawObjFull *o) {
     }
 }
 
+extern void *D_006F1710[][2];   /* by unkB9B, by unkB99 */
+
+/* Action 0x15 (its own step 0x14): the weapon's motion (by how it's held, [4]), back to standing
+   (1 / 0) once it ends, or for a hold 1 weapon past the frame f (50 for conditions 0 and 1). */
+void func_006482D0(DrawObjFull *o) {
+    f32 f = FIELD(o, f32, 0x1E8);
+    u8 cond = o->unkB9B;
+
+    if (func_00635970(o)) {
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        func_005A4490(o, 0x2050, 0.0f, 10.0f);
+        func_0055C4E0(o);
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->act[2] = 20;
+        o->unk54F = 0x80;
+        o->unkD10[0] = 1;
+        func_00635920(o);
+        o->unkBA8 = 1.0f;
+    case 20:
+        o->act[2]++;
+        o->unkBA8 = 1.0f;
+        func_005A4490(o, D_006F17B0[D_006E5940[(u16)o->unkCA8].hold][4], 0.0f, 4.0f);
+        if (D_006E5940[(u16)o->unkCA8].hold == 0xC) {
+            func_0055D070(D_003967EC[o->unkC7C][0], D_006F1710[o->unkB9B][(u8)o->unkB99], 0.0f);
+        }
+        break;
+    case 21:
+        if (func_0055C030(o, o->unkBA8) > 0) {
+            o->unk54F = 0;
+            o->unk548 &= ~1;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[2] = 1;
+            o->act[3] = 0;
+            func_00635920(o);
+            func_005A4490(o, 0x2050, 0.0f, 10.0f);
+            func_0055C4E0(o);
+        }
+        if (D_006E5940[(u16)o->unkCA8].hold == 0xC) {
+            func_0055D070(D_003967EC[o->unkC7C][0], D_006F1710[o->unkB9B][(u8)o->unkB99],
+                          FIELD(o, f32, 0x204));
+        }
+        switch (D_006E5940[(u16)o->unkCA8].hold) {
+        case 1:
+            switch (cond) {
+            case 0:
+            case 1:
+                f = 50.0f;
+                break;
+            }
+            if (!(o->unk1E4 < f)) {
+                o->unk54F = 0;
+                o->unk548 &= ~1;
+                o->act[0] = 1;
+                o->act[1] = 0;
+                o->act[2] = 1;
+                o->act[3] = 0;
+                func_00635920(o);
+                func_005A4490(o, 0x2050, 0.0f, 10.0f);
+                func_0055C4E0(o);
+            }
+            break;
+        }
+        break;
+    }
+}
+
 s32 func_00554EE0(DrawObjFull *o);
 s32 func_00555120(DrawObjFull *o);
 s32 func_00555210(DrawObjFull *o);
