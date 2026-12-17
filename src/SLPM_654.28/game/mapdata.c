@@ -238,7 +238,9 @@ typedef struct {
     s32 unk44;          /* 0x44 */
     u8 unk48[0x68 - 0x48];
     s32 unk68[6];       /* 0x68 */
-    u8 unk80[0xAC - 0x80];
+    u8 unk80[0x84 - 0x80];
+    s32 unk84;          /* 0x84 */
+    u8 unk88[0xAC - 0x88];
     u32 ang[32];        /* 0xAC: the sparks' */
     f32 vel[32][2];     /* 0x12C */
     s32 unk22C[32][2];  /* 0x22C */
@@ -247,7 +249,8 @@ typedef struct {
     s32 unk4AC[32];     /* 0x4AC */
     s8 ofs[32][2];      /* 0x52C */
     s8 unk56C[32];      /* 0x56C */
-    u8 unk58C[0x594 - 0x58C];
+    s32 unk58C;         /* 0x58C */
+    s32 unk590;         /* 0x590: our character */
 } FileBg;
 
 /* An upload of part of the image: where in the file, its size and where in VRAM. */
@@ -433,6 +436,48 @@ u8 *func_006A8F10(MapState *st, u8 *p) {
     }
     return p;
 }
+
+/* A palette colour with its alpha apart. */
+typedef struct {
+    u32 rgb : 24;
+    u32 a : 8;
+} Rgb24;
+
+extern Rgb24 D_006FFC00[];  /* by character */
+s32 func_005C6240(s32 i);
+
+/* The files screen in our character's colour: colours 1-15 of its third palette, and how far
+   it pans (0x58C). */
+#ifdef NON_MATCHING   /* the palette pointer is loaded into a1 (the original's t0) */
+void func_006AA980(void) {
+    FileBg *bg = D_0023BFD4;
+    s32 i;
+    u32 *c;
+    s32 k;
+
+    bg->unk84 = 0;
+    k = func_005C6240(D_0048BF60.unk1D);
+    switch (k) {
+    case 3:
+        bg->unk58C = 0x20;
+        break;
+    case 2:
+        bg->unk58C = 0x18;
+        break;
+    case 1:
+        bg->unk58C = 0x10;
+        break;
+    case 0:
+        bg->unk58C = 4;
+        break;
+    }
+    bg->unk590 = k;
+    c = (u32 *)(bg->clut + 0x84);
+    for (i = 1; i < 16; i++, c++) {
+        *c = (*c & 0xFF000000) | D_006FFC00[k].rgb;
+    }
+}
+#endif
 
 /* Packets uploading the map's palettes. */
 u8 *func_006A9550(MapState *st, u8 *p) {
