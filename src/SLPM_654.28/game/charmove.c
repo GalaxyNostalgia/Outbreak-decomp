@@ -7387,3 +7387,117 @@ void func_005FD210(DrawObjFull *o) {
         break;
     }
 }
+
+extern u32 D_0023BE14;          /* players */
+
+/* (online) A player starting to move object slot unkCB0 with others: when another player
+   already holds it (0x04000000), follows that one's action (1 / 0xB2), waits (1 / 0xB1) or, at
+   a side it can't take, gives up; at step 3, asks func_0067E360: 0 takes hold (1 / 0xB2), 1 lets
+   go (1 / 0xB0), else waits. 1 when the action changed. */
+s32 func_005F73F0(DrawObjFull *o);
+#ifdef NON_MATCHING   /* the other player's action is read again after the store to act[0] in the original */
+s32 func_005F73F0(DrawObjFull *o) {
+    u8 i;
+    DrawObjFull *p;
+
+    if (o->unkCB0 == 0) {
+        TAKE_STOP(o);
+        return 1;
+    }
+    for (i = 0; i < D_0023BE14; i++) {
+        if (o->kind == i) {
+            continue;
+        }
+        p = &D_00476DD0[i];
+        if (!(p->unkBA0 & 0x04000000) || o->unkCB0 != p->unkCB0) {
+            continue;
+        }
+        switch ((s8)func_0067E360(o->unkCB0, o)) {
+        case 0:
+            break;
+        case 1:
+            o->act[0] = 1;
+            o->act[1] = 0xB1;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        case 2:
+            o->act[0] = 1;
+            o->act[1] = 0xB1;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        case 3:
+            o->act[0] = 1;
+            o->act[1] = 0xB1;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        case 4:
+            break;
+        }
+        switch (D_00476DD0[i].act[1]) {
+        case 0xB2:
+            o->act[0] = 1;
+            o->act[1] = D_00476DD0[i].act[1];
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        }
+        if (D_00476DD0[i].unk54F != 8) {
+            o->act[0] = 1;
+            o->act[1] = 0xB1;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        }
+        return 0;
+    }
+    if (o->act[2] == 3) {
+        switch ((s8)func_0067E360(o->unkCB0, o)) {
+        case 0:
+            o->unkBA0 |= 0x04000000;
+            o->act[0] = 1;
+            o->act[1] = 0xB2;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        case 1:
+            o->act[0] = 1;
+            o->act[1] = 0xB0;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        case 2:
+            o->act[0] = 1;
+            o->act[1] = 0xB1;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        case 3:
+            o->act[0] = 1;
+            o->act[1] = 0xB1;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        case 4:
+            o->act[0] = 1;
+            o->act[1] = 0xB1;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
