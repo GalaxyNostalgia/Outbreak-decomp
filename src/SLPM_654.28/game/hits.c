@@ -24,18 +24,27 @@ typedef struct {
 typedef struct {
     u8 delay;           /* 0x00 */
     u8 count;           /* 0x01 */
-    u8 unk2[8];
+    s16 power2;         /* 0x02: damage (or its D_006F7B60 row) */
+    u8 unk4;            /* 0x04 */
+    u8 unk5;
+    u8 power;           /* 0x06 */
+    u8 unk7;            /* 0x07 */
+    u8 unk8;            /* 0x08 */
+    u8 unk9;
     u8 hits;            /* 0x0A: how many */
     u8 interval;        /* 0x0B */
     u8 unkC;            /* 0x0C */
-    u8 unkD;            /* 0x0D */
+    u8 unkD;            /* 0x0D: 1 every target it reaches (else the nearest) */
     u8 def;             /* 0x0E: its HitDef */
     u8 missSound;       /* 0x0F */
-    u8 unk10[3];
+    u8 unk10;
+    u8 unk11;           /* 0x11 */
+    u8 unk12;           /* 0x12 */
     u8 id;              /* 0x13: (characters') its id */
     u16 damage;         /* 0x14 */
     u8 noHit;           /* 0x16: results (1 << n) that cause no reaction */
-    u8 unk17[2];
+    u8 unk17;           /* 0x17 */
+    u8 unk18;           /* 0x18 */
     u8 hitSound;        /* 0x19 */
     u8 unk1A[0x20 - 0x1A];
 } HitDef2;
@@ -530,5 +539,198 @@ s32 func_005AA9B0(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done) {
         h->hits++;
     }
     return r;
+}
+#endif
+
+extern u8 D_0023A7CC[];         /* by object type: the attack flags (Hit.unk19) that reach it */
+extern u16 D_006F7B60[][4][8];  /* damage by power row, by difficulty, at random */
+extern u16 D_006F9120[][4][8];
+u16 func_001ADEF0(s32 n);
+s32 func_0054AA40(f32 r, f32 rr, f32 *c, f32 *to, f32 *at);
+s32 func_00549BB0(f32 r, f32 rr, f32 *from, f32 *to, f32 *c, f32 *at);
+f32 func_001916E0(const f32 *a, const f32 *b);
+f32 func_00191A70(f32 x);
+void func_00191750(f32 *v);
+s32 func_0054B520(u8 *a, u8 *t);
+f32 func_00636990(u8 *a, Hit *h);
+s32 func_00578300(f32 f, u8 *t, u8 *a, HitDef2 *d, u8 *k);
+s32 func_005785B0(f32 f, u8 *t, u8 *a, HitDef2 *d, u8 *k);
+void func_00548D80(u8 *t, Hit *h);
+void func_00548E40(u8 *t, Hit *h);
+void func_00548DF0(u8 *t);
+
+/* The damage o takes from h (its attacker a), into its record at 0x138 (and 0x14E). */
+#define HIT_DAMAGE(o, a, k, f)                                                                \
+    do {                                                                                      \
+        (o)[0x13F]++;                                                                         \
+        a = h->owner;                                                                         \
+        if (a[2] == 9) {                                                                      \
+            a = FIELD(a, u8 *, 0x28);                                                         \
+        }                                                                                     \
+        switch ((u8)func_0054B520(a, o)) {                                                    \
+        case 0:                                                                               \
+            f = func_00636990(a, h);                                                          \
+            FIELD(o, s32, 0x138) += (s16)func_00578300(f, o, a, h->def2, &k);                 \
+            break;                                                                            \
+        case 1:                                                                               \
+        case 3:                                                                               \
+            FIELD(o, s32, 0x138) += D_006F7B60[h->def2->power2][D_0048BF60.unkBA & 3]         \
+                                              [(func_001ADEF0(1) & 0xFFFF) & 7];              \
+            FIELD(o, u16, 0x14E) += D_006F9120[h->def2->power2][D_0048BF60.unkBA & 3]         \
+                                              [(func_001ADEF0(1) & 0xFFFF) & 7];              \
+            k = h->def2->unk11;                                                               \
+            break;                                                                            \
+        case 2:                                                                               \
+            f = func_00636990(a, h);                                                          \
+            FIELD(o, s32, 0x138) += (s16)func_005785B0(f, o, a, h->def2, &k);                 \
+            break;                                                                            \
+        default:                                                                              \
+            FIELD(o, s32, 0x138) += h->def2->power2;                                          \
+            FIELD(o, u16, 0x14E) += h->def2->unk18;                                           \
+            k = h->def2->unk11;                                                               \
+            break;                                                                            \
+        }                                                                                     \
+    } while (0)
+
+#define CLAMP16(x) ((f32)(x) < -32768.0f ? (s32)-32768.0f : (s32)((f32)(x) <= 32767.0f ? (f32)(x) : 32767.0f))
+
+/* An attack's point swept from from to to (radius r) against this frame's targets: each it
+   reaches (def2 unkD & 1), or only the nearest, takes its damage and, when stronger than what it
+   took already this frame, the attack's details (func_00548D80 / func_00548E40; func_00548DF0
+   for a strong one). Returns how many it reached. */
+#ifdef NON_MATCHING   /* first draft (checked with accesscmp): registers, the damage stores' addressing */
+s32 func_0054AB30(f32 r, Hit *h, f32 *from, f32 *to) {
+    f32 at[4];
+    f32 best_at[4];
+    u32 i;
+    u32 j;
+    s32 n = 0;
+    s32 same;
+    s32 one;
+    s32 bestj;
+    f32 best = 0.0f;
+    f32 d;
+    f32 f = 1.0f;
+    u8 *o;
+    u8 *bo;
+    u8 *a;
+    u8 m;
+    u8 k;
+    HitSphere *sp;
+    f32 *c;
+
+    for (i = 0; i < (u16)D_0023BE08; i++) {
+        o = D_003937A0[i];
+        if (h->owner == o || FIELD(h->owner, u8 *, 0x28) == o) {
+            continue;
+        }
+        if ((D_0048BF60.unkC6 & 2) && (h->unk19 & 2)) {
+            if (o[2] == 0) {
+                m = h->unk19 | 5;
+                if (FIELD(o, u32, 0xBA0) & 0x80) {
+                    if (!(m & 2)) {
+                        continue;
+                    }
+                } else if (!(m & 1)) {
+                    continue;
+                }
+            } else if (!((h->unk19 | 1) & D_0023A7CC[o[2]])) {
+                continue;
+            }
+        } else if (o[2] == 0) {
+            if (FIELD(o, u32, 0xBA0) & 0x80) {
+                if (!(h->unk19 & 2)) {
+                    continue;
+                }
+            } else if (!(h->unk19 & 1)) {
+                continue;
+            }
+        } else if (!(h->unk19 & D_0023A7CC[o[2]])) {
+            continue;
+        }
+        sp = FIELD(o, HitSphere *, 0x1D8);
+        c = FIELD(o, f32 *, 0x1DC);
+        same = from[0] == to[0] && from[1] == to[1] && from[2] == to[2];
+        one = 0;
+        for (j = 0; j < o[0x1E0]; j++, c += 3, sp++) {
+            if (one) {
+                continue;
+            }
+            if (same) {
+                if (!func_0054AA40(sp->r, r, c, to, at)) {
+                    continue;
+                }
+            } else if (!func_00549BB0(sp->r, r, from, to, c, at)) {
+                continue;
+            }
+            d = func_00191A70(func_001916E0(from, at));
+            if (h->def2->unkD & 1) {
+                one = 1;
+                HIT_DAMAGE(o, a, k, f);
+                FIELD(o, s32, 0x138) = CLAMP16(FIELD(o, s32, 0x138));
+                if (o[0x13C] < h->def2->power) {
+                    o[0x13C] = h->def2->power;
+                    o[0x142] = h->def2->id;
+                    o[0x143] = h->def2->unk17;
+                    func_00548D80(o, h);
+                    o[0x13D] = h->def2->unk4;
+                    o[0x140] = k;
+                    o[0x141] = h->def2->unk12;
+                    o[0x14C] = h->def2->unk7;
+                    o[0x14D] = h->def2->unk8;
+                    FIELD(o, f32, 0x12C) = from[0] - c[0];
+                    FIELD(o, f32, 0x130) = from[1] - c[1];
+                    FIELD(o, f32, 0x134) = from[2] - c[2];
+                    func_00191750((f32 *)(o + 0x12C));
+                    FIELD(o, u8 *, 0x11C) = h->owner;
+                    FIELD(o, u8 *, 0x144) = h->target;
+                    func_00548E40(o, h);
+                    *(Vec3 *)(o + 0x120) = *(Vec3 *)at;
+                    o[0x13E] = j;
+                    if (!(f <= 1.0f)) {
+                        func_00548DF0(o);
+                    }
+                }
+            } else if (n == 0 || d < best) {
+                best = d;
+                bestj = j;
+                bo = o;
+                *(Vec3 *)best_at = *(Vec3 *)at;
+            }
+            n++;
+        }
+    }
+    if (n == 0) {
+        return n;
+    }
+    if (!(h->def2->unkD & 1)) {
+        HIT_DAMAGE(bo, a, k, f);
+        /* (the original clamps the last target looked at, not this one) */
+        FIELD(o, s32, 0x138) = CLAMP16(FIELD(o, s32, 0x138));
+        if (bo[0x13C] < h->def2->power) {
+            bo[0x13C] = h->def2->power;
+            bo[0x142] = h->def2->id;
+            bo[0x143] = h->def2->unk17;
+            func_00548D80(bo, h);
+            bo[0x13D] = h->def2->unk4;
+            bo[0x140] = k;
+            bo[0x141] = h->def2->unk12;
+            bo[0x14C] = h->def2->unk7;
+            bo[0x14D] = h->def2->unk8;
+            FIELD(bo, u8 *, 0x11C) = h->owner;
+            FIELD(bo, u8 *, 0x144) = h->target;
+            func_00548E40(bo, h);
+            *(Vec3 *)(bo + 0x120) = *(Vec3 *)best_at;
+            FIELD(bo, f32, 0x12C) = from[0] - c[0];
+            FIELD(bo, f32, 0x130) = from[1] - c[1];
+            FIELD(bo, f32, 0x134) = from[2] - c[2];
+            func_00191750((f32 *)(bo + 0x12C));
+            bo[0x13E] = bestj;
+            if (!(f <= 1.0f)) {
+                func_00548DF0(bo);
+            }
+        }
+    }
+    return n;
 }
 #endif
