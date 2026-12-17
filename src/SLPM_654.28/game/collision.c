@@ -568,6 +568,66 @@ s32 func_0054D4F0(const f32 *from, const f32 *to, s32 kind, s32 skip) {
     return 0;
 }
 
+s32 func_0054D820(s32 *list, f32 *from, f32 *to, f32 *pos, f32 *at, s32 mask, s32 b, u32 *kind, f32 r);
+extern f32 D_006DB1C0[][2];     /* per quarter of a cell: which way the next cells lie */
+
+/* A sphere of radius r along from-to against the walls: the cells along the way and the four
+   round to (the quarter of its cell decides which, when r is under a cell), then the objects'
+   triangles; func_0054D820 for each list until one hits. The number of hits (0 or 1). */
+s32 func_0054DB30(f32 r, f32 *from, f32 *to, f32 *pos, f32 *at, s32 mask, s32 b, u32 *kind);
+#ifdef NON_MATCHING   /* first draft (follows the asm; as func_005E63E0's cells) */
+s32 func_0054DB30(f32 r, f32 *from, f32 *to, f32 *pos, f32 *at, s32 mask, s32 b, u32 *kind) {
+    s32 *lists[256];
+    Vec3 p;
+    f32 *off;
+    s32 hits = 0;
+    s32 n;
+    s32 cells;
+    s32 quad;
+    s32 half;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    n = func_00549610(from, to, lists);
+    if (D_003938A8.g[0].unk4 >= D_003938A8.g[0].unk0) {
+        cells = (s32)(2.0f * r / (f32)D_003938A8.g[0].unk0) + 2;
+    } else {
+        cells = (s32)(2.0f * r / (f32)D_003938A8.g[0].unk4) + 2;
+    }
+    if (cells == 2) {
+        quad = func_005E5040(to);
+    }
+    off = D_006DB1C0[quad];
+    half = cells / 2;
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 2; j++) {
+            p = *(Vec3 *)to;
+            if (cells == 2) {
+                p.x += (f32)D_003938A8.g[0].unk0 * off[0];
+                p.z += (f32)D_003938A8.g[0].unk4 * off[1];
+            } else {
+                p.x -= (f32)half * (f32)D_003938A8.g[0].unk0;
+                p.z -= (f32)half * (f32)D_003938A8.g[0].unk4;
+            }
+            p.x += (f32)(D_003938A8.g[0].unk0 * i);
+            p.z += (f32)(D_003938A8.g[0].unk4 * j);
+            if (func_005E51F0(&p.x) == 1) {
+                lists[n++] = (s32 *)func_005E5490(&p.x);
+            }
+        }
+    }
+    lists[n] = D_0070E6D0;
+    for (k = 0; k < n + 1; k++) {
+        if (func_0054D820(lists[k], from, to, pos, at, mask, b, kind, r)) {
+            k = n + 1;
+            hits++;
+        }
+    }
+    return hits;
+}
+#endif
+
 /* The floor under p (the highest facing up below p + 100, of kind want or, with 0xFF, any without
    bit 0x80): its height (p's own when none), normal, info, and with doMtx a matrix tilting to it. */
 f32 func_005E5C20(const f32 *p, f32 *normal, f32 *m, u8 *kind, s32 want, u8 *sub, u16 *id,
