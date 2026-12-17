@@ -422,6 +422,18 @@ u8 *func_006A8E80(MapState *st, u8 *p) {
     return p;
 }
 
+/* The same for the second picture. */
+u8 *func_006A8F10(MapState *st, u8 *p) {
+    u32 i;
+    s32 dbp = st->pic2.tbp2;
+
+    for (i = 0; i < st->pic2.nclut; i++) {
+        p = (u8 *)func_001B56E0((u32 *)p, (u32)&st->pic2.clut[i << 10], dbp, 1, 0, 0, 0, 16, 16);
+        dbp += 4;
+    }
+    return p;
+}
+
 /* Packets uploading the map's palettes. */
 u8 *func_006A9550(MapState *st, u8 *p) {
     u32 i;
