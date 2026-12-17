@@ -678,6 +678,78 @@ s32 func_0054B520(u8 *a, u8 *t) {
     return 0x63;
 }
 
+extern s16 *D_00707390[];       /* by enemy type: % of the damage and the reaction, by attack and range */
+extern s16 D_00700090[];        /* by attack: its damage */
+
+/* A player's attack d on thing t (by attacker a, factor f): above id 200 its own damage times
+   a's 0xBC4; 128-199 none; else the attack's damage at the enemy type's share for the range
+   (near 200, 600), half again for character 1's melee attacks, times a's 0xBC4 and f. k the
+   reaction (one stronger for a critical hit). */
+#ifdef NON_MATCHING   /* the clamp's and the reaction step's layout; one compare into at */
+s32 func_00578300(f32 f, u8 *t, u8 *a, HitDef2 *d, u8 *k) {
+    s16 range;
+    s16 pct;
+    s16 dmg;
+    s16 *tbl;
+    f32 v;
+    f32 dist;
+
+    if (d->id >= 200) {
+        *k = d->unk11;
+        return d->power2 * FIELD(a, f32, 0xBC4);
+    }
+    if (d->id >= 0x80) {
+        *k = 0;
+        return 0;
+    }
+    dist = func_001916E0((f32 *)(t + 0x38), (f32 *)(a + 0x38));
+    if (dist < 200.0f) {
+        range = 0;
+    } else if (dist < 600.0f) {
+        range = 1;
+    } else {
+        range = 2;
+    }
+    tbl = D_00707390[t[3]];
+    if (tbl != NULL) {
+        tbl += (range + d->id * 3) * 2;
+        pct = tbl[0];
+        *k = tbl[1];
+    } else {
+        *k = 0;
+        pct = 100;
+    }
+    dmg = pct * D_00700090[d->id] / 100;
+    if (a[2] == 0 && a[0xB98] == 1) {
+        switch (d->id) {
+        case 0x22:
+        case 0x23:
+        case 0x26:
+        case 0x27:
+        case 0x29:
+        case 0x2A:
+        case 0x35:
+        case 0x36:
+        case 0x37:
+            dmg = 1.5f * dmg;
+            break;
+        }
+    }
+    v = dmg * FIELD(a, f32, 0xBC4);
+    v *= f;
+    if (v < -0x7FFF) {
+        v = -0x7FFF;
+    } else if (!(v <= 0x7FFF)) {
+        v = 0x7FFF;
+    }
+    dmg = v;
+    if (!(f <= 1.0f) && *k < 2) {
+        (*k)++;
+    }
+    return dmg;
+}
+#endif
+
 /* The damage o takes from h (its attacker a), into its record at 0x138 (and 0x14E). */
 #define HIT_DAMAGE(o, a, k, f)                                                                \
     do {                                                                                      \
