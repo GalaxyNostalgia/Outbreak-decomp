@@ -559,6 +559,101 @@ void func_00548D80(u8 *t, Hit *h);
 void func_00548E40(u8 *t, Hit *h);
 void func_00548DF0(u8 *t);
 
+/* Whether a still point p with radius rr touches the sphere at c (radius r): out the point on
+   the sphere toward p (from its centre). */
+s32 func_0054AA40(f32 r, f32 rr, f32 *c, f32 *p, f32 *out) {
+    f32 v[4];
+
+    if (r + rr < func_00191A70(func_001916E0(c, p))) {
+        return 0;
+    }
+    v[0] = p[0] - c[0];
+    v[1] = p[1] - c[1];
+    v[2] = p[2] - c[2];
+    func_00191750(v);
+    out[0] = v[0] * r;
+    out[1] = v[1] * r;
+    out[2] = v[2] * r;
+    return 1;
+}
+
+void func_00340410(f32 *out, const f32 *a, const f32 *b);
+f32 func_001917C0(const f32 *a, const f32 *b);
+void func_00341140(const f32 *a, const f32 *b, const f32 *p, f32 *out);
+void func_00340FC0(const f32 *dir, const f32 *base, f32 *out, f32 len);
+f32 func_00341860(f32 x);
+
+/* Whether the segment a-b swept with radius rr touches the sphere at c (radius r): out where it
+   first enters it. */
+#ifdef NON_MATCHING   /* the length argument is moved into f12 earlier on the two sqrt paths */
+s32 func_00549BB0(f32 r, f32 rr, f32 *a, f32 *b, f32 *c, f32 *out) {
+    f32 u[4];
+    f32 w[4];
+    f32 q[4];
+    f32 d1;
+    f32 d2;
+    f32 d;
+    f32 h;
+
+    func_00340410(u, c, a);
+    func_00340410(w, b, a);
+    d1 = func_001917C0(u, w);
+    func_00340410(u, c, b);
+    func_00340410(w, a, b);
+    d2 = func_001917C0(u, w);
+    if (!(d1 < 0.0f) && !(d2 < 0.0f)) {
+        func_00341140(a, b, c, q);
+        d = func_001916E0(c, q);
+        if (!(d <= rr + r)) {
+            return 0;
+        }
+        if (d < r) {
+            h = func_00341860(r * r - d * d);
+            if (func_001916E0(a, q) < h) {
+                out[0] = a[0];
+                out[1] = a[1];
+                out[2] = a[2];
+            } else {
+                func_00340410(u, a, q);
+                func_00340FC0(u, q, out, h);
+            }
+        } else {
+            func_00340410(u, q, c);
+            func_00340FC0(u, c, out, r);
+        }
+    } else if (d1 < 0.0f) {
+        d = func_001916E0(c, a);
+        if (!(d <= rr + r)) {
+            return 0;
+        }
+        if (d < r) {
+            out[0] = a[0];
+            out[1] = a[1];
+            out[2] = a[2];
+        } else {
+            func_00340410(u, a, c);
+            func_00340FC0(u, c, out, r);
+        }
+    } else {
+        d = func_001916E0(c, b);
+        if (!(d <= rr + r)) {
+            return 0;
+        }
+        if (d < r) {
+            func_00341140(a, b, c, q);
+            d = func_001916E0(c, q);
+            h = func_00341860(r * r - d * d);
+            func_00340410(u, a, b);
+            func_00340FC0(u, q, out, h);
+        } else {
+            func_00340410(u, b, c);
+            func_00340FC0(u, c, out, r);
+        }
+    }
+    return 1;
+}
+#endif
+
 /* The damage o takes from h (its attacker a), into its record at 0x138 (and 0x14E). */
 #define HIT_DAMAGE(o, a, k, f)                                                                \
     do {                                                                                      \
