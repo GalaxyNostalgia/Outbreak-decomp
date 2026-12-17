@@ -190,7 +190,8 @@ typedef struct {
     u8 unkBBF; \
     f32 unkBC0;         /* 0xBC0 */ \
     f32 unkBC4;         /* 0xBC4 */ \
-    u8 unkBC8[6]; \
+    s16 unkBC8;         /* 0xBC8 */ \
+    u8 unkBCA[4]; \
     s16 unkBCE;         /* 0xBCE: (players) the stick's heading in the world */ \
     u8 unkBD0;          /* 0xBD0 */ \
     u8 unkBD1;          /* 0xBD1: the head's look mode (func_0062F9B0) */ \
@@ -244,7 +245,11 @@ typedef struct {
     s32 unkCB8;         /* 0xCB8 */ \
     u8 unkCBC[0xCCC - 0xCBC]; \
     u8 color[4];        /* 0xCCC: r, g, b, a */ \
-    u8 unkCD0[0xCDC - 0xCD0]; \
+    u8 unkCD0[4]; \
+    s16 unkCD4;         /* 0xCD4: (aiming) the aim's pitch */ \
+    s16 unkCD6;         /* 0xCD6: its heading */ \
+    s16 unkCD8;         /* 0xCD8 */ \
+    u8 unkCDA[2]; \
     u8 unkCDC;          /* 0xCDC */ \
     u8 unkCDD; \
     u16 unkCDE;         /* 0xCDE: frames pushed against a wall */ \
@@ -351,7 +356,7 @@ typedef struct DrawObjFull {
     s8 unk1065;         /* 0x1065: (partners) the place it was at when it last looked for a way */
     s8 unk1066;         /* 0x1066: (partners) unk100C when it set out */
     s8 mode;            /* 0x1067: its D_00838860 entry */
-    u8 unk1068[4];
+    void *unk1068;      /* 0x1068: (partners) the thing it aims at */
     u8 unk106C;         /* 0x106C: (partners) how near the nearest dangerous enemy is (0-2, 3 none) */
     u8 unk106D;         /* 0x106D: unk106C last frame */
     s8 unk106E;         /* 0x106E: that enemy (D_003FFCA0 index; -1 none) */

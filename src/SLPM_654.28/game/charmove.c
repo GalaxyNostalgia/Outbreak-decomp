@@ -131,6 +131,70 @@ Thing *func_0062D700(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range) {
 #endif
 
 
+extern u16 D_006E7810[];        /* per character: the aim's width */
+
+/* The thing a character aims at within range (by its list of things, nearest first: not hidden
+   (0xC94 bit 0), its bone unk551 at most 300 above and it at most 100 below, in sight, within
+   the character's aim width of its heading); the aim's heading kept in unkCD6, the thing's
+   D_00476DD0 slot (0xFF none) in unkCDC. Online, a partner keeps the one it aims at. */
+Thing *func_0062D3B0(DrawObjFull *o, f32 range);
+#ifdef NON_MATCHING   /* the bone's index is loaded before the model; the list walk's registers */
+Thing *func_0062D3B0(DrawObjFull *o, f32 range) {
+    Thing *t;
+    Relation *rel;
+    u8 *list;
+    u8 i;
+
+    if (func_001AF4D0() == 1 && o->type == 0 && o->isNpc != 0 && o->unk1068 != NULL) {
+        t = o->unk1068;
+        if ((u8)D_00385490[o->kind][t->index].hidden != 0 ||
+            (u8)D_00385490[o->kind][t->index].unk7 != 0) {
+            o->unkCDC = 0xFF;
+            return NULL;
+        }
+        o->unkCDC = t->set;
+        return o->unk1068;
+    }
+    i = 0;
+    if (o->type == 0) {
+        list = D_003840E0[o->kind];
+        rel = D_00385490[o->kind];
+    } else {
+        list = D_00383D50[o->kind];
+        rel = D_003844F0[o->kind];
+    }
+    for (; list[i] != 0xFF && i < 50; i++) {
+        t = &D_003FFCA0[list[i]];
+        if (t->unkC94 & 1) {
+            continue;
+        }
+        if (!(rel[list[i]].dist <= range)) {
+            continue;
+        }
+        if (!(((FlBone **)t->model->unk820)[t->unk551]->world[3][1] - o->unk38[1] <= 300.0f)) {
+            continue;
+        }
+        if (!(o->unk38[1] - t->pos[1] <= 100.0f)) {
+            continue;
+        }
+        if ((u8)rel[list[i]].hidden != 0) {
+            continue;
+        }
+        if (!(func_00191A70((s16)(rel[list[i]].angle - o->unk92)) <= D_006E7810[o->unkB98])) {
+            continue;
+        }
+        o->unkCD4 = 0;
+        o->unkCD6 = rel[list[i]].angle;
+        o->unkCD8 = 0;
+        o->unkBC8 = 0;
+        o->unkCDC = t->set;
+        return t;
+    }
+    o->unkCDC = 0xFF;
+    return NULL;
+}
+#endif
+
 /* An angle in radians as the game's (0x10000 a turn), rounded. */
 #define ANG(r) ((s16)(0.5f + 65536.0f * (r) / D_00239E18) & 0xFFFF)
 
@@ -7751,3 +7815,9 @@ s32 func_0061EC50(DrawObjFull *o) {
     return 1;
 }
 #endif
+
+
+/* The target for the weapon in hand: func_0062D3B0 within its range (100 a unit). */
+s32 func_0062D6A0(DrawObjFull *o) {
+    return (s32)func_0062D3B0(o, 100.0f * (f32)(u32)D_006E5940[(u16)o->unkCA8].unk6[4]);
+}
