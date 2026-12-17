@@ -46,7 +46,8 @@ typedef struct {
     u8 unk17;           /* 0x17 */
     u8 unk18;           /* 0x18 */
     u8 hitSound;        /* 0x19 */
-    u8 unk1A[0x20 - 0x1A];
+    u8 stun;            /* 0x1A: the chance (%) of flag 4 in the target's 0x143 */
+    u8 unk1B[0x20 - 0x1B];
 } HitDef2;
 
 typedef struct Hit {
@@ -747,6 +748,100 @@ s32 func_00578300(f32 f, u8 *t, u8 *a, HitDef2 *d, u8 *k) {
         (*k)++;
     }
     return dmg;
+}
+#endif
+
+/* A chance (def2 stun %) of flag 4 in t's 0x143. */
+void func_00548D80(u8 *t, Hit *h) {
+    s32 c = h->def2->stun;
+
+    if ((func_001ADEF0(1) & 0xFFFF) % 100 < c) {
+        t[0x143] |= 4;
+    }
+}
+
+/* A strong hit on an enemy or another thing (types 2, 3): its reaction 3 becomes 9. */
+#ifdef NON_MATCHING   /* the original leaves a nop in a delay slot and keeps a dead constant */
+void func_00548DF0(u8 *t) {
+    switch (t[2]) {
+    case 2:
+    case 3:
+        switch (t[0x141]) {
+        case 3:
+            t[0x141] = 9;
+            break;
+        default:
+            break;
+        }
+        break;
+    default:
+        break;
+    }
+}
+#endif
+
+/* Who hit t with h: the attacker's type and number (enemies by their set) at t's 0x148 /
+   0x149, the attacker's holder's (0x28; 0xFF none) at 0x14A / 0x14B; the one who gets the
+   credit (the holder, else the attacker) counts the hit (0x116) and keeps t's in its 0x117-0x11A
+   (copied to the attacker when it has a holder). */
+#ifdef NON_MATCHING   /* first draft: the pointers' registers and the branch layout */
+void func_00548E40(u8 *t, Hit *h) {
+    u8 *w = FIELD(h->owner, u8 *, 0x28);
+    u8 *r = t + 0x11C;
+    u8 *a = NULL;
+    u8 *c;
+    u8 *q;
+
+    t[0x150] = h->kind;
+    if (h->owner[2] == 2) {
+        r[0x2D] = h->owner[0xB98];
+        r[0x2C] = h->owner[2];
+    } else {
+        r[0x2D] = h->owner[6];
+        r[0x2C] = h->owner[2];
+    }
+    if (w == NULL) {
+        r[0x2F] = 0xFF;
+        r[0x2E] = 0xFF;
+        c = h->owner;
+    } else {
+        if (w[2] == 2) {
+            r[0x2F] = w[0xB98];
+            r[0x2E] = w[2];
+        } else {
+            r[0x2F] = w[6];
+            r[0x2E] = w[2];
+        }
+        c = w;
+        a = h->owner;
+    }
+    c[0x116]++;
+    q = c + 0x114;
+    if (t[2] == 2) {
+        q[4] = t[0xB98];
+        q[3] = t[2];
+    } else {
+        q[4] = t[6];
+        q[3] = t[2];
+    }
+    if (FIELD(t, u8 *, 0x28) == NULL) {
+        q[6] = 0xFF;
+        q[5] = 0xFF;
+    } else if (FIELD(t, u8 *, 0x28)[2] == 2) {
+        /* (the original reads c here, not t's holder) */
+        q[6] = c[0xB98];
+        q[5] = c[2];
+    } else {
+        q[6] = c[6];
+        q[5] = c[2];
+    }
+    if (a != NULL) {
+        a[0x116] = q[2];
+        a[0x11A] = q[6];
+        a[0x119] = q[5];
+        a[0x118] = q[4];
+        a[0x117] = q[3];
+    }
 }
 #endif
 
