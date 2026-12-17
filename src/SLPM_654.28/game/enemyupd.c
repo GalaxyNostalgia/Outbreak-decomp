@@ -3943,7 +3943,88 @@ s32 func_0067A010(Thing *t) {
     return r;
 }
 
+void func_005ABBE0(f32 *pos, Thing *t, f32 r, s32 n);
+s32 func_005E6370(s32 hit);
+
+/* Heads for its target: a = 0 picks a route node toward it (func_00602A20). Else every fourth
+   frame it looks: with the way blocked (a wall between them, or something 55 ahead) back to a
+   route node, else straight at the target (unkC39 1, unkC44 its position). Off the straight way,
+   a new node once within 50 of the current one. Event 0x38 for a new node. */
 void func_0060E2D0(Thing *t, s32 a);
+#ifdef NON_MATCHING   /* six branch delay slots the original fills and ours leaves as nop */
+void func_0060E2D0(Thing *t, s32 a) {
+    DrawObjFull *o = t->target;
+    f32 to[4];
+    f32 probe[4];
+    f32 out[4];
+    f32 from[3];
+    s32 hit;
+    u8 blocked;
+    f32 dx;
+    f32 dz;
+
+    if (a == 0) {
+        t->unkC9D = 4;
+        t->unkC39 = 0;
+        t->unkC9B = func_00602A20(t->unkC44, o->unk38, t->pos);
+        if (t->unkC9B != 0xFF && t->unkB9C != 1) {
+            func_00576690(t, 0x38);
+        }
+    } else {
+        if (--t->unkC9D <= 0) {
+            t->unkC9D = 4;
+            *(Vec3 *)from = *(Vec3 *)t->pos;
+            *(Vec3 *)to = *(Vec3 *)o->unk38;
+            from[1] += 20.0f;
+            to[1] += 20.0f;
+            probe[0] = 0.0f;
+            probe[1] = 0.0f;
+            probe[2] = 55.0f;
+            func_006037B0(t, (HitPush *)probe, out);
+            probe[0] = t->pos[0] + out[0];
+            probe[1] = t->pos[1] + out[1];
+            probe[2] = t->pos[2] + out[2];
+            t->unkC9C = 0;
+            func_005ABBE0(probe, t, 50.0f, 1);
+            blocked = 0;
+            if (func_00549860(from, to, 0x20FFFF, 0, &hit) == 1) {
+                switch (func_005E6370(hit)) {
+                case 2:
+                    break;
+                default:
+                    blocked = 1;
+                    break;
+                }
+            }
+            if (blocked || t->unkC9C != 0) {
+                if (t->unkC39 != 0) {
+                    t->unkC39 = 0;
+                    t->unkC9B = func_00602A20(t->unkC44, o->unk38, t->pos);
+                    if (t->unkC9B == 0xFF) {
+                        return;
+                    }
+                    func_00576690(t, 0x38);
+                }
+            } else if (t->unkC39 == 0) {
+                t->unkC39 = 1;
+                *(Vec3 *)t->unkC44 = *(Vec3 *)o->unk38;
+            } else {
+                *(Vec3 *)t->unkC44 = *(Vec3 *)o->unk38;
+            }
+        }
+        if (t->unkC39 == 0) {
+            dx = t->unkC44[0] - t->pos[0];
+            dz = t->unkC44[2] - t->pos[2];
+            if (func_00341860(dx * dx + dz * dz) <= 50.0f) {
+                t->unkC9B = func_00602A20(t->unkC44, o->unk38, t->pos);
+                if (t->unkC9B != 0xFF && t->unkB9C != 1) {
+                    func_00576690(t, 0x38);
+                }
+            }
+        }
+    }
+}
+#endif
 
 /* A kind-1 enemy's step after 1 / 4 (walking at it): keeps walking (motion at speed 1.5 x
    unkBA1's [1]) toward unkC44; else the step D_006E5230 picks: 5 that motion (unkD60[1]), else
