@@ -476,10 +476,10 @@ s32 func_00579240(s32 frame, Thing *t, s8 mode, s32 sound, f32 speed) {
     if (func_00543460(t, 0, frame, speed)) {
         switch (mode) {
         case 2:
-            t->parts[0x21] |= 1;
+            t->unk115 |= 1;
             break;
         case 0:
-            t->parts[0x21] = 0;
+            t->unk115 = 0;
             func_005A9960(t, sound, 1);
             return 1;
         default:
