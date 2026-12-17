@@ -1778,7 +1778,13 @@ void func_0064E360(void *p, s32 a, u8 b);
 void func_006B9910(void);
 void func_001B6EB0(void);
 void func_006B9610(void);
-void func_006A5A10(s32 a);
+/* Shows the map module's picture (a), only once it has an image. */
+void func_006A5A10(s32 a) {
+    if (D_00720AA0.unk18 == NULL) {
+        a = 0;
+    }
+    D_00720AA0.unk0 = a;
+}
 
 /* Whether the map screen is up (with 0x63 on; open 2 only when unk1E is set). */
 s32 func_006AC490(void);
