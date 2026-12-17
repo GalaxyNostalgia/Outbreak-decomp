@@ -2042,7 +2042,208 @@ void func_006B9390(void) {
 }
 void func_006B9300(void);
 void func_006B72D0(void);
+void func_001B4300(s32 a);
+void func_001B4320(s32 x, s32 y);
+void func_001B4340(s32 a);
+void func_001B4370(s32 a);
+void func_001B4380(u32 rgba);
+void func_001B43C0(const char *s);
+void func_006B5A20(void);
+s32 func_006B5B30(MapSprite *s);
+char *strcpy(char *d, const char *s);
+extern MapSprite D_006FF1F0[];  /* the options screen's sprites (offline) */
+extern MapSprite D_006FF350[];  /* (online) */
+extern s16 D_006FF4B0[7][2];    /* where its headings go */
+extern char *D_006FF4D0[];      /* its headings */
+extern s16 D_006FF4F0[16][2];   /* where its values go */
+extern char *D_006FF530[];      /* subtitle words */
+extern u8 D_006FF540[][3];      /* by subtitle setting: its three words */
+extern char *D_006FFE90[];      /* the quit question's lines */
+extern char D_0070DEA0[], D_0070DEA8[], D_0070DEB8[], D_0070DEC0[], D_0070DEC8[], D_0070DED0[];
+extern char D_0070DEE0[], D_0070DEF0[], D_0070DEF8[], D_0070DF08[], D_0070DF10[], D_0070DF18[];
+extern char D_0070DF20[], D_0070DF28[], D_0070DF30[], D_0070DF38[], D_0070DF40[];
+
+/* Draws the options screen (func_006B9D20's): its sprites, then either the quit question
+   (yes/no, line 9 asked or 11) or the headings (the current one green) and the settings' values. */
 void func_006B89A0(void);
+#ifdef NON_MATCHING   /* first draft (follows the asm) */
+void func_006B89A0(void) {
+    char buf[0x80];
+    MapSprite *tbl;
+    s32 x;
+    s32 y;
+    s32 i;
+    s32 k;
+    s32 hl;
+    s32 d;
+    u8 *w;
+    u8 line = D_00720BE0.unk0[1];
+
+    func_001B4340(-2);
+    func_001B4300(0x14);
+    func_001B4370(0);
+    if ((line == 9 && D_00720BE0.unk0[2] != 0) || line == 11) {
+        tbl = func_001AF500() == 1 ? D_006FF350 : D_006FF1F0;
+        func_006B9650(tbl, func_006B5B30(tbl) - 3, -1);
+        func_006B5A20();
+        func_001B4380(0x80808080);
+        x = 0x96;
+        y = 0xB4;
+        for (i = 0; i < 5; i++) {
+            if (i == 1 && func_001AF500() == 1) {
+                continue;
+            }
+            if (i == 2 && func_001AF500() == 0) {
+                continue;
+            }
+            if (i == 4) {
+                x += 0xA0;
+                func_001B4320(x, y);
+                if (D_00720BE0.unk0[3] != 0) {
+                    func_001B4380(0x80808080);
+                    strcpy(buf, D_006FFE90[i]);
+                    buf[5] = 0;
+                    func_001B43C0(buf);
+                    func_001B4380(0x80000080);
+                    strcpy(buf, D_006FFE90[i] + 5);
+                    func_001B43C0(buf);
+                } else {
+                    func_001B4380(0x80000080);
+                    strcpy(buf, D_006FFE90[i]);
+                    buf[4] = 0;
+                    func_001B43C0(buf);
+                    func_001B4380(0x80808080);
+                    strcpy(buf, D_006FFE90[i] + 4);
+                    func_001B43C0(buf);
+                }
+            } else {
+                func_001B4320(x, y);
+                func_001B43C0(D_006FFE90[i]);
+            }
+            y += 0x14;
+        }
+        return;
+    }
+    tbl = func_001AF500() == 1 ? D_006FF350 : D_006FF1F0;
+    func_006B9650(tbl, func_006B5B30(tbl), -1);
+    func_006B5A20();
+    for (i = 0, k = 0; i < 7; i++, k++) {
+        func_001B4320(D_006FF4B0[i][0], D_006FF4B0[i][1]);
+        hl = 0;
+        switch (i) {
+        case 0:
+            if (line < 2) {
+                hl = 1;
+            }
+            break;
+        case 1:
+            if (line >= 2 && line < 5) {
+                hl = 1;
+            }
+            break;
+        case 2:
+            if (line == 5) {
+                hl = 1;
+            }
+            break;
+        case 3:
+            if (line >= 6 && line < 8) {
+                hl = 1;
+            }
+            break;
+        case 4:
+            if (line == 8) {
+                hl = 1;
+            }
+            break;
+        case 5:
+            if (line == 9) {
+                hl = 1;
+            }
+            if (func_001AF500() == 1) {
+                k++;
+            }
+            break;
+        case 6:
+            k = 7;
+            if (line == 10) {
+                hl = 1;
+            }
+            break;
+        }
+        func_001B4380(hl == 1 ? 0x80008000 : 0x80404040);
+        func_001B43C0(D_006FF4D0[k]);
+    }
+    func_001B4320(D_006FF4F0[0][0], D_006FF4F0[0][1]);
+    func_001B4380(line == 0 ? 0x80808080 : 0x80404040);
+    strcpy(buf, D_0070DEA0);
+    buf[6] = 0;
+    buf[5] = (s8)D_00306590.unk2C + 0x41;
+    func_001B43C0(buf);
+    w = D_006FF540[D_00306590.unk2C];
+    func_001B4320(D_006FF4F0[1][0], D_006FF4F0[1][1]);
+    func_001B43C0(D_006FF530[w[0]]);
+    func_001B4320(D_006FF4F0[2][0], D_006FF4F0[2][1]);
+    func_001B43C0(D_006FF530[w[1]]);
+    func_001B4320(D_006FF4F0[3][0], D_006FF4F0[3][1]);
+    func_001B43C0(D_006FF530[w[2]]);
+    func_001B4320(D_006FF4F0[4][0], D_006FF4F0[4][1]);
+    func_001B4380(line == 1 ? 0x80808080 : 0x80404040);
+    func_001B43C0(D_0070DEA8);
+    func_001B4320(D_006FF4F0[5][0], D_006FF4F0[5][1]);
+    func_001B43C0(D_00306590.vibration != 0 ? D_0070DEB8 : D_0070DEC0);
+    func_001B4320(D_006FF4F0[8][0], D_006FF4F0[8][1]);
+    func_001B4380(line == 2 ? 0x80808080 : 0x80404040);
+    func_001B43C0(D_00306590.sound == 0 ? D_0070DEC8 : D_0070DED0);
+    func_001B4320(D_006FF4F0[9][0], D_006FF4F0[9][1]);
+    func_001B4380(line == 3 ? 0x80808080 : 0x80404040);
+    func_001B43C0(D_0070DEE0);
+    func_001B4320(D_006FF4F0[10][0], D_006FF4F0[10][1]);
+    sprintf(buf, D_0070DEF0, D_00306590.bgmVol);
+    func_001B43C0(buf);
+    func_001B4320(D_006FF4F0[11][0], D_006FF4F0[11][1]);
+    func_001B4380(line == 4 ? 0x80808080 : 0x80404040);
+    func_001B43C0(D_0070DEF8);
+    func_001B4320(D_006FF4F0[12][0], D_006FF4F0[12][1]);
+    sprintf(buf, D_0070DEF0, D_00306590.seVol);
+    func_001B43C0(buf);
+    func_001B4380(line == 5 ? 0x80808080 : 0x80404040);
+    func_001B4320(D_006FF4F0[13][0], D_006FF4F0[13][1]);
+    d = D_00306590.brightness - 0x80;
+    if (d == 0) {
+        sprintf(buf, D_0070DF08, d);
+    } else if (d > 0) {
+        sprintf(buf, D_0070DF10, d);
+    } else {
+        sprintf(buf, D_0070DEF0, d / 2);
+    }
+    func_001B43C0(buf);
+    func_001B4380(line == 6 ? 0x80808080 : 0x80404040);
+    func_001B4320(D_006FF4F0[14][0], D_006FF4F0[14][1]);
+    d = D_00306590.adjustX;
+    if (d == 0) {
+        sprintf(buf, D_0070DF18, d);
+    } else if (d > 0) {
+        sprintf(buf, D_0070DF20, d);
+    } else {
+        sprintf(buf, D_0070DF28, d);
+    }
+    func_001B43C0(buf);
+    func_001B4380(line == 7 ? 0x80808080 : 0x80404040);
+    func_001B4320(D_006FF4F0[15][0], D_006FF4F0[15][1]);
+    d = D_00306590.adjustY / 2;
+    if (d == 0) {
+        sprintf(buf, D_0070DF30, d);
+    } else if (d > 0) {
+        sprintf(buf, D_0070DF38, d);
+    } else {
+        sprintf(buf, D_0070DF40, d);
+    }
+    func_001B43C0(buf);
+    func_001AE9C0(0x6C, 1);
+    func_001AE430(4, 5);
+}
+#endif
 void func_006B92B0(void);
 
 /* The menu screens each frame: their textures (0x2600-0x2603) and the open screen's drawing:
