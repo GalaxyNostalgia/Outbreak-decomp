@@ -171,3 +171,118 @@ s8 func_006022B0(const f32 *pos, s8 group, s16 ang, s32 flags) {
     return best2;
 }
 #endif
+
+/* How many different nodes n links to. */
+s8 func_00602170(NavNode *n);
+#ifdef NON_MATCHING   /* the outer loop's counter is sign-extended once per test in the original */
+s8 func_00602170(NavNode *n) {
+    s8 cnt = 0;
+    s8 i;
+    s8 j;
+    s8 dup;
+    s8 *p;
+
+    for (i = 0; i < (s8)n->nlinks; i++) {
+        dup = 0;
+        p = &n->links[i];
+        for (j = 0; j < i; j++) {
+            if (*p == n->links[j]) {
+                dup = 1;
+                break;
+            }
+        }
+        if (dup == 0) {
+            cnt++;
+        }
+    }
+    return cnt;
+}
+#endif
+
+u16 func_001ADEF0(s32 n);
+
+/* The next route node from the one nearest pos (in group, unless negative), its position into
+   out: one of its links, rather one within 90 degrees of heading rot; when it came from cur, a
+   different one (but cur again, a times in 4). -1 (out = pos) when there's no node near. */
+s8 func_00602480(f32 *out, const f32 *pos, s8 cur, s32 a, s8 group, s16 rot);
+#ifdef NON_MATCHING   /* register allocation (the nearest node kept in a temporary, the group re-extended) */
+s8 func_00602480(f32 *out, const f32 *pos, s8 cur, s32 a, s8 group, s16 rot) {
+    s8 links[4];
+    s8 ahead[4];
+    NavNode *nodes;
+    NavNode *n;
+    s8 cnt;
+    s8 nahead;
+    s8 r;
+    s8 i;
+    s8 k;
+    s16 d;
+
+    nahead = 0;
+    cnt = 0;
+    k = func_006022A0(pos, group);
+    if (k < 0) {
+        r = -1;
+        *(Vec3 *)out = *(Vec3 *)pos;
+        return r;
+    }
+    nodes = func_00602220();
+    n = &nodes[k];
+    if (group >= 0) {
+        memset(links, 0xFF, 4);
+        for (i = 0; i < (s8)n->nlinks; i++) {
+            if ((u16)nodes[n->links[i]].unk2 == group) {
+                links[cnt++] = n->links[i];
+            }
+        }
+    } else {
+        memset(links, 0xFF, 4);
+        cnt = n->nlinks;
+        memcpy(links, n->links, cnt);
+    }
+    for (i = 0; i < cnt; i++) {
+        if (links[i] >= 0) {
+            d = (s16)func_00346C50(n->pos, nodes[links[i]].pos) - rot;
+            if (d >= -0x3FFF && d < 0x4000) {
+                ahead[nahead++] = links[i];
+            }
+        }
+    }
+    if (cur < 0) {
+        if (nahead >= 2) {
+            r = ahead[(s8)((func_001ADEF0(1) & 0xFFFF) % nahead)];
+        } else if (nahead == 1) {
+            r = ahead[0];
+        } else {
+            r = links[(s8)((func_001ADEF0(1) & 0xFFFF) % cnt)];
+        }
+    } else if (func_00602170(n) == 1) {
+        r = n->links[0];
+    } else {
+        for (;;) {
+            if (cnt == 1) {
+                r = links[0];
+                break;
+            }
+            if (cnt >= 2) {
+                if (nahead >= 2) {
+                    r = ahead[(s8)((func_001ADEF0(1) & 0xFFFF) % nahead)];
+                } else if (nahead == 1) {
+                    r = ahead[0];
+                    break;
+                } else {
+                    r = links[(s8)((func_001ADEF0(1) & 0xFFFF) % cnt)];
+                }
+            }
+            if (r != cur) {
+                break;
+            }
+            if ((s8)((s32)(func_001ADEF0(1) & 0xFFFF) % 4) < a) {
+                break;
+            }
+        }
+    }
+    *(Vec3 *)out = *(Vec3 *)nodes[r].pos;
+    return r;
+}
+#endif
