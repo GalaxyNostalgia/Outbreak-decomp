@@ -1395,7 +1395,8 @@ typedef struct {
     s8 x;               /* 0x18: its cell */
     s8 z;               /* 0x19 */
     u8 sides;           /* 0x1A: the sides it can be moved from (1 << quarter) */
-    u8 unk1B[3];
+    u8 unk1B[2];
+    u8 side2;           /* 0x1D: (online) the side the server gave */
     u8 side;            /* 0x1E: the side it is being moved from (0 none) */
     s8 w;               /* 0x1F: its size in cells */
     s8 floor;           /* 0x20 */
@@ -1742,6 +1743,41 @@ s8 func_0067E0F0(u8 slot, u16 ang) {
         }
         if (o->side == b) {
             r = 1;
+        }
+    }
+    return r;
+}
+
+s32 func_0067DB70(u8 slot, u8 side);
+
+/* (online) What a player o (0x92: its heading) may do with object slot: 1 nothing there (or flag 0x10), 4 / 3 by
+   its flags 2 / 0x20, else for the side o faces: 0 when func_0067DB70 allows it and the side
+   given is that one (or none), 2 another side, 1 not allowed. */
+s32 func_0067E360(u8 slot, void *o) {
+    s32 r = 1;
+    GridObj *g = &D_00395720[slot & 0x1F];
+    u8 b;
+
+    if (g->used == 0) {
+        return r;
+    }
+    if (g->flags & 0x10) {
+        return r;
+    }
+    if (g->flags & 2) {
+        return 4;
+    }
+    if (g->flags & 0x20) {
+        return 3;
+    }
+    b = (1 << (((s32)(FIELD(o, u16, 0x92) + 0x2000) / 0x4000) & 3)) & g->sides;
+    if (func_0067DB70(slot, b) != 0) {
+        if (g->side2 == 0) {
+            return 0;
+        }
+        r = 2;
+        if (g->side2 == b) {
+            r = 0;
         }
     }
     return r;
