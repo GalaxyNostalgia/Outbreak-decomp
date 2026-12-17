@@ -3788,7 +3788,16 @@ s32 func_00605BB0(Thing *t, u8 n) {
     return 0;
 }
 
-void func_006780C0(Thing *t);
+/* Walks toward its target: action kind 7 / 8 by its turn flag (left / right), else 4. */
+void func_006780C0(Thing *t) {
+    if (t->unkD45 == 1) {
+        t->act[1] = 7;
+    } else if (t->unkD45 == -1) {
+        t->act[1] = 8;
+    } else {
+        t->act[1] = 4;
+    }
+}
 
 /* Picks its next action toward its target: 1 / 0 when it hardly noticed it (under 4000); 1 / 0x1D
    facing a wall right in front when the target is flagged 0x20000000 and close (150; turned to the
