@@ -8748,3 +8748,10 @@ void *func_00631920(u8 type, u8 n) {
     }
     return r;
 }
+
+/* A player who hit something: their 0xD2C (a timer) cleared. */
+void func_006352F0(DrawObjFull *o) {
+    if (o != NULL && o->type == 0) {
+        o->unkD2C = 0;
+    }
+}
