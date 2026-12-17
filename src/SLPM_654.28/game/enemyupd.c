@@ -3787,3 +3787,69 @@ s32 func_00605BB0(Thing *t, u8 n) {
     }
     return 0;
 }
+
+void func_006780C0(Thing *t);
+
+/* Picks its next action toward its target: 1 / 0 when it hardly noticed it (under 4000); 1 / 0x1D
+   facing a wall right in front when the target is flagged 0x20000000 and close (150; turned to the
+   wall's normal); else unless func_00679F30 and func_0067A010 both say so: 1 / 0x12 with something
+   right in front, 1 / 6 within 150, else func_006780C0's. */
+void func_00677320(Thing *t) {
+    DrawObjFull *o = t->target;
+    f32 hit[4];
+    f32 n[4];
+    f32 ofs[4];
+    f32 zero[4];
+    u8 *p = (u8 *)zero;
+    u32 i = 12;
+    f32 dx, dz;
+
+    if (p != NULL) {
+        do {
+            *p = 0;
+            i--;
+            p++;
+        } while (i != 0);
+    }
+    if (o == NULL) {
+        return;
+    }
+    t->unkBE8[0] = t->act[0];
+    t->unkBE8[1] = t->act[1];
+    t->act[2] = 0;
+    t->act[3] = 0;
+    if (((s16 (*)[10])t->unkBF8)[(u8)t->unkC25][t->unkC26] < 4000) {
+        func_00678180(t, 1, 0);
+        return;
+    }
+    if ((o->unkBA0 & 0x20000000) && t->unkBD4 <= 150.0f) {
+        ofs[1] = 110.0f;
+        ofs[0] = 0.0f;
+        ofs[2] = 120.0f;
+        if (func_005E6200(t, ofs, func_00346C50(t->pos, o->unk38), hit, n) == 2) {
+            t->unk9A = func_00346C50(n, zero);
+            func_00678180(t, 1, 0x1D);
+            return;
+        }
+    }
+    if (func_00679F30(t) == 0 || func_0067A010(t) == 0) {
+        ofs[0] = 0.0f;
+        ofs[1] = 110.0f;
+        ofs[2] = 150.0f;
+        if (func_005E6200(t, ofs, t->rot[1], hit, n) == 1) {
+            func_00678180(t, 1, 0x12);
+            return;
+        }
+        dx = ((f32 *)o->unk38)[0] - t->pos[0];
+        dz = ((f32 *)o->unk38)[2] - t->pos[2];
+        dx = func_00341860(dx * dx + dz * dz);
+        t->act[0] = 1;
+        if (!(dx <= 150.0f)) {
+            func_006780C0(t);
+        } else {
+            t->act[1] = 6;
+        }
+        func_006782F0(t);
+        func_0067A370(t, 0);
+    }
+}
