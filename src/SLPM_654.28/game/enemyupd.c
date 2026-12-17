@@ -3853,3 +3853,83 @@ void func_00677320(Thing *t) {
         func_0067A370(t, 0);
     }
 }
+
+s32 func_00579C60(Thing *t);
+
+/* Whether it lunges for its target (action 2 / the kind of lunge; 1 when it did): by the height
+   between them (dy), within reach (100 / 150) by func_00603640. Kind 9 only when func_00579C60
+   and further than 30 (2 / 5); on floor 1 a coin flip of 3 (100) and 12 (150). */
+s32 func_0067A010(Thing *t) {
+    DrawObjFull *o = t->target;
+    s32 r = 0;
+    s8 a;
+    f32 dy;
+    f32 reach;
+
+    if (!func_0060EF30(t)) {
+        return 0;
+    }
+    if (o == NULL) {
+        return 0;
+    }
+    dy = ((f32 *)o->unk38)[1] - t->pos[1];
+    if (t->unk4 == 9) {
+        if (func_00579C60(t)) {
+            if (!(t->unkBD4 <= 30.0f) && dy <= 25.0f && !(dy < -25.0f)) {
+                if (func_00603640(t, o, 0x2AA8, 100.0f, t->unkD55)) {
+                    func_00678180(t, 2, 5);
+                    r = 1;
+                }
+            }
+        }
+        return r;
+    }
+    a = -1;
+    if (t->unk174 == 1) {
+        if ((s8)((func_001ADEF0(1) & 0xFFFF) % 100) >= 50) {
+            reach = 150.0f;
+            a = 12;
+        } else {
+            reach = 100.0f;
+            a = 3;
+        }
+    } else if (dy <= 150.0f) {
+        if (!(dy <= 25.0f)) {
+            reach = 150.0f;
+            a = 12;
+        } else if (!(dy < -25.0f)) {
+            if (!func_00579C60(t)) {
+                if (func_001ADEF0(1) & 0xFFFF & 1) {
+                    reach = 150.0f;
+                    a = 12;
+                } else {
+                    reach = 150.0f;
+                    a = 9;
+                }
+            } else {
+                s8 x = (func_001ADEF0(1) & 0xFFFF) % 100;
+
+                if (x < 20) {
+                    reach = 150.0f;
+                    a = 12;
+                } else if (x < 40) {
+                    reach = 150.0f;
+                    a = 9;
+                } else {
+                    reach = 150.0f;
+                    a = 6;
+                }
+            }
+        } else {
+            reach = 100.0f;
+            a = 3;
+        }
+    }
+    if (a >= 0) {
+        if (func_00603640(t, o, 0x10000, reach, t->unkD55)) {
+            func_00678180(t, 2, a);
+            r = 1;
+        }
+    }
+    return r;
+}
