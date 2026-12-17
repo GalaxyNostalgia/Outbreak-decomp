@@ -75,7 +75,9 @@ typedef struct Thing {
     u8 pad143[0x170 - 0x143];
     f32 unk170; /* 0x170: the floor's height */
     u8 unk174; /* 0x174: the floor's kind */
-    u8 pad175[0x190 - 0x175];
+    u8 pad175;
+    u16 unk176; /* 0x176: the floor's id (bit 0) */
+    u8 pad178[0x190 - 0x178];
     u32 unk190; /* 0x190 */
     u32 unk194; /* 0x194 */
     u8 pad198;

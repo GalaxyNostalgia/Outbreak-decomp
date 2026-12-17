@@ -290,3 +290,16 @@ u16 func_005799C0(Thing *t, s8 i) {
     }
     return (u16)D_003844F0[i][t->index].angle + 0x7FFF + 1 - t->rot[1];
 }
+
+/* Whether neither t nor its target stands on a floor whose id has bit 0 set. */
+s8 func_00579C60(Thing *t) {
+    Thing *o = t->target;
+
+    if (t == NULL || o == NULL) {
+        return 0;
+    }
+    if (t->unk176 & 1) {
+        return 0;
+    }
+    return !(o->unk176 & 1);
+}
