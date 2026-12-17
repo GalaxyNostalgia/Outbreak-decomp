@@ -1092,11 +1092,64 @@ extern u8 D_006FFB40[];
 extern u8 D_00720BE4[];
 extern u8 D_00723F9E[];
 void func_006A9E20(void *spark);
-void func_006AAE20(void);
 void func_006AA210(s32 a);
 void func_006AA100(void);
 void func_006A8A60(FileBg *bg);
 s32 func_0018C9A0(u32 entry, DmaQueue *q);
+
+/* A sprite of the files screen (0x24 bytes; func_006A9E20 draws it). */
+typedef struct {
+    s16 x;              /* 0x00 */
+    s16 y;              /* 0x02 */
+    u8 unk4[0x14 - 4];
+    u32 rgba;           /* 0x14 */
+    u8 unk18[0x24 - 0x18];
+} FileSprite;
+
+extern FileSprite D_006FFB70[4];
+extern u32 D_006FFC10[];        /* by character */
+void func_006AAB60(void);
+
+/* The files screen's own sprites (when it is loaded and we aren't 0x1000): the second in our
+   character's colour, the third once at each spark. */
+void func_006AAE20(void);
+#ifdef NON_MATCHING   /* keeps &s.y and &s.rgba in t8/t9 across func_006A9E20 (a leaf: needs it in C earlier in the file) */
+void func_006AAE20(void) {
+    FileBg *bg = D_0023BFD4;
+    FileSprite s;
+    FileSprite *src;
+    s32 i;
+    s32 j;
+
+    if (D_0048BF60.unkAE == 0) {
+        return;
+    }
+    if (D_00476DD0[D_0048BF60.unk1D].unkBA4 & 0x1000) {
+        return;
+    }
+    func_006AAB60();
+    for (i = 0, src = D_006FFB70; i < 4; i++, src++) {
+        switch (i) {
+        case 1:
+            s = *src;
+            s.rgba = D_006FFC10[bg->unk590];
+            func_006A9E20(&s);
+            break;
+        case 2:
+            s = *src;
+            for (j = 0; j < bg->unk58C; j++) {
+                s.x = bg->pos[j][0];
+                s.y = bg->pos[j][1];
+                func_006A9E20(&s);
+            }
+            break;
+        default:
+            func_006A9E20(src);
+            break;
+        }
+    }
+}
+#endif
 
 /* The files screen's background each frame (a = 1: only its sparks' part, once open): scrolls
    (2 a frame over 0x800, halved in field mode), its sparks, the screen's own parts in mode 1, and
