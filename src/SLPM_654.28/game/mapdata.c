@@ -363,7 +363,7 @@ s32 func_006A5A30(void) {
         if (n == 0) {
             D_0023BFD4 = NULL;
         } else {
-            func_006A6140(0, buf, 0x20, FIELD(&D_00306590, u16, 0x56) + 0x400, n);
+            func_006A6140(0, buf, 0x20, D_00306590.mapTbp + 0x400, n);
             D_0048BF60.unkAE = 1;
         }
         if (D_0023BFD4 != NULL) {
@@ -395,6 +395,37 @@ u8 *func_006A9550(MapState *st, u8 *p) {
         p = (u8 *)func_001B56E0((u32 *)p, (u32)&st->clut[i * 64], st->tbp2 + i, 1, 0, 0, 0, 8, 2);
     }
     return p;
+}
+
+u8 *func_006A5CB0(s32 a, u8 *buf, s32 n, u16 tbp);
+void func_006A5F20(s32 a, u8 *p, s32 n, s32 tbp);
+extern char D_0070D9E0[];
+extern char D_0070DA10[];
+
+/* Opens the map module: its two image files (read only the first time, 0xAC) into the room map
+   buffer, the textures sent from tbp; then the map itself (func_006A5A30). */
+s32 func_006A5BA0(s32 which, s32 a) {
+    u8 *buf;
+
+    func_003478F0();
+    if (D_00306590.unk45 != 1) {
+        return 0;
+    }
+    if (D_00306590.mapBuf == NULL) {
+        return 0;
+    }
+    buf = (u8 *)(((s32)D_00306590.mapBuf + 0x3F) / 64 * 64);
+    memset(&D_00720AA0, 0, 0xD4);
+    if (D_0048BF60.unkAC == 0) {
+        func_001CFBB0(D_0070D9E0, buf, 1, 0);
+    }
+    buf = func_006A5CB0(0, buf, 0x28, D_00306590.mapTbp);
+    if (D_0048BF60.unkAC == 0) {
+        func_001CFBB0(D_0070DA10, buf, 1, 0);
+    }
+    func_006A5F20(0, buf, 1, D_00306590.mapTbp + 0x600);
+    D_0048BF60.unkAC = 1;
+    return func_006A5A30();
 }
 
 /* And its texture. */
@@ -648,7 +679,7 @@ s32 func_006A6710(MapView *m) {
     m->unk40 = hdr[5];
     m->unk42 = hdr[6];
     m->unk44 = m->file + hdr[7];
-    func_006A69F0(0, q, FIELD(&D_00306590, u16, 0x56), m);
+    func_006A69F0(0, q, D_00306590.mapTbp, m);
     r = D_00720AA0.floors;
     m->nused = 0;
     for (i = 0; i < m->nfloors; r++, i++) {

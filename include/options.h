@@ -60,7 +60,8 @@ typedef struct {
     u8 unk46[0x4C - 0x46];
     s32 unk4C;          /* 0x4C: a big work area (in game: +0x2CF000 is the frame's scratch) */
     u8 unk50[0x54 - 0x50];
-    s32 fontTbp;        /* 0x54: GS page for the font's glyphs */
+    u16 fontTbp;        /* 0x54: GS page for the font's glyphs */
+    u16 mapTbp;         /* 0x56: GS page for the map's textures */
     u8 unk58[0x5C - 0x58];
     s32 rdtSize;        /* 0x5C: the room's .rdt file */
     u8 *unk60;          /* 0x60: (the same work memory as unk4C; the room's .rdt) */
