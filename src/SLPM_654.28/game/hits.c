@@ -9,8 +9,16 @@
    per-target totals (halved, or fifthed for the others' attacks, on the targets the
    scenario marks). */
 
+/* Where an attack strikes: a point (on a bone, or the attacker's body) and a radius. */
+typedef struct {
+    f32 ofs[3];         /* 0x00 */
+    u16 radius;         /* 0x0C */
+    u16 bone;           /* 0x0E: 0xFFFF none */
+} HitShape;
+
 typedef struct {
     s32 kind;           /* 0x00: 1-4 */
+    HitShape *shape;    /* 0x04 */
 } HitDef;
 
 typedef struct {
@@ -26,7 +34,8 @@ typedef struct {
     u8 unk10[3];
     u8 id;              /* 0x13: (characters') its id */
     u16 damage;         /* 0x14 */
-    u8 unk16[0x19 - 0x16];
+    u8 noHit;           /* 0x16: results (1 << n) that cause no reaction */
+    u8 unk17[2];
     u8 hitSound;        /* 0x19 */
     u8 unk1A[0x20 - 0x1A];
 } HitDef2;
@@ -45,12 +54,14 @@ typedef struct Hit {
     u8 unk19;           /* 0x19 */
     u8 unk1A;           /* 0x1A */
     u8 result;          /* 0x1B: 1 hit */
-    u8 unk1C[0x28 - 0x1C];
+    f32 pos[3];         /* 0x1C: where it hit */
     u8 hits;            /* 0x28 */
     u8 wait;            /* 0x29 */
     u8 kind;            /* 0x2A: 0 characters', 1 enemies', 2 others' */
     u8 unk2B;           /* 0x2B */
     u8 *target;         /* 0x2C */
+    f32 last[3];        /* 0x30: the point last frame */
+    u8 unk3C[4];
 } Hit;
 
 extern Hit *D_0023BDA0;
@@ -340,11 +351,11 @@ Hit *func_005A97C0(s32 last) {
     return h;
 }
 extern HitDef2 D_006E7C90[];
-extern HitDef D_006EBFA0[][2];
+extern HitDef D_006EBFA0[];
 extern HitDef2 D_006E0750[];
-extern HitDef D_006E2090[][2];
+extern HitDef D_006E2090[];
 extern HitDef2 D_006D6010[];
-extern HitDef D_006D6120[][2];
+extern HitDef D_006D6120[];
 
 /* Starts attack id of kind (0 characters', 1 enemies', 2 others') for attacker o (its target at
    0x28). */
@@ -364,17 +375,17 @@ void func_005A9960(u8 *o, s32 id, u8 kind) {
     switch (kind) {
     case 0:
         d = &D_006E7C90[id];
-        h->def = D_006EBFA0[d->def];
+        h->def = &D_006EBFA0[d->def];
         h->id = d->id;
         break;
     case 1:
         d = &D_006E0750[id];
-        h->def = D_006E2090[d->def];
+        h->def = &D_006E2090[d->def];
         h->id = id;
         break;
     case 2:
         d = &D_006D6010[id];
-        h->def = D_006D6120[d->def];
+        h->def = &D_006D6120[d->def];
         h->id = id;
         break;
     }
@@ -422,3 +433,102 @@ s32 func_005A9890(Hit *h) {
     h->next->prev = h->prev;
     return 1;
 }
+
+extern u8 D_004747C0[][0x60];
+s32 func_0054AB30(f32 r, Hit *h, f32 *from, f32 *to);
+s32 func_0054DB30(f32 r, f32 *from, f32 *to, f32 *pos, f32 *at, s32 mask, s32 b, u32 *kind);
+s32 func_0054D420(f32 *from, f32 *to, f32 *at, f32 *n, s32 a, s32 b, u8 *what);
+void func_005ACBE0(Hit *h, f32 *at, f32 *hit, f32 *n, u8 what);
+void func_001913A0(f32 *out, const f32 *v, const f32 *m);
+
+/* Attack kind 2 (a moving point with a radius) against the world: the point this frame (on its
+   bone, or on the attacker) swept from last frame's. func_0054AB30 first (then done); else, for
+   attacks with flag 0x10, the room's breakables (0x24002: k their switch, 1 when it gives way,
+   2 with k + 0x10) and walls (0x2FFFF); else the map (result 2). A reaction (func_005ACBE0)
+   unless def2 says none for the result. Counts the hits. */
+#ifdef NON_MATCHING   /* first draft: same accesses, registers and stack differ */
+s32 func_005AA9B0(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done) {
+    HitShape *s = d->shape;
+    Vec3 to;
+    Vec3 from;
+    f32 hit[4];
+    f32 at[4];
+    f32 n[4];
+    u32 kind;
+    u8 what;
+    s32 r = 0;
+    u8 ok;
+    f32 *m;
+
+    if (o[2] == 2 && o[8] == 3) {
+        return 0;
+    }
+    if (s->bone == 0xFFFF) {
+        func_001913A0(&to.x, s->ofs, (f32 *)(o + 0x50));
+        to.x += FIELD(o, f32, 0x38);
+        to.y += FIELD(o, f32, 0x3C);
+        to.z += FIELD(o, f32, 0x40);
+    } else {
+        m = ((f32 **)(FIELD(o, u8 *, 0x34) + 0x820))[s->bone];
+        func_001913A0(&to.x, s->ofs, m);
+        to.x += m[12];
+        to.y += m[13];
+        to.z += m[14];
+    }
+    if (h->unk2B == 0) {
+        from = to;
+        h->unk2B = 1;
+    } else {
+        *(Vec3 *)&from = *(Vec3 *)h->last;
+    }
+    *(Vec3 *)h->last = to;
+    if (func_0054AB30(s->radius, h, &from.x, &to.x) != 0) {
+        *done = 1;
+    } else {
+        if (h->unk19 & 0x10) {
+            ok = 0;
+            if (!(h->def2->noHit & 8) &&
+                func_0054DB30(s->radius, &from.x, &to.x, h->pos, hit, 0x24002, 0, &kind) == 1) {
+                *k = ((kind & 0xFFFF0000) >> 16 & 0xF00) >> 8;
+                if (kind & 2) {
+                    if (D_004747C0[*k][1] == 0) {
+                        r = 1;
+                    }
+                } else {
+                    *k += 0x10;
+                    r = 2;
+                }
+                h->result = 1;
+                *done = 1;
+                if (o != NULL && o[2] == 9) {
+                    *(Vec3 *)(o + 0x154) = *(Vec3 *)h->pos;
+                    *(Vec3 *)(o + 0x160) = *(Vec3 *)hit;
+                }
+                ok = 1;
+            }
+            if (!ok && func_0054DB30(s->radius, &from.x, &to.x, h->pos, hit, 0x2FFFF, 0x4002, &kind) == 1) {
+                h->result = 1;
+                *done = 1;
+                if (o != NULL && o[2] == 9) {
+                    *(Vec3 *)(o + 0x154) = *(Vec3 *)h->pos;
+                    *(Vec3 *)(o + 0x160) = *(Vec3 *)hit;
+                }
+            }
+        }
+        if (h->result == 0 && func_0054D420(&from.x, &to.x, at, n, 0, 0, &what) == 1) {
+            h->result = 2;
+            *done = 1;
+            if (o[2] == 9 && what == 0x81) {
+                o[0x188] = 1;
+            }
+        }
+        if (h->result != 0 && !(h->def2->noHit & (1 << h->result))) {
+            func_005ACBE0(h, at, hit, n, what);
+        }
+    }
+    if (*done) {
+        h->hits++;
+    }
+    return r;
+}
+#endif
