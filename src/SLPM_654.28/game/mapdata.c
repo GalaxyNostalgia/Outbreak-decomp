@@ -1084,9 +1084,114 @@ void func_006AB4E0(s32 which) {
 }
 #endif
 
+/* A sprite of the map screen's (func_006B9650 draws them). */
+typedef struct {
+    s16 id;             /* 0x0 */
+    s8 unk2;
+    s8 unk3;
+    s16 x;              /* 0x4 */
+    s16 y;              /* 0x6 */
+    s16 w;              /* 0x8 */
+    s16 h;              /* 0xA */
+} MapSprite;
+
+extern MapSprite D_006FEDEC;    /* the virus gauge's frame */
+extern char D_0070DE08[];       /* the percentage's format */
+extern u8 D_00723F95[];
+extern s32 D_00723EB4[];
+extern s32 D_00723EB8[];
+extern s32 D_00723EBC[];
+extern s32 D_00723EC0[];
+void func_001AE9C0(s32 id, s32 on);
+void func_001AE430(s32 a, s32 b);
+s32 func_001D04D0(s32 id);
+s32 func_001115F8(f32 x);
+f32 func_00636540(void);
+void func_006A8A90(s32 a);
+void func_006B9650(MapSprite *s, s32 n, s32 a);
+s32 strlen(const char *s);
+
+/* The map screen's virus gauge (per frame while the map is open for it): unless paused or we
+   are 0x1000, its frame and the percentage in digits (smaller after the point), right-aligned
+   at 0x214 for six characters, then the % sign. */
+void func_006B7020(void);
+#ifdef NON_MATCHING   /* register allocation of the digit loop */
+void func_006B7020(void) {
+    char buf[32];
+    MapSprite sp;
+    s32 n;
+    s32 i;
+    s16 *ph;
+    s16 *py;
+    s32 x;
+    s32 dot;
+    s16 *px;
+    s16 *pw;
+    s32 d;
+
+    if (D_0048BF60.unkC4 == 0 && !(D_00476DD0[D_0048BF60.unk1D].unkBA4 & 0x1000)) {
+        func_001AE9C0(0x6C, 1);
+        if (D_00723F95[0] == 0) {
+            func_006A8A90(1);
+        }
+        func_001AE9C0(0x6C, 0);
+        func_001AE430(4, 5);
+        D_00723EB4[0] = func_001D04D0(0x2600);
+        D_00723EB8[0] = func_001D04D0(0x2601);
+        D_00723EBC[0] = func_001D04D0(0x2602);
+        D_00723EC0[0] = func_001D04D0(0x2603);
+        if (D_00723EB4[0] == 0 || D_00723EB8[0] == 0 || D_00723EBC[0] == 0 || D_00723EC0[0] == 0) {
+            return;
+        }
+        func_006B9650(&D_006FEDEC, 1, -1);
+        sprintf(buf, D_0070DE08, func_001115F8(func_00636540()));
+        n = strlen(buf);
+        x = 0x214;
+        if (6 - n > 0) {
+            x += (6 - n) * 14;
+        }
+        sp.unk2 = 0;
+        dot = 0;
+        sp.unk3 = 0;
+        px = &sp.x;
+        pw = &sp.w;
+        ph = &sp.h;
+        py = &sp.y;
+        for (i = 0; i < n; i++) {
+            if (buf[i] == '.') {
+                d = 10;
+                dot = 1;
+            } else {
+                d = buf[i] - '0';
+            }
+            sp.id = d + 0x26;
+            *px = x;
+            if (!dot) {
+                *pw = 14;
+                *ph = 24;
+                *py = 0x190;
+            } else {
+                *pw = 10;
+                *ph = 16;
+                *py = 0x198;
+            }
+            func_006B9650(&sp, 1, -1);
+            if (!dot) {
+                x += 14;
+            } else {
+                x += 10;
+            }
+        }
+        sp.id = 0x31;
+        *px = x;
+        func_006B9650(&sp, 1, -1);
+        func_001AE9C0(0x6C, 1);
+    }
+}
+#endif
+
 /* The map screen. */
 void func_001AECB0(void (*fn)(void));
-void func_006B7020(void);
 
 void func_006AC8A0(void) {
     func_001AECB0(func_006B7020);
@@ -1180,7 +1285,6 @@ extern u8 D_00723F9E;
 
 /* Each frame: the virus gauge opens the map at 95% and at the marks of D_006FFCB0 (when nothing
    holds the virus back), and closes it again below 95% once its time is up. */
-f32 func_00636540(void);
 void func_006AA980(void);
 void func_001AEC40(void (*fn)(void));
 void func_001B6E80(s32 id, s32 bank);
