@@ -2681,3 +2681,205 @@ void func_00665CC0(Thing *t) {
         func_0055C4E0(t);
     }
 }
+
+u8 *func_00605D80(Thing *t);
+void func_006352F0(u8 *a);
+s32 func_0060F0C0(Thing *t, u8 *a, s32 n);
+s32 func_0067A8A0(Thing *t);
+void func_00635610(Thing *t);
+void func_00679700(Thing *t);
+s32 func_006795C0(Thing *t);
+void func_005777B0(void *a, void *b);
+s32 func_0067A5E0(Thing *t);
+s32 func_0067A560(Thing *t);
+s32 func_0067A650(Thing *t);
+s32 func_0067A6B0(Thing *t);
+void func_006797D0(Thing *t);
+extern void (*D_006F74F0[])(Thing *t, s32 a);   /* by reaction */
+extern u8 D_0023AD28[8];
+
+/* An enemy hit this frame: who hit it (and from behind, 0xB1F), its reaction's function, then
+   by its action whether it dies (func_00679700 / func_006797D0), staggers (func_006795C0) or
+   shrugs it off (func_005777B0); a death's motion and its set's state, a fall's event 9. */
+#ifdef NON_MATCHING   /* first draft (checked with accesscmp): field addressing, the reaction table read once */
+s32 func_00678750(Thing *t, s32 n) {
+    s8 fall = 0;
+    u8 k = 0;
+    u8 dead;
+    u8 *a;
+    u8 m;
+
+    a = func_00605D80(t);
+    FIELD(t, u8 *, 0x11C) = a;
+    if (FIELD(t, u8, 0xB1E) == 1) {
+        FIELD(t, u8, 0xB1E) = 0;
+        if (a != NULL && (a[2] == 0 || a[2] == 1)) {
+            a[0xB1E] = 6;
+        }
+    }
+    if (a != NULL) {
+        FIELD(t, u8, 0xB1F) = (u16)((u16)((s16)func_00346C50(t->pos, (f32 *)(a + 0x38)) - t->rot[1]) + 0x4000) >> 15;
+    } else {
+        FIELD(t, u8, 0xB1F) = 0;
+    }
+    if (FIELD(t, u8, 0xB9B) & 1) {
+        D_006F74F0[FIELD(t, u8, 0x141)](t, 0x11);
+    } else {
+        D_006F74F0[FIELD(t, u8, 0x141)](t, 1);
+    }
+    if (FIELD(t, s32, 0x138) > 0) {
+        func_006352F0(a);
+    }
+    dead = func_0060F0C0(t, a, 1000);
+    if ((t->unk4 == 6 || t->unk4 == 9) && dead == 2) {
+        dead = 0;
+    }
+    if (func_0067A8A0(t) && (FIELD(t, u8, 0x143) & 0x10)) {
+        if (!(D_0071A030[t->set].unk45 & 8)) {
+            func_00554600(t, 3);
+        }
+        D_0071A030[t->set].unk45 |= 8;
+    }
+    t->unkBE8[0] = t->act[0];
+    t->unkBE8[1] = t->act[1];
+    if (t->act[0] == 2) {
+        FIELD(t, u8, 0x115) |= 1;
+        switch (t->act[1]) {
+        case 0:
+        case 1:
+            if (t->act[2] < 6) {
+                if (FIELD(t, u8 *, 0xB24) != NULL) {
+                    FIELD(t, u8 *, 0xB24)[0xB1E] = 6;
+                    FIELD(t, u8, 0xB1E) = 6;
+                }
+                func_00635610(t);
+                if (dead) {
+                    func_00679700(t);
+                } else {
+                    fall = func_006795C0(t);
+                }
+            } else if (dead) {
+                func_00679700(t);
+            } else if ((FIELD(t, u8, 0xCEF) && FIELD(t, u8, 0x140) == 1) || FIELD(t, u8, 0x140) == 2) {
+                fall = func_006795C0(t);
+            } else {
+                FIELD(t, u8, 0xCEF) = 1;
+                func_005777B0(D_0023AD28, (u8 *)t + 0xD1C);
+            }
+            break;
+        case 2:
+            if (t->act[2] < 4) {
+                if (FIELD(t, u8 *, 0xB24) != NULL) {
+                    FIELD(t, u8 *, 0xB24)[0xB1E] = 6;
+                    FIELD(t, u8, 0xB1E) = 6;
+                }
+                func_00635610(t);
+                if (dead) {
+                    func_00679700(t);
+                } else {
+                    fall = func_006795C0(t);
+                }
+            } else if (dead) {
+                func_00679700(t);
+            } else {
+                func_005777B0(D_0023AD28, (u8 *)t + 0xD1C);
+            }
+            break;
+        case 8:
+            if (t->act[2] < 5) {
+                if (FIELD(t, u8 *, 0xB24) != NULL) {
+                    FIELD(t, u8 *, 0xB24)[0xB1E] = 6;
+                    FIELD(t, u8, 0xB1E) = 6;
+                }
+                func_00635610(t);
+                FIELD(t, s16, 0x544) = 0;
+                func_00679700(t);
+                dead = 1;
+            } else {
+                func_005777B0(D_0023AD28, (u8 *)t + 0xD1C);
+                return 1;
+            }
+            break;
+        default:
+            if (dead) {
+                func_00679700(t);
+            } else {
+                fall = func_006795C0(t);
+            }
+            break;
+        }
+    } else if (t->act[0] == 3) {
+        if (func_0067A5E0(t)) {
+            func_005777B0(D_0023AD28, (u8 *)t + 0xD1C);
+        } else if (dead) {
+            func_00679700(t);
+        } else if (func_0067A560(t)) {
+            fall = func_006795C0(t);
+        } else {
+            func_005777B0(D_0023AD28, (u8 *)t + 0xD1C);
+        }
+    } else if (t->act[0] == 4) {
+        if (func_0067A650(t)) {
+            if (dead == 1) {
+                func_006797D0(t);
+            } else {
+                func_005777B0(D_0023AD28, (u8 *)t + 0xD1C);
+            }
+        } else if (func_0067A6B0(t)) {
+            if (dead) {
+                func_00679700(t);
+            } else if (FIELD(t, u8, 0x140) == 1 || FIELD(t, u8, 0x140) == 2) {
+                fall = func_006795C0(t);
+            } else {
+                func_005777B0(D_0023AD28, (u8 *)t + 0xD1C);
+            }
+        } else if (dead) {
+            func_006797D0(t);
+            k = 1;
+        } else if (FIELD(t, u8, 0x140) == 2) {
+            func_006797D0(t);
+            fall = 1;
+            k = 1;
+        } else {
+            func_005777B0(D_0023AD28, (u8 *)t + 0xD1C);
+        }
+    } else if (dead) {
+        func_00679700(t);
+    } else {
+        fall = func_006795C0(t);
+        if (t->unk4 == 6 || t->unk4 == 9) {
+            func_005777B0(D_0023AD28, (u8 *)t + 0xD1C);
+        }
+    }
+    if (dead == 1) {
+        if (t->unk4 == 6) {
+            m = 8;
+        } else if (t->unk4 == 9) {
+            m = 9;
+        } else if (func_0067A830(t)) {
+            m = FIELD(t, u8, 0xBA3) == 1 ? 0xB : 0xA;
+        } else {
+            m = FIELD(t, u8, 0xBA3) == 1 ? 2 : 0;
+        }
+        func_00577CA0(t, m);
+        D_0071A030[t->set].unk45 = 1;
+    } else if (dead == 2 || fall != 0) {
+        if (t->unk4 == 6) {
+            t->act[0] = 3;
+            t->act[1] = 6;
+        } else {
+            D_0071A030[t->set].unk45 = 2;
+            if (FIELD(t, u8, 0xBA3) == 1) {
+                FIELD(t, u8, 0xB9E) = 2;
+            } else {
+                FIELD(t, u8, 0xB9E) = 0;
+            }
+            func_00576690(t, 9);
+        }
+    }
+    if (t->act[0] == 4) {
+        t->act[3] = k;
+    }
+    return 1;
+}
+#endif
