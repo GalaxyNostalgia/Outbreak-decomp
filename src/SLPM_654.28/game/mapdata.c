@@ -1097,7 +1097,30 @@ void func_006AA100(void);
 void func_006A8A60(FileBg *bg);
 s32 func_0018C9A0(u32 entry, DmaQueue *q);
 
+/* Spark i bounces off the edges of its box (522-580 across, 334-392 down). */
 void func_006AAA50(s32 i);
+#ifdef NON_MATCHING   /* the row offset is recomputed in ours after each store */
+void func_006AAA50(s32 i) {
+    FileBg *bg = D_0023BFD4;
+
+    if (bg->pos[i][0] <= 522) {
+        bg->pos[i][0] = 522;
+        bg->vel[i][0] *= -1.0f;
+    }
+    if (bg->pos[i][1] <= 334.0f) {
+        bg->pos[i][1] = 334.0f;
+        bg->vel[i][1] *= -1.0f;
+    }
+    if (!(bg->pos[i][0] < 580.0f)) {
+        bg->pos[i][0] = 580.0f;
+        bg->vel[i][0] *= -1.0f;
+    }
+    if (!(bg->pos[i][1] < 392.0f)) {
+        bg->pos[i][1] = 392.0f;
+        bg->vel[i][1] *= -1.0f;
+    }
+}
+#endif
 
 /* The files screen's sparks each frame (unless the virus is held back): every 16 frames each
    turns by 1/16 (the way unk56C says) and drifts along it; every 64 it picks a new speed and way
