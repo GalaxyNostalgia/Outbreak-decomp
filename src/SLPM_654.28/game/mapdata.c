@@ -2023,7 +2023,48 @@ void func_006AE370(s32 a);
 void func_006AE3D0(void *p);
 u8 func_006B6C00(void);
 s32 func_006B6B20(u32 a);
+void func_006B9390(s32 id);
+void func_006B9300(void);
+void func_006B72D0(void);
+void func_006B89A0(void);
+void func_006B92B0(void);
+
+/* The menu screens each frame: their textures (0x2600-0x2603) and the open screen's drawing:
+   the menu, the map, the status screens; else the virus gauge while playing. */
 void func_006B9450(void);
+#ifdef NON_MATCHING   /* the first call's delay slot: ours loads its argument again, the original leaves a nop */
+void func_006B9450(void) {
+    if (D_00720BE0.open != 5) {
+        func_006B9390(0x2600);
+    }
+    D_00723EB4[0] = func_001D04D0(0x2600);
+    D_00723EB8[0] = func_001D04D0(0x2601);
+    D_00723EBC[0] = func_001D04D0(0x2602);
+    D_00723EC0[0] = func_001D04D0(0x2603);
+    if (D_00723EB4[0] == 0 || D_00723EB8[0] == 0 || D_00723EBC[0] == 0 || D_00723EC0[0] == 0) {
+        return;
+    }
+    switch (D_00720BE0.open) {
+    case 1:
+        func_006B9300();
+        break;
+    case 2:
+        func_006B72D0();
+        break;
+    case 4:
+        func_006B89A0();
+        break;
+    case 5:
+        func_006B92B0();
+        break;
+    default:
+        if (D_0048BF60.unk28 == 0 && D_0048BF60.state == 2) {
+            func_006B7020();
+        }
+        break;
+    }
+}
+#endif
 
 /* Starts the menu screens' per-frame drawing (func_006B9450), once. */
 void func_006B95C0(void) {
