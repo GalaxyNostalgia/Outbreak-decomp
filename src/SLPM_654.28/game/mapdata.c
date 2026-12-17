@@ -1116,10 +1116,158 @@ extern FileSprite D_006FF860[4];   /* the files screen's sparks */
 extern FileSprite D_006FFB40;
 extern u8 D_00720BE4[];
 extern u8 D_00723F9E[];
-u8 *func_006A9990(u8 *p, u8 blend, s32 mode);
-u8 *func_006A9BB0(u8 *p, s32 tbp, s32 cbp, s32 a, s32 b, u8 c, s32 d);
-u8 *func_006A9D10(u8 *p, s32 *r, s32 *q);
-u8 *func_006A9DF0(u8 *p, u32 n);
+/* A sprite's GIF header (mode 0 the first of a frame: TEST and the rest; 1 only the blend;
+   2, 3 also the depth test) and its blend (ALPHA) in p. */
+u8 *func_006A9990(u8 *p, s32 blend, s32 mode) {
+    switch (mode) {
+    case 0:
+        ((u32 *)p)[0] = 0x10000004;
+        ((u32 *)p)[1] = 0;
+        ((u32 *)p)[2] = 0;
+        ((u32 *)p)[3] = 0x51000004;
+        ((u64 *)p)[2] = 0x1000000000000003;
+        ((u64 *)p)[3] = 0xE;
+        ((u64 *)p)[4] = 0x3000F;
+        ((u64 *)p)[5] = 0x47;
+        p += 0x30;
+        break;
+    case 1:
+        ((u32 *)p)[0] = 0x10000002;
+        ((u32 *)p)[1] = 0;
+        ((u32 *)p)[2] = 0;
+        ((u32 *)p)[3] = 0x51000002;
+        ((u64 *)p)[2] = 0x1000000000000001;
+        ((u64 *)p)[3] = 0xE;
+        p += 0x20;
+        break;
+    case 2:
+        ((u32 *)p)[0] = 0x10000003;
+        ((u32 *)p)[1] = 0;
+        ((u32 *)p)[2] = 0;
+        ((u32 *)p)[3] = 0x51000003;
+        ((u64 *)p)[2] = 0x1000000000000002;
+        ((u64 *)p)[3] = 0xE;
+        ((u64 *)p)[4] = 0x3400F;
+        ((u64 *)p)[5] = 0x47;
+        p += 0x30;
+        break;
+    case 3:
+        ((u32 *)p)[0] = 0x10000003;
+        ((u32 *)p)[1] = 0;
+        ((u32 *)p)[2] = 0;
+        ((u32 *)p)[3] = 0x51000003;
+        ((u64 *)p)[2] = 0x1000000000000002;
+        ((u64 *)p)[3] = 0xE;
+        ((u64 *)p)[4] = 0x3000F;
+        ((u64 *)p)[5] = 0x47;
+        p += 0x30;
+        break;
+    }
+    switch (blend) {
+    case 0:
+        *(u64 *)p = 0x80000000A1;
+        p += 8;
+        break;
+    case 1:
+        *(u64 *)p = 0x8000000068;
+        p += 8;
+        break;
+    case 2:
+        *(u64 *)p = 0x58;
+        p += 8;
+        break;
+    case 3:
+        *(u64 *)p = 0x44;
+        p += 8;
+        break;
+    case 4:
+        *(u64 *)p = 0x54;
+        p += 8;
+        break;
+    case 5:
+        *(u64 *)p = 0x54;
+        p += 8;
+        break;
+    }
+    *(u64 *)p = 0x42;
+    p += 8;
+    if (mode == 0) {
+        ((u64 *)p)[0] = 0;
+        ((u64 *)p)[1] = 8;
+        p += 0x10;
+    }
+    return p;
+}
+/* Its texture: TEST (c 1) or just the GIF tag, TEX0 (w x h, 8-bit at tbp, palette cbp) and
+   TEX1 (d: bilinear). */
+u8 *func_006A9BB0(u8 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 c, s32 d);
+#ifdef NON_MATCHING   /* the loops' compares go to t3 (the original's at) */
+u8 *func_006A9BB0(u8 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 c, s32 d) {
+    s32 tw = 0;
+    s32 th = 0;
+    s32 t;
+
+    if (w > 0x200) {
+        tw = 10;
+    } else {
+        t = w;
+        for (;;) {
+            if ((t >>= 1) < 2) {
+                break;
+            }
+            tw++;
+        }
+        tw++;
+    }
+    for (;;) {
+        if ((h >>= 1) < 2) {
+            break;
+        }
+        th++;
+    }
+    if (c == 1) {
+        ((u64 *)p)[0] = 0x1000000000000003;
+        ((u64 *)p)[1] = 0xE;
+        ((u64 *)p)[2] = 0;
+        ((u64 *)p)[3] = 0x3F;
+        p += 0x20;
+    } else {
+        ((u64 *)p)[0] = 0x1000000000000002;
+        ((u64 *)p)[1] = 0xE;
+        p += 0x10;
+    }
+    ((u64 *)p)[0] = (s64)cbp << 37 | ((s64)(th + 1) << 30 | ((s64)tw << 26 | ((s64)tbp | (s64)(w / 64) << 14 | 0x1400000)) | (u64)4 << 32) | (u64)0x20000000 << 32;
+    ((u64 *)p)[1] = 6;
+    ((u64 *)p)[2] = (s64)d << 5 | (s64)d << 6;
+    ((u64 *)p)[3] = 0x14;
+    return p + 0x20;
+}
+#endif
+
+/* The sprite's rectangle as SPRITE vertices: r x0, y0, x1, y1, u0, v0, u1, v1, z, colour; q
+   (when set) gets where its first UV lives. */
+u8 *func_006A9D10(u8 *p, s32 *r, u64 **q) {
+    ((u64 *)p)[0] = 0x6400000000008001;
+    ((u64 *)p)[1] = 0x535310;
+    ((u64 *)p)[2] = 0x156;
+    ((u64 *)p)[3] = (u32)r[9];
+    if (q != NULL) {
+        *q = (u64 *)(p + 0x20);
+    }
+    ((u64 *)p)[4] = (s64)(r[4] + 8) | (s64)(r[5] + 8) << 16;
+    ((u64 *)p)[5] = (u64)(u32)r[8] << 32 | ((s64)r[0] | (s64)r[1] << 16);
+    ((u64 *)p)[6] = (s64)(r[6] + 8) | (s64)(r[7] + 8) << 16;
+    ((u64 *)p)[7] = (u64)(u32)r[8] << 32 | ((s64)r[2] | (s64)r[3] << 16);
+    return p + 0x40;
+}
+
+/* The GIF tag of n quadwords at p. */
+void func_006A9DF0(u8 *p, u32 n) {
+    ((u32 *)p)[0] = n | 0x10000000;
+    ((u32 *)p)[1] = 0;
+    ((u32 *)p)[2] = 0;
+    ((u32 *)p)[3] = n | 0x51000000;
+}
 
 /* Draws a files screen sprite into the current packet: the blend when it changed, its texture,
    its rectangle (x scaled to the screen's width, centred in the GS's 4096). */
@@ -1177,8 +1325,9 @@ void func_006A9E20(FileSprite *s) {
     if (pq != NULL) {
         pq += bg->unk30;
     }
-    q = func_006A9D10(q, r, pq);
-    bg->unk34 = func_006A9DF0(head, (u32)(q - (head + 0x10)) >> 4);
+    q = func_006A9D10(q, r, (u64 **)pq);
+    func_006A9DF0(head, (u32)(q - (head + 0x10)) >> 4);
+    bg->unk34 = q;
     bg->unk84++;
 }
 #endif
