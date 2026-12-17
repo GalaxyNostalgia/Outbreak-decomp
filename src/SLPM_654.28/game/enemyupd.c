@@ -4244,3 +4244,256 @@ void func_00666B70(Thing *t) {
     }
     func_0055C030(t, D_006F4DC0[t->unkBA1][0]);
 }
+
+/* As func_00667980 for the third step: motion 0xC (0xB without unkC37). */
+void func_00667B90(Thing *t) {
+    f32 from[3];
+    f32 to[3];
+    s32 hit;
+
+    t->act[2]++;
+    *(Vec3 *)from = *(Vec3 *)t->pos;
+    *(Vec3 *)to = *(Vec3 *)t->unkD6C;
+    from[1] += 20.0f;
+    to[1] += 20.0f;
+    if (func_00549860(from, to, 0x20FFFF, 0, &hit) == 1) {
+        t->unkC9B = func_00602A20(t->unkC44, t->unkD6C, t->pos);
+    } else {
+        *(Vec3 *)t->unkC44 = *(Vec3 *)t->unkD6C;
+    }
+    if (t->unkC37 != 0) {
+        func_00678E60(t, 0xC, 0);
+    } else {
+        func_00678E60(t, 0xB, 0);
+    }
+    func_0055C4E0(t);
+}
+
+/* Its fourth: turns toward unkC44 unless it lunges; func_00677260 within 50 of it or when the
+   turn flag isn't 1. */
+void func_00667CA0(Thing *t) {
+    f32 dx;
+    f32 dz;
+
+    func_0055C030(t, 1.0f);
+    if (func_00679F30(t) != 0 && func_0067A010(t) != 0) {
+        return;
+    }
+    func_00679ED0(t, t->unkC44, t->unkBDA);
+    dx = t->unkC44[0] - t->pos[0];
+    dz = t->unkC44[2] - t->pos[2];
+    if (func_00341860(dx * dx + dz * dz) <= 50.0f || t->unkD45 != 1) {
+        func_00677260(t);
+    }
+}
+
+/* The same for the other side: motion 0xE (0xD without unkC37). */
+void func_00667D90(Thing *t) {
+    f32 from[3];
+    f32 to[3];
+    s32 hit;
+
+    t->act[2]++;
+    *(Vec3 *)from = *(Vec3 *)t->pos;
+    *(Vec3 *)to = *(Vec3 *)t->unkD6C;
+    from[1] += 20.0f;
+    to[1] += 20.0f;
+    if (func_00549860(from, to, 0x20FFFF, 0, &hit) == 1) {
+        t->unkC9B = func_00602A20(t->unkC44, t->unkD6C, t->pos);
+    } else {
+        *(Vec3 *)t->unkC44 = *(Vec3 *)t->unkD6C;
+    }
+    if (t->unkC37 != 0) {
+        func_00678E60(t, 0xE, 0);
+    } else {
+        func_00678E60(t, 0xD, 0);
+    }
+    func_0055C4E0(t);
+}
+
+/* As func_00667CA0, for the turn flag -1. */
+void func_00667EA0(Thing *t) {
+    f32 dx;
+    f32 dz;
+
+    func_0055C030(t, 1.0f);
+    if (func_00679F30(t) != 0 && func_0067A010(t) != 0) {
+        return;
+    }
+    func_00679ED0(t, t->unkC44, t->unkBDA);
+    dx = t->unkC44[0] - t->pos[0];
+    dz = t->unkC44[2] - t->pos[2];
+    if (func_00341860(dx * dx + dz * dz) <= 50.0f || t->unkD45 != -1) {
+        func_00677260(t);
+    }
+}
+
+/* Heads for the point unkD6C: straight when a probe toward it (20 up, as far as it is) hits a
+   wall or nothing is in the way, else through the route nodes (func_00602A20); motion 8. */
+void func_00667F80(Thing *t) {
+    f32 hit2[3];
+    s32 h;
+    f32 n[4];
+    f32 ofs[4];
+    f32 from[4];
+    f32 to[4];
+    f32 dx;
+    f32 dz;
+
+    t->act[2]++;
+    *(Vec3 *)from = *(Vec3 *)t->pos;
+    *(Vec3 *)to = *(Vec3 *)t->unkD6C;
+    from[1] += 20.0f;
+    to[1] += 20.0f;
+    dx = to[0] - from[0];
+    dz = to[2] - from[2];
+    ofs[2] = func_00341860(dx * dx + dz * dz);
+    ofs[1] = 20.0f;
+    ofs[0] = 0.0f;
+    if (func_005E6200(t, ofs, func_00346C50(from, to), hit2, n) == 1 ||
+        func_00549860(from, to, 0x20FFFF, 0, &h) != 1) {
+        *(Vec3 *)t->unkC44 = *(Vec3 *)t->unkD6C;
+    } else {
+        t->unkC9A = t->unkC9B;
+        t->unkC9B = func_00602A20(t->unkC44, t->unkD6C, t->pos);
+    }
+    func_00678E60(t, 8, 0);
+    func_0055C4E0(t);
+    t->unkC37 = 1;
+}
+
+extern f32 D_00239D80;
+
+/* The next: walks (motion at D_00239D80) toward unkC44 unless it lunges; 1 / 0x12 with something
+   right in front (110 up, 100 ahead), func_00677260 within 50. */
+void func_006680F0(Thing *t) {
+    f32 hit[4];
+    f32 n[4];
+    f32 ofs[4];
+    f32 d;
+    f32 dx;
+    f32 dz;
+
+    func_0055C030(t, D_00239D80);
+    if (func_00679F30(t) != 0 && func_0067A010(t) != 0) {
+        return;
+    }
+    func_00679ED0(t, t->unkC44, t->unkBDA);
+    dx = t->unkC44[0] - t->pos[0];
+    dz = t->unkC44[2] - t->pos[2];
+    d = func_00341860(dx * dx + dz * dz);
+    ofs[0] = 0.0f;
+    ofs[1] = 110.0f;
+    ofs[2] = 100.0f;
+    if (func_005E6200(t, ofs, t->rot[1], hit, n) == 1) {
+        func_00678180(t, 1, 0x12);
+    } else if (d <= 50.0f) {
+        func_00677260(t);
+    }
+}
+
+extern s16 D_006E5380[][4];         /* by unkBA7: a point to go to */
+
+/* Its first step toward the point of its set (D_006E5380): motion 5. */
+void func_00668A40(Thing *t) {
+    t->act[2]++;
+    t->unkD6C[0] = D_006E5380[t->unkBA7][0];
+    t->unkD6C[1] = D_006E5380[t->unkBA7][1];
+    t->unkD6C[2] = D_006E5380[t->unkBA7][2];
+    func_00678E60(t, 5, 0);
+    func_0055C4E0(t);
+}
+
+/* Its second: straight at it unless it lunges, func_00676B70 within 50. */
+void func_00668B00(Thing *t) {
+    f32 dx;
+    f32 dz;
+
+    *(Vec3 *)t->unkC44 = *(Vec3 *)t->unkD6C;
+    func_0055C030(t, 1.0f);
+    func_00679ED0(t, t->unkC44, t->unkBDA);
+    if (func_00679F30(t) != 0 && func_0067A010(t) != 0) {
+        return;
+    }
+    dx = t->unkC44[0] - t->pos[0];
+    dz = t->unkC44[2] - t->pos[2];
+    if (func_00341860(dx * dx + dz * dz) <= 50.0f) {
+        func_00676B70(t);
+    }
+}
+
+/* A route step: motion 5 and its route from node unkB9D. */
+void func_00669170(Thing *t) {
+    t->act[2]++;
+    func_0060E190(t, 0, t->unkB9D);
+    func_00678E60(t, 5, 0);
+    func_0055C4E0(t);
+}
+
+/* Walking its route, turning toward unkC44. */
+void func_006691C0(Thing *t) {
+    func_0060E190(t, 1, t->unkB9D);
+    func_00679ED0(t, t->unkC44, t->unkBDA);
+    func_0055C030(t, 1.0f);
+}
+
+extern s16 (*D_0023AD68[2])[5];     /* by unkD58, by unkBAC[3]: a point to go to */
+
+/* Its route step toward the point D_0023AD68 gives (func_00677260 when it has none): as
+   func_00667980. */
+void func_00668BE0(Thing *t) {
+    f32 from[3];
+    f32 to[3];
+    s32 hit;
+    s16 (*p)[5];
+
+    t->act[2]++;
+    if (t->unkD58 < 0) {
+        func_00677260(t);
+        return;
+    }
+    p = D_0023AD68[t->unkD58];
+    t->unkD6C[0] = p[t->unkBAC[3]][0];
+    t->unkD6C[1] = p[t->unkBAC[3]][1];
+    t->unkD6C[2] = p[t->unkBAC[3]][2];
+    *(Vec3 *)from = *(Vec3 *)t->pos;
+    *(Vec3 *)to = *(Vec3 *)t->unkD6C;
+    from[1] += 20.0f;
+    to[1] += 20.0f;
+    if (func_00549860(from, to, 0x20FFFF, 0, &hit) == 1) {
+        t->unkC9B = func_00602A20(t->unkC44, t->unkD6C, t->pos);
+    } else {
+        *(Vec3 *)t->unkC44 = *(Vec3 *)t->unkD6C;
+    }
+    func_00678E60(t, 8, 0);
+    func_0055C4E0(t);
+    t->unkC37 = 1;
+}
+
+/* Its walk there: turning toward unkC44 (unless at a motion's end it lunges), func_00677260
+   within 50. */
+void func_00668D70(Thing *t) {
+    f32 dx;
+    f32 dz;
+
+    if (func_0055C030(t, 1.0f) == 2 && func_00679F30(t) != 0 && func_0067A010(t) != 0) {
+        return;
+    }
+    func_00679ED0(t, t->unkC44, t->unkBDA);
+    dx = t->unkC44[0] - t->pos[0];
+    dz = t->unkC44[2] - t->pos[2];
+    if (func_00341860(dx * dx + dz * dz) <= 50.0f) {
+        func_00677260(t);
+    }
+}
+
+/* Appears: shown, motion 0, at its set's place. */
+void func_00669250(Thing *t) {
+    t->act[2]++;
+    t->visible = 1;
+    func_00678E60(t, 0, 0);
+    func_0055C4E0(t);
+    t->pos[0] = D_0071A030[t->set].pos[0];
+    t->pos[1] = D_0071A030[t->set].pos[1];
+    t->pos[2] = D_0071A030[t->set].pos[2];
+}
