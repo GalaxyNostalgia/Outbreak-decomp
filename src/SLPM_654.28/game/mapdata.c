@@ -2187,7 +2187,258 @@ void func_006AF010(void);
 void func_006B3600(void);
 void func_006B32D0(void);
 void func_006B38E0(void);
+void func_001AE010(void);
+void func_001AE9D0(s32 x, s32 y);
+void func_001B6D70(u8 sound);
+void func_001B6DA0(u8 vol);
+void func_001B6E30(u8 vol);
+void func_001B6EA0(void);
+void func_001B6EC0(void);
+void func_001B9060(s32 a);
+void func_00637ED0(DrawObjFull *o);
+extern Ctrl D_003063E0;
+extern u8 D_00306659[];
+
+/* The options screen of the menu (MapScreen unk0[0]: 0 opening, 1 open; [1] the line, [2] a
+   sub-step, [3] yes/no): up/down picks the line (0-10), right/left changes it (subtitles 0-5,
+   vibration, sound, BGM and SE volume 0-7, brightness 0x39-0xA3, screen position -10..10), line 8
+   resets them, 9 asks before quitting the game (11 then quits), 10 closes. */
 void func_006B9D20(void);
+#ifdef NON_MATCHING   /* first draft (follows the asm) */
+void func_006B9D20(void) {
+    MapScreen *m = &D_00720BE0;
+    u16 held = D_003063E0.pressed;
+    u16 dir = D_003063E0.repeat | held;
+    u16 btn = *(u16 *)D_0048BF60.unkC0;
+    u8 old;
+    s32 d;
+
+    switch (D_00720BE0.unk0[0]) {
+    case 0:
+        func_006AC8A0();
+        m->unk0[0]++;
+        m->unk0[1] = 10;
+        m->unk0[2] = 0;
+        func_006B95C0();
+        return;
+    case 1:
+        break;
+    default:
+        return;
+    }
+    if (func_001AF500() == 1 && (held & 0x4000)) {
+        func_006AE930();
+        D_0048BF60.unkC4 = 0;
+        func_006AB4E0(0);
+        return;
+    }
+    if (m->unk0[2] == 0) {
+        if (dir & 1) {
+            if (m->unk0[1] == 0) {
+                m->unk0[1] = 10;
+            } else {
+                m->unk0[1]--;
+            }
+            func_001B6EC0();
+            return;
+        }
+        if (dir & 2) {
+            if (m->unk0[1] == 10) {
+                m->unk0[1] = 0;
+            } else {
+                m->unk0[1]++;
+            }
+            func_001B6EC0();
+            return;
+        }
+    }
+    switch (m->unk0[1]) {
+    case 0:
+        if (dir & 8) {
+            D_00306590.unk2C = D_00306590.unk2C == 5 ? 0 : D_00306590.unk2C + 1;
+            func_001B6EC0();
+        } else if (dir & 4) {
+            D_00306590.unk2C = D_00306590.unk2C == 0 ? 5 : D_00306590.unk2C - 1;
+            func_001B6EC0();
+        }
+        break;
+    case 1:
+        old = D_00306590.vibration;
+        if (dir & 8) {
+            D_00306590.vibration = (old + 1) & 1;
+            func_001B6EC0();
+        } else if (dir & 4) {
+            D_00306590.vibration = (old - 1) & 1;
+            func_001B6EC0();
+        }
+        if (old != D_00306590.vibration && D_00306590.vibration == 1) {
+            func_001B9060(2);
+        }
+        break;
+    case 2:
+        if (dir & 8) {
+            D_00306590.sound = (D_00306590.sound + 1) & 1;
+            func_001B6D70(D_00306590.sound);
+            func_001B6EC0();
+        } else if (dir & 4) {
+            D_00306590.sound = (D_00306590.sound - 1) & 1;
+            func_001B6D70(D_00306590.sound);
+            func_001B6EC0();
+        }
+        break;
+    case 3:
+        if ((dir & 8) && D_00306590.bgmVol != 7) {
+            D_00306590.bgmVol++;
+            func_001B6E30(D_00306590.bgmVol);
+            func_001B6EC0();
+        } else if ((dir & 4) && D_00306590.bgmVol != 0) {
+            D_00306590.bgmVol--;
+            func_001B6E30(D_00306590.bgmVol);
+            func_001B6EC0();
+        }
+        break;
+    case 4:
+        if ((dir & 8) && D_00306590.seVol != 7) {
+            D_00306590.seVol++;
+            func_001B6DA0(D_00306590.seVol);
+            func_001B6EC0();
+        } else if ((dir & 4) && D_00306590.seVol != 0) {
+            D_00306590.seVol--;
+            func_001B6DA0(D_00306590.seVol);
+            func_001B6EC0();
+        }
+        break;
+    case 5:
+        if (dir & 8) {
+            d = D_00306590.brightness - 0x80;
+            if (d == 0) {
+                D_00306590.brightness++;
+            } else if (d > 0) {
+                if (D_00306590.brightness + 1 < 0xA4) {
+                    D_00306590.brightness++;
+                }
+            } else if (D_00306590.brightness + 2 < 0xA4) {
+                D_00306590.brightness += 2;
+            }
+            if (d != D_00306590.brightness - 0x80) {
+                func_001B6EC0();
+            }
+        } else if (dir & 4) {
+            d = D_00306590.brightness - 0x80;
+            if (d == 0) {
+                D_00306590.brightness -= 2;
+            } else if (d > 0) {
+                if (!(D_00306590.brightness - 1 < 0x39)) {
+                    D_00306590.brightness--;
+                }
+            } else if (!(D_00306590.brightness - 2 < 0x39)) {
+                D_00306590.brightness -= 2;
+            }
+            if (d != D_00306590.brightness - 0x80) {
+                func_001B6EC0();
+            }
+        }
+        break;
+    case 6:
+        if ((dir & 8) && D_00306590.adjustX < 10) {
+            D_00306590.adjustX++;
+            func_001AE9D0(D_00306590.adjustX, D_00306590.adjustY);
+            func_001B6EC0();
+        } else if ((dir & 4) && !(D_00306590.adjustX < -9)) {
+            D_00306590.adjustX--;
+            func_001AE9D0(D_00306590.adjustX, D_00306590.adjustY);
+            func_001B6EC0();
+        }
+        break;
+    case 7:
+        if ((dir & 8) && D_00306590.adjustY < 10) {
+            D_00306590.adjustY += 2;
+            func_001AE9D0(D_00306590.adjustX, D_00306590.adjustY);
+            func_001B6EC0();
+        } else if ((dir & 4) && !(D_00306590.adjustY < -9)) {
+            D_00306590.adjustY -= 2;
+            func_001AE9D0(D_00306590.adjustX, D_00306590.adjustY);
+            func_001B6EC0();
+        }
+        break;
+    case 8:
+        if (btn & 0x20) {
+            D_00306590.unk2C = 0;
+            D_00306590.vibration = 1;
+            D_00306590.sound = 0;
+            D_00306590.brightness = 0x80;
+            D_00306590.bgmVol = 7;
+            D_00306590.seVol = 7;
+            D_00306590.adjustX = 0;
+            D_00306590.adjustY = 0;
+            func_001B6D70(D_00306590.sound);
+            func_001B6E30(D_00306590.bgmVol);
+            func_001B6DA0(D_00306590.seVol);
+            func_001AE9D0(D_00306590.adjustX, D_00306590.adjustY);
+            func_001B6EA0();
+        }
+        break;
+    case 9:
+        switch (m->unk0[2]) {
+        case 0:
+            if (btn & 0x20) {
+                *(u32 *)D_0048BF60.unkC0 &= ~0x20;
+                func_001B6EA0();
+                m->unk0[2]++;
+                m->unk0[3] = 1;
+            }
+            break;
+        case 1:
+            if (dir & 8) {
+                if (m->unk0[3] == 0) {
+                    m->unk0[3] = 1;
+                    func_001B6EC0();
+                }
+            } else if (dir & 4) {
+                if (m->unk0[3] == 1) {
+                    m->unk0[3] = 0;
+                    func_001B6EC0();
+                }
+            } else if (btn & 0x20) {
+                *(u32 *)D_0048BF60.unkC0 &= ~0x20;
+                func_001B6EA0();
+                if (m->unk0[3] == 0) {
+                    m->unk0[2] = 10;
+                    m->unk0[1] = 11;
+                } else {
+                    m->unk0[2] = 0;
+                }
+            } else if (dir & 0x10) {
+                func_001B6EB0();
+                m->unk0[2] = 0;
+            }
+            break;
+        }
+        break;
+    case 10:
+        if (btn & 0x20) {
+            *(u32 *)D_0048BF60.unkC0 &= ~0x20;
+            func_001B6EA0();
+            func_006AE930();
+            D_0048BF60.unkC4 = 0;
+            func_006AB4E0(0);
+        }
+        break;
+    case 11:
+        if (--m->unk0[2] == 0) {
+            func_00637ED0(&D_00476DD0[D_0048BF60.unk1D]);
+            D_0048BF60.unkA7 = 1;
+            D_0048BF60.unkA6 = 1;
+            func_006AE930();
+            if (!func_001AF500()) {
+                D_00306659[0] = 1;
+            }
+        }
+        break;
+    }
+    func_001AE010();
+}
+#endif
 void func_006BA610(void);
 
 /* Once a frame: the in-game menu (opened with its buttons when it is closed). */
