@@ -7170,3 +7170,68 @@ s32 func_0063BCB0(DrawObjFull *o) {
 s32 func_00619830(DrawObjFull *o) {
     return 0;
 }
+
+/* An object slot (D_00395720) as the pick-up action sees it. */
+typedef struct {
+    s8 used;            /* 0x00 */
+    u8 unk1[0x24 - 0x1];
+    s32 flags;          /* 0x24: 1 can be taken */
+    s32 unk28;          /* 0x28 */
+    u8 unk2C[0x3C - 0x2C];
+} TakeSlot;
+
+extern TakeSlot D_00395720[];
+extern s16 D_006DC360[];        /* the motions for it */
+void func_005A4880(DrawObjFull *o, s16 *list, f32 a, f32 b);
+
+/* A player picking up the object in slot unkCB0: faces it squarely (a quarter turn), runs the
+   motions; back to action 1 / 0 when func_00635970 says so or the object is gone. */
+void func_005FD010(DrawObjFull *o) {
+    o->unk54A |= 0xC;
+    o->unk31[1] = 0xFF;
+    if (func_00635970(o) != 0) {
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        func_005A4490(o, 0x2050, 0.0f, 10.0f);
+        func_0055C4E0(o);
+        return;
+    }
+    if (D_00395720[o->unkCB0].used == 0 || !(D_00395720[o->unkCB0].flags & 1) ||
+        D_00395720[o->unkCB0].unk28 == 0) {
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        func_005A4490(o, 0x2050, 0.0f, 0.0f);
+        func_0055C4E0(o);
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 8;
+        o->unkD10[0] = 1;
+        func_00635920(o);
+        o->act[2]++;
+        o->unk4E4[0] = 0;
+        o->unk4E4[1] = 0;
+        o->unk4E4[2] = 0;
+    case 1:
+        o->act[2]++;
+        o->unk92 = (o->unk92 + 0x2000) & 0xC000;
+        func_0055C520(o);
+        func_005A4880(o, D_006DC360, 0.0f, 20.0f);
+        func_0055C4E0(o);
+        break;
+    case 2:
+        func_0055C030(o, 1.0f);
+        break;
+    }
+}
