@@ -2746,18 +2746,139 @@ u8 *func_00605D80(Thing *t) {
 #endif
 void func_006352F0(u8 *a);
 s32 func_0060F0C0(Thing *t, u8 *a, s16 n);
-s32 func_0067A8A0(Thing *t);
 void func_00635610(Thing *t);
 void func_00679700(Thing *t);
 s32 func_006795C0(Thing *t);
 void func_005777B0(void *a, void *b);
-s32 func_0067A5E0(Thing *t);
-s32 func_0067A560(Thing *t);
-s32 func_0067A650(Thing *t);
-s32 func_0067A6B0(Thing *t);
 void func_006797D0(Thing *t);
 extern void (*D_006F74F0[])(Thing *t, s32 a);   /* by reaction */
 extern u8 D_0023AD28[8];
+
+/* Whether an enemy is in action 3 (down) at step 2, 3, 4, 6 or 8. */
+s32 func_0067A5E0(Thing *t) {
+    if (t->act[0] != 3) {
+        return 0;
+    }
+    if (t->act[1] == 2) {
+        return 1;
+    }
+    if (t->act[1] == 3) {
+        return 1;
+    }
+    if (t->act[1] == 4) {
+        return 1;
+    }
+    if (t->act[1] == 6) {
+        return 1;
+    }
+    return t->act[1] == 8;
+}
+
+/* Whether an enemy in action 3 at step 0 / 1 is hit harder (unk140) than that step. */
+s32 func_0067A560(Thing *t);
+#ifdef NON_MATCHING   /* the compare's registers */
+s32 func_0067A560(Thing *t) {
+    u8 n;
+
+    if (t->act[0] != 3) {
+        return 0;
+    }
+    switch (t->act[1]) {
+    case 0:
+        n = 0;
+        break;
+    case 1:
+        n = 1;
+        break;
+    default:
+        return 0;
+    }
+    if (n < FIELD(t, u8, 0x140)) {
+        return 1;
+    }
+    return 0;
+}
+#endif
+
+/* Whether an enemy is in action 4 at step 0, 2, 10 or 11. */
+s32 func_0067A650(Thing *t) {
+    if (t->act[0] != 4) {
+        return 0;
+    }
+    if (t->act[1] == 0) {
+        return 1;
+    }
+    if (t->act[1] == 2) {
+        return 1;
+    }
+    if (t->act[1] == 10) {
+        return 1;
+    }
+    return t->act[1] == 11;
+}
+
+/* Whether an enemy in action 4 has its step's motion (1: 0x37, 3 / 12: 0x36, 4: 0x52, 5: 0x38,
+   6: 0x3A / 0x3B) at frame 90 or past. */
+s32 func_0067A6B0(Thing *t) {
+    u8 s;
+
+    if (t->act[0] != 4) {
+        return 0;
+    }
+    s = t->act[1];
+    if (s == 1 && t->unk520 == 0x37 && !(t->layers[0].unk0 < 90.0f)) {
+        return 1;
+    }
+    if ((s == 3 || s == 0xC) && t->unk520 == 0x36 && !(t->layers[0].unk0 < 90.0f)) {
+        return 1;
+    }
+    if (s == 4 && t->unk520 == 0x52 && !(t->layers[0].unk0 < 90.0f)) {
+        return 1;
+    }
+    if (s == 5 && t->unk520 == 0x38 && !(t->layers[0].unk0 < 90.0f)) {
+        return 1;
+    }
+    if (s == 6 && (t->unk520 == 0x3A || t->unk520 == 0x3B) && !(t->layers[0].unk0 < 90.0f)) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Whether an enemy can be knocked down: not down already (func_0067A5E0), nor in action 4
+   steps 0, 2, 7-11. */
+s32 func_0067A8A0(Thing *t);
+#ifdef NON_MATCHING   /* the original keeps a0 across the leaf func_0067A5E0 (static there; func_00678750's asm still calls it) */
+s32 func_0067A8A0(Thing *t) {
+    if (func_0067A5E0(t)) {
+        return 0;
+    }
+    if (t->act[0] != 4) {
+        return 1;
+    }
+    if (t->act[1] == 0) {
+        return 0;
+    }
+    if (t->act[1] == 2) {
+        return 0;
+    }
+    if (t->act[1] == 7) {
+        return 0;
+    }
+    if (t->act[1] == 8) {
+        return 0;
+    }
+    if (t->act[1] == 9) {
+        return 0;
+    }
+    if (t->act[1] == 10) {
+        return 0;
+    }
+    if (t->act[1] == 11) {
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 /* An enemy hit this frame: who hit it (and from behind, 0xB1F), its reaction's function, then
    by its action whether it dies (func_00679700 / func_006797D0), staggers (func_006795C0) or
