@@ -40,7 +40,14 @@ void func_006031B0(Thing *t) {
 }
 #endif
 void func_00577870(Thing *t, void *defs, void *ks);
-void func_0055C450(Thing *t, u8 arg, void *p);
+void func_00340210(s32 rx, s32 ry, s32 rz, f32 *m);
+
+/* A push's rotation (its first three s16) into the matrix of block part of t's model. */
+void func_0055C450(Thing *t, u8 part, void *p) {
+    s16 *r = p;
+
+    func_00340210(r[0], r[1], r[2], (f32 *)(((u8 **)t->model->unk820)[part] + 0x40));
+}
 
 /* Applies t's two pushes; they last only one frame unless 0xD45 is set. */
 void func_006798F0(Thing *t) {
