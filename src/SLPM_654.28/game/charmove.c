@@ -8398,3 +8398,91 @@ void func_00646AE0(DrawObjFull *o) {
     }
 }
 #endif
+
+s32 func_005C14C0(DrawObjFull *o, s32 item);
+void func_005C15E0(DrawObjFull *o);
+
+/* Whether character o has item 0x198 at hand: 1; when its slot is gone, it is dropped (and 0). */
+s32 func_00556610(DrawObjFull *o);
+#ifdef NON_MATCHING   /* the slot number sits in a1 in the original */
+s32 func_00556610(DrawObjFull *o) {
+    u8 k = func_005C14C0(o, 0x198);
+
+    if (k == 0) {
+        return 0;
+    }
+    if (D_003967D0[k].active == 0) {
+        func_005C13D0(o);
+        func_005C15E0(o);
+        return 0;
+    }
+    return 1;
+}
+#endif
+
+/* A press of 0x10 while aiming: each character's own move (action 2 / 0x14 + character; the
+   fifth only with item 0x198). */
+s32 func_00556680(DrawObjFull *o) {
+    switch (o->unkB98) {
+    case 0:
+        o->act[0] = 2;
+        o->act[1] = 0x14;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    case 1:
+        o->act[0] = 2;
+        o->act[1] = 0x15;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    case 2:
+        o->act[0] = 2;
+        o->act[1] = 0x16;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    case 3:
+        o->act[0] = 2;
+        o->act[1] = 0x17;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    case 4:
+        if (func_00556610(o)) {
+            o->act[0] = 2;
+            o->act[1] = 0x18;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        }
+        break;
+    case 5:
+        o->act[0] = 2;
+        o->act[1] = 0x19;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    case 6:
+        o->act[0] = 2;
+        o->act[1] = 0x1A;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    case 7:
+        o->act[0] = 2;
+        o->act[1] = 0x1B;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    return 0;
+}
