@@ -8023,7 +8023,7 @@ void func_00555770(DrawObjFull *o);
 s32 func_005558D0(DrawObjFull *o);
 void func_00555950(DrawObjFull *o);
 void func_00555A40(DrawObjFull *o);
-void func_00555B30(DrawObjFull *o);
+s32 func_00555B30(DrawObjFull *o);
 s32 func_00555BF0(DrawObjFull *o);
 s32 func_00555C30(DrawObjFull *o);
 s32 func_00555CC0(DrawObjFull *o);
@@ -8692,6 +8692,35 @@ s32 func_00555BF0(DrawObjFull *o) {
     }
     return 0;
 }
+
+void func_00639D30(DrawObjFull *o);
+
+/* A player's func_0061D9A0 / func_0061D000 checks; then, with 0xCE2 flag 0x80, any direction or
+   action button (0xF3F) ends the action into 1 / 0 (func_00639D30). */
+#ifdef NON_MATCHING   /* the inner return 0: the original's nop in the delay slot */
+s32 func_00555B30(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061D000(o)) {
+        return 1;
+    }
+    if (o->unkCE2 & 0x80) {
+        if (o->ctrl.cur & 0xF3F) {
+            o->unkCE2 |= 0x20;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            func_00639D30(o);
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+#endif
 
 /* A player's func_0061D9A0 check (1 when it started an action). */
 s32 func_00555D50(DrawObjFull *o) {
