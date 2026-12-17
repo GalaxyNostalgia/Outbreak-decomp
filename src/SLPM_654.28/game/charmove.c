@@ -8253,3 +8253,148 @@ void func_00556800(DrawObjFull *o, s32 smooth) {
         }
     }
 }
+
+s32 func_005C1570(DrawObjFull *o);
+void func_005A69B0(DrawObjFull *o, s32 a);
+void func_005A6E30(DrawObjFull *o, f32 speed);
+extern s16 D_006DC420[];
+extern s16 D_006DC468[];
+extern s16 D_006DC470[];
+extern s16 D_006DC4D8[];
+
+/* Aiming (action 2 / 1): the aim's height (unkBCD: 1 level, 0 up, 2 down, from the target's
+   pitch plus the player's) picks the motion; a change starts it again; step 12 on (characters
+   0, 1, 5) is its own idle motion, the weapon held ready again (0xBA4 flag 0x800) at its end. */
+void func_00646AE0(DrawObjFull *o);
+#ifdef NON_MATCHING   /* register allocation; the item slot masked again */
+void func_00646AE0(DrawObjFull *o) {
+    u32 two;
+    u16 h;
+    u8 prev;
+    u8 k;
+
+    if (func_00635970(o)) {
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        func_005A4490(o, 0x2050, 0.0f, 10.0f);
+        func_0055C4E0(o);
+        return;
+    }
+    if (o->unkC7C != 0 && D_003967D0[o->unkC7C].active == 0) {
+        k = func_005C1570(o);
+        o->unkC7C = 0;
+        if (k != -1) {
+            o->unkC84[k] = 0;
+        }
+    }
+    o->unkCA8 = func_005C1240(o);
+    two = D_006E5940[(u16)o->unkCA8].flags & 2;
+    h = D_006E5940[(u16)o->unkCA8].hold;
+    prev = o->unkBCD;
+    if (two) {
+        if (o->unkCD4 + o->unkBC8 == 0) {
+            o->unkBCD = 1;
+        } else if (o->unkCD4 + o->unkBC8 > 0) {
+            o->unkBCD = 0;
+        } else {
+            o->unkBCD = 2;
+        }
+    } else if (func_00191A70(o->unkCD4 + o->unkBC8) <= 0x1555) {
+        o->unkBCD = 1;
+    } else if (o->unkCD4 + o->unkBC8 > 0) {
+        o->unkBCD = 0;
+    } else {
+        o->unkBCD = 2;
+    }
+    if (o->unkBCD != 1) {
+        o->unkBA4 &= ~0x800;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->act[2] = 10;
+        o->unk54F = 0x80;
+        o->unkD10[0] = 1;
+        func_00635920(o);
+        o->unkBA8 = 1.0f;
+        o->unkBA4 &= ~0x800;
+    case 10:
+        func_0055C520(o);
+        if (two) {
+            func_005A69B0(o, 0);
+        } else {
+            func_005A4490(o, D_006F17B0[h][1 + o->unkBCD], 0.0f, 10.0f);
+        }
+        func_0055C4E0(o);
+        o->act[2]++;
+        break;
+    case 11:
+        if (o->unkBCD != prev) {
+            o->act[2] = 10;
+            break;
+        }
+        if (two) {
+            func_005A6E30(o, 1.0f);
+        } else {
+            func_0055C030(o, 1.0f);
+        }
+        break;
+    case 12:
+        o->act[2]++;
+        o->unkBC8 = 0;
+        func_0055C520(o);
+        switch (o->unkB98) {
+        case 0:
+            o->act[2] = 13;
+            func_005A4880(o, D_006DC420, 0.0f, 10.0f);
+            break;
+        case 1:
+            o->act[2] = 14;
+            func_005A4880(o, D_006DC470, 0.0f, 10.0f);
+            break;
+        case 5:
+            o->act[2] = 13;
+            func_005A4880(o, D_006DC4D8, 0.0f, 10.0f);
+            break;
+        }
+        break;
+    case 13:
+        if (o->unkBC8 != 0) {
+            o->act[2] = 10;
+        }
+        if (func_0055C030(o, 1.0f) == 1) {
+            o->act[2] = 10;
+            o->unkBA4 |= 0x800;
+            func_001B7310(o, 0x18);
+        }
+        break;
+    case 14:
+        if (func_0055C030(o, 1.0f) == 1) {
+            o->act[2] = 15;
+        }
+        break;
+    case 15:
+        o->act[2] = 16;
+        o->unkBA4 |= 0x800;
+        func_0055C520(o);
+        if (o->unkB98 == 1) {
+            func_005A4880(o, D_006DC468, 0.0f, 10.0f);
+        }
+        func_0055C4E0(o);
+        if (o->unkBCD != 1) {
+            o->act[2] = 0;
+        }
+        break;
+    case 16:
+        func_0055C030(o, 1.0f);
+        if (o->unkBCD != 1) {
+            o->act[2] = 0;
+        }
+        break;
+    }
+}
+#endif
