@@ -2499,3 +2499,51 @@ void func_00665A40(Thing *t) {
     }
     t->unkC37 = 0;
 }
+
+typedef struct {
+    u16 m[2];
+} MotionList2;
+
+extern MotionList2 D_0023AE40;      /* (0x6F) */
+extern f32 D_006F4DC0[][3];         /* by unkBA1: motion speed, ... */
+
+/* A motion of D_0023AE40's list for t, as a number less 110; 0 when it has none. */
+s32 func_00679460(Thing *t) {
+    MotionList2 l = D_0023AE40;
+    s32 m = func_0060E0D0(t, l.m);
+
+    if (m != 0) {
+        m -= 0x6E;
+    }
+    return m;
+}
+
+/* A kind-0 enemy action's second step: walks its route (func_0060E190, turning toward unkC44)
+   until its timer (unkE) runs out (func_00676B70); a motion frame with flag 0x800 moves on
+   with a new timer, a turn flag changes the action to 1 / 2 or 1 / 3, and at unk10 frames left
+   one of D_0023AE40's motions (step 3). The motion at the speed for unkBA1. */
+void func_00665B00(Thing *t) {
+    s32 m;
+
+    if (--t->unkE < 0) {
+        func_00676B70(t);
+    } else {
+        func_0060E190(t, 1, t->unkB9D);
+        func_00679ED0(t, t->unkC44, t->unkBDA);
+        if (t->unkC94 & 0x800) {
+            t->act[2]++;
+            t->unkC = func_006033A0(t->unkC86);
+        } else if (t->unkD45 == 1) {
+            func_00678180(t, 1, 2);
+        } else if (t->unkD45 == -1) {
+            func_00678180(t, 1, 3);
+        } else if (t->unkE == t->unk10) {
+            m = func_00679460(t);
+            if (m != 0) {
+                t->act[2] = 3;
+                func_00678E60(t, m + 5, 0);
+            }
+        }
+    }
+    func_0055C030(t, D_006F4DC0[t->unkBA1][0]);
+}
