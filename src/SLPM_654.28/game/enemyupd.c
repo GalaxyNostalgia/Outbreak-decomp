@@ -4052,3 +4052,36 @@ void func_00666140(Thing *t) {
     }
     func_0060E2D0(t, 0);
 }
+
+/* Its walk toward the target (after func_00666140): on with func_0060E2D0 and turning toward
+   unkC44; unless it lunges, func_00677260 when the target is in front (within half its view
+   unkC8C) and under 100 away, or without flag 0x800; else 1 / 7 or 1 / 8 by its turn flag, or
+   at the motion's end the step's motion (unkD60[1]) again. */
+void func_00666270(Thing *t) {
+    s8 done = func_0055C030(t, t->unkC40 * D_006F4DC0[t->unkBA1][1]);
+    s16 h;
+
+    func_0060E2D0(t, 1);
+    func_00679ED0(t, t->unkC44, t->unkBDA);
+    if (func_00679F30(t) != 0 && func_0067A010(t) != 0) {
+        return;
+    }
+    h = (u32)t->unkC8C >> 1;
+    if (t->unkBD8 >= -h && t->unkBD8 <= h && t->unkBD4 < 100.0f) {
+        func_00677260(t);
+        return;
+    }
+    if (!(t->unkC94 & 0x800)) {
+        func_00677260(t);
+        return;
+    }
+    if (t->unkD45 == 1) {
+        func_00678180(t, 1, 7);
+    } else if (t->unkD45 == -1) {
+        func_00678180(t, 1, 8);
+    } else if (done == 1) {
+        t->act[2]++;
+        func_00678E60(t, t->unkD60[1], 0);
+        func_0055C4E0(t);
+    }
+}
