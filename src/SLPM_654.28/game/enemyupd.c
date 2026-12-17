@@ -2748,7 +2748,6 @@ void func_006352F0(u8 *a);
 s32 func_0060F0C0(Thing *t, u8 *a, s16 n);
 void func_00635610(Thing *t);
 void func_00679700(Thing *t);
-s32 func_006795C0(Thing *t);
 void func_005777B0(void *a, void *b);
 void func_006797D0(Thing *t);
 extern void (*D_006F74F0[])(Thing *t, s32 a);   /* by reaction */
@@ -2877,6 +2876,124 @@ s32 func_0067A8A0(Thing *t) {
         return 0;
     }
     return 1;
+}
+#endif
+
+typedef struct {
+    u16 m[3];
+} MotionList3;
+
+extern MotionList3 D_0023AE48;      /* staggers from the front (0x12C..) */
+extern MotionList3 D_0023AE50;      /* from behind */
+extern MotionList2 D_0023AE58;      /* knock-downs from the front */
+extern MotionList2 D_0023AE5C;      /* from behind */
+void func_001B79B0(Thing *t, s32 se, s32 a);
+
+/* A light stagger: one of the motions for a hit from the front or behind (0xB1F), as step 0
+   with the motion's number less 300 in act[3]. */
+void func_00679490(Thing *t) {
+    MotionList3 l;
+    MotionList3 l2;
+    s32 m;
+
+    if (FIELD(t, u8, 0xB1F) == 0) {
+        l = D_0023AE48;
+        m = func_0060E0D0(t, l.m);
+    } else {
+        l2 = D_0023AE50;
+        m = func_0060E0D0(t, l2.m);
+    }
+    if (m != 0) {
+        m -= 0x12C;
+    }
+    t->act[1] = 0;
+    t->act[3] = m;
+}
+
+/* A knock-down: motion 0x141 / 0x140 (front or behind) as step 4 (act[3] 1 / 0), else back to
+   action 1; the sound 10 for a hit on the first sphere. */
+void func_00679510(Thing *t) {
+    MotionList2 l;
+    MotionList2 l2;
+    s32 m;
+    s32 a;
+    s32 v;
+
+    if (FIELD(t, u8, 0xB1F) == 0) {
+        l = D_0023AE58;
+        m = func_0060E0D0(t, l.m);
+    } else {
+        l2 = D_0023AE5C;
+        m = func_0060E0D0(t, l2.m);
+    }
+    switch (m) {
+    case 0x140:
+        a = 4;
+        v = 0;
+        break;
+    case 0x141:
+        a = 4;
+        v = 1;
+        break;
+    default:
+        t->act[0] = 1;
+        a = 0;
+        v = 0;
+        break;
+    }
+    t->act[1] = a;
+    t->act[3] = v;
+    if (FIELD(t, u8, 0x13E) == 0) {
+        func_001B79B0(t, 10, 0);
+    }
+}
+
+/* An enemy staggers (action 3): kinds 6 / 9 their own step; else by the hit's strength (unk140):
+   0 func_00679490 (from a walk often with flag 0x10), 1 step 1, 2 func_00679510 and 1. */
+s32 func_006795C0(Thing *t);
+#ifdef NON_MATCHING   /* the default's return of r and the motion switch's last compare */
+s32 func_006795C0(Thing *t) {
+    s32 r = 0;
+
+    t->act[0] = 3;
+    t->act[2] = 0;
+    t->act[3] = 0;
+    if (t->unk4 == 6) {
+        t->act[1] = 5;
+    } else if (t->unk4 == 9) {
+        t->act[1] = 7;
+    } else {
+        switch (FIELD(t, u8, 0x140)) {
+        case 0:
+            func_00679490(t);
+            switch (t->unk520) {
+            case 0x67:
+            case 0x66:
+            case 8:
+            case 5:
+                if ((func_001ADEF0(1) & 0xFFFF) % 100 >= 0x15) {
+                    t->act[3] |= 0x10;
+                }
+                break;
+            }
+            break;
+        case 1:
+            t->act[1] = 1;
+            break;
+        case 2:
+            func_00679510(t);
+            if (t->act[3] != 0) {
+                FIELD(t, u8, 0xBA3) = 1;
+            } else {
+                FIELD(t, u8, 0xBA3) = 2;
+            }
+            r = 1;
+            break;
+        default:
+            return r;
+        }
+    }
+    return r;
 }
 #endif
 
