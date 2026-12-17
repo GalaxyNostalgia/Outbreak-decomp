@@ -3500,7 +3500,7 @@ void func_0066DE60(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        t->unk115 |= 1;
+        t->parts[0x21] |= 1;
         func_00678E60(t, 0x1B, 0);
         break;
     case 1:
@@ -3519,7 +3519,7 @@ void func_0066DEF0(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        t->unk115 |= 1;
+        t->parts[0x21] |= 1;
         func_00678E60(t, 0x25, 0);
         break;
     case 1:
