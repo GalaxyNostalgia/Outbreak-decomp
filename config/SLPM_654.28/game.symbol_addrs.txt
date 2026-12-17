@@ -99,3 +99,4 @@ func_006BB9C0 = 0x006BB9C0; // type:func
 func_006BBAC0 = 0x006BBAC0; // type:func
 func_006BBAF0 = 0x006BBAF0; // type:func
 func_006BEE80 = 0x006BEE80; // type:func
+func_0066D890 = 0x0066D890; // type:func

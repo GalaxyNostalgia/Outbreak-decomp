@@ -3357,3 +3357,31 @@ s32 func_0060F0C0(Thing *t, u8 *a, s16 n) {
     }
     return r;
 }
+
+extern void (*D_006E4AF0[])(Thing *t);
+
+void func_0066D840(Thing *t) {
+    D_0071A030[t->set].unk45 |= 0x10;
+    D_006E4AF0[t->act[1]](t);
+}
+
+s32 func_006057B0(Thing *t, u8 n);
+void func_00678100(Thing *t);
+
+void func_0066D890(Thing *t) {
+    if (t->act[3] & 0x10) {
+        D_0071A030[t->set].unk45 &= ~0x10;
+    }
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        func_006057B0(t, t->unkC24);
+        func_00678E60(t, (t->act[3] & 0xF) + 0x13, (s8)(t->act[3] >> 4));
+        break;
+    case 1:
+        if (func_0055C030(t, 1.0f) > 0) {
+            func_00678100(t);
+        }
+        break;
+    }
+}
