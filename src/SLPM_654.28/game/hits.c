@@ -14,33 +14,41 @@ typedef struct {
 } HitDef;
 
 typedef struct {
-    u8 unk0[0xA];
+    u8 delay;           /* 0x00 */
+    u8 count;           /* 0x01 */
+    u8 unk2[8];
     u8 hits;            /* 0x0A: how many */
     u8 interval;        /* 0x0B */
-    u8 unkC[0xF - 0xC];
+    u8 unkC;            /* 0x0C */
+    u8 unkD;            /* 0x0D */
+    u8 def;             /* 0x0E: its HitDef */
     u8 missSound;       /* 0x0F */
-    u8 unk10[4];
+    u8 unk10[3];
+    u8 id;              /* 0x13: (characters') its id */
     u16 damage;         /* 0x14 */
     u8 unk16[0x19 - 0x16];
     u8 hitSound;        /* 0x19 */
+    u8 unk1A[0x20 - 0x1A];
 } HitDef2;
 
 typedef struct Hit {
     struct Hit *next;   /* 0x00 */
-    u8 unk4[4];
+    struct Hit *prev;   /* 0x04 */
     u8 *owner;          /* 0x08: the attacker */
     u8 active;          /* 0x0C */
-    u8 unkD;
+    u8 id;              /* 0x0D */
     u8 delay;           /* 0x0E */
     u8 count;           /* 0x0F: frames left (0xFF: no limit) */
     HitDef *def;        /* 0x10 */
     HitDef2 *def2;      /* 0x14 */
-    u8 unk18[3];
+    u8 unk18;
+    u8 unk19;           /* 0x19 */
+    u8 unk1A;           /* 0x1A */
     u8 result;          /* 0x1B: 1 hit */
     u8 unk1C[0x28 - 0x1C];
     u8 hits;            /* 0x28 */
     u8 wait;            /* 0x29 */
-    u8 unk2A;
+    u8 kind;            /* 0x2A: 0 characters', 1 enemies', 2 others' */
     u8 unk2B;           /* 0x2B */
     u8 *target;         /* 0x2C */
 } Hit;
@@ -48,7 +56,7 @@ typedef struct Hit {
 extern Hit *D_0023BDA0;
 extern s16 D_0023BE08;
 extern u8 D_00470090[0x6D40];
-void func_005A9890(Hit *h);
+s32 func_005A9890(Hit *h);
 s32 func_005AA410(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
 s32 func_005AA9B0(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
 s32 func_005AAE60(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
@@ -296,3 +304,121 @@ void func_005AB930(u8 *o) {
     o[0x1E0] = n;
 }
 #endif
+
+extern Hit *D_00386750[0x40];   /* the free ones */
+extern s16 D_0023BD98;          /* how many */
+extern Hit *D_0023BD9C;         /* the list's last */
+void *memset(void *p, s32 c, u32 n);
+
+/* A free attack slot, cleared and put at the end of the list (last) or its start; NULL when
+   none is left. */
+Hit *func_005A97C0(s32 last) {
+    Hit *h;
+
+    if (D_0023BD98 == 0) {
+        return NULL;
+    }
+    D_0023BD98--;
+    h = D_00386750[D_0023BD98];
+    memset(h, 0, 0x40);
+    if (D_0023BDA0 == NULL) {
+        D_0023BD9C = h;
+        D_0023BDA0 = h;
+        h->prev = NULL;
+        h->next = NULL;
+    } else if (last == 0) {
+        h->next = D_0023BDA0;
+        h->prev = NULL;
+        D_0023BDA0->prev = h;
+        D_0023BDA0 = h;
+    } else {
+        h->next = NULL;
+        h->prev = D_0023BD9C;
+        D_0023BD9C->next = h;
+        D_0023BD9C = h;
+    }
+    return h;
+}
+extern HitDef2 D_006E7C90[];
+extern HitDef D_006EBFA0[][2];
+extern HitDef2 D_006E0750[];
+extern HitDef D_006E2090[][2];
+extern HitDef2 D_006D6010[];
+extern HitDef D_006D6120[][2];
+
+/* Starts attack id of kind (0 characters', 1 enemies', 2 others') for attacker o (its target at
+   0x28). */
+void func_005A9960(u8 *o, s32 id, u8 kind) {
+    Hit *h = func_005A97C0(1);
+    HitDef2 *d;
+
+    if (h == NULL) {
+        return;
+    }
+    if (FIELD(o, u8 *, 0x28) != NULL) {
+        h->target = FIELD(o, u8 *, 0x28);
+    } else {
+        h->target = NULL;
+    }
+    h->owner = o;
+    switch (kind) {
+    case 0:
+        d = &D_006E7C90[id];
+        h->def = D_006EBFA0[d->def];
+        h->id = d->id;
+        break;
+    case 1:
+        d = &D_006E0750[id];
+        h->def = D_006E2090[d->def];
+        h->id = id;
+        break;
+    case 2:
+        d = &D_006D6010[id];
+        h->def = D_006D6120[d->def];
+        h->id = id;
+        break;
+    }
+    h->active = 1;
+    h->def2 = d;
+    h->delay = d->delay;
+    h->count = d->count;
+    h->unk19 = d->unkC;
+    h->unk1A = d->unkD;
+    h->kind = kind;
+    h->unk2B = 0;
+    h->hits = 0;
+    h->wait = 0;
+}
+
+/* Takes attack h off the list and frees its slot; 0 when every slot is free already. */
+s32 func_005A9890(Hit *h) {
+    if (D_0023BD98 == 0x40) {
+        return 0;
+    }
+    h->active = 0;
+    D_00386750[D_0023BD98] = h;
+    D_0023BD98++;
+    if (D_0023BDA0 == h) {
+        if (h->next == NULL) {
+            D_0023BD9C = NULL;
+            D_0023BDA0 = NULL;
+        } else {
+            h->next->prev = NULL;
+            D_0023BDA0 = h->next;
+        }
+        return 1;
+    }
+    if (D_0023BD9C == h) {
+        if (h->prev == NULL) {
+            D_0023BD9C = NULL;
+            D_0023BDA0 = NULL;
+        } else {
+            h->prev->next = NULL;
+            D_0023BD9C = h->prev;
+        }
+        return 1;
+    }
+    h->prev->next = h->next;
+    h->next->prev = h->prev;
+    return 1;
+}
