@@ -654,6 +654,30 @@ s32 func_00549BB0(f32 r, f32 rr, f32 *a, f32 *b, f32 *c, f32 *out) {
 }
 #endif
 
+/* Who hits whom: 0 a player an enemy, 1 an enemy a player, 2 a player a player, 3 an enemy an
+   enemy; 0x63 anything else. */
+s32 func_0054B520(u8 *a, u8 *t) {
+    u8 at;
+
+    if (a == NULL) {
+        return 0x63;
+    }
+    at = a[2];
+    if (at == 0 && t[2] == 2) {
+        return 0;
+    }
+    if (at == 2 && t[2] == 0) {
+        return 1;
+    }
+    if (at == 0 && t[2] == 0) {
+        return 2;
+    }
+    if (at == 2 && t[2] == 2) {
+        return 3;
+    }
+    return 0x63;
+}
+
 /* The damage o takes from h (its attacker a), into its record at 0x138 (and 0x14E). */
 #define HIT_DAMAGE(o, a, k, f)                                                                \
     do {                                                                                      \
