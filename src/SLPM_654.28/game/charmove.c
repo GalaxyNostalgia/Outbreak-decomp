@@ -7575,3 +7575,8 @@ void func_005FD460(DrawObjFull *o) {
         break;
     }
 }
+
+/* (an action check with nothing to do) */
+s32 func_005F7770(DrawObjFull *o) {
+    return 0;
+}
