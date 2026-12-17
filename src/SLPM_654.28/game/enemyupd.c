@@ -3666,3 +3666,56 @@ void func_005777B0(void *tbl, void *w) {
         }
     }
 }
+
+s32 func_00605BB0(Thing *t, u8 n);
+
+/* Back to its idle action (func_00677260 when func_00605BB0 says so; step 0x19 for kind 9). */
+void func_00678100(Thing *t) {
+    if (func_00605BB0(t, t->unkD55)) {
+        func_00677260(t);
+    } else if (t->unk4 == 9) {
+        func_00678180(t, 1, 0x19);
+    } else {
+        func_00678180(t, 1, 0);
+    }
+}
+
+s32 func_00603640(Thing *t, DrawObjFull *o, s32 a, f32 r, u8 n);
+extern u8 D_0023AFC8[8];
+
+/* Whether it keeps hold of the one it grabbed (by func_00603640): notices it again and picks
+   the hold's timers. */
+s32 func_00605BB0(Thing *t, u8 n) {
+    DrawObjFull *o;
+    s16 r;
+
+    if (!(u8)func_0060EF30(t)) {
+        return 0;
+    }
+    if (!(t->unkC94 & 0x20)) {
+        return 0;
+    }
+    if (t->unkB9C == 1) {
+        return 0;
+    }
+    o = t->unk11C;
+    if (func_00603640(t, o, 0x10000, t->unkBCC, n)) {
+        func_006050D0(t);
+        t->unkC26 = o->kind;
+        if (o->type == 0) {
+            t->target = &D_00476DD0[o->unk6];
+            t->unkC25 = 0;
+        } else {
+            t->target = &D_003E8230[o->unk6];
+            t->unkC25 = 1;
+        }
+        ((s16 (*)[10])t->unkBF8)[(u8)t->unkC25][t->unkC26] = 0x1FFF;
+        t->unkC94 |= 0x20;
+        D_0071A030[t->set].unk45 |= 0x20;
+        r = D_0023AFC8[func_001ADEF0(0) & 0xFFFF & 7];
+        t->unkC30 = (s16)r * (s16)(60 / D_0023BF7C);
+        t->unkC32 = 300 / D_0023BF7C;
+        return 1;
+    }
+    return 0;
+}
