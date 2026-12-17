@@ -19,7 +19,8 @@ typedef struct {
 /* A motion layer of a thing. */
 typedef struct {
     f32 unk0; /* 0x00: the frame it started on */
-    u8 unk4[0xE - 0x4];
+    f32 unk4; /* 0x04: (its last frame) */
+    u8 unk8[0xE - 0x8];
     s16 frame; /* 0x0E: its motion */
     u8 unk10[0x20 - 0x10];
 } ThingLayer;
@@ -118,7 +119,7 @@ typedef struct Thing {
     u8 unkB9A; /* 0xB9A */
     u8 unkB9B; /* 0xB9B */
     u8 unkB9C; /* 0xB9C */
-    u8 unkB9D; /* 0xB9D */
+    s8 unkB9D; /* 0xB9D: its route node */
     u8 unkB9E; /* 0xB9E */
     s8 unkB9F; /* 0xB9F */
     u8 unkBA0; /* 0xBA0: an action step picked at random */
@@ -192,7 +193,7 @@ typedef struct Thing {
     s32 unkC94; /* 0xC94 */
     s8 unkC98; /* 0xC98 */
     u8 padC99;
-    u8 unkC9A; /* 0xC9A */
+    s8 unkC9A; /* 0xC9A: the route node it left */
     u8 unkC9B; /* 0xC9B */
     u8 padC9C[0xCA0 - 0xC9C];
     s8 unkCA0; /* 0xCA0 */

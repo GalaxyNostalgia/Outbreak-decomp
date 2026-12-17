@@ -2449,3 +2449,53 @@ void func_00674E30(Thing *t) {
 void func_006761D0(Thing *t) {
     D_006E4C60[t->act[1]](t);
 }
+
+u8 func_00602480(f32 *out, const f32 *pos, s8 cur, s32 a, s8 group, s16 rot);
+
+/* Picks t's next route node into unkC44 (unkC9B; unkC9A the one before): how 0 from the node
+   nearest it, else once it is within 50 of the current one; event 0x38 for a new one. In group
+   node (-1, any, when unkB9A is set). */
+void func_0060E190(Thing *t, s32 how, s8 node) {
+    s32 g;
+    f32 dx;
+    f32 dz;
+
+    if (t->unkB9A != 0) {
+        g = -1;
+    } else {
+        g = node;
+    }
+    if (how == 0) {
+        t->unkC9B = func_006022A0(t->pos, g);
+        t->unkC9A = t->unkC9B;
+        t->unkC9B = func_00602480(t->unkC44, t->pos, t->unkC9A, 0, g, t->rot[1]);
+        if (t->unkC9B != 0xFF) {
+            func_00576690(t, 0x38);
+        }
+    } else {
+        dx = t->unkC44[0] - t->pos[0];
+        dz = t->unkC44[2] - t->pos[2];
+        if (func_00341860(dx * dx + dz * dz) <= 50.0f) {
+            t->unkC9A = t->unkC9B;
+            t->unkC9B = func_00602480(t->unkC44, t->pos, t->unkC9A, 0, g, t->rot[1]);
+            if (t->unkC9B != 0xFF && t->unkB9C != 1) {
+                func_00576690(t, 0x38);
+            }
+        }
+    }
+}
+
+/* A kind-0 enemy action's first step: motion 5, its route (func_0060E190) from node unkB9D, and
+   unk10 the frame count left after the motion's length (-1 for 10 seconds or less). */
+void func_00665A40(Thing *t) {
+    t->act[2]++;
+    func_00678E60(t, 5, 0);
+    func_0055C4E0(t);
+    func_0060E190(t, 0, t->unkB9D);
+    if (t->unkE > 600 / D_0023BF7C) {
+        t->unk10 = t->unkE - (s16)(t->layers[0].unk4 - t->layers[0].unk0) / D_0023BF7C - 1;
+    } else {
+        t->unk10 = -1;
+    }
+    t->unkC37 = 0;
+}
