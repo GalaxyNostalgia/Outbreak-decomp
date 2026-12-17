@@ -1391,7 +1391,9 @@ typedef struct {
 
 typedef struct {
     s8 used;            /* 0x00 */
-    u8 unk1[0x17];
+    u8 unk1[3];
+    u16 type;           /* 0x04: D_00716000 */
+    u8 unk6[0x18 - 0x6];
     s8 x;               /* 0x18: its cell */
     s8 z;               /* 0x19 */
     u8 sides;           /* 0x1A: the sides it can be moved from (1 << quarter) */
@@ -1781,4 +1783,33 @@ s32 func_0067E360(u8 slot, void *o) {
         }
     }
     return r;
+}
+
+/* An object type (8 bytes). */
+typedef struct {
+    u8 unk0[2];
+    s8 unk2;            /* 0x2: (most players at it?) */
+    u8 unk3;
+    s8 unk4;            /* 0x4: (fewest) */
+    u8 se;              /* 0x5: its sound's variant */
+    u8 unk6[2];
+} ObjType;
+
+extern ObjType D_00716000[];
+
+#define OBJ_TYPE(slot) D_00716000[(slot) < 0x20 ? D_00395720[slot].type : D_00395720[0x1F].type]
+
+/* Object slot's type's unk2. */
+s32 func_0067EBF0(u8 slot) {
+    return OBJ_TYPE(slot).unk2;
+}
+
+/* Its unk4. */
+s32 func_0067EC40(u8 slot) {
+    return OBJ_TYPE(slot).unk4;
+}
+
+/* Its sound variant. */
+s32 func_0067EC90(u8 slot) {
+    return OBJ_TYPE(slot).se;
 }
