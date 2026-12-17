@@ -1100,3 +1100,63 @@ void func_00591160(DoorZone *z) {
     o->unkABB = z->model;
 }
 #endif
+
+/* The thing a kind-0x81 zone is about (p.w[0]). */
+typedef struct {
+    u8 unk0[0x200];
+    f32 pos[3];         /* 0x200 */
+    u8 unk20C[0x240 - 0x20C];
+    u8 item;            /* 0x240 */
+} ZoneThing;
+
+/* A kind-0x81 zone (a thing a player can take) as func_00595410 sees it. */
+typedef struct {
+    u8 unk0[0x34];
+    DrawObjFull *who;   /* 0x34 */
+    u8 unk38[0x40 - 0x38];
+    ZoneThing *obj;     /* 0x40 */
+    u8 id;              /* 0x44 */
+} ZoneTake;
+
+extern Vec3 D_006D6DA0;         /* ahead: (0, 0, 1)? */
+void func_00340410(f32 *out, const f32 *a, const f32 *b);
+void func_00191750(f32 *v);
+void func_00340310(s16 rx, s16 ry, s16 rz, f32 *m);
+f32 func_001917C0(const f32 *a, const f32 *b);
+f32 func_00340100(s16 a);
+s32 func_0067E9C0(DrawObjFull *o, u8 item);
+
+/* A player in the zone who faces its thing (within 45 degrees) and can take its item: counts
+   unkBBD up and keeps the zone's id in unkCB0. An enemy (type 2) only gets unkC88[0x14] set. */
+void func_00595410(ZoneTake *z);
+#ifdef NON_MATCHING   /* s0/s1 swapped between the zone and its player */
+void func_00595410(ZoneTake *z) {
+    Vec3 ahead = D_006D6DA0;
+    f32 d[4];
+    f32 fwd[4];
+    f32 m[16];
+    DrawObjFull *o = z->who;
+    ZoneThing *e;
+    f32 c;
+
+    switch (o->type) {
+    case 0:
+        e = z->obj;
+        func_00340410(d, e->pos, o->unk38);
+        func_00191750(d);
+        func_00340310(0, o->unk92, 0, m);
+        func_001913A0(fwd, &ahead.x, m);
+        c = func_001917C0(d, fwd);
+        if (!(c < func_00340100(0x2000)) && func_0067E9C0(o, e->item) != 0) {
+            if (o->unkBBD != 0xFF) {
+                o->unkBBD++;
+            }
+            o->unkCB0 = z->id;
+        }
+        break;
+    case 2:
+        o->unkC88[0x14] = 1;
+        break;
+    }
+}
+#endif
