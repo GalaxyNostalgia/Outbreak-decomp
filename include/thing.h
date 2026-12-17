@@ -111,7 +111,9 @@ typedef struct Thing {
     u8 unkAD0; /* 0xAD0: a route point */
     u8 padAD1[0xAEC - 0xAD1];
     u8 unkAEC[4]; /* 0xAEC */
-    u8 padAF0[0xB28 - 0xAF0];
+    u8 padAF0[0xB1F - 0xAF0];
+    u8 unkB1F; /* 0xB1F */
+    u8 padB20[0xB28 - 0xB20];
     f32 unkB28[3]; /* 0xB28: carried along (0x54A bit 5) */
     u8 padB34[0xB98 - 0xB34];
     u8 set; /* 0xB98: its D_0071A030 entry */

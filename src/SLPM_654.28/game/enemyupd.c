@@ -3385,3 +3385,181 @@ void func_0066D890(Thing *t) {
         break;
     }
 }
+
+void func_00679960(Thing *t, s8 n);
+
+void func_0066D970(Thing *t) {
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        func_006057B0(t, t->unkC24);
+        if (t->unkB1F == 0) {
+            func_00678E60(t, 0x21, 0);
+        } else {
+            func_00678E60(t, 0x22, 0);
+        }
+        break;
+    case 1:
+        if (func_0055C030(t, 1.0f) > 0) {
+            func_00678100(t);
+        }
+        break;
+    }
+}
+
+void func_0066DA20(Thing *t) {
+    t->unkC94 |= 0x201;
+    D_0071A030[t->set].unk45 &= ~8;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        func_00679280(t, 0x29, 0, 16.0f);
+        break;
+    case 1:
+        if (func_0055C030(t, 1.0f) > 0) {
+            if (func_0067A830(t)) {
+                func_00678180(t, 4, 0xB);
+            } else {
+                func_00678180(t, 4, 2);
+            }
+        } else if (t->unkD45 != 0 && t->layers[0].unk0 > 100.0f) {
+            func_00679960(t, 1);
+        }
+        break;
+    }
+}
+
+void func_0066DB40(Thing *t) {
+    t->unkC94 |= 0x201;
+    D_0071A030[t->set].unk45 &= ~8;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        if (t->unkB1F == 0) {
+            func_00678E60(t, 0x21, 0);
+        } else {
+            func_00678E60(t, 0x22, 0);
+        }
+        break;
+    case 1:
+        if (func_0055C030(t, 1.0f) > 0) {
+            t->act[2]++;
+            func_00678E60(t, 0x29, 0);
+        }
+        break;
+    case 2:
+        if (func_0055C030(t, 1.0f) > 0) {
+            if (func_0067A830(t)) {
+                func_00678180(t, 4, 0xB);
+            } else {
+                func_00678180(t, 4, 2);
+            }
+        } else if (t->unkD45 != 0 && t->layers[0].unk0 > 100.0f) {
+            func_00679960(t, 1);
+        }
+        break;
+    }
+}
+
+void func_0066DCD0(Thing *t) {
+    t->unkC94 |= 0x201;
+    D_0071A030[t->set].unk45 &= ~8;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        if (t->unkBA3 == 2) {
+            func_00678E60(t, 0x25, 0);
+        } else {
+            func_00678E60(t, 0x26, 0);
+        }
+        break;
+    case 1:
+        if (func_0055C030(t, 1.0f) > 0) {
+            if (t->unkBA3 == 2) {
+                if (func_0067A830(t)) {
+                    func_00678180(t, 4, 0xA);
+                } else {
+                    func_00678180(t, 4, 0);
+                }
+            } else {
+                if (func_0067A830(t)) {
+                    func_00678180(t, 4, 0xB);
+                } else {
+                    func_00678180(t, 4, 2);
+                }
+            }
+        } else if (t->unkD45 != 0 && t->layers[0].unk0 > 100.0f) {
+            func_00679960(t, t->act[3] & 1);
+        }
+        break;
+    }
+}
+
+void func_0066DE60(Thing *t) {
+    t->unkC82 = 1;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->parts[0x21] |= 1;
+        func_00678E60(t, 0x1B, 0);
+        break;
+    case 1:
+        if (func_0055C030(t, 1.0f) > 0) {
+            func_00677260(t);
+        }
+        break;
+    }
+}
+
+void func_0066DEF0(Thing *t) {
+    t->unk54A = 0x24;
+    t->unk32 = 0xFF;
+    t->unkC94 |= 0x201;
+    D_0071A030[t->set].unk45 &= ~8;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->parts[0x21] |= 1;
+        func_00678E60(t, 0x25, 0);
+        break;
+    case 1:
+        if (func_0055C030(t, 1.0f) > 0) {
+            func_00678180(t, 4, 8);
+        }
+        break;
+    }
+}
+
+void func_0066DFD0(Thing *t) {
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->unkE = 10;
+        func_00678E60(t, 0x33, 0);
+        func_0055C4E0(t);
+        break;
+    case 1:
+        func_0055C030(t, 1.0f);
+        if (--t->unkE <= 0) {
+            func_00678100(t);
+        }
+        break;
+    }
+}
+
+void func_0066E070(Thing *t) {
+    t->unkC94 |= 0x201;
+    t->unk54A = 4;
+    D_0071A030[t->set].unk45 &= ~8;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        func_00679280(t, 0x4B, 0, 46.0f);
+        break;
+    case 1:
+        if (func_0055C030(t, 1.0f) > 0) {
+            func_00678180(t, 4, 9);
+        }
+        break;
+    }
+}
