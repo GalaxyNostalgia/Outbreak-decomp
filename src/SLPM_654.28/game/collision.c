@@ -1750,8 +1750,8 @@ s8 func_0067E0F0(u8 slot, u16 ang) {
 
 s32 func_0067DB70(u8 slot, u8 side);
 
-/* (online) What a player o (0x92: its heading) may do with object slot: 1 nothing there (or flag 0x10), 4 / 3 by
-   its flags 2 / 0x20, else for the side o faces: 0 when func_0067DB70 allows it and the side
+/* (online) What a player o (0x92: its heading) may do with object slot: 1 nothing there (or
+   flag 0x10), 4 / 3 by its flags 2 / 0x20, else for the side o faces: 0 when func_0067DB70 allows it and the side
    given is that one (or none), 2 another side, 1 not allowed. */
 s32 func_0067E360(u8 slot, void *o) {
     s32 r = 1;

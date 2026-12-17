@@ -7182,6 +7182,7 @@ typedef struct {
 
 extern TakeSlot D_00395720[];
 extern s16 D_006DC360[];        /* the motions for it */
+extern s16 D_006DC368[];        /* (func_005FD210's) */
 void func_005A4880(DrawObjFull *o, s16 *list, f32 a, f32 b);
 
 /* A player picking up the object in slot unkCB0: faces it squarely (a quarter turn), runs the
@@ -7327,4 +7328,62 @@ s32 func_005F6FA0(DrawObjFull *o) {
         return 1;
     }
     return 0;
+}
+
+/* Like func_005FD010 (picking up the object in slot unkCB0) with motions D_006DC368 and one
+   more step; the status flag 0x04000000 cleared when it ends early. */
+void func_005FD210(DrawObjFull *o) {
+    o->unk54A |= 0xC;
+    o->unk31[1] = 0xFF;
+    if (func_00635970(o) != 0) {
+        o->unkBA0 &= ~0x04000000;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        func_005A4490(o, 0x2050, 0.0f, 10.0f);
+        func_0055C4E0(o);
+        return;
+    }
+    if (D_00395720[o->unkCB0].used == 0 || !(D_00395720[o->unkCB0].flags & 1) ||
+        D_00395720[o->unkCB0].unk28 == 0) {
+        o->unkBA0 &= ~0x04000000;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        func_005A4490(o, 0x2050, 0.0f, 0.0f);
+        func_0055C4E0(o);
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 8;
+        o->unkD10[0] = 1;
+        func_00635920(o);
+        o->act[2]++;
+        o->unk4E4[0] = 0;
+        o->unk4E4[1] = 0;
+        o->unk4E4[2] = 0;
+    case 1:
+        o->act[2]++;
+        func_0055C520(o);
+        func_005A4880(o, D_006DC368, 0.0f, 20.0f);
+        func_0055C4E0(o);
+        break;
+    case 2:
+        if (func_0055C030(o, 1.0f) > 0) {
+            o->act[2]++;
+        }
+        break;
+    case 3:
+        func_0055C030(o, 1.0f);
+        break;
+    }
 }
