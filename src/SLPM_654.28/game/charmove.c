@@ -7940,7 +7940,7 @@ void func_006465A0(DrawObjFull *o) {
 
 void func_00554EE0(DrawObjFull *o);
 s32 func_00555120(DrawObjFull *o);
-void func_00555210(DrawObjFull *o);
+s32 func_00555210(DrawObjFull *o);
 void func_00555610(DrawObjFull *o);
 void func_00555770(DrawObjFull *o);
 void func_005558D0(DrawObjFull *o);
@@ -8087,3 +8087,109 @@ s32 func_00555120(DrawObjFull *o) {
     }
     return 0;
 }
+
+extern f32 D_006D5700[];        /* per character: frames to hold the aim */
+void func_005C13D0(DrawObjFull *o);
+
+/* Kind 1 (holding the aim): let go of 0x40 / 0x400 -> 2 / 7; an item gone from the hand is
+   dropped; presses of 0x20 / 0x10 as kind 0, 0x800 picks a target (2 / 10); for characters 0, 1
+   and 5 a timer (unk10) for the aim's own motion (step 12); 8 / 4 turn (2 / 5, 2 / 6); else
+   func_00556800. 1 when the action changed. */
+#ifdef NON_MATCHING   /* the item slot masked again; the timer's and the half-rate test's branch layout */
+s32 func_00555210(DrawObjFull *o) {
+    if (o->act[1] == 1 && o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    if (!(o->ctrl.cur & 0x440)) {
+        o->act[0] = 2;
+        o->act[1] = 7;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (o->unkC7C != 0 && D_003967D0[o->unkC7C].active == 0) {
+        func_005C13D0(o);
+        o->unkC7C = 0;
+    }
+    o->unkCA8 = func_005C1240(o);
+    if ((o->ctrl.pressed & 0x20) && func_005562F0(o)) {
+        return 1;
+    }
+    if ((o->ctrl.pressed & 0x10) && func_00556680(o)) {
+        return 1;
+    }
+    if (o->ctrl.pressed & 0x800) {
+        o->unk24 = func_0062D6A0(o);
+        if (o->unkCDC != 0xFF) {
+            o->act[0] = 2;
+            o->act[1] = 10;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        }
+    }
+    if (o->act[1] == 1) {
+        switch (o->unkB98) {
+        case 0:
+        case 1:
+        case 5:
+            switch (o->act[2]) {
+            case 0:
+                if (D_00306590.unkC) {
+                    o->unk10 = D_006D5700[o->unkB98] / 2.0f;
+                } else {
+                    o->unk10 = D_006D5700[o->unkB98];
+                }
+                break;
+            case 11:
+                if (o->unkB98 == 1) {
+                    if (o->unkBCD != 1) {
+                        break;
+                    }
+                    if (!(D_006E5940[(u16)o->unkCA8].flags & 0x10000)) {
+                        break;
+                    }
+                } else if (o->unkBCD != 1 || o->unkB9B >= 2 ||
+                           !(D_006E5940[(u16)o->unkCA8].flags & 0x800) ||
+                           D_003967D0[o->unkC7C].unk24 == 0) {
+                    break;
+                }
+                if (o->unk10 > 0) {
+                    o->unk10--;
+                } else if (!(o->unkBA4 & 0x800)) {
+                    o->act[2] = 12;
+                }
+                break;
+            }
+            break;
+        }
+    }
+    switch (o->ctrl.cur & 0xC) {
+    case 8:
+        o->act[0] = 2;
+        o->act[1] = 5;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    case 4:
+        o->act[0] = 2;
+        o->act[1] = 6;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (D_006E5940[(u16)o->unkCA8].hold == 0xC) {
+        return 0;
+    }
+    if (D_006E5940[(u16)o->unkCA8].flags & 2) {
+        func_00556800(o, 1);
+    } else {
+        func_00556800(o, 0);
+    }
+    return 0;
+}
+#endif

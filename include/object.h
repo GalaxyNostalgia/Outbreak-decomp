@@ -43,7 +43,8 @@ typedef struct {
     u8 act[4];          /* 0x008: action, its step and sub-steps */ \
     s16 unkC;           /* 0x00C: (players) frames of a status left */ \
     s16 unkE;           /* 0x00E: (players) frames of an action left */ \
-    u8 unk10[0x14 - 0x10]; \
+    s16 unk10;          /* 0x010: (players) a timer of an action step */ \
+    u8 unk12[2]; \
     void *update;       /* 0x014 */ \
     void (*draw)(struct T *o); /* 0x018 */ \
     struct T *next; /* 0x01C: next in its pool's list */ \
@@ -191,7 +192,8 @@ typedef struct {
     f32 unkBC0;         /* 0xBC0 */ \
     f32 unkBC4;         /* 0xBC4 */ \
     s16 unkBC8;         /* 0xBC8 */ \
-    u8 unkBCA[4]; \
+    u8 unkBCA[3]; \
+    u8 unkBCD;          /* 0xBCD: (aiming) 1 while the aim holds */ \
     s16 unkBCE;         /* 0xBCE: (players) the stick's heading in the world */ \
     u8 unkBD0;          /* 0xBD0 */ \
     u8 unkBD1;          /* 0xBD1: the head's look mode (func_0062F9B0) */ \
