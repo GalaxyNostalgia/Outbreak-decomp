@@ -7235,3 +7235,96 @@ void func_005FD010(DrawObjFull *o) {
         break;
     }
 }
+
+s32 func_0067EC40(u8 slot);
+s32 func_00601980(DrawObjFull *o);
+s32 func_0067EBF0(u8 slot);
+s32 func_0067E360(u8 slot, DrawObjFull *o);
+
+/* Back to action 1 / 0 (standing), motion 0x2050. */
+#define TAKE_STOP(o) \
+    do { \
+        (o)->unk54F = 0; \
+        (o)->unk548 &= ~1; \
+        (o)->act[0] = 1; \
+        (o)->act[1] = 0; \
+        (o)->act[2] = 1; \
+        (o)->act[3] = 0; \
+        func_00635920(o); \
+        func_005A4490(o, 0x2050, 0.0f, 10.0f); \
+        func_0055C4E0(o); \
+    } while (0)
+
+/* (online) A player waiting to pick up object slot unkCB0: the server's answer (unkB34, for
+   the current request) 1 takes it when its count fits (action 1 / 0xAF), 2 asks func_0067E360;
+   no answer within unkC frames, or no slot, goes back to standing. 1 when the action ended. */
+s32 func_005F6FA0(DrawObjFull *o) {
+    s32 n;
+
+    if (o->unkCB0 == 0) {
+        TAKE_STOP(o);
+        return 1;
+    }
+    if (o->unkB34 != 0 && o->unkB35 != o->unkDA7) {
+        o->unkB34 = 0;
+    }
+    switch (o->unkB34) {
+    case 1:
+        o->unkB34 = 0;
+        n = (s8)func_0067EC40(o->unkCB0);
+        if (n < (u8)func_00601980(o) + 1) {
+            o->unkBBD = 0;
+            TAKE_STOP(o);
+            return 1;
+        }
+        n = (s8)func_0067EBF0(o->unkCB0);
+        if ((u8)func_00601980(o) + 1 < n) {
+            o->unkBBD = 0;
+            TAKE_STOP(o);
+            return 1;
+        }
+        o->act[0] = 1;
+        o->act[1] = 0xAF;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    case 2:
+        o->unkB34 = 0;
+        switch ((s8)func_0067E360(o->unkCB0, o)) {
+        case 0:
+            o->unkBBD = 0;
+            TAKE_STOP(o);
+            return 1;
+        case 1:
+            o->act[0] = 1;
+            o->act[1] = 0xAF;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        case 2:
+            o->unkBBD = 0;
+            TAKE_STOP(o);
+            return 1;
+        case 3:
+            o->unkBBD = 0;
+            TAKE_STOP(o);
+            return 1;
+        case 4:
+            o->unkBBD = 0;
+            TAKE_STOP(o);
+            return 1;
+        }
+        break;
+    default:
+        if (o->unkC != 0) {
+            o->unkC--;
+            break;
+        }
+        o->unkBBD = 0;
+        TAKE_STOP(o);
+        return 1;
+    }
+    return 0;
+}
