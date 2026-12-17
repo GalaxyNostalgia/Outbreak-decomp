@@ -1541,7 +1541,109 @@ void func_001AE430(s32 a, s32 b);
 s32 func_001D04D0(s32 id);
 s32 func_001115F8(f32 x);
 f32 func_00636540(void);
-void func_006B9650(MapSprite *s, s32 n, s32 a);
+typedef struct {
+    u8 unk0[4];
+    u8 open;            /* 0x04: 0 closed, 1 the menu, 2 ..., 4, 5 */
+    u8 unk5[0x32C0 - 5];
+    u16 pad;            /* 0x32C0: buttons pressed */
+    u16 held;           /* 0x32C2: (swapped as the button setting says) */
+    u16 repeat;         /* 0x32C4 */
+    s16 rx;             /* 0x32C6 */
+    s16 lx;             /* 0x32C8 */
+    s16 ry;             /* 0x32CA */
+    s16 ly;             /* 0x32CC */
+    s16 rmag;           /* 0x32CE */
+    s16 lmag;           /* 0x32D0 */
+    u8 unk32D2[0x32D4 - 0x32D2];
+    s32 tex[4];         /* 0x32D4: the map screen's textures (D_00723EB4) */
+    u8 unk32E4[0x33C0 - 0x32E4];
+    s8 unk33C0;         /* 0x33C0 */
+} MapScreen;
+
+extern MapScreen D_00720BE0;
+
+/* A texture tile of the map screen's (8 bytes): which of its textures (D_00723EB4), where. */
+typedef struct {
+    s32 tex;            /* 0x0 */
+    u8 u;               /* 0x4 */
+    u8 v;               /* 0x5 */
+    u8 w;               /* 0x6 */
+    u8 h;               /* 0x7 */
+} MapTile;
+
+typedef struct {
+    s16 x, y, w, h;
+    u32 color;
+    s16 u0, v0, u1, v1;
+} MapSprite2D;
+
+typedef struct {
+    s16 x0, y0;
+    s16 x1, y1;
+    u32 color;
+} MapRect2D;
+
+extern MapTile D_006FE570[];
+void func_0019CD60(s32 n, s32 *h);
+s32 func_001AAB10(MapSprite2D *s);
+s32 func_001AAE10(MapRect2D *r);
+
+/* Draws n map screen sprites in colour c: a tile of its textures (mirrored with unk3), or with
+   unk2 a plain rectangle. */
+void func_006B9650(MapSprite *s, s32 n, s32 c);
+#ifdef NON_MATCHING   /* the loop index and the colour swap registers; the colour's store goes through a pointer in the original */
+void func_006B9650(MapSprite *s, s32 n, s32 c) {
+    MapSprite2D sp;
+    MapRect2D r;
+    s32 h;
+    s32 i;
+    MapSprite2D *p;
+    MapTile *t;
+    s16 *py0 = &r.y0;
+    s16 *px1 = &r.x1;
+    s16 *py1 = &r.y1;
+
+    for (i = 0; i < n; i++, s++) {
+        if (s->unk2 == 0) {
+            t = &D_006FE570[s->id];
+            h = D_00720BE0.tex[t->tex];
+            p = &sp;
+            if (h == 0) {
+                continue;
+            }
+            func_001AE430(4, 5);
+            func_001AE9C0(0x63, 0x10000);
+            func_001AE9C0(0x6C, 0);
+            func_0019CD60(1, &h);
+            func_001AE9C0(4, h);
+            p->x = s->x;
+            p->y = s->y;
+            p->w = s->w;
+            p->h = s->h;
+            p->color = c;
+            if (s->unk3 != 0) {
+                p->u0 = t->u + t->w - 1;
+                p->u1 = t->u;
+                p->v0 = t->v;
+                p->v1 = t->v + t->h - 1;
+            } else {
+                p->u0 = t->u;
+                p->u1 = t->u + t->w - 1;
+                p->v0 = t->v;
+                p->v1 = t->v + t->h - 1;
+            }
+            func_001AAB10(p);
+        } else {
+            r.x0 = s->x;
+            *py0 = s->y;
+            *px1 = r.x0 + s->w;
+            *py1 = *py0 + s->h;
+            r.color = c;
+            func_001AAE10(&r);
+        }
+    }
+}
+#endif
 s32 strlen(const char *s);
 
 /* The map screen's virus gauge (per frame while the map is open for it): unless paused or we
@@ -1632,24 +1734,7 @@ void func_006AC8A0(void) {
     D_0048BF60.unkB1 = 0;
 }
 
-typedef struct {
-    u8 unk0[4];
-    u8 open;            /* 0x04: 0 closed, 1 the menu, 2 ..., 4, 5 */
-    u8 unk5[0x32C0 - 5];
-    u16 pad;            /* 0x32C0: buttons pressed */
-    u16 held;           /* 0x32C2: (swapped as the button setting says) */
-    u16 repeat;         /* 0x32C4 */
-    s16 rx;             /* 0x32C6 */
-    s16 lx;             /* 0x32C8 */
-    s16 ry;             /* 0x32CA */
-    s16 ly;             /* 0x32CC */
-    s16 rmag;           /* 0x32CE */
-    s16 lmag;           /* 0x32D0 */
-    u8 unk32D2[0x33C0 - 0x32D2];
-    s8 unk33C0;         /* 0x33C0 */
-} MapScreen;
 
-extern MapScreen D_00720BE0;
 extern s8 D_00723F94;
 extern u8 *D_0023BFBC;
 void *memset(void *p, s32 c, u32 n);
