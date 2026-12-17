@@ -246,12 +246,12 @@ typedef struct {
     u8 unk88[0xAC - 0x88];
     u32 ang[32];        /* 0xAC: the sparks' */
     f32 vel[32][2];     /* 0x12C */
-    s32 unk22C[32][2];  /* 0x22C */
+    f32 step[32][2];    /* 0x22C: the sparks' drift */
     f32 pos[32][2];     /* 0x32C */
     s32 unk42C[32];     /* 0x42C */
     s32 unk4AC[32];     /* 0x4AC */
     s8 ofs[32][2];      /* 0x52C */
-    s8 unk56C[32];      /* 0x56C */
+    u8 unk56C[32];      /* 0x56C: which way each spark turns */
     s32 unk58C;         /* 0x58C */
     s32 unk590;         /* 0x590: our character */
 } FileBg;
@@ -361,8 +361,8 @@ void func_006A6140(s32 a, u8 *img, s32 count, s32 tbp, s32 size) {
         bg->ang[i] = (u16)((func_001ADEF0(1) & 0xFFFF) % 16 << 12);
         bg->unk42C[i] = 0;
         bg->unk4AC[i] = 0;
-        bg->unk22C[i][0] = 0;
-        bg->unk22C[i][1] = 0;
+        bg->step[i][0] = 0;
+        bg->step[i][1] = 0;
         bg->unk56C[i] = (func_001ADEF0(1) & 0xFFFF) % 2;
         bg->vel[i][0] = 0.5f * func_00191B60(D_00239D30 * (func_001ADEF0(1) & 0xFFFF) / 65536.0f);
         bg->vel[i][1] = 0.5f * func_00191B70(D_00239D30 * (func_001ADEF0(1) & 0xFFFF) / 65536.0f);
@@ -1096,6 +1096,49 @@ void func_006AA210(s32 a);
 void func_006AA100(void);
 void func_006A8A60(FileBg *bg);
 s32 func_0018C9A0(u32 entry, DmaQueue *q);
+
+void func_006AAA50(s32 i);
+
+/* The files screen's sparks each frame (unless the virus is held back): every 16 frames each
+   turns by 1/16 (the way unk56C says) and drifts along it; every 64 it picks a new speed and way
+   at random. */
+#ifdef NON_MATCHING   /* the angle's mask (the original's ori+and on a reloaded word) and temporaries */
+void func_006AAB60(void) {
+    s32 i;
+    FileBg *bg = D_0023BFD4;
+    f32 c;
+
+    if (bg == NULL) {
+        return;
+    }
+    if (D_00476DD0[D_0048BF60.unk1D].unkBB6 != 0 || D_00476DD0[D_0048BF60.unk1D].unkBB8 != 0 ||
+        D_00476DD0[D_0048BF60.unk1D].unkBBA != 0) {
+        return;
+    }
+    for (i = 0; i < 32; i++) {
+        bg->unk42C[i] = (bg->unk42C[i] + 1) & 0x3F;
+        bg->unk4AC[i] = (bg->unk4AC[i] + 1) & 0xF;
+        if (bg->unk4AC[i] == 0) {
+            if (bg->unk56C[i] != 0) {
+                bg->ang[i] = (bg->ang[i] + 0x1000) & 0xFFFF;
+            } else {
+                bg->ang[i] = (bg->ang[i] - 0x1000) & 0xFFFF;
+            }
+            c = func_00191B60(D_00239D30 * (bg->ang[i] & 0xFFFF) / 65536.0f);
+            bg->step[i][0] = c * bg->vel[i][0];
+            bg->step[i][1] = c * bg->vel[i][1];
+        }
+        if (bg->unk42C[i] == 0) {
+            bg->unk56C[i] = (s32)(func_001ADEF0(1) & 0xFFFF) % 2;
+            bg->vel[i][0] = 0.5f * func_00191B60(D_00239D30 * (s32)(func_001ADEF0(1) & 0xFFFF) / 65536.0f);
+            bg->vel[i][1] = 0.5f * func_00191B70(D_00239D30 * (s32)(func_001ADEF0(1) & 0xFFFF) / 65536.0f);
+        }
+        bg->pos[i][0] += bg->step[i][0];
+        bg->pos[i][1] += bg->step[i][1];
+        func_006AAA50(i);
+    }
+}
+#endif
 
 /* A sprite of the files screen (0x24 bytes; func_006A9E20 draws it). */
 typedef struct {
