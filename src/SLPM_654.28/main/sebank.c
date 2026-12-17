@@ -1253,6 +1253,19 @@ s32 func_001B8BA0(u8 *o) {
 void func_001B8B40(u8 *o, u8 sound);
 void func_001B7880(u8 *o, u8 se, s32 flag);
 
+/* A player's hit sound: with 0x40 one of their own (func_001B7250), else func_001B7880 (0x80 a
+   flag); the low six bits the sound. */
+void func_001B8B40(u8 *o, u8 sound) {
+    switch (sound & 0x40) {
+    case 0:
+        func_001B7880(o, sound & 0x3F, (sound & 0x80) != 0);
+        break;
+    case 0x40:
+        func_001B7250((DrawObjFull *)o, sound & 0x3F);
+        break;
+    }
+}
+
 /* A hit's sound for o: a player's own (func_001B8B40), a thrown thing's (type 9) by its
    thrower, anything else by func_001B7880 (sound & 0x80 a flag). */
 void func_001B8C60(u8 *o, u8 sound) {
