@@ -7938,29 +7938,29 @@ void func_006465A0(DrawObjFull *o) {
     }
 }
 
-void func_00554EE0(DrawObjFull *o);
+s32 func_00554EE0(DrawObjFull *o);
 s32 func_00555120(DrawObjFull *o);
 s32 func_00555210(DrawObjFull *o);
 void func_00555610(DrawObjFull *o);
 void func_00555770(DrawObjFull *o);
-void func_005558D0(DrawObjFull *o);
+s32 func_005558D0(DrawObjFull *o);
 void func_00555950(DrawObjFull *o);
 void func_00555A40(DrawObjFull *o);
 void func_00555B30(DrawObjFull *o);
-void func_00555BF0(DrawObjFull *o);
-void func_00555C30(DrawObjFull *o);
-void func_00555CC0(DrawObjFull *o);
-void func_00555D50(DrawObjFull *o);
+s32 func_00555BF0(DrawObjFull *o);
+s32 func_00555C30(DrawObjFull *o);
+s32 func_00555CC0(DrawObjFull *o);
+s32 func_00555D50(DrawObjFull *o);
 void func_00555D90(DrawObjFull *o);
-void func_00555F00(DrawObjFull *o);
-void func_005F7EC0(DrawObjFull *o);
+s32 func_00555F00(DrawObjFull *o);
+s32 func_005F7EC0(DrawObjFull *o);
 void func_005F7F00(DrawObjFull *o);
 void func_005F7FF0(DrawObjFull *o);
 void func_005F8110(DrawObjFull *o);
-void func_005F81F0(DrawObjFull *o);
-void func_005F8230(DrawObjFull *o);
-void func_005F8270(DrawObjFull *o);
-void func_005F82E0(DrawObjFull *o);
+s32 func_005F81F0(DrawObjFull *o);
+s32 func_005F8230(DrawObjFull *o);
+s32 func_005F8270(DrawObjFull *o);
+s32 func_005F82E0(DrawObjFull *o);
 
 /* An action's kinds (by act[1]): its kind's function; when func_00635970 says so, only
    0xBA4 flag 4. */
@@ -8569,4 +8569,130 @@ void func_005FFD50(DrawObjFull *o) {
         }
         break;
     }
+}
+
+/* Nothing to check: 0. */
+s32 func_00554EE0(DrawObjFull *o) {
+    return 0;
+}
+
+/* A player's func_0061D9A0 check (1 when it started an action). */
+s32 func_005F7EC0(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    return 0;
+}
+
+/* A player's func_0061D9A0 check (1 when it started an action). */
+s32 func_005F81F0(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    return 0;
+}
+
+/* A player's func_0061D9A0 check (1 when it started an action). */
+s32 func_005F8230(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    return 0;
+}
+
+/* A player's func_0061D9A0 check (1 when it started an action). */
+s32 func_005F82E0(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    return 0;
+}
+
+/* A player's func_0061D9A0 check (1 when it started an action). */
+s32 func_00555BF0(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    return 0;
+}
+
+/* A player's func_0061D9A0 check (1 when it started an action). */
+s32 func_00555D50(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    return 0;
+}
+
+/* func_0061D9A0 for a player; else at sub-step 4, letting go of 0x10 ends the action (0xFF). */
+s32 func_005F8270(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    switch (o->act[2]) {
+    case 4:
+        if (!(o->ctrl.cur & 0x10)) {
+            o->act[2] = 0xFF;
+        }
+        break;
+    }
+    return 0;
+}
+
+/* func_0061D9A0 for a player; past the motion's frame (0xCE2 & 0x80), a button (0xB3F) goes on
+   as holding the aim (func_00555210). */
+s32 func_005558D0(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    if ((o->unkCE2 & 0x80) && (o->ctrl.cur & 0xB3F) && func_00555210(o)) {
+        return 1;
+    }
+    return 0;
+}
+
+/* func_0061D9A0 for a player; past the motion's frame (0xCE2 & 0x80), a button (0xB3F) goes on
+   as holding the aim (func_00555210). */
+s32 func_00555F00(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    if ((o->unkCE2 & 0x80) && (o->ctrl.cur & 0xB3F) && func_00555210(o)) {
+        return 1;
+    }
+    return 0;
+}
+
+/* func_0061D9A0 for a player; with a weapon in hand, up / down (3) aim (2 / 1); else as holding
+   the aim, and 0. */
+s32 func_00555C30(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    if ((u16)o->unkCA8 != 0 && (o->ctrl.cur & 3)) {
+        o->act[0] = 2;
+        o->act[1] = 1;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    func_00555210(o);
+    return 0;
+}
+
+/* Like func_005558D0, going on only while 0x40 / 0x400 are held. */
+s32 func_00555CC0(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    if (o->unkCE2 & 0x80) {
+        if (!(o->ctrl.cur & 0x440)) {
+            return 0;
+        }
+        if (func_00555210(o)) {
+            return 1;
+        }
+    }
+    return 0;
 }
