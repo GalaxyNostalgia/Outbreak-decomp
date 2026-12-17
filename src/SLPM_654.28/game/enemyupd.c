@@ -2547,3 +2547,111 @@ void func_00665B00(Thing *t) {
     }
     func_0055C030(t, D_006F4DC0[t->unkBA1][0]);
 }
+
+extern f32 D_00239E70;
+
+/* Action 1 / 13's second step: turns toward unk10 (three times as fast while walking, unkC37),
+   then a turn flag changes the action to 1 / 7 or 1 / 8, else it walks on (motion 8). */
+void func_00667530(Thing *t) {
+    s16 turn;
+
+    t->unkC82 = 1;
+    if (t->unkC37) {
+        func_0055C030(t, D_00239E70);
+        turn = t->unkBDA * 3;
+    } else {
+        func_0055C030(t, 1.0f);
+        turn = t->unkBDA;
+    }
+    if (func_00679E60(t, t->unk10 - t->rot[1], turn)) {
+        t->act[2]++;
+        if (t->unkD45 == 1) {
+            func_00678180(t, 1, 7);
+        } else if (t->unkD45 == -1) {
+            func_00678180(t, 1, 8);
+        } else if (t->unkC37 == 0) {
+            func_00678E60(t, 8, 0);
+        }
+        t->unkC37 = 1;
+    }
+}
+
+/* Action 1 / 13's third step: walks at its speed (unkC40) unless it goes for its target; after
+   each motion, one timer step (and motion unkC from motion 8); moves on when the target is in
+   front within 100 (unkC8C wide), the timer is out or the node is reached; on a motion frame
+   with flag 0x800, a turn flag changes the action to 1 / 7 or 1 / 8. */
+void func_00667630(Thing *t) {
+    f32 d;
+    s16 a;
+    f32 dx;
+    f32 dz;
+
+    if (func_00679F30(t) != 0 && func_0067A010(t) != 0) {
+        return;
+    }
+    if (func_0055C030(t, t->unkC40 * D_006F4DC0[t->unkBA1][1]) == 1) {
+        t->unkE--;
+        if (t->unk520 == 8) {
+            func_00678E60(t, t->unkC, 0);
+            func_0055C4E0(t);
+        }
+    }
+    if (t->unkC39) {
+        dx = t->unkC44[0] - t->pos[0];
+        dz = t->unkC44[2] - t->pos[2];
+        d = func_00341860(dx * dx + dz * dz);
+    } else {
+        d = 51.0f;
+    }
+    a = (u32)t->unkC8C >> 1;
+    if ((t->unkBD8 >= -a && t->unkBD8 <= a && t->unkBD4 < 100.0f) || t->unkE <= 0 || d <= 50.0f) {
+        t->act[2]++;
+        return;
+    }
+    if (!(t->unkC94 & 0x800)) {
+        t->act[2]++;
+        return;
+    }
+    if (t->unkD45 == 1) {
+        func_00678180(t, 1, 7);
+    } else if (t->unkD45 == -1) {
+        func_00678180(t, 1, 8);
+    }
+}
+
+/* Action 1 / 13's fourth step: motion 5 at speed 3, three motions long. */
+void func_006677F0(Thing *t) {
+    t->act[2]++;
+    t->unkC40 = 3.0f;
+    t->unkE = 3;
+    func_00678E60(t, 5, 0);
+    func_0055C4E0(t);
+}
+
+extern f32 D_00239E78;
+
+/* Its fifth: slows down (by D_00239E78 a frame, to 1) unless it goes for its target; after the
+   motions (or at a turn flag), func_00677260. */
+void func_00667840(Thing *t) {
+    t->unkC40 -= D_00239E78;
+    if (t->unkC40 <= 1.0f) {
+        t->unkC40 = 1.0f;
+    }
+    if (func_00679F30(t) != 0 && func_0067A010(t) != 0) {
+        return;
+    }
+    if (func_0055C030(t, t->unkC40) == 2) {
+        if (--t->unkE <= 0) {
+            func_00677260(t);
+        }
+    } else if (t->unkD45 != 0) {
+        func_00677260(t);
+    }
+}
+
+/* Its last: func_00677260 once the motion loops. */
+void func_00667910(Thing *t) {
+    if (func_0055C030(t, 1.0f) == 1) {
+        func_00677260(t);
+    }
+}
