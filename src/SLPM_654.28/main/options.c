@@ -11,6 +11,18 @@
 extern s8 D_00306390[0x10];        /* options as saved */
 extern s8 D_00231B30[0x10];        /* default saved options */
 
+/* Keeps the options as they are now (the saved copy, D_00306390). */
+void func_001AE010(void) {
+    D_00306390[0] = D_00306590.sound;
+    D_00306390[1] = D_00306590.bgmVol;
+    D_00306390[2] = D_00306590.seVol;
+    D_00306390[3] = D_00306590.unk2C;
+    D_00306390[4] = D_00306590.vibration;
+    D_00306390[6] = D_00306590.adjustX;
+    D_00306390[7] = D_00306590.adjustY;
+    D_00306390[5] = D_00306590.brightness;
+}
+
 #ifdef NON_MATCHING   /* loads the first field through the base pointer; original uses an absolute load */
 void func_001AE0A0(void) {
     Options *o = &D_00306590;
