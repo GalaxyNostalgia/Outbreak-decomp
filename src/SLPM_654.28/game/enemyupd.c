@@ -3680,7 +3680,34 @@ void func_00678100(Thing *t) {
     }
 }
 
-s32 func_006055F0(Thing *t, f32 *pos, s32 a);
+void func_00346CD0(s16 *ang, const f32 *from, const f32 *to);
+
+/* Whether pos is within the arc a (0x10000 the whole circle) around t's heading. */
+s32 func_006055F0(Thing *t, f32 *pos, u32 a);
+#ifdef NON_MATCHING   /* the two headings swap registers (a0/v1) */
+s32 func_006055F0(Thing *t, f32 *pos, u32 a) {
+    s16 ang[3];
+    u32 d;
+    u32 g, r;
+
+    if (a == 0x10000) {
+        return 1;
+    }
+    func_00346CD0(ang, t->pos, pos);
+    r = (u16)t->rot[1];
+    g = (u16)ang[1];
+    d = r - g;
+    if (r < g) {
+        d = g - r;
+        if (d > 0x8000) {
+            d = 0x10000 - g;
+        }
+    } else if (d > 0x8000) {
+        d = 0x10000 - r;
+    }
+    return d <= a / 2;
+}
+#endif
 
 /* Whether o is in reach to be grabbed: no further than r, func_006055F0 (a: the angle), and
    either close (300) and flagged 0x20000000 or not func_005797A0. n isn't used. */
