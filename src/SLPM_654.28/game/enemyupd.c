@@ -913,7 +913,23 @@ void func_0066E140(Thing *t) {
     D_006E4B20[t->act[1]](t);
 }
 
-void func_006050D0(Thing *t);
+/* unkBF8 as the original indexed it here: [player 0 / NPC 1][slot]. */
+typedef struct {
+    u8 pad[0xBF8];
+    s16 notice[2][10];
+} ThingNotice;
+
+/* Forgets everyone it noticed. */
+void func_006050D0(Thing *t) {
+    s16 i, j;
+
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 10; j++) {
+            ((ThingNotice *)t)->notice[i][j] = 0;
+        }
+    }
+    t->unkC30 = 0;
+}
 extern u8 D_00386310[];
 
 /* Action 1 step 0: a hidden enemy (motion 0x32) waiting; when its unkE runs out and it's ours,
