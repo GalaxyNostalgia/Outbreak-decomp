@@ -2682,7 +2682,68 @@ void func_00665CC0(Thing *t) {
     }
 }
 
+extern Thing D_003FFCA0[];
+extern u8 D_003BD5B0[][0x1F0];      /* thrown things */
+extern u8 D_003E6A30[][0xC0];
+
+/* Who hit t: the attacker's holder (0x14A / 0x14B: type 0 players, 1 NPCs, 2 enemies by their
+   set, 9 and 5 others), else the attacker (0x148 / 0x149); NULL for none or an inactive one. */
 u8 *func_00605D80(Thing *t);
+#ifdef NON_MATCHING   /* registers; the result is set to NULL up front in the original */
+u8 *func_00605D80(Thing *t) {
+    u8 i;
+
+    switch (FIELD(t, u8, 0x14A)) {
+    case 0:
+        return (u8 *)&D_00476DD0[FIELD(t, u8, 0x14B)];
+    case 1:
+        return (u8 *)&D_003E8230[FIELD(t, u8, 0x14B)];
+    case 2:
+        for (i = 0; i < 50; i++) {
+            if (D_003FFCA0[i].active != 0 && FIELD(t, u8, 0x14B) == D_003FFCA0[i].set) {
+                return (u8 *)&D_003FFCA0[i];
+            }
+        }
+        break;
+    case 9:
+        if ((s8)D_003BD5B0[FIELD(t, u8, 0x14B)][0] != 0) {
+            return D_003BD5B0[FIELD(t, u8, 0x14B)];
+        }
+        break;
+    case 5:
+        if ((s8)D_003E6A30[FIELD(t, u8, 0x14B)][0] != 0) {
+            return D_003E6A30[FIELD(t, u8, 0x14B)];
+        }
+        break;
+    default:
+        switch (FIELD(t, u8, 0x148)) {
+        case 0:
+            return (u8 *)&D_00476DD0[FIELD(t, u8, 0x149)];
+        case 1:
+            return (u8 *)&D_003E8230[FIELD(t, u8, 0x149)];
+        case 2:
+            for (i = 0; i < 50; i++) {
+                if (D_003FFCA0[i].active != 0 && FIELD(t, u8, 0x149) == D_003FFCA0[i].set) {
+                    return (u8 *)&D_003FFCA0[i];
+                }
+            }
+            break;
+        case 9:
+            if ((s8)D_003BD5B0[FIELD(t, u8, 0x149)][0] != 0) {
+                return D_003BD5B0[FIELD(t, u8, 0x149)];
+            }
+            break;
+        case 5:
+            if ((s8)D_003E6A30[FIELD(t, u8, 0x149)][0] != 0) {
+                return D_003E6A30[FIELD(t, u8, 0x149)];
+            }
+            break;
+        }
+        break;
+    }
+    return NULL;
+}
+#endif
 void func_006352F0(u8 *a);
 s32 func_0060F0C0(Thing *t, u8 *a, s32 n);
 s32 func_0067A8A0(Thing *t);
