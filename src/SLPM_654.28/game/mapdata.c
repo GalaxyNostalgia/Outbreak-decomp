@@ -454,7 +454,6 @@ s32 func_005C6240(s32 i);
 
 /* The files screen in our character's colour: colours 1-15 of its third palette, and how far
    it pans (0x58C). */
-#ifdef NON_MATCHING   /* the palette pointer is loaded into a1 (the original's t0) */
 void func_006AA980(void) {
     FileBg *bg = D_0023BFD4;
     s32 i;
@@ -478,12 +477,47 @@ void func_006AA980(void) {
         break;
     }
     bg->unk590 = k;
-    c = (u32 *)(bg->clut + 0x84);
+    c = (u32 *)bg->clut;
+    c += 0x21;
     for (i = 1; i < 16; i++, c++) {
         *c = (*c & 0xFF000000) | D_006FFC00[k].rgb;
     }
 }
-#endif
+
+/* The same each frame, the colours redone only when the pan changed (another character). */
+void func_006AA8A0(void) {
+    FileBg *bg = D_0023BFD4;
+    u32 *c;
+    Rgb24 *col;
+    s32 old = bg->unk58C;
+    s32 i;
+    s32 k;
+
+    k = func_005C6240(D_0048BF60.unk1D);
+    switch (k) {
+    case 3:
+        bg->unk58C = 0x20;
+        break;
+    case 2:
+        bg->unk58C = 0x18;
+        break;
+    case 1:
+        bg->unk58C = 0x10;
+        break;
+    case 0:
+        bg->unk58C = 4;
+        break;
+    }
+    bg->unk590 = k;
+    col = &D_006FFC00[k];
+    if (bg->unk58C != old) {
+        c = (u32 *)bg->clut;
+        c += 0x21;
+        for (i = 1; i < 16; i++, c++) {
+            *c = (*c & 0xFF000000) | col->rgb;
+        }
+    }
+}
 
 /* Packets uploading the map's palettes. */
 u8 *func_006A9550(MapState *st, u8 *p) {
@@ -1828,7 +1862,6 @@ void func_006AC7D0(void) {
         func_001AEC40(func_006B7020);
     }
 }
-void func_006AA8A0(void);
 extern f32 D_006FFCB0[12];
 extern DrawObjFull D_00476DD0[];
 
