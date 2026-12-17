@@ -97,7 +97,7 @@ void func_00664290(Thing *t) {
     t->unkC36 = 0;
     func_00579A40(t, t->target);
     func_0060EB00(t);
-    if (t->parts[0x13F - 0xF4] != 0 && func_00678750(t, 0) != 0) {
+    if (t->unk13F != 0 && func_00678750(t, 0) != 0) {
         func_006782F0(t);
         if (t->unkB9C == 0) {
             func_00576690(t, t->unk4 == 6 ? 0x2D : 0x2A);
@@ -720,7 +720,7 @@ s16 func_00603260(Thing *t, u8 n);
 s16 func_00603260(Thing *t, u8 n) {
     s32 r = func_001ADEF0(1) & 0xFFFF;
     s16 v = (s16)(s32)(D_006F7740[D_0048BF60.unkBA & 3][n][r & 7] * 60.0f *
-                       (D_006F79E0[t->parts[0x142 - 0xF4]] / 100.0f)) / D_0023BF7C;
+                       (D_006F79E0[t->unk142] / 100.0f)) / D_0023BF7C;
 
     if (v == 0) {
         v = 1;
@@ -3500,7 +3500,7 @@ void func_0066DE60(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        t->parts[0x21] |= 1;
+        t->unk115 |= 1;
         func_00678E60(t, 0x1B, 0);
         break;
     case 1:
@@ -3519,7 +3519,7 @@ void func_0066DEF0(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        t->parts[0x21] |= 1;
+        t->unk115 |= 1;
         func_00678E60(t, 0x25, 0);
         break;
     case 1:
@@ -3562,4 +3562,59 @@ void func_0066E070(Thing *t) {
         }
         break;
     }
+}
+
+extern u8 D_006F7B20[];
+
+/* Whether it grabs its target (chance n/32): marks it and picks the grab's timers. */
+s32 func_006057B0(Thing *t, u8 n) {
+    DrawObjFull *o;
+
+    if (!(u8)func_0060EF30(t)) {
+        return 0;
+    }
+    if (t->unkC94 & 0x20) {
+        return 0;
+    }
+    if (t->unkB9C == 1) {
+        return 0;
+    }
+    if ((func_001ADEF0(1) & 0xFFFF & 0x1F) >= n) {
+        return 0;
+    }
+    o = t->unk11C;
+    if (o->unk1E2 != t->scenario) {
+        return 0;
+    }
+    if (o->type != 0 && o->type != 1) {
+        return 0;
+    }
+    if (o->active == 0) {
+        return 0;
+    }
+    if (func_00634640(o, 0) != 0) {
+        return 0;
+    }
+    if (func_00636F60(o) != 0) {
+        return 0;
+    }
+    if (o->unkBA0 & 8) {
+        return 0;
+    }
+    t->target = o;
+    t->unkC94 |= 0x20;
+    D_0071A030[t->set].unk45 |= 0x20;
+    func_006050D0(t);
+    t->unkC26 = o->kind;
+    if (o->type == 0) {
+        t->target = &D_00476DD0[o->unk6];
+        t->unkC25 = 0;
+    } else {
+        t->target = &D_003E8230[o->unk6];
+        t->unkC25 = 1;
+    }
+    ((s16 (*)[10])t->unkBF8)[(u8)t->unkC25][t->unkC26] = 0x1FFF;
+    t->unkC30 = (s16)D_006F7B20[t->kind] * (s16)(60 / D_0023BF7C);
+    t->unkC32 = 300 / D_0023BF7C;
+    return 1;
 }
