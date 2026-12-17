@@ -3942,3 +3942,32 @@ s32 func_0067A010(Thing *t) {
     }
     return r;
 }
+
+void func_0060E2D0(Thing *t, s32 a);
+
+/* A kind-1 enemy's step after 1 / 4 (walking at it): keeps walking (motion at speed 1.5 x
+   unkBA1's [1]) toward unkC44; else the step D_006E5230 picks: 5 that motion (unkD60[1]), else
+   motion 8 and the next sub-step. */
+void func_00666140(Thing *t) {
+    t->unkC40 = 1.5f;
+    if (t->unkBE8[0] == 1 && t->unkBE8[1] == 4) {
+        t->act[2] = 2;
+        func_0055C030(t, t->unkC40 * D_006F4DC0[t->unkBA1][1]);
+        t->unkC9D = 0;
+        func_0060E2D0(t, 1);
+        func_00679ED0(t, t->unkC44, t->unkBDA);
+        return;
+    }
+    if ((t->unkD60[1] = ((s8 *)D_006E5230 + t->unkC)[t->unkBAC[0] * 8]) == 5) {
+        t->act[2] = 2;
+        func_00678E60(t, t->unkD60[1], 0);
+        func_0055C4E0(t);
+        t->unkC37 = 0;
+    } else {
+        t->act[2]++;
+        func_00678E60(t, 8, 0);
+        func_0055C4E0(t);
+        t->unkC37 = 1;
+    }
+    func_0060E2D0(t, 0);
+}

@@ -205,7 +205,9 @@ typedef struct Thing {
     u8 padC99;
     s8 unkC9A; /* 0xC9A: the route node it left */
     u8 unkC9B; /* 0xC9B */
-    u8 padC9C[0xCA0 - 0xC9C];
+    u8 padC9C;
+    u8 unkC9D; /* 0xC9D */
+    u8 padC9E[0xCA0 - 0xC9E];
     s8 unkCA0; /* 0xCA0 */
     u8 unkCA1; /* 0xCA1 */
     u8 padCA2[0xCCC - 0xCA2];
