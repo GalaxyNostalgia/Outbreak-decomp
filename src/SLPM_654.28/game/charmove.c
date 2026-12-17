@@ -7939,7 +7939,7 @@ void func_006465A0(DrawObjFull *o) {
 }
 
 void func_00554EE0(DrawObjFull *o);
-void func_00555120(DrawObjFull *o);
+s32 func_00555120(DrawObjFull *o);
 void func_00555210(DrawObjFull *o);
 void func_00555610(DrawObjFull *o);
 void func_00555770(DrawObjFull *o);
@@ -8058,4 +8058,32 @@ void func_00554EF0(DrawObjFull *o) {
         func_00554EE0(o);
         break;
     }
+}
+
+void func_00556800(DrawObjFull *o, s32 a);
+s32 func_005562F0(DrawObjFull *o);
+s32 func_00556680(DrawObjFull *o);
+
+/* Kind 0: unless 0x40 / 0x400 are held, done (1); a press of 0x20 (with a weapon without flag
+   2) tries func_005562F0, of 0x10 func_00556680. 1 when one of them started. */
+s32 func_00555120(DrawObjFull *o) {
+    o->unkCA8 = func_005C1240(o);
+    o->unkBA4 &= ~0x800;
+    if (!(o->ctrl.cur & 0x440)) {
+        return 1;
+    }
+    if ((o->ctrl.pressed & 0x20) && !(D_006E5940[(u16)o->unkCA8].flags & 2)) {
+        func_00556800(o, 0);
+        if (func_005562F0(o)) {
+            return 1;
+        }
+    }
+    if (o->ctrl.pressed & 0x10) {
+        if (func_00556680(o)) {
+            o->unkBA4 &= ~0x800;
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
 }
