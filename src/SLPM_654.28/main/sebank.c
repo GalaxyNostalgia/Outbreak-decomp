@@ -690,6 +690,15 @@ void func_001B6FD0(f32 *pos, s32 id) {
     }
 }
 
+/* Plays bank 2's sound id (at pos if given, with flag). */
+void func_001B7060(f32 *pos, s32 id, s32 flag) {
+    if (pos == NULL) {
+        func_001B7A50(2, id, 0);
+    } else {
+        func_001B7A70(2, id, 0, pos, 1, 0, flag);
+    }
+}
+
 /* A player's own sound se (their bank, 4 + player) at their position. */
 void func_001B7250(DrawObjFull *o, s32 se) {
     if (o->type == 0) {

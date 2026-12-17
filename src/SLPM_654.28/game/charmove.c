@@ -7505,7 +7505,7 @@ s32 func_005F73F0(DrawObjFull *o) {
 #endif
 
 s32 func_0067EC90(u8 slot);
-void func_001B7060(f32 *pos, s32 se, u8 v);
+void func_001B7060(f32 *pos, s32 se, u8 flag);
 extern s16 D_006DC370[];        /* (func_005FD460's) */
 
 /* Like func_005FD210 for another kind of object: a sound (0x1C) at the object when it starts,
