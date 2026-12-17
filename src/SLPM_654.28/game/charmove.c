@@ -7174,7 +7174,9 @@ s32 func_00619830(DrawObjFull *o) {
 /* An object slot (D_00395720) as the pick-up action sees it. */
 typedef struct {
     s8 used;            /* 0x00 */
-    u8 unk1[0x24 - 0x1];
+    u8 unk1[7];
+    f32 pos[3];         /* 0x08 */
+    u8 unk14[0x24 - 0x14];
     s32 flags;          /* 0x24: 1 can be taken */
     s32 unk28;          /* 0x28 */
     u8 unk2C[0x3C - 0x2C];
@@ -7501,3 +7503,75 @@ s32 func_005F73F0(DrawObjFull *o) {
     return 0;
 }
 #endif
+
+s32 func_0067EC90(u8 slot);
+void func_001B7060(f32 *pos, s32 se, u8 v);
+extern s16 D_006DC370[];        /* (func_005FD460's) */
+
+/* Like func_005FD210 for another kind of object: a sound (0x1C) at the object when it starts,
+   func_0064E360 (4, the slot), motions D_006DC370; standing again after its last step. */
+void func_005FD460(DrawObjFull *o) {
+    o->unk54A |= 0xC;
+    o->unk31[1] = 0xFF;
+    if (func_00635970(o) != 0) {
+        o->unkBA0 &= ~0x04000000;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        func_005A4490(o, 0x2050, 0.0f, 10.0f);
+        func_0055C4E0(o);
+        return;
+    }
+    if (D_00395720[o->unkCB0].used == 0 || !(D_00395720[o->unkCB0].flags & 1) ||
+        D_00395720[o->unkCB0].unk28 == 0) {
+        o->unkBA0 &= ~0x04000000;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        func_005A4490(o, 0x2050, 0.0f, 0.0f);
+        func_0055C4E0(o);
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 8;
+        o->unkD10[0] = 1;
+        func_00635920(o);
+        o->act[2]++;
+        o->unk4E4[0] = 0;
+        o->unk4E4[1] = 0;
+        o->unk4E4[2] = 0;
+        func_001B7060(D_00395720[o->unkCB0].pos, 0x1C, func_0067EC90(o->unkCB0));
+    case 1:
+        o->act[2]++;
+        func_0064E360(o, 4, o->unkCB0);
+        func_0055C520(o);
+        func_005A4880(o, D_006DC370, 0.0f, 10.0f);
+        break;
+    case 2:
+        if (func_0055C030(o, 1.0f) > 0) {
+            o->act[2]++;
+        }
+        break;
+    case 3:
+        o->unkBA0 &= ~0x04000000;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        func_005A4490(o, 0x2050, 0.0f, 10.0f);
+        func_0055C4E0(o);
+        break;
+    }
+}
