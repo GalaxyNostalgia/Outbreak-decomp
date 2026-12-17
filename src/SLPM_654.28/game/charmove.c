@@ -7937,3 +7937,125 @@ void func_006465A0(DrawObjFull *o) {
         break;
     }
 }
+
+void func_00554EE0(DrawObjFull *o);
+void func_00555120(DrawObjFull *o);
+void func_00555210(DrawObjFull *o);
+void func_00555610(DrawObjFull *o);
+void func_00555770(DrawObjFull *o);
+void func_005558D0(DrawObjFull *o);
+void func_00555950(DrawObjFull *o);
+void func_00555A40(DrawObjFull *o);
+void func_00555B30(DrawObjFull *o);
+void func_00555BF0(DrawObjFull *o);
+void func_00555C30(DrawObjFull *o);
+void func_00555CC0(DrawObjFull *o);
+void func_00555D50(DrawObjFull *o);
+void func_00555D90(DrawObjFull *o);
+void func_00555F00(DrawObjFull *o);
+void func_005F7EC0(DrawObjFull *o);
+void func_005F7F00(DrawObjFull *o);
+void func_005F7FF0(DrawObjFull *o);
+void func_005F8110(DrawObjFull *o);
+void func_005F81F0(DrawObjFull *o);
+void func_005F8230(DrawObjFull *o);
+void func_005F8270(DrawObjFull *o);
+void func_005F82E0(DrawObjFull *o);
+
+/* An action's kinds (by act[1]): its kind's function; when func_00635970 says so, only
+   0xBA4 flag 4. */
+void func_00554EF0(DrawObjFull *o) {
+    if (func_00635970(o)) {
+        o->unkBA4 |= 4;
+        return;
+    }
+    switch (o->act[1]) {
+    case 0:
+        func_00555120(o);
+        break;
+    case 1:
+        func_00555210(o);
+        break;
+    case 2:
+        func_00555610(o);
+        break;
+    case 3:
+        func_00555770(o);
+        break;
+    case 4:
+        func_005558D0(o);
+        break;
+    case 5:
+        func_00555950(o);
+        break;
+    case 6:
+        func_00555A40(o);
+        break;
+    case 7:
+        func_00555B30(o);
+        break;
+    case 8:
+        func_00555BF0(o);
+        break;
+    case 9:
+        func_00555C30(o);
+        break;
+    case 10:
+        func_00554EE0(o);
+        break;
+    case 11:
+        func_00555CC0(o);
+        break;
+    case 12:
+        func_00555D50(o);
+        break;
+    case 13:
+        func_00555D90(o);
+        break;
+    case 14:
+        func_00555770(o);
+        break;
+    case 15:
+        func_00555F00(o);
+        break;
+    case 16:
+        func_00555F00(o);
+        break;
+    case 17:
+        func_00555770(o);
+        break;
+    case 18:
+        func_00554EE0(o);
+        break;
+    case 19:
+        func_00554EE0(o);
+        break;
+    case 20:
+        func_005F7EC0(o);
+        break;
+    case 21:
+        func_005F7F00(o);
+        break;
+    case 22:
+        func_005F7FF0(o);
+        break;
+    case 23:
+        func_005F8110(o);
+        break;
+    case 24:
+        func_005F81F0(o);
+        break;
+    case 25:
+        func_005F8230(o);
+        break;
+    case 26:
+        func_005F8270(o);
+        break;
+    case 27:
+        func_005F82E0(o);
+        break;
+    default:
+        func_00554EE0(o);
+        break;
+    }
+}
