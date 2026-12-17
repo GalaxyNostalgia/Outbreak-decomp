@@ -2,6 +2,7 @@
 #include "options.h"
 #include "game.h"
 #include "object.h"
+#include "system.h"
 
 /* The map: the rooms seen (per room, its parts {count, count parts of 8 bytes}). */
 
@@ -236,8 +237,10 @@ typedef struct {
     s32 tbp2;           /* 0x3C */
     s32 used;           /* 0x40 */
     s32 unk44;          /* 0x44 */
-    u8 unk48[0x68 - 0x48];
-    s32 unk68[6];       /* 0x68 */
+    u8 unk48[0x50 - 0x48];
+    u64 *unk50[2];      /* 0x50: the scroll's registers in each packet */
+    u8 unk58[0x68 - 0x58];
+    s32 unk68[6];       /* 0x68: [0] the scroll */
     u8 unk80[0x84 - 0x80];
     s32 unk84;          /* 0x84 */
     u8 unk88[0xAC - 0x88];
@@ -1084,6 +1087,88 @@ void func_006AB4E0(s32 which) {
 }
 #endif
 
+extern u8 D_006FF860[4][0x24];   /* the files screen's sparks */
+extern u8 D_006FFB40[];
+extern u8 D_00720BE4[];
+extern u8 D_00723F9E[];
+void func_006A9E20(void *spark);
+void func_006AAE20(void);
+void func_006AA210(s32 a);
+void func_006AA100(void);
+void func_006A8A60(FileBg *bg);
+s32 func_0018C9A0(u32 entry, DmaQueue *q);
+
+/* The files screen's background each frame (a = 1: only its sparks' part, once open): scrolls
+   (2 a frame over 0x800, halved in field mode), its sparks, the screen's own parts in mode 1, and
+   the packet sent; then the other packet. */
+void func_006A8A90(s32 a) {
+    FileBg *bg = D_0023BFD4;
+    s32 i;
+    u8 *sp;
+    u64 *q;
+    s32 y0;
+    s32 y1;
+    u32 *p;
+
+    if (bg == NULL) {
+        return;
+    }
+    if (D_00306590.unk45 != 1) {
+        D_00720AA0.unk0 = 0;
+    } else {
+        if (D_00720AA0.unk0 != 0 && a == 1) {
+            return;
+        }
+        if (a == 1) {
+            func_006AAE20();
+        } else {
+            bg->unk68[0] -= 2;
+            if (bg->unk68[0] < 0) {
+                bg->unk68[0] += 0x800;
+            }
+            for (i = 0, sp = D_006FF860[0]; i < 4; i++, sp += 0x24) {
+                func_006A9E20(sp);
+            }
+            q = bg->unk50[bg->unk30];
+            if (q != NULL) {
+                y0 = bg->unk68[0];
+                y1 = y0 + 0x1800;
+                if (D_00281DB0.field == 0) {
+                    y0 >>= 1;
+                    y1 >>= 1;
+                }
+                q[0] = (s64)y0 << 16;
+                q[2] = ((s64)y1 << 16) | 0x1800;
+            }
+            if (D_00720BE4[0] == 1) {
+                switch (D_00723F9E[0]) {
+                case 0:
+                    func_006AA210(a);
+                    func_006AAE20();
+                    break;
+                case 1:
+                case 2:
+                    break;
+                }
+                func_006AA100();
+                func_006A8A60(bg);
+            }
+        }
+        if (bg->unk84 != 0) {
+            func_006A9E20(D_006FFB40);
+            p = (u32 *)bg->unk34;
+            p[0] = 0xF0000000;
+            p[1] = 0;
+            p[2] = 0;
+            p[3] = 0;
+            func_0018C9A0((u32)bg->pkt[bg->unk30] & 0x0FFFFFFF, &D_00281AF0);
+        }
+    }
+    bg->unk30 ^= 1;
+    bg->unk34 = bg->pktEnd[bg->unk30];
+    bg->unk84 = 0;
+}
+
 /* A sprite of the map screen's (func_006B9650 draws them). */
 typedef struct {
     s16 id;             /* 0x0 */
@@ -1107,7 +1192,6 @@ void func_001AE430(s32 a, s32 b);
 s32 func_001D04D0(s32 id);
 s32 func_001115F8(f32 x);
 f32 func_00636540(void);
-void func_006A8A90(s32 a);
 void func_006B9650(MapSprite *s, s32 n, s32 a);
 s32 strlen(const char *s);
 
@@ -1281,7 +1365,7 @@ void func_006AE930(void) {
 #endif
 
 extern u8 D_00389740[0x10];
-extern u8 D_00723F9E;
+extern u8 D_00723F9E[];
 
 /* Each frame: the virus gauge opens the map at 95% and at the marks of D_006FFCB0 (when nothing
    holds the virus back), and closes it again below 95% once its time is up. */
@@ -1515,7 +1599,7 @@ void func_006AC510(void) {
     case 1:
         func_006AC3C0();
         func_006AA8A0();
-        switch (D_00723F9E) {
+        switch (D_00723F9E[0]) {
         case 0:
             func_006AF010();
             break;
