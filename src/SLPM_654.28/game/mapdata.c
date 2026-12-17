@@ -924,7 +924,31 @@ extern u8 D_00723F9E;
 /* Each frame: the virus gauge opens the map at 95% and at the marks of D_006FFCB0 (when nothing
    holds the virus back), and closes it again below 95% once its time is up. */
 f32 func_00636540(void);
-void func_006AC7D0(void);
+void func_006AA980(void);
+void func_001AEC40(void (*fn)(void));
+void func_001B6E80(s32 id, s32 bank);
+extern u8 D_00720BE4[];
+
+/* The virus gauge opens the map (for 300 frames), with a warning sound unless we're down. */
+void func_006AC7D0(void) {
+    GameState *g = &D_0048BF60;
+
+    if (D_00306590.unk10[2] == 0 && g->unkBD == 0 && D_00720BE4[0] == 0) {
+        func_006AB4E0(0);
+        if (g->unkB0 != 0) {
+            g->unkB2 = 300;
+        } else {
+            g->unkB0 = 1;
+            g->unkB1 = 1;
+            g->unkB2 = 300;
+            if (!(D_00476DD0[g->unk1D].unkBA0 & 8)) {
+                func_001B6E80(9, 0);
+            }
+        }
+        func_006AA980();
+        func_001AEC40(func_006B7020);
+    }
+}
 void func_006AA8A0(void);
 extern f32 D_006FFCB0[12];
 extern DrawObjFull D_00476DD0[];
