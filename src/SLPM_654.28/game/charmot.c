@@ -65,6 +65,12 @@ MotRef *func_005A3E60(DrawObjFull *o, s32 id) {
 s32 func_005A4390(DrawObjFull *o);
 void func_005A4890(DrawObjFull *o, MotRef *m, f32 a, f32 b);
 
+/* Starts the motion m names directly (its id kept in unk520). */
+void func_005A4880(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
+    o->unk520 = *(u16 *)&m->v[3];
+    func_005A4890(o, m, a, b);
+}
+
 /* Starts motion id on o (a and b: the blend and the start frame, it seems). */
 void func_005A4490(DrawObjFull *o, s16 id, f32 a, f32 b) {
     MotState save;
@@ -333,6 +339,17 @@ void *func_005A3FB0(DrawObjFull *o, s8 set) {
     return r;
 }
 
+/* A character's motion layer (0x20 bytes from 0x1E4; cf. objmot.c's ObjLayer). */
+typedef struct {
+    f32 frame;          /* 0x00 */
+    f32 end;            /* 0x04: the frame it ends on */
+    f32 begin;          /* 0x08: the frame it began on */
+    u8 unkC;
+    s8 flags;           /* 0x0D: 0x80 keep (once) */
+    s16 id;             /* 0x0E */
+    u8 unk10[0x10];
+} MotLayer;
+
 s8 func_00192760(s32 motion, f32 *out);
 
 /* The length (in frames, 0 or more) of motion id's layer-0 (which 0) or layer-1 (1) motion. */
@@ -367,13 +384,6 @@ f32 func_005A41B0(DrawObjFull *o, s32 id, u16 which) {
 }
 #endif
 
-/* A character's motion layer (0x20 bytes from 0x1E4; cf. objmot.c's ObjLayer). */
-typedef struct {
-    f32 frame;          /* 0x00 */
-    f32 end;            /* 0x04: the frame it ends on */
-    f32 begin;          /* 0x08: the frame it began on */
-    u8 unkC[0x20 - 0xC];
-} MotLayer;
 typedef struct {
     u8 unk0[0x1E4];
     MotLayer l[2];      /* 0x1E4 */
