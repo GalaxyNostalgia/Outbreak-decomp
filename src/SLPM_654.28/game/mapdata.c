@@ -1578,7 +1578,9 @@ f32 func_00636540(void);
 typedef struct {
     u8 unk0[4];
     u8 open;            /* 0x04: 0 closed, 1 the menu, 2 ..., 4, 5 */
-    u8 unk5[0x32C0 - 5];
+    u8 unk5[0x10 - 5];
+    u8 unk10[0x32BC - 0x10]; /* 0x10: (func_006AD960) */
+    f32 scale;          /* 0x32BC: 1, or D_00239D4C on the narrower screen */
     u16 pad;            /* 0x32C0: buttons pressed */
     u16 held;           /* 0x32C2: (swapped as the button setting says) */
     u16 repeat;         /* 0x32C4 */
@@ -2002,7 +2004,182 @@ s32 func_005C1060(DrawObjFull *p) {
     }
     return 0;
 }
+extern s16 D_0023BB98;
+extern s16 D_0048BDE0[];
+extern u8 D_00720BA4[];
+extern s32 D_00723EC4[];
+extern f32 D_00239D4C;
+void func_001B3840(void);
+void func_001B6EE0(void);
+s32 func_001B6980(s32 id);
+void func_006AD960(void *p, u8 player, s32 a);
+void func_006AE370(s32 a);
+void func_006AE3D0(void *p);
+u8 func_006B6C00(void);
+s32 func_006B6B20(u32 a);
+void func_006B95C0(void);
+
+/* Opens a screen of the pause menu (mode's low half; its high half an argument for 3) for
+   player: 0 the menu (the files from slot 0 ...), 1 the map, 2 ..., 3 a file, 4/5 the
+   (online) status screens. Only when the menu may open (not during an event, nothing else
+   open). */
 void func_006AE420(s32 mode, u8 player);
+#ifdef NON_MATCHING   /* first draft (follows the asm) */
+void func_006AE420(s32 what, u8 player) {
+    DrawObjFull *o;
+    u32 mode;
+    u32 arg;
+    s32 i;
+
+    if (D_0023BB98 == 1) {
+        return;
+    }
+    mode = what & 0xFFFF;
+    arg = (what & 0xFFFF0000) >> 16;
+    o = &D_00476DD0[D_0048BF60.unk1D];
+    if (mode != 4) {
+        if (D_00720BE0.open == 2 && mode == 0) {
+            func_006AE930();
+        }
+        if (D_0048BF60.unkBC == 0) {
+            return;
+        }
+        if (D_0048BF60.unkB9 & 1) {
+            return;
+        }
+        if (D_0048BF60.unkBD != 0) {
+            return;
+        }
+        if (D_00720BE0.open != 0) {
+            return;
+        }
+        func_001B3840();
+        D_00723EC4[0] = D_00306590.unk1A * 100 + 10000;
+        func_006AC8A0();
+    }
+    switch (mode) {
+    case 0:
+        if (o->unk54F == 9) {
+            for (i = 0; i < 4; i++) {
+                if (o->unkC84[i] == 0) {
+                    D_00389740[0] = i;
+                    break;
+                }
+            }
+            if (i == 4) {
+                D_00389740[0] = 0;
+            }
+        }
+        func_006AB4E0(mode);
+        D_00720BE0.unk0[3] = 0;
+        D_00720BE0.unk0[2] = 0;
+        D_00720BE0.unk0[1] = 0;
+        D_00720BE0.unk0[0] = 0;
+        D_00723F9E[0] = 0;
+        D_0023BFBC[0] = 0;
+        D_0023BFBC[5] = player;
+        D_0023BFBC[0x3073] = 0;
+        func_006AD960(D_00720BE0.unk10, D_0023BFBC[5], 1);
+        func_006AE370(0);
+        D_00720BE0.open = 1;
+        func_006AC7D0();
+        func_001B6EE0();
+        func_006AA980();
+        break;
+    case 1:
+        if (func_001B6980(0x5A)) {
+            D_0048BF60.unk61 = 1;
+            D_0048BDE0[0] = 0x1F;
+        }
+        D_0023BFBC[5] = player;
+        func_006AE3D0(D_0023BFB8);
+        func_006AB4E0(mode);
+        D_00720BE0.open = 2;
+        FIELD(D_0023BFB8, f32, 0x6C) = 1.0f;
+        switch (D_00306590.unk1A) {
+        case 1:
+        case 2:
+        case 0x1C:
+        case 0x29:
+        case 0x23:
+            func_001B6EE0();
+            break;
+        default:
+            func_006AE930();
+            return;
+        }
+        break;
+    case 2:
+        func_006AB4E0(0);
+        D_00720BE0.open = 3;
+        *(s16 *)(D_0023BFBC + 8) = 150;
+        func_006B95C0();
+        break;
+    case 3:
+        func_006AB4E0(mode);
+        D_00720BE0.unk0[3] = 0;
+        D_00720BE0.unk0[0] = 3;
+        D_00723F9E[0] = 2;
+        D_00720BE0.unk0[2] = 0;
+        D_00720BE0.unk0[1] = 0;
+        D_0023BFBC[0] = 0;
+        D_0023BFBC[5] = player;
+        D_0023BFBC[0x3073] = 0;
+        D_00720BE0.open = 1;
+        func_006AA980();
+        D_00720BA4[0] = 1;
+        D_0023BFBC[0x3074] = 0;
+        D_0023BFBC[0x3075] = 0;
+        D_0023BFBC[0x3076] = 0;
+        *(s16 *)(D_0023BFBC + 0x307A) = func_006B6C00();
+        *(s16 *)(D_0023BFBC + 0x307C) = 0;
+        D_0023BFBC[0x307F] = 0;
+        if (func_006B6B20(arg) == 0) {
+            func_006AE930();
+            return;
+        }
+        func_001B6EE0();
+        func_006B95C0();
+        D_0048BF60.unk1E[0] = 1;
+        break;
+    case 4:
+        if (D_00720BE0.open == 5) {
+            return;
+        }
+        if (D_00720BE0.open == 4) {
+            return;
+        }
+        func_001B3840();
+        func_006AB4E0(0);
+        D_00720BE0.unk0[3] = 0;
+        D_0048BF60.unk1E[0] = 1;
+        D_00720BE0.unk0[2] = 0;
+        D_00720BE0.unk0[1] = 0;
+        D_00720BE0.unk0[0] = 0;
+        if (D_0048BF60.unkC7[0] == 1) {
+            D_00720BE0.open = 5;
+        } else {
+            D_00720BE0.open = 4;
+        }
+        func_001B6EE0();
+        break;
+    case 5:
+        func_006AB4E0(0);
+        D_00720BE0.unk0[3] = 0;
+        D_00720BE0.unk0[2] = 0;
+        D_00720BE0.unk0[1] = 0;
+        D_00720BE0.unk0[0] = 0;
+        D_00720BE0.open = 5;
+        func_006B95C0();
+        break;
+    }
+    if (D_00306590.unkF == 0) {
+        D_00720BE0.scale = 1.0f;
+    } else {
+        D_00720BE0.scale = D_00239D4C;
+    }
+}
+#endif
 void func_005C15E0(DrawObjFull *p);
 void func_006AC3C0(void);
 void func_006AA8A0(void);
