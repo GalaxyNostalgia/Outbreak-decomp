@@ -7667,3 +7667,87 @@ void func_0063ACD0(DrawObjFull *o) {
     }
 }
 #endif
+
+s32 func_0061EC50(DrawObjFull *o);
+
+/* Another chain of the action checks (cf. func_0061A3A0). */
+s32 func_0061A550(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D090(o)) {
+        return 1;
+    }
+    if (func_0061DF00(o)) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061D1F0(o)) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061CE50(o)) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061CF40(o)) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061C650(o, 0)) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061EC50(o)) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Turning from the controls (cf. func_0061EA40) once func_005A5130 allows it, unless 0x2 is
+   held: 0x8 / 0x4 start action 1's step from the floor's step set, else the sub-step to 0xFF. */
+#ifdef NON_MATCHING   /* the floor switch's delay slots (as func_0061EA40); the first test's branch */
+s32 func_0061EC50(DrawObjFull *o) {
+    u8 k;
+
+    if (o->ctrl.cur & 2) {
+        return 0;
+    }
+    if (!func_005A5130(o)) {
+        return 0;
+    }
+    switch (o->unk54F) {
+    default:
+        k = 0;
+        break;
+    case 3:
+    case 1:
+    case 2:
+    case 4:
+        k = 0;
+        break;
+    case 0x2E:
+    case 0x2F:
+        k = 2;
+        break;
+    case 0x22:
+    case 0x24:
+    case 0x23:
+        k = 1;
+        break;
+    }
+    if (o->ctrl.cur & 8) {
+        o->act[0] = 1;
+        o->act[1] = D_006DD930[k].s[1];
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (o->ctrl.cur & 4) {
+        o->act[0] = 1;
+        o->act[1] = D_006DD930[k].s[2];
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    o->act[2] = 0xFF;
+    return 1;
+}
+#endif
