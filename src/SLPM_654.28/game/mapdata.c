@@ -1539,7 +1539,7 @@ extern s32 D_00723EC0[];
 void func_001AE9C0(s32 id, s32 on);
 void func_001AE430(s32 a, s32 b);
 s32 func_001D04D0(s32 id);
-s32 func_001115F8(f32 x);
+double func_001115F8(f32 x);
 f32 func_00636540(void);
 typedef struct {
     u8 unk0[4];

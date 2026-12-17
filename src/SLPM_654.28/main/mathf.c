@@ -126,3 +126,12 @@ void func_0018F9F0(f32 *m, const f32 *s) {
 f32 func_00191AA0(f32 x) {
     return func_00191BF0(func_00191A70(x));
 }
+
+/* libgcc's __extendsfdf2 (fp-bit): a float widened to a (soft) double, unpacked by
+   func_00111568 and packed again by func_00112180. */
+double func_001115F8(f32 x);
+#ifdef NON_MATCHING   /* the PC converts natively; the original is libgcc's software float */
+double func_001115F8(f32 x) {
+    return x;
+}
+#endif
