@@ -8728,3 +8728,23 @@ f32 func_00636990(DrawObjFull *o, void *h) {
     }
     return 2.0f;
 }
+
+extern Npc D_003E8230[];
+
+/* A character by type (0 player, 1 NPC, 2 enemy: by its set) and number; NULL for others. */
+void *func_00631920(u8 type, u8 n) {
+    void *r = NULL;
+
+    switch (type) {
+    case 0:
+        r = &D_00476DD0[n];
+        break;
+    case 1:
+        r = &D_003E8230[n];
+        break;
+    case 2:
+        r = &D_003FFCA0[D_0071A030[n].obj];
+        break;
+    }
+    return r;
+}
