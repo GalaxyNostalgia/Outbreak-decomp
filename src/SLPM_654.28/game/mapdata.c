@@ -2017,7 +2017,16 @@ void func_006AE370(s32 a);
 void func_006AE3D0(void *p);
 u8 func_006B6C00(void);
 s32 func_006B6B20(u32 a);
-void func_006B95C0(void);
+void func_006B9450(void);
+
+/* Starts the menu screens' per-frame drawing (func_006B9450), once. */
+void func_006B95C0(void) {
+    if (D_00723F95[0] == 0) {
+        func_006A5A10(1);
+        D_00723F95[0] = 1;
+        func_001AEC40(func_006B9450);
+    }
+}
 
 /* Opens a screen of the pause menu (mode's low half; its high half an argument for 3) for
    player: 0 the menu (the files from slot 0 ...), 1 the map, 2 ..., 3 a file, 4/5 the
