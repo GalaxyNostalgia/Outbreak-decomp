@@ -8193,3 +8193,63 @@ s32 func_00555210(DrawObjFull *o) {
     return 0;
 }
 #endif
+
+s32 func_008330E0(DrawObjFull *o);       /* SINGLE.BIN */
+void func_00346E40(void *from, s32 bone, void *to, u8 toBone, s16 *ang);
+void func_00346BB0(s16 *v, s16 to, s16 step);
+
+/* The aim's pitch (unkBC8) for our own player: up / down from the controls (1 / 2: eased by
+   func_00346BB0 when smooth, else at once to an eighth of a turn); online, a partner aims at
+   the bone unk551 of its target (within an eighth). */
+void func_00556800(DrawObjFull *o, s32 smooth) {
+    s16 ang[4];
+    Thing *t;
+
+    if (o->type != 1 && o->kind == D_0048BF60.unk1D) {
+        if (func_001AF4D0() == 1 && o->isNpc != 0) {
+            if (func_008330E0(o)) {
+                o->unkBC8 = 0;
+                return;
+            }
+            if (o->unkCDC != 0xFF &&
+                (t = &D_003FFCA0[D_0071A030[o->unkCDC].obj])->active != 0) {
+                func_00346E40(o, 0xB, t, D_003FFCA0[D_0071A030[o->unkCDC].obj].unk551, ang);
+                o->unkBC8 = ang[0];
+                if (o->unkBC8 > 0x2000) {
+                    o->unkBC8 = 0x2000;
+                }
+                if (o->unkBC8 < -0x2000) {
+                    o->unkBC8 = -0x2000;
+                }
+            } else {
+                o->unkBC8 = 0;
+            }
+            return;
+        }
+        if (smooth) {
+            switch (o->ctrl.cur & 3) {
+            case 1:
+                func_00346BB0(&o->unkBC8, 0x1FFF, 0x492);
+                break;
+            case 2:
+                func_00346BB0(&o->unkBC8, -0x1FFF, 0x492);
+                break;
+            default:
+                func_00346BB0(&o->unkBC8, 0, 0xAAA);
+                break;
+            }
+        } else {
+            switch (o->ctrl.cur & 3) {
+            case 1:
+                o->unkBC8 = 0x2000;
+                break;
+            case 2:
+                o->unkBC8 = -0x2000;
+                break;
+            default:
+                o->unkBC8 = 0;
+                break;
+            }
+        }
+    }
+}
