@@ -706,6 +706,30 @@ void func_001B7250(DrawObjFull *o, s32 se) {
     }
 }
 
+s32 func_00584790(u8 item);
+void func_001B71C0(DrawObjFull *o, s32 se);
+
+/* A character's weapon sound se: a player's from their bank (8 + player) at their position when
+   the item in hand has one (func_00584790); an NPC's mapped onto its own sounds (0 -> 6, 6 -> 8,
+   25 -> 9). */
+void func_001B7310(DrawObjFull *o, s32 se) {
+    u8 item = o->unkC7C;
+
+    if (o->type != 0) {
+        if (se == 0) {
+            func_001B71C0(o, 6);
+        } else if (se == 6) {
+            func_001B71C0(o, 8);
+        } else if (se == 25) {
+            func_001B71C0(o, 9);
+        }
+        return;
+    }
+    if ((s8)func_00584790(item) != -1) {
+        func_001B7A70(o->kind + 8, se, o->kind, o->unk38, 1, 0, 0);
+    }
+}
+
 /* An enemy's sound se (bank 0xC) at its position, when it has a sound set (0x554) or 0x33. */
 void func_001B79B0(DrawObjFull *o, s32 se) {
     if (o->unk554[0] != 0 || o->unk31[2] != 0) {
