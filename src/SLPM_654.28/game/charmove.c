@@ -7580,3 +7580,90 @@ void func_005FD460(DrawObjFull *o) {
 s32 func_005F7770(DrawObjFull *o) {
     return 0;
 }
+
+/* Kind 9-11 of action 1: walking backwards (10 / 11 turning one way or the other as well). */
+void func_0063ACD0(DrawObjFull *o);
+#ifdef NON_MATCHING   /* the original leaves nops in five branch delay slots */
+void func_0063ACD0(DrawObjFull *o) {
+    f32 tmp[4];
+    u8 r;
+
+    o->unkBA4 |= 0x100;
+    if (func_00635970(o)) {
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        func_005A4490(o, 0x2050, 0.0f, 10.0f);
+        func_0055C4E0(o);
+        return;
+    }
+    switch (o->act[1]) {
+    case 9:
+    case 10:
+    case 11:
+        o->unkBA4 |= 0x100;
+        break;
+    }
+    switch (o->act[1]) {
+    case 9:
+        break;
+    case 10:
+        o->unk92 += func_0062DBC0(o);
+        break;
+    case 11:
+        o->unk92 -= func_0062DBC0(o);
+        break;
+    }
+    r = func_00635160(o, tmp);
+    func_0063A240(o, 1);
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        o->unkBA8 = 1.0f;
+        func_0055C520(o);
+        if (o->unk520 != 0x2004) {
+            func_005A4490(o, 0x2004, 0.0f, 10.0f);
+        }
+        o->unk54F = 2;
+        o->unkD10[0] = 1;
+        break;
+    case 1:
+        o->act[2]++;
+        o->unk54F = 2;
+        o->unkD10[0] = 1;
+        switch (o->act[1]) {
+        case 9:
+        case 10:
+        case 11:
+            func_00635950(o);
+            break;
+        }
+        o->unkBA8 = 1.0f;
+        if (r != 1 && o->unk520 != 0x2009 && o->unk520 != 0x2004) {
+            func_005A4490(o, 0x2004, 0.0f, 10.0f);
+        }
+        o->unkBA8 *= o->unkBC0;
+        func_0055C4E0(o);
+    case 2:
+        func_0063A4D0(o);
+        func_0055C030(o, o->unkBA8);
+        break;
+    case 0xFF:
+    default:
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        func_005A4490(o, 0x2050, 0.0f, 10.0f);
+        func_0055C4E0(o);
+        break;
+    }
+}
+#endif
