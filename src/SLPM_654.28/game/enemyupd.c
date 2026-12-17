@@ -3944,7 +3944,20 @@ s32 func_0067A010(Thing *t) {
 }
 
 void func_005ABBE0(f32 *pos, Thing *t, f32 r, s32 n);
-s32 func_005E6370(s32 hit);
+/* A wall's 2 bits from D_00470090.unk898, as func_005E6200 gives them, for a hit kind. */
+s32 func_005E6370(u32 kind);
+#ifdef NON_MATCHING   /* the inner return 0: ours shares the delay slot */
+s32 func_005E6370(u32 kind) {
+    if (kind & 0x4000) {
+        kind = ((kind >> 16) & 0xF00) >> 8;
+        if (D_00472FB0[D_00306590.unk1C][kind] > 0) {
+            return (D_00470090.unk898 >> (kind * 2)) & 3;
+        }
+        return 0;
+    }
+    return 0;
+}
+#endif
 
 /* Heads for its target: a = 0 picks a route node toward it (func_00602A20). Else every fourth
    frame it looks: with the way blocked (a wall between them, or something 55 ahead) back to a
