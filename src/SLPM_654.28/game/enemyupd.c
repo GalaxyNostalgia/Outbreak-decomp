@@ -4497,3 +4497,123 @@ void func_00669250(Thing *t) {
     t->pos[1] = D_0071A030[t->set].pos[1];
     t->pos[2] = D_0071A030[t->set].pos[2];
 }
+
+extern void (*D_0023AD80[2])(Thing *t);  /* by act[2] */
+
+/* A kind-1 enemy's action 1 / 6: motion speed 8 (unk54A), then its sub-step's function. */
+void func_00666820(Thing *t) {
+    t->unk54A = 8;
+    D_0023AD80[t->act[2]](t);
+}
+
+extern void (*D_0023AD88[2])(Thing *t);  /* by act[2] */
+
+/* A kind-1 enemy's action 1 / 7: motion speed 8 (unk54A), then its sub-step's function. */
+void func_00666990(Thing *t) {
+    t->unk54A = 8;
+    D_0023AD88[t->act[2]](t);
+}
+
+extern void (*D_0023ADA0[2])(Thing *t);  /* by act[2] */
+
+/* A kind-1 enemy's action 1 / 15: motion speed 8 (unk54A), then its sub-step's function. */
+void func_00667B60(Thing *t) {
+    t->unk54A = 8;
+    D_0023ADA0[t->act[2]](t);
+}
+
+extern void (*D_0023ADA8[2])(Thing *t);  /* by act[2] */
+
+/* A kind-1 enemy's action 1 / 16: motion speed 8 (unk54A), then its sub-step's function. */
+void func_00667D60(Thing *t) {
+    t->unk54A = 8;
+    D_0023ADA8[t->act[2]](t);
+}
+
+extern void (*D_006E5210[])(Thing *t);  /* by act[2] */
+
+/* A kind-0 enemy action: unk54A 8, then its sub-step's function. */
+void func_00665D60(Thing *t) {
+    t->unk54A = 8;
+    D_006E5210[t->act[2]](t);
+}
+
+extern void (*D_006E5220[])(Thing *t);  /* by act[2] */
+
+/* A kind-0 enemy action: unk54A 8, then its sub-step's function. */
+void func_00665F40(Thing *t) {
+    t->unk54A = 8;
+    D_006E5220[t->act[2]](t);
+}
+
+void func_00677190(Thing *t);
+
+/* The first step: motion 0xB, unkC37 0. */
+void func_00665D90(Thing *t) {
+    t->act[2]++;
+    func_00678E60(t, 0xB, 0);
+    func_0055C4E0(t);
+    t->unkC37 = 0;
+}
+
+/* The second: after the motions, func_00676B70 once unkE runs out; with flag 0x800 on to the
+   next step with a wait (func_006033A0); else at no turn flag func_00676B70. */
+void func_00665DE0(Thing *t) {
+    if (func_0055C030(t, D_006F4DC0[t->unkBA1][0]) == 2) {
+        if (--t->unkE < 0) {
+            func_00676B70(t);
+        }
+    } else if (t->unkC94 & 0x800) {
+        t->act[2]++;
+        t->unkC = func_006033A0(t->unkC86);
+    } else if (t->unkD45 == 0) {
+        func_00676B70(t);
+    }
+}
+
+/* The third: once the wait unkC runs out, func_00677190 with flag 0x800, else back to the
+   second step; the motion at unkBA1's speed. */
+void func_00665EB0(Thing *t) {
+    if (--t->unkC < 0) {
+        if (t->unkC94 & 0x800) {
+            func_00677190(t);
+        } else {
+            t->act[2] = 1;
+        }
+    }
+    func_0055C030(t, D_006F4DC0[t->unkBA1][0]);
+}
+
+/* The other side's first step: motion 0xD, unkC37 0. */
+void func_00665F70(Thing *t) {
+    t->act[2]++;
+    func_00678E60(t, 0xD, 0);
+    func_0055C4E0(t);
+    t->unkC37 = 0;
+}
+
+/* Its second: as func_00665DE0. */
+void func_00665FC0(Thing *t) {
+    if (func_0055C030(t, D_006F4DC0[t->unkBA1][0]) == 2) {
+        if (--t->unkE < 0) {
+            func_00676B70(t);
+        }
+    } else if (t->unkC94 & 0x800) {
+        t->act[2]++;
+        t->unkC = func_006033A0(t->unkC86);
+    } else if (t->unkD45 == 0) {
+        func_00676B70(t);
+    }
+}
+
+/* Its third: as func_00665EB0. */
+void func_00666090(Thing *t) {
+    if (--t->unkC < 0) {
+        if (t->unkC94 & 0x800) {
+            func_00677190(t);
+        } else {
+            t->act[2] = 1;
+        }
+    }
+    func_0055C030(t, D_006F4DC0[t->unkBA1][0]);
+}
