@@ -1777,7 +1777,15 @@ void *memset(void *p, s32 c, u32 n);
 void func_0064E360(void *p, s32 a, u8 b);
 void func_006B9910(void);
 void func_001B6EB0(void);
-void func_006B9610(void);
+void func_006B9450(void);
+
+/* Stops the menu screens' per-frame drawing. */
+void func_006B9610(void) {
+    if (D_00723F95[0] == 1) {
+        D_00723F95[0] = 0;
+        func_001AECB0(func_006B9450);
+    }
+}
 /* Shows the map module's picture (a), only once it has an image. */
 void func_006A5A10(s32 a) {
     if (D_00720AA0.unk18 == NULL) {
