@@ -2673,7 +2673,8 @@ typedef struct {
     u32 flags;          /* 0x00: 1 aiming, 4 its run */
     u8 unk4;
     u8 hold;            /* 0x05: how it is held (0xC: two-handed, its own way in motion 0x80) */
-    u8 unk6[0xA];
+    u8 unk6[6];
+    f32 crit;           /* 0x0C: the chance (%) of a critical hit */
     f32 ofs[2][3];      /* 0x10: in the hand (own, shared motions) */
     u16 rot[2][4];      /* 0x28: its turn in the hand (0x10000 a turn) */
     u8 unk38[0xC];
@@ -8695,4 +8696,35 @@ s32 func_00555CC0(DrawObjFull *o) {
         }
     }
     return 0;
+}
+
+void func_001B9060(s32 n);
+
+/* The damage factor of attack h (weapon h->id) by attacker o: 2 for a critical hit (the
+   weapon's chance plus o's, or always with 0xBA4 flag 0x800; online, effect 8), else 1. */
+f32 func_00636990(DrawObjFull *o, void *h) {
+    f32 c;
+
+    if (FIELD(h, u8, 0xD) >= 100) {
+        c = 0.0f;
+    } else {
+        c = D_006E5940[FIELD(h, u8, 0xD)].crit;
+    }
+    if (c == 0.0f) {
+        return 1.0f;
+    }
+    c += o->unkBB0;
+    if (!(c < 100.0f)) {
+        c = 100.0f;
+    }
+    if (c < 0.0f) {
+        c = 0.0f;
+    }
+    if (!(o->unkBA4 & 0x800) && !((f32)((func_001ADEF0(1) & 0xFFFF) % 100) < c)) {
+        return 1.0f;
+    }
+    if (func_001AF540(o) == 1) {
+        func_001B9060(8);
+    }
+    return 2.0f;
 }
