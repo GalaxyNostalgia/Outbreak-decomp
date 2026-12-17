@@ -158,6 +158,26 @@ typedef struct {
     u8 unk2[0x58 - 2];
 } MapRoom;
 
+/* A picture of the map module (0x48 bytes; MapState starts the same way, a second at 0x8C). */
+typedef struct {
+    s32 unk0;
+    u32 width;          /* 0x04 */
+    u32 height;         /* 0x08 */
+    s32 unkC;           /* 0x0C */
+    s32 unk10;          /* 0x10 */
+    u32 nclut;          /* 0x14 */
+    u8 *unk18;          /* 0x18: the image */
+    u8 *clut;           /* 0x1C */
+    u8 *pkt[2];         /* 0x20 */
+    u8 *pktEnd[2];      /* 0x28 */
+    s32 unk30;          /* 0x30 */
+    u8 *unk34;          /* 0x34 */
+    s32 tbp;            /* 0x38 */
+    s32 tbp2;           /* 0x3C */
+    s32 used;           /* 0x40 */
+    s32 unk44;          /* 0x44 */
+} MapPic;
+
 /* The map module's state (0xD4 bytes, cleared when the map opens). */
 typedef struct {
     s32 unk0;
@@ -191,7 +211,7 @@ typedef struct {
     u8 unk7C[0x84 - 0x7C];
     s32 tw;             /* 0x84: log2 of width (8-10) */
     s32 th;             /* 0x88 */
-    u8 unk8C[0xD4 - 0x8C];
+    MapPic pic2;        /* 0x8C: the second picture (the item message screen's frames) */
 } MapState;
 
 extern MapState D_00720AA0;
@@ -483,7 +503,71 @@ u8 *func_006A5CB0(s32 a, u8 *buf, s32 n, s32 tbp) {
     return p;
 }
 #endif
-void func_006A5F20(s32 a, u8 *p, s32 n, s32 tbp);
+u8 *func_006A8F10(MapState *st, u8 *p);
+
+/* The second picture: 0x80 high (7 x 0x4000) at buf, seven palettes after it (their alphas
+   halved, once), its two draw packets after them. */
+u8 *func_006A5F20(s32 a, u8 *buf, s32 n, s32 tbp);
+#ifdef NON_MATCHING   /* register allocation, as func_006A5CB0 */
+u8 *func_006A5F20(s32 a, u8 *buf, s32 n, s32 tbp) {
+    MapState *st = &D_00720AA0;
+    s32 i;
+    s32 size;
+    u8 *c;
+    u8 *q;
+    u8 *p;
+
+    D_00720AA0.pic2.unk18 = buf;
+    D_00720AA0.pic2.height = 0x80;
+    D_00720AA0.pic2.unkC = 7;
+    D_00720AA0.pic2.unk10 = 0x4000;
+    D_00720AA0.pic2.nclut = 7;
+    buf = (u8 *)(((s32)buf + D_00720AA0.pic2.unk10 * D_00720AA0.pic2.unkC + 0x3F) & ~0x3F);
+    p = (u8 *)(((s32)buf + (D_00720AA0.pic2.nclut << 10) + 0x3F) & ~0x3F);
+    D_00720AA0.pic2.clut = buf;
+    if (D_0048BF60.unkAC == 0) {
+        c = st->pic2.clut + 3;
+        for (i = 0; i < (s32)(st->pic2.nclut << 8); i++, c += 4) {
+            if (*c != 0) {
+                if (*c == 0xFF) {
+                    *c = 0x80;
+                } else {
+                    *c = *c >> 1;
+                    if (*c == 0) {
+                        *c = 1;
+                    }
+                }
+            }
+        }
+    }
+    st->pic2.tbp = tbp;
+    st->pic2.tbp2 = tbp + 0x40;
+    size = (st->pic2.nclut * 0x90 + 0x1BF) & ~0x3F;
+    for (i = 0; i < 2; i++) {
+        q = p;
+        st->pic2.pkt[i] = p;
+        p += size;
+        ((u32 *)q)[0] = 0x10000004;
+        ((u32 *)q)[1] = 0;
+        ((u32 *)q)[2] = 0;
+        ((u32 *)q)[3] = 0x51000004;
+        ((u64 *)q)[2] = 0x1000000000000003;
+        ((u64 *)q)[3] = 0xE;
+        ((u64 *)q)[4] = 0x3000F;
+        ((u64 *)q)[5] = 0x47;
+        ((u64 *)q)[6] = 0x44;
+        ((u64 *)q)[7] = 0x42;
+        ((u64 *)q)[8] = 5;
+        ((u64 *)q)[9] = 8;
+        st->pic2.pktEnd[i] = func_006A8F10(st, q + 0x50);
+    }
+    st->pic2.unk44 = 0;
+    st->pic2.unk30 = 0;
+    st->pic2.unk34 = st->pic2.pktEnd[0];
+    st->pic2.used = p - st->pic2.unk18;
+    return p;
+}
+#endif
 extern char D_0070D9E0[];
 extern char D_0070DA10[];
 
