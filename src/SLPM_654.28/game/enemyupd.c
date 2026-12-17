@@ -4098,3 +4098,36 @@ void func_00666270(Thing *t) {
         func_0055C4E0(t);
     }
 }
+
+/* As func_00666270 for the other step: without flag 0x800 back to 1 / 5 (1 / 0 when that step's
+   motion was 5); at the motion's end, func_00677260 once its count unkE runs out. */
+void func_00666400(Thing *t) {
+    s8 done = func_0055C030(t, t->unkC40 * D_006F4DC0[t->unkBA1][1]);
+    s16 h;
+
+    func_0060E2D0(t, 1);
+    func_00679ED0(t, t->unkC44, t->unkBDA);
+    if (func_00679F30(t) != 0 && func_0067A010(t) != 0) {
+        return;
+    }
+    h = (u32)t->unkC8C >> 1;
+    if (t->unkBD8 >= -h && t->unkBD8 <= h && t->unkBD4 < 100.0f) {
+        func_00677260(t);
+        return;
+    }
+    if (!(t->unkC94 & 0x800)) {
+        if (t->unkD60[1] != 5) {
+            func_00678180(t, 1, 5);
+        } else {
+            func_00678180(t, 1, 0);
+        }
+    } else if (t->unkD45 == 1) {
+        func_00678180(t, 1, 7);
+    } else if (t->unkD45 == -1) {
+        func_00678180(t, 1, 8);
+    } else if (done == 1) {
+        if (--t->unkE <= 0) {
+            func_00677260(t);
+        }
+    }
+}
