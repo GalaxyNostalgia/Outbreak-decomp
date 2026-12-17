@@ -8755,3 +8755,10 @@ void func_006352F0(DrawObjFull *o) {
         o->unkD2C = 0;
     }
 }
+
+/* A player's kill count. */
+void func_006352B0(DrawObjFull *o) {
+    if (o != NULL && o->type == 0 && o->unkD30 < 0xFFFF) {
+        o->unkD30++;
+    }
+}

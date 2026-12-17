@@ -2745,7 +2745,7 @@ u8 *func_00605D80(Thing *t) {
 }
 #endif
 void func_006352F0(u8 *a);
-s32 func_0060F0C0(Thing *t, u8 *a, s32 n);
+s32 func_0060F0C0(Thing *t, u8 *a, s16 n);
 s32 func_0067A8A0(Thing *t);
 void func_00635610(Thing *t);
 void func_00679700(Thing *t);
@@ -3069,3 +3069,53 @@ void func_006039D0(Thing *t, u8 mode) {
     func_005AC3D0(t, &m, pos, k);
 }
 #endif
+
+void func_006352B0(u8 *a);
+extern s16 D_006F6EE0[4][8];        /* by difficulty, by unkC28: the stagger build-up per hit */
+
+/* A hit of more than 40: the enemy's stagger build-up (unkC2E) grows (by 200 for kind 0x2B
+   with unkBBA); 1 then, else 0. */
+s32 func_0060EA80(Thing *t) {
+    if (FIELD(t, s32, 0x138) > 0x28) {
+        if (t->kind == 0x2B && FIELD(t, u16, 0xBBA) != 0) {
+            t->unkC2E += 200;
+        } else {
+            t->unkC2E = t->unkC2E + D_006F6EE0[D_0048BF60.unkBA & 3][FIELD(t, u8, 0xC28)];
+        }
+        return 1;
+    }
+    return 0;
+}
+
+/* An enemy takes this frame's damage (unk138) off its health (0x7FFF: can't be hurt): 1 when
+   it dies (only when it is ours, func_0060EF30; else it keeps 1), 2 when it lives on and its
+   damage taken lately (unkC2E, func_0060EA80) reaches n; else 0. */
+s32 func_0060F0C0(Thing *t, u8 *a, s16 n) {
+    s32 r = 0;
+    s32 die = 0;
+    s16 hp = t->hp;
+
+    if (hp != 0x7FFF && hp > 0) {
+        t->hp = hp - FIELD(t, s16, 0x138);
+        if (hp > 0 && t->hp <= 0) {
+            die = 1;
+        }
+    } else if (hp < 0) {
+        die = 1;
+    }
+    if (die) {
+        if (func_0060EF30(t)) {
+            func_006352B0(a);
+            r = 1;
+        } else {
+            t->hp = 1;
+        }
+    }
+    if (func_0060EF30(t) && t->hp > 0) {
+        func_0060EA80(t);
+        if (t->unkC2E >= n) {
+            r = 2;
+        }
+    }
+    return r;
+}

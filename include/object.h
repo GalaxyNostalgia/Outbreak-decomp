@@ -269,7 +269,7 @@ typedef struct {
     u8 unkD10[0xD28 - 0xD10]; \
     s32 unkD28;         /* 0xD28 */ \
     s32 unkD2C;         /* 0xD2C */ \
-    u8 unkD30[2]; \
+    u16 unkD30;         /* 0xD30: (players) enemies killed */ \
     u8 unkD32;          /* 0xD32 */ \
     u8 unkD33[0xD74 - 0xD33]; \
     f32 unkD74[3];      /* 0xD74: where a push ends */ \
