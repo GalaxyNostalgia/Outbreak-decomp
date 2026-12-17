@@ -8486,3 +8486,87 @@ s32 func_00556680(DrawObjFull *o) {
     }
     return 0;
 }
+
+/* The play record as func_005FFD50 sees it. */
+typedef struct {
+    u8 unk0[0x10];
+    s32 unk10;          /* 0x10: (a count kept for the results) */
+} PlayRecord10;
+
+extern PlayRecord10 D_00389650;
+extern s16 D_006DC428[];
+extern s16 D_006DC430[];
+s32 func_001AF540(DrawObjFull *o);
+
+/* An action of motions D_006DC428 (state 0x41), counted in the play record when func_001AF540
+   says so; part 0x22 of the model shown on the way turns it into motions D_006DC430 (part 0x21
+   flag 1). Standing again at the end. */
+void func_005FFD50(DrawObjFull *o) {
+    if (func_00635970(o)) {
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        func_005A4490(o, 0x2050, 0.0f, 10.0f);
+        func_0055C4E0(o);
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 0x41;
+        o->unkD10[0] = 1;
+        func_00635920(o);
+        o->act[2]++;
+        o->unk4E4[0] = 0;
+        o->unk4E4[1] = 0;
+        o->unk4E4[2] = 0;
+        o->unkBC8 = 0;
+        if (func_001AF540(o) == 1) {
+            D_00389650.unk10++;
+        }
+    case 1:
+        o->act[2]++;
+        func_0055C520(o);
+        func_005A4880(o, D_006DC428, 0.0f, 10.0f);
+        break;
+    case 2:
+        if (func_0055C030(o, 1.0f) == 1) {
+            o->unk54F = 0;
+            o->unk548 &= ~1;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[2] = 1;
+            o->act[3] = 0;
+            func_00635920(o);
+            func_005A4490(o, 0x2050, 0.0f, 10.0f);
+            func_0055C4E0(o);
+        }
+        if (o->unkF4[0x22] != 0) {
+            o->unkF4[0x22] = 0;
+            o->unkF4[0x21] |= 1;
+            o->act[2] = 3;
+        }
+        break;
+    case 3:
+        o->act[2]++;
+        func_0055C520(o);
+        func_005A4880(o, D_006DC430, 0.0f, 10.0f);
+        break;
+    case 4:
+        if (func_0055C030(o, 1.0f) == 1) {
+            o->unk54F = 0;
+            o->unk548 &= ~1;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[2] = 1;
+            o->act[3] = 0;
+            func_00635920(o);
+            func_005A4490(o, 0x2050, 0.0f, 10.0f);
+            func_0055C4E0(o);
+        }
+        break;
+    }
+}
