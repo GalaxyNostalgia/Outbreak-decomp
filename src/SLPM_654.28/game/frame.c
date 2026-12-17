@@ -989,3 +989,90 @@ void func_00682750(s32 kind, s32 w) {
         func_001CFBB0(name, buf, 1, 0);
     }
 }
+
+/* A motion's timeline (0x20 bytes): what func_005A9960's job plays. */
+typedef struct {
+    u8 unk0;            /* 0x00 */
+    u8 unk1;            /* 0x01 */
+    u8 unk2[0xA];
+    u8 unkC;            /* 0x0C */
+    u8 unkD;            /* 0x0D */
+    u8 keys;            /* 0x0E: its first key (8 bytes each) */
+    u8 unkF[4];
+    u8 unk13;           /* 0x13: (kind 0) its id */
+    u8 unk14[0xC];
+} JobDef;
+
+/* A motion job (0x40 bytes, from func_005A97C0's pool). */
+typedef struct MotJob {
+    struct MotJob *next;   /* 0x00 */
+    struct MotJob *prev;   /* 0x04 */
+    void *owner;        /* 0x08 */
+    u8 on;              /* 0x0C */
+    u8 id;              /* 0x0D */
+    u8 unkE;            /* 0x0E */
+    u8 unkF;            /* 0x0F */
+    u8 *keys;           /* 0x10 */
+    JobDef *def;        /* 0x14 */
+    u8 unk18;
+    u8 unk19;           /* 0x19 */
+    u8 unk1A;           /* 0x1A */
+    u8 unk1B[0x28 - 0x1B];
+    u8 unk28;           /* 0x28 */
+    u8 unk29;           /* 0x29 */
+    u8 kind;            /* 0x2A */
+    u8 unk2B;           /* 0x2B */
+    s32 unk2C;          /* 0x2C: the owner's 0x28 */
+    u8 unk30[0x10];
+} MotJob;
+
+MotJob *func_005A97C0(s32 last);
+extern JobDef D_006E7C90[];
+extern u8 D_006EBFA0[][8];
+extern JobDef D_006E0750[];
+extern u8 D_006E2090[][8];
+extern JobDef D_006D6010[];
+extern u8 D_006D6120[][8];
+
+/* Starts timeline id of kind (0 characters', 1 enemies', 2 others') for owner o. */
+void func_005A9960(void *o, s32 id, u8 kind) {
+    MotJob *j = func_005A97C0(1);
+    JobDef *d;
+
+    if (j == NULL) {
+        return;
+    }
+    if (FIELD(o, s32, 0x28) != 0) {
+        j->unk2C = FIELD(o, s32, 0x28);
+    } else {
+        j->unk2C = 0;
+    }
+    j->owner = o;
+    switch (kind) {
+    case 0:
+        d = &D_006E7C90[id];
+        j->keys = D_006EBFA0[d->keys];
+        j->id = d->unk13;
+        break;
+    case 1:
+        d = &D_006E0750[id];
+        j->keys = D_006E2090[d->keys];
+        j->id = id;
+        break;
+    case 2:
+        d = &D_006D6010[id];
+        j->keys = D_006D6120[d->keys];
+        j->id = id;
+        break;
+    }
+    j->on = 1;
+    j->def = d;
+    j->unkE = d->unk0;
+    j->unkF = d->unk1;
+    j->unk19 = d->unkC;
+    j->unk1A = d->unkD;
+    j->kind = kind;
+    j->unk2B = 0;
+    j->unk28 = 0;
+    j->unk29 = 0;
+}

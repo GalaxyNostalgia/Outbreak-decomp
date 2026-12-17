@@ -5384,3 +5384,4 @@ void func_005A7320(DrawObjFull *o) {
         break;
     }
 }
+
