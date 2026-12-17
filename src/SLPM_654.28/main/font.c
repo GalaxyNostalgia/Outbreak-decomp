@@ -373,6 +373,22 @@ void func_001B37E0(s32 x, s32 y, s32 timer, s32 size, u8 *text, u8 alpha) {
     }
 }
 
+void func_001B38B0(u8 *t);
+
+/* Takes away every line of a timed, prioritised text (each one's own text too). */
+void func_001B3840(void) {
+    TextLine *l = D_002F7440.line;
+    s32 i = 0;
+
+    do {
+        if (l->used != 0 && l->timer != 0 && l->prio != 0) {
+            func_001B38B0(l->text);
+        }
+        i++;
+        l++;
+    } while (i < 32);
+}
+
 /* Takes away the lines showing text t. */
 void func_001B38B0(u8 *t) {
     TextLine *l = D_002F7440.line;
