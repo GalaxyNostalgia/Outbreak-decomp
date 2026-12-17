@@ -1813,3 +1813,12 @@ s32 func_0067EC40(u8 slot) {
 s32 func_0067EC90(u8 slot) {
     return OBJ_TYPE(slot).se;
 }
+
+/* Nobody moves object slot any more (its side cleared). */
+void func_0067E290(u8 slot) {
+    GridObj *g = &D_00395720[slot & 0x1F];
+
+    if (g->used != 0) {
+        g->side = 0;
+    }
+}
