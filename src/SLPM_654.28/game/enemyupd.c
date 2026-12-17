@@ -3680,7 +3680,48 @@ void func_00678100(Thing *t) {
     }
 }
 
+s32 func_006055F0(Thing *t, f32 *pos, s32 a);
+
+/* Whether o is in reach to be grabbed: no further than r, func_006055F0 (a: the angle), and
+   either close (300) and flagged 0x20000000 or not func_005797A0. n isn't used. */
 s32 func_00603640(Thing *t, DrawObjFull *o, s32 a, f32 r, u8 n);
+#ifdef NON_MATCHING   /* the 300 compare: ours c.le.s+bc1f, the original c.lt.s+bc1t */
+s32 func_00603640(Thing *t, DrawObjFull *o, s32 a, f32 r, u8 n) {
+    f32 d;
+
+    if (func_00634640(o, 0) != 0) {
+        return 0;
+    }
+    if (o->unkBA0 & 8) {
+        return 0;
+    }
+    if (func_00636F60(o) != 0) {
+        return 0;
+    }
+    if (a == 0) {
+        return 0;
+    }
+    switch (o->type) {
+    case 0:
+        d = func_005794A0(t, o->kind);
+        break;
+    case 1:
+        d = func_00579870(t, o->kind);
+        break;
+    }
+    if (!(r < d)) {
+        if (func_006055F0(t, o->unk38, a)) {
+            if (!(d > 300.0f) && (o->unkBA0 & 0x20000000)) {
+                return 1;
+            } else if (!(func_005797A0(t, o->kind) & 0xFF)) {
+                return 1;
+            }
+        }
+        return 0;
+    }
+    return 0;
+}
+#endif
 extern u8 D_0023AFC8[8];
 
 /* Whether it keeps hold of the one it grabbed (by func_00603640): notices it again and picks
