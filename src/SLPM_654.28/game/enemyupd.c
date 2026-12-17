@@ -4131,3 +4131,116 @@ void func_00666400(Thing *t) {
         }
     }
 }
+
+/* The first step of 1 / 5: motion 5 at speed 3, three times (unkE). */
+void func_006665D0(Thing *t) {
+    t->act[2]++;
+    t->unkC40 = 3.0f;
+    t->unkE = 3;
+    func_00678E60(t, 5, 0);
+    func_0055C4E0(t);
+}
+
+/* The second: slows down (by D_00239E78 a frame, to 1); after the motions (or at a turn flag),
+   func_00676B70. */
+void func_00666620(Thing *t) {
+    t->unkC40 -= D_00239E78;
+    if (t->unkC40 <= 1.0f) {
+        t->unkC40 = 1.0f;
+    }
+    if (func_0055C030(t, t->unkC40) == 2) {
+        if (--t->unkE <= 0) {
+            func_00676B70(t);
+        }
+    } else if (t->unkD45 != 0) {
+        func_00676B70(t);
+    }
+}
+
+/* 1 / 6's first step: motion 0xC (or 0xB without unkC37). */
+void func_00666850(Thing *t) {
+    t->act[2]++;
+    if (t->unkC37 != 0) {
+        func_00678E60(t, 0xC, 0);
+    } else {
+        func_00678E60(t, 0xB, 0);
+    }
+    func_0055C4E0(t);
+}
+
+s16 func_006034E0(s16 d, s16 max);
+
+/* Its second: turns toward the target (up to unkBDA a frame, half without unkC37) and back to
+   func_00677260 when the turn flag isn't 1; after the motions, once unkE runs out. */
+void func_006668B0(Thing *t) {
+    s32 turn;
+
+    if (func_0055C030(t, D_006F4DC0[t->unkBA1][0]) == 2) {
+        if (--t->unkE < 0) {
+            func_00677260(t);
+        }
+    } else {
+        if (t->unkC37 != 0) {
+            turn = t->unkBDA;
+        } else {
+            turn = t->unkBDA / 2;
+        }
+        t->rot[1] += func_006034E0(t->unkBD8, turn);
+        if (t->unkD45 != 1) {
+            func_00677260(t);
+        }
+    }
+}
+
+/* 1 / 7's first step: motion 0xE (or 0xD without unkC37). */
+void func_006669C0(Thing *t) {
+    t->act[2]++;
+    if (t->unkC37 != 0) {
+        func_00678E60(t, 0xE, 0);
+    } else {
+        func_00678E60(t, 0xD, 0);
+    }
+    func_0055C4E0(t);
+}
+
+/* Its second: as func_006668B0, for the turn flag -1. */
+void func_00666A20(Thing *t) {
+    s32 turn;
+
+    if (func_0055C030(t, D_006F4DC0[t->unkBA1][0]) == 2) {
+        if (--t->unkE < 0) {
+            func_00677260(t);
+        }
+    } else {
+        if (t->unkC37 != 0) {
+            turn = t->unkBDA;
+        } else {
+            turn = t->unkBDA / 2;
+        }
+        t->rot[1] += func_006034E0(t->unkBD8, turn);
+        if (t->unkD45 != -1) {
+            func_00677260(t);
+        }
+    }
+}
+
+/* 1 / 8's first step: motion 0x46, unkBA3 1. */
+void func_00666B20(Thing *t) {
+    t->act[2]++;
+    func_00678E60(t, 0x46, 0);
+    func_0055C4E0(t);
+    t->unkBA3 = 1;
+}
+
+/* Its second: lunges (2 / 5) at a target closer than 150 that isn't in motion 0x90 (with flag
+   0x800), else turns toward it; the motion at unkBA1's speed. */
+void func_00666B70(Thing *t) {
+    DrawObjFull *o = t->target;
+
+    if (t->unkBD4 < 150.0f && (t->unkC94 & 0x800) && o != NULL && o->unk54F != 0x90) {
+        func_00678180(t, 2, 5);
+    } else {
+        t->rot[1] += func_006034E0(t->unkBD8, t->unkBDA);
+    }
+    func_0055C030(t, D_006F4DC0[t->unkBA1][0]);
+}
