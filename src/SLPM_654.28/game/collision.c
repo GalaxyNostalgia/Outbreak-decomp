@@ -553,6 +553,83 @@ s32 func_0054D360(CollTri **list, const f32 *from, const f32 *to, s32 kind, s32 
     return 0;
 }
 
+/* The nearest triangle of a cell's list crossing from-to: its point in hit, its normal (turned
+   to face from) in n and its kind's byte in *what (0xFF: none); the number crossed. */
+s32 func_0054D150(CollTri **list, const f32 *from, const f32 *to, f32 *hit, f32 *n, u8 *what);
+#ifdef NON_MATCHING   /* first draft (follows the asm) */
+s32 func_0054D150(CollTri **list, const f32 *from, const f32 *to, f32 *hit, f32 *n, u8 *what) {
+    f32 at[3];
+    u8 flag;
+    CollTri *t;
+    f32 best = 0.0f;
+    f32 d;
+    s32 count = 0;
+    s32 i;
+
+    *what = 0xFF;
+    for (i = 0; (t = list[i]) != (CollTri *)-1; i++) {
+        flag = 1;
+        if (!func_005491E0(t, from, to, at, &flag)) {
+            continue;
+        }
+        if (count != 0) {
+            d = func_001916E0(from, at);
+            if (!(best <= d)) {
+                if (flag) {
+                    n[0] = -1.0f * t->n[0];
+                    n[1] = -1.0f * t->n[1];
+                    n[2] = -1.0f * t->n[2];
+                } else {
+                    n[0] = t->n[0];
+                    n[1] = t->n[1];
+                    n[2] = t->n[2];
+                }
+                best = d;
+                hit[0] = at[0];
+                hit[1] = at[1];
+                hit[2] = at[2];
+                *what = t->info;
+            }
+        } else {
+            if (flag) {
+                n[0] = -1.0f * t->n[0];
+                n[1] = -1.0f * t->n[1];
+                n[2] = -1.0f * t->n[2];
+            } else {
+                n[0] = t->n[0];
+                n[1] = t->n[1];
+                n[2] = t->n[2];
+            }
+            hit[0] = at[0];
+            hit[1] = at[1];
+            hit[2] = at[2];
+            best = func_001916E0(from, hit);
+            *what = t->info;
+        }
+        count++;
+    }
+    return count;
+}
+#endif
+
+/* Whether the line from-to crosses a wall (the cells along it): the first list that has one
+   gives hit, n and what (func_0054D150). a and b aren't used. */
+s32 func_0054D420(const f32 *from, const f32 *to, f32 *hit, f32 *n, s32 a, s32 b, u8 *what) {
+    s32 *cells[256];
+    s32 r = 0;
+    s32 count;
+    s32 i;
+
+    count = func_0054CF00(from, to, cells);
+    for (i = 0; i < count; i++) {
+        if (func_0054D150((CollTri **)cells[i], from, to, hit, n, what)) {
+            i = count;
+            r++;
+        }
+    }
+    return r;
+}
+
 /* Whether anything of kind (0xFF: any) other than skip blocks the line from-to. */
 s32 func_0054D4F0(const f32 *from, const f32 *to, s32 kind, s32 skip) {
     s32 *cells[256];
