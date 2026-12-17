@@ -2944,3 +2944,128 @@ s32 func_00678750(Thing *t, s32 n) {
     return 1;
 }
 #endif
+
+/* Reaction 0: nothing. */
+void func_00603FF0(Thing *t, s32 a) {
+}
+
+
+/* A push on a hit (func_006037B0's): a kind and two amounts. */
+typedef struct {
+    s32 k;              /* 0x0 */
+    f32 x;              /* 0x4 */
+    f32 y;              /* 0x8 */
+} HitPush;
+
+extern u8 D_006F6F20[][3][4][2];    /* by reaction mode, by hit sphere, at random: bone, amount */
+extern u8 D_006F75B0[][4][2];       /* (mode 0x13) */
+extern u8 D_006F7550[][4][2];       /* (mode 0x1D) */
+extern u8 D_006F7580[][4][2];       /* (mode 0x2B, with unkBBA) */
+void func_006037B0(Thing *t, HitPush *p, f32 *push);
+void func_001911F0(Mat44 *m, Vec3 *dir, Vec3 *up);
+void func_00542590(Thing *t, f32 *pos);
+void func_005AC3D0(Thing *t, Mat44 *m, f32 *pos, s32 kind);
+
+#define FLINCH_BONE(tbl)                                                              \
+    do {                                                                              \
+        u8 *e_ = tbl[FIELD(t, u8, 0x13E)][r];                                         \
+        m = *bones[e_[0]];                                                            \
+        p.y = (s8)tbl[FIELD(t, u8, 0x13E)][r][1];                                     \
+    } while (0)
+
+/* Reaction 1-11 (mode: 1, or 0x11 in caution): a bone picked at random for the hit sphere
+   (unk13E) pushed by its amount, sideways by 2 for some (0xC29) or the other way from behind
+   (0xB1F); turned to face away from the blow (unk12C) and handed to func_005AC3D0 with the
+   kind's reaction (9 is 3 except for kind 1, which takes 7; kinds 6, 7, 10, 18, 36 take 8 for
+   1 and 3; kind 0x2B with unkBBA 11 / 12). */
+void func_006039D0(Thing *t, u8 mode);
+#ifdef NON_MATCHING   /* first draft (checked with accesscmp): the table rows are indexed afresh each time in the original */
+void func_006039D0(Thing *t, u8 mode) {
+    Mat44 m;
+    Vec3 up;
+    HitPush p;
+    f32 push[4];
+    Vec3 dir;
+    f32 pos[3];
+    Mat44 **bones;
+    u8 r;
+    u8 k;
+
+    r = (func_001ADEF0(1) & 0xFFFF) & 3;
+    bones = (Mat44 **)((u8 *)t->model + 0x820);
+    p.x = 0.0f;
+    switch (mode) {
+    case 0x13:
+        FLINCH_BONE(D_006F75B0);
+        p.x /= 2.0f;
+        break;
+    case 0x1D:
+        FLINCH_BONE(D_006F7550);
+        break;
+    case 0x2B:
+        if (FIELD(t, u16, 0xBBA) != 0) {
+            FLINCH_BONE(D_006F7580);
+        } else {
+            FLINCH_BONE(D_006F6F20[mode]);
+        }
+        break;
+    default:
+        FLINCH_BONE(D_006F6F20[mode]);
+        break;
+    }
+    pos[0] = m.m[3][0];
+    pos[1] = m.m[3][1];
+    pos[2] = m.m[3][2];
+    p.k = 0;
+    if (FIELD(t, u8, 0xC29) == 1 || FIELD(t, u8, 0xC29) == 2) {
+        p.x = 2.0f * p.y;
+        p.y = 0.0f;
+    } else if (FIELD(t, u8, 0xB1F) == 2) {
+        p.y *= -1.0f;
+    }
+    func_006037B0(t, &p, push);
+    pos[0] += push[0];
+    pos[1] += push[1];
+    pos[2] += push[2];
+    dir.x = -1.0f * FIELD(t, f32, 0x12C);
+    dir.y = -1.0f * FIELD(t, f32, 0x130);
+    dir.z = -1.0f * FIELD(t, f32, 0x134);
+    func_0018F7C0((f32 *)&m);
+    up.y = 1.0f;
+    up.x = 0.0f;
+    up.z = 0.0f;
+    dir.y = 0.0f;
+    func_001911F0(&m, &dir, &up);
+    k = FIELD(t, u8, 0x141);
+    if (k == 9 && t->kind != 1) {
+        k = 3;
+    }
+    switch (t->kind) {
+    case 0x2B:
+        if (FIELD(t, u16, 0xBBA) != 0 && k != 6) {
+            k = FIELD(t, u8, 0x13E) == 4 ? 0xC : 0xB;
+        }
+        break;
+    case 0x1B:
+        func_00542590(t, pos);
+        break;
+    case 0x24:
+    case 0x12:
+    case 0xA:
+    case 7:
+    case 6:
+        if (k == 1 || k == 3) {
+            k = 8;
+        }
+        break;
+    case 1:
+        if (k == 9) {
+            k = 7;
+        } else if (k == 3 && FIELD(t, u8, 0x13E) == 0 && FIELD(t, u8, 0x140) == 2) {
+            k = 7;
+        }
+        break;
+    }
+    func_005AC3D0(t, &m, pos, k);
+}
+#endif
