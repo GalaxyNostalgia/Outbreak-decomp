@@ -1216,3 +1216,71 @@ s32 func_001B8AA0(u8 *snd) {
 s32 func_001B8AB0(u8 *snd) {
     return func_001AB9E0(snd, 2);
 }
+
+u8 *func_00631920(u8 type, u8 n);
+
+/* Whether the one who last hit o (0x119 / 0x11A, else 0x117 / 0x118: type and number) is still
+   a live player (status not 8) or enemy (not 0xC94 & 0x400). */
+s32 func_001B8BA0(u8 *o) {
+    u8 *c = NULL;
+
+    if (o[0x119] != 0xFF) {
+        c = func_00631920(o[0x119], o[0x11A]);
+    } else if (o[0x117] != 0xFF) {
+        c = func_00631920(o[0x117], o[0x118]);
+    }
+    if (c == NULL) {
+        return 0;
+    }
+    switch (c[2]) {
+    case 0:
+    case 1:
+        if (FIELD(c, u32, 0xBA0) & 8) {
+            return 0;
+        }
+        break;
+    case 2:
+        if (FIELD(c, u32, 0xC94) & 0x400) {
+            return 0;
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+
+void func_001B8B40(u8 *o, u8 sound);
+void func_001B7880(u8 *o, u8 se, s32 flag);
+
+/* A hit's sound for o: a player's own (func_001B8B40), a thrown thing's (type 9) by its
+   thrower, anything else by func_001B7880 (sound & 0x80 a flag). */
+void func_001B8C60(u8 *o, u8 sound) {
+    u8 *p;
+
+    if (o == NULL) {
+        return;
+    }
+    switch (o[2]) {
+    case 0:
+        func_001B8B40(o, sound);
+        return;
+    case 9:
+        p = FIELD(o, u8 *, 0x28);
+        if (p == NULL) {
+            break;
+        }
+        switch (p[2]) {
+        case 0:
+            func_001B8B40(p, sound);
+            break;
+        default:
+            func_001B7880(p, sound & 0x7F, (sound & 0x80) != 0);
+            break;
+        }
+        break;
+    default:
+        func_001B7880(o, sound & 0x7F, (sound & 0x80) != 0);
+        break;
+    }
+}
