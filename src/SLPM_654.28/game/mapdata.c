@@ -163,7 +163,8 @@ typedef struct {
     s32 unk0;
     u32 width;          /* 0x04: the map texture's (0x100-0x400) */
     u32 height;         /* 0x08 */
-    u8 unkC[0x14 - 0xC];
+    s32 unkC;           /* 0x0C */
+    s32 unk10;          /* 0x10 */
     u32 nclut;          /* 0x14: palettes (3: the plain one and two highlighted) */
     u8 *unk18;          /* 0x18 */
     u8 *clut;           /* 0x1C: 16 colours each */
@@ -175,7 +176,9 @@ typedef struct {
     s32 tbp2;           /* 0x3C */
     s32 used;           /* 0x40: bytes of the map buffer used */
     s32 unk44;          /* 0x44: packet entries */
-    u8 unk48[0x58 - 0x48];
+    u8 unk48[0x50 - 0x48];
+    s32 unk50;          /* 0x50 */
+    u8 unk54[0x58 - 0x54];
     s32 unk58;          /* 0x58 */
     s32 unk5C;          /* 0x5C */
     s32 unk60;          /* 0x60 */
@@ -397,7 +400,77 @@ u8 *func_006A9550(MapState *st, u8 *p) {
     return p;
 }
 
-u8 *func_006A5CB0(s32 a, u8 *buf, s32 n, u16 tbp);
+u8 *func_006A8E80(MapState *st, u8 *p);
+
+/* The item message screen's background in the map module: its 0x30-wide image (0x75 x 0x900)
+   at buf, two palettes after it (their alphas halved, once), the two draw packets after them. */
+u8 *func_006A5CB0(s32 a, u8 *buf, s32 n, s32 tbp);
+#ifdef NON_MATCHING   /* register allocation (the state pointer and the buffer) */
+u8 *func_006A5CB0(s32 a, u8 *buf, s32 n, s32 tbp) {
+    MapState *st = &D_00720AA0;
+    s32 i;
+    s32 size;
+    u8 *c;
+    u8 *q;
+    u8 *p;
+
+    D_00720AA0.unk18 = buf;
+    D_00720AA0.width = 0x30;
+    D_00720AA0.unkC = 0x75;
+    D_00720AA0.unk10 = 0x900;
+    D_00720AA0.nclut = 2;
+    D_00720AA0.unk44 = 0x28;
+    buf = (u8 *)(((s32)buf + D_00720AA0.unk10 * D_00720AA0.unkC + 0x3F) & ~0x3F);
+    p = (u8 *)(((s32)buf + (D_00720AA0.nclut << 10) + 0x3F) & ~0x3F);
+    D_00720AA0.clut = buf;
+    if (D_0048BF60.unkAC == 0) {
+        c = st->clut + 3;
+        for (i = 0; i < (s32)(st->nclut << 8); i++, c += 4) {
+            if (*c != 0) {
+                if (*c == 0xFF) {
+                    *c = 0x80;
+                } else {
+                    *c = *c >> 1;
+                    if (*c == 0) {
+                        *c = 1;
+                    }
+                }
+            }
+        }
+    }
+    st->tbp = tbp;
+    st->tbp2 = tbp + 0x20;
+    size = (st->nclut * 0x90 + 0x9F + st->unk44 * 0x120) & ~0x3F;
+    for (i = 0; i < 2; i++) {
+        q = p;
+        st->pkt[i] = p;
+        p += size;
+        ((u32 *)q)[0] = 0x10000004;
+        ((u32 *)q)[1] = 0;
+        ((u32 *)q)[2] = 0;
+        ((u32 *)q)[3] = 0x51000004;
+        ((u64 *)q)[2] = 0x1000000000000003;
+        ((u64 *)q)[3] = 0xE;
+        ((u64 *)q)[4] = 0x3000F;
+        ((u64 *)q)[5] = 0x47;
+        ((u64 *)q)[6] = 0x44;
+        ((u64 *)q)[7] = 0x42;
+        ((u64 *)q)[8] = 5;
+        ((u64 *)q)[9] = 8;
+        st->pktEnd[i] = func_006A8E80(st, q + 0x50);
+    }
+    st->unk30 = 0;
+    st->unk34 = st->pktEnd[0];
+    st->used = p - st->unk18;
+    st->unk50 = st->width;
+    st->unk58 = 0;
+    st->unk5C = 0;
+    st->unk60 = -2;
+    st->unk64 = 0;
+    st->rgba = 0x80808080;
+    return p;
+}
+#endif
 void func_006A5F20(s32 a, u8 *p, s32 n, s32 tbp);
 extern char D_0070D9E0[];
 extern char D_0070DA10[];
