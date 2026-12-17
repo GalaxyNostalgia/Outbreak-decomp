@@ -207,7 +207,7 @@ typedef struct {
     f32 unkC34[3];      /* 0xC34: (going through a door) where it started */ \
     f32 unkC40[3];      /* 0xC40: the motion's root moves meanwhile */ \
     s16 unkC4C;         /* 0xC4C: the heading */ \
-    u8 unkC4E[2]; \
+    s16 unkC4E;         /* 0xC4E: (aiming) the turn per frame */ \
     u16 unkC50;         /* 0xC50: the breathing timer */ \
     u8 unkC52;          /* 0xC52: its key */ \
     u8 unkC53[0xC58 - 0xC53]; \

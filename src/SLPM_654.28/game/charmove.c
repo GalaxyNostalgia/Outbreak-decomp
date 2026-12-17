@@ -7829,3 +7829,111 @@ void func_00646570(DrawObjFull *o) {
     o->unkBA4 |= 0x100;
     D_006DF100[o->act[1]](o);
 }
+
+extern EnemySet D_0071A030[];
+extern s16 D_006F17B0[][0x10];  /* by how a weapon is held: the aiming motions ([0] raise, [2] lower) */
+extern void *D_006F16F0[][2];   /* by unkB9B, by unkB99 */
+extern void *D_003967EC[][15];  /* by item slot */
+void func_00346DE0(void *from, void *to, s16 *ang);
+void func_0055D070(void *a, void *b, f32 frame);
+
+/* Readying the weapon (action 2 / 0): turns to the target picked for it (over 10 frames, 5 at 30
+   fps; NPCs by their way of moving), raises it, and back to standing (2 / 1) once the motion
+   leaves its flag 0x10. Two-handed weapons (0xC) move with it. */
+void func_006465A0(DrawObjFull *o) {
+    u16 ang[4];
+    u16 h;
+
+    o->unkCA8 = func_005C1240(o);
+    h = D_006E5940[(u16)o->unkCA8].hold;
+    if (func_00635970(o)) {
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        func_005A4490(o, 0x2050, 0.0f, 10.0f);
+        func_0055C4E0(o);
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->act[2] = 10;
+        o->unk54F = 0x80;
+        o->unkD10[0] = 1;
+        func_00635920(o);
+        o->unkBA8 = 1.0f;
+        o->unkBC8 = 0;
+    case 10:
+        o->unk54F = 0x80;
+        o->act[2]++;
+        switch (o->type) {
+        case 0:
+            if (o->unkCDC != 0xFF) {
+                func_00346DE0(o, &D_003FFCA0[D_0071A030[o->unkCDC].obj], (s16 *)ang);
+                o->unkC = D_00306590.unkC ? 5 : 10;
+                o->unkC4E = (s16)(ang[1] - (u16)o->unk92) / o->unkC;
+            } else {
+                o->unkC4E = 0;
+                o->unkC = 0;
+            }
+            break;
+        case 1:
+            switch (FIELD(o, u8, 0xFB7)) {
+            case 12:
+                if (o->unkCDC != 0xFF) {
+                    func_00346DE0(o, &D_003FFCA0[D_0071A030[o->unkCDC].obj], (s16 *)ang);
+                    o->unkC = D_00306590.unkC ? 5 : 10;
+                    o->unkC4E = (s16)(ang[1] - (u16)o->unk92) / o->unkC;
+                } else {
+                    o->unkC4E = 0;
+                    o->unkC = 0;
+                }
+                break;
+            case 14:
+                func_00346CD0((s16 *)ang, o->unk38, (f32 *)((u8 *)o + 0xFDC));
+                o->unkC = D_00306590.unkC ? 5 : 10;
+                o->unkC4E = (s16)(ang[1] - (u16)o->unk92) / o->unkC;
+                break;
+            }
+            break;
+        }
+        o->unkBA8 = 1.0f;
+        func_005A4490(o, D_006F17B0[h][0], 0.0f, 10.0f);
+        if (D_006E5940[(u16)o->unkCA8].hold == 0xC) {
+            func_0055D070(D_003967EC[o->unkC7C][0], D_006F16F0[o->unkB9B][(u8)o->unkB99], 0.0f);
+        }
+        break;
+    case 11:
+        if (o->unkC != 0) {
+            o->unkC--;
+            o->unk92 += o->unkC4E;
+        }
+        if (func_0055C030(o, o->unkBA8) > 0) {
+            func_001B7310(o, 0x18);
+            o->act[2]++;
+        }
+        if (D_006E5940[(u16)o->unkCA8].hold == 0xC) {
+            func_0055D070(D_003967EC[o->unkC7C][0], D_006F16F0[o->unkB9B][(u8)o->unkB99],
+                          FIELD(o, f32, 0x204));
+        }
+        break;
+    case 12:
+        o->act[2]++;
+        func_0055C520(o);
+        func_005A4490(o, D_006F17B0[D_006E5940[(u16)o->unkCA8].hold][2], 0.0f, -10.0f);
+        break;
+    case 13:
+        func_0055C030(o, o->unkBA8);
+        if (!(FIELD(o, s8, 0x211) & 0x10)) {
+            o->act[0] = 2;
+            o->act[1] = 1;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+        }
+        break;
+    }
+}
