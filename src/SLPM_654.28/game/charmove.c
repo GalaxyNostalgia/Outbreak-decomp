@@ -7821,3 +7821,11 @@ s32 func_0061EC50(DrawObjFull *o) {
 s32 func_0062D6A0(DrawObjFull *o) {
     return (s32)func_0062D3B0(o, 100.0f * (f32)(u32)D_006E5940[(u16)o->unkCA8].unk6[4]);
 }
+
+extern void (*D_006DF100[])(DrawObjFull *o);
+
+/* An action's kinds (flag 0x100 set): act[1]'s function. */
+void func_00646570(DrawObjFull *o) {
+    o->unkBA4 |= 0x100;
+    D_006DF100[o->act[1]](o);
+}
