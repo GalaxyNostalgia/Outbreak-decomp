@@ -1390,14 +1390,19 @@ typedef struct {
 } ObjGrid;
 
 typedef struct {
-    u8 unk0[0x18];
+    s8 used;            /* 0x00 */
+    u8 unk1[0x17];
     s8 x;               /* 0x18: its cell */
     s8 z;               /* 0x19 */
-    u8 unk1A[5];
+    u8 sides;           /* 0x1A: the sides it can be moved from (1 << quarter) */
+    u8 unk1B[3];
+    u8 side;            /* 0x1E: the side it is being moved from (0 none) */
     s8 w;               /* 0x1F: its size in cells */
     s8 floor;           /* 0x20 */
     s8 d;               /* 0x21 */
-    u8 unk22[0x3C - 0x22];
+    u8 unk22[2];
+    s32 flags;          /* 0x24: 0x30 can't be moved */
+    u8 unk28[0x3C - 0x28];
 } GridObj;
 
 /* A cell of the objects' grid. */
@@ -1709,3 +1714,35 @@ void func_0054BF70(f32 *to, f32 *from, f32 *out) {
     *(Vec3f *)out = *(Vec3f *)p;
 }
 #endif
+
+s32 func_001AF510(void);
+
+/* Whether a character facing ang can move object slot: one of its sides (by the quarter ang
+   faces), the same side as anyone already at it. Only online (func_001AF510). */
+s8 func_0067E0F0(u8 slot, u16 ang) {
+    s8 r = 0;
+    GridObj *o;
+    u8 b;
+
+    if (func_001AF510() == 0) {
+        return 0;
+    }
+    o = &D_00395720[slot & 0x1F];
+    if (o->used == 0) {
+        return 0;
+    }
+    if (o->flags & 0x30) {
+        return 0;
+    }
+    b = (1 << (((s32)(ang + 0x2000) / 0x4000) & 3)) & o->sides;
+    if (b != 0) {
+        if (o->side == 0) {
+            r = 1;
+            o->side = b;
+        }
+        if (o->side == b) {
+            r = 1;
+        }
+    }
+    return r;
+}
