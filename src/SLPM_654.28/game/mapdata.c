@@ -1579,7 +1579,11 @@ typedef struct {
     u8 unk0[4];
     u8 open;            /* 0x04: 0 closed, 1 the menu, 2 ..., 4, 5 */
     u8 unk5[0x10 - 5];
-    u8 unk10[0x32BC - 0x10]; /* 0x10: (func_006AD960) */
+    u8 unk10[0x3048 - 0x10]; /* 0x10: (func_006AD960) */
+    u8 unk3048[3];      /* 0x3048 */
+    u8 pad304B[0x3054 - 0x304B];
+    s16 unk3054[3];     /* 0x3054 */
+    u8 pad305A[0x32BC - 0x305A];
     f32 scale;          /* 0x32BC: 1, or D_00239D4C on the narrower screen */
     u16 pad;            /* 0x32C0: buttons pressed */
     u16 held;           /* 0x32C2: (swapped as the button setting says) */
@@ -2027,8 +2031,30 @@ void func_001B3840(void);
 void func_001B6EE0(void);
 s32 func_001B6980(s32 id);
 void func_006AD960(void *p, u8 player, s32 a);
-void func_006AE370(s32 a);
-void func_006AE3D0(void *p);
+/* Resets the menu's three ... (a = 0: also its 0x303B mode, 3 kept as 2). */
+void func_006AE370(s32 a) {
+    s32 i;
+
+    if (a == 0) {
+        u8 *m = &D_0023BFBC[0x303B];
+
+        if (*m == 3) {
+            *m = 2;
+        } else {
+            *m = 0;
+        }
+    }
+    for (i = 2; i >= 0; i--) {
+        D_00720BE0.unk3048[i] = 0;
+        D_00720BE0.unk3054[i] = 0;
+    }
+}
+
+/* Clears the map screen's state (0x174 bytes) and sets its byte 4. */
+void func_006AE3D0(u8 *p) {
+    memset(p, 0, 0x174);
+    p[4] = 1;
+}
 u8 func_006B6C00(void);
 s32 func_006B6B20(u32 a);
 void func_001A0170(s32 a, s32 b);
