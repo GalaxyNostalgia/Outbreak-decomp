@@ -2655,3 +2655,29 @@ void func_00667910(Thing *t) {
         func_00677260(t);
     }
 }
+
+/* A kind-0 enemy action's third step (a pause): when its timer (unkC) runs out, func_00677190
+   on a motion frame with flag 0x800, else back to step 1; the motion at the speed for unkBA1. */
+void func_00665C30(Thing *t) {
+    if (--t->unkC < 0) {
+        if (t->unkC94 & 0x800) {
+            func_00677190(t);
+        } else {
+            t->act[2] = 1;
+        }
+    }
+    func_0055C030(t, D_006F4DC0[t->unkBA1][0]);
+}
+
+/* Its fourth step (one of D_0023AE40's motions): walks its route on, back to step 1 (motion 5)
+   once the motion is through. */
+void func_00665CC0(Thing *t) {
+    t->unkE--;
+    func_0060E190(t, 1, t->unkB9D);
+    func_00679ED0(t, t->unkC44, t->unkBDA);
+    if (func_0055C030(t, D_006F4DC0[t->unkBA1][0]) > 0) {
+        t->act[2] = 1;
+        func_00678E60(t, 5, 0);
+        func_0055C4E0(t);
+    }
+}
