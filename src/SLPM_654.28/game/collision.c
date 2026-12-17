@@ -570,7 +570,7 @@ s32 func_0054D4F0(const f32 *from, const f32 *to, s32 kind, s32 skip) {
 
 f32 func_001916E0(const f32 *a, const f32 *b);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
-s32 func_00341050(f32 r, const f32 *a, const f32 *b, const f32 *p, f32 *hit);
+s32 func_00341050(f32 r, const f32 *a, const f32 *b, const f32 *p);
 
 /* A sphere of radius r along from-to against the triangles of a cell's list (that
    func_005E6050 accepts for mask, b): through the face (or to+r behind it), or against an edge;
@@ -618,7 +618,7 @@ s32 func_0054D820(s32 *list, f32 *from, f32 *to, f32 *hit, f32 *n, s32 mask, s32
         }
         if (!got) {
             for (k = 0; k < 3; k++) {
-                if (func_00341050(r, t->v[k], t->v[(k + 1) % 3], to, at) == 1) {
+                if (func_00341050(r, t->v[k], t->v[(k + 1) % 3], to) == 1) {
                     got = 1;
                     break;
                 }

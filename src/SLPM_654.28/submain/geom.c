@@ -172,6 +172,35 @@ void func_00341140(const f32 *a, const f32 *b, const f32 *p, f32 *out) {
     out[2] = a[2] + dz * t;
 }
 
+void func_00340410(f32 *out, const f32 *a, const f32 *b);
+f32 func_001916E0(const f32 *a, const f32 *b);
+f32 func_001917C0(const f32 *a, const f32 *b);
+
+/* Whether a sphere of radius r at p touches the segment a-b: its nearest point on the line
+   within r, and between a and b (or a or b themselves within r). */
+s32 func_00341050(f32 r, const f32 *a, const f32 *b, const f32 *p) {
+    f32 da[4];
+    f32 db[4];
+    f32 c[4];
+
+    func_00341140(a, b, p, c);
+    if (!(func_001916E0(c, p) <= r)) {
+        return 0;
+    }
+    func_00340410(da, a, c);
+    func_00340410(db, b, c);
+    if (func_001917C0(da, db) < 0.0f) {
+        return 1;
+    }
+    if (func_001916E0(a, p) < r) {
+        return 1;
+    }
+    if (func_001916E0(b, p) < r) {
+        return 1;
+    }
+    return 0;
+}
+
 /* The point on the line through a and b nearest p (x, z pairs). */
 void func_003411E0(const f32 *a, const f32 *b, const f32 *p, f32 *out) {
     f32 dx = b[0] - a[0];
