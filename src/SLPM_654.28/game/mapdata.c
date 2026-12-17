@@ -243,7 +243,10 @@ typedef struct {
     s32 unk68[6];       /* 0x68: [0] the scroll */
     u8 unk80[0x84 - 0x80];
     s32 unk84;          /* 0x84 */
-    u8 unk88[0xAC - 0x88];
+    u8 unk88[0xA6 - 0x88];
+    u8 last1E;          /* 0xA6: the last sprite's blend */
+    u8 last1F;          /* 0xA7 */
+    u8 unkA8[0xAC - 0xA8];
     u32 ang[32];        /* 0xAC: the sparks' */
     f32 vel[32][2];     /* 0x12C */
     f32 step[32][2];    /* 0x22C: the sparks' drift */
@@ -1087,11 +1090,98 @@ void func_006AB4E0(s32 which) {
 }
 #endif
 
-extern u8 D_006FF860[4][0x24];   /* the files screen's sparks */
-extern u8 D_006FFB40[];
+/* A sprite of the files screen (0x24 bytes; func_006A9E20 draws it). */
+typedef struct {
+    s16 x;              /* 0x00 */
+    s16 y;              /* 0x02 */
+    s16 w;              /* 0x04 */
+    s16 h;              /* 0x06 */
+    s16 u;              /* 0x08 */
+    s16 v;              /* 0x0A */
+    u16 tw;             /* 0x0C */
+    u16 th;             /* 0x0E */
+    s32 unk10;          /* 0x10 */
+    u32 rgba;           /* 0x14 */
+    s8 tex;             /* 0x18: its texture (D_006FF7C0) */
+    s8 clut;            /* 0x19: its palette */
+    u8 flip;            /* 0x1A */
+    u8 unk1B[2];
+    u8 unk1D;           /* 0x1D */
+    u8 blend;           /* 0x1E */
+    u8 unk1F;           /* 0x1F */
+    s32 *unk20;         /* 0x20: per packet */
+} FileSprite;
+
+extern FileSprite D_006FF860[4];   /* the files screen's sparks */
+extern FileSprite D_006FFB40;
 extern u8 D_00720BE4[];
 extern u8 D_00723F9E[];
-void func_006A9E20(void *spark);
+u8 *func_006A9990(u8 *p, u8 blend, s32 mode);
+u8 *func_006A9BB0(u8 *p, s32 tbp, s32 cbp, s32 a, s32 b, u8 c, s32 d);
+u8 *func_006A9D10(u8 *p, s32 *r, s32 *q);
+u8 *func_006A9DF0(u8 *p, u32 n);
+
+/* Draws a files screen sprite into the current packet: the blend when it changed, its texture,
+   its rectangle (x scaled to the screen's width, centred in the GS's 4096). */
+void func_006A9E20(FileSprite *s);
+#ifdef NON_MATCHING   /* the original keeps everything in t registers across its leaf callees */
+void func_006A9E20(FileSprite *s) {
+    FileBg *bg = D_0023BFD4;
+    FileBgPart *e = &D_006FF7C0[s->tex];
+    s32 tbp = bg->tbp + e->tbp;
+    s32 cbp = bg->tbp2 + s->clut;
+    u8 *p = bg->unk34;
+    u8 *head;
+    u8 *q;
+    s32 r[10];
+    s32 mode;
+    s32 t;
+    f32 k;
+    s32 *pq;
+
+    if (bg->unk84 == 0) {
+        bg->last1E = s->blend;
+        bg->last1F = 0;
+        head = func_006A9990(p, s->blend, 0);
+        q = func_006A9BB0(head + 0x10, tbp, cbp, e->w, e->h, s->unk1D, 0);
+    } else {
+        if (bg->last1F == s->unk1F) {
+            mode = 1;
+        } else if (s->unk1F != 0) {
+            mode = 2;
+        } else {
+            mode = 3;
+        }
+        bg->last1E = s->blend;
+        bg->last1F = s->unk1F;
+        head = func_006A9990(p, s->blend, mode);
+        q = func_006A9BB0(head + 0x10, tbp, cbp, e->w, e->h, s->unk1D, 1);
+    }
+    k = (f32)D_00281DB0.width / 640.0f;
+    r[0] = (0x1000 - D_00281DB0.width) / 2 * 16 + (s32)(16.0f * (s->x * k));
+    r[1] = ((0x1000 - D_00281DB0.dispHeight) / 2 + s->y) * 16;
+    r[2] = r[0] + (s32)(16.0f * (s->w * k));
+    r[3] = r[1] + s->h * 16;
+    r[4] = s->u * 16;
+    r[5] = s->v * 16;
+    r[6] = r[4] + (s->tw - 1) * 16;
+    r[7] = r[5] + s->th * 16;
+    r[8] = s->unk10;
+    r[9] = s->rgba;
+    if (s->flip) {
+        t = r[4];
+        r[4] = r[6];
+        r[6] = t;
+    }
+    pq = s->unk20;
+    if (pq != NULL) {
+        pq += bg->unk30;
+    }
+    q = func_006A9D10(q, r, pq);
+    bg->unk34 = func_006A9DF0(head, (u32)(q - (head + 0x10)) >> 4);
+    bg->unk84++;
+}
+#endif
 void func_006AA210(s32 a);
 void func_006AA100(void);
 void func_006A8A60(FileBg *bg);
@@ -1163,15 +1253,6 @@ void func_006AAB60(void) {
 }
 #endif
 
-/* A sprite of the files screen (0x24 bytes; func_006A9E20 draws it). */
-typedef struct {
-    s16 x;              /* 0x00 */
-    s16 y;              /* 0x02 */
-    u8 unk4[0x14 - 4];
-    u32 rgba;           /* 0x14 */
-    u8 unk18[0x24 - 0x18];
-} FileSprite;
-
 extern FileSprite D_006FFB70[4];
 extern u32 D_006FFC10[];        /* by character */
 void func_006AAB60(void);
@@ -1223,7 +1304,7 @@ void func_006AAE20(void) {
 void func_006A8A90(s32 a) {
     FileBg *bg = D_0023BFD4;
     s32 i;
-    u8 *sp;
+    FileSprite *sp;
     u64 *q;
     s32 y0;
     s32 y1;
@@ -1245,7 +1326,7 @@ void func_006A8A90(s32 a) {
             if (bg->unk68[0] < 0) {
                 bg->unk68[0] += 0x800;
             }
-            for (i = 0, sp = D_006FF860[0]; i < 4; i++, sp += 0x24) {
+            for (i = 0, sp = D_006FF860; i < 4; i++, sp++) {
                 func_006A9E20(sp);
             }
             q = bg->unk50[bg->unk30];
@@ -1274,7 +1355,7 @@ void func_006A8A90(s32 a) {
             }
         }
         if (bg->unk84 != 0) {
-            func_006A9E20(D_006FFB40);
+            func_006A9E20(&D_006FFB40);
             p = (u32 *)bg->unk34;
             p[0] = 0xF0000000;
             p[1] = 0;
