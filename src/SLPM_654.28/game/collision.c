@@ -568,7 +568,92 @@ s32 func_0054D4F0(const f32 *from, const f32 *to, s32 kind, s32 skip) {
     return 0;
 }
 
-s32 func_0054D820(s32 *list, f32 *from, f32 *to, f32 *pos, f32 *at, s32 mask, s32 b, u32 *kind, f32 r);
+f32 func_001916E0(const f32 *a, const f32 *b);
+void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+s32 func_00341050(f32 r, const f32 *a, const f32 *b, const f32 *p, f32 *hit);
+
+/* A sphere of radius r along from-to against the triangles of a cell's list (that
+   func_005E6050 accepts for mask, b): through the face (or to+r behind it), or against an edge;
+   the nearest hit's point in hit, its normal in n and its func_005E61E0 in *kind (0xFF: none).
+   The number of triangles hit. */
+s32 func_0054D820(s32 *list, f32 *from, f32 *to, f32 *hit, f32 *n, s32 mask, s32 b, u32 *kind, f32 r);
+#ifdef NON_MATCHING   /* first draft (follows the asm) */
+s32 func_0054D820(s32 *list, f32 *from, f32 *to, f32 *hit, f32 *n, s32 mask, s32 b, u32 *kind, f32 r) {
+    f32 at[4];
+    f32 q[4];
+    CollTri *t;
+    s32 same = 0;
+    s32 count = 0;
+    f32 best = 0.0f;
+    f32 back;
+    f32 d;
+    s32 got;
+    s32 i;
+    s32 k;
+    u8 flag;
+
+    *kind = 0xFF;
+    if (from[0] == to[0] && from[1] == to[1] && from[2] == to[2]) {
+        same = 1;
+    }
+    back = -1.0f * r;
+    for (i = 0; (t = (CollTri *)list[i]) != (CollTri *)-1; i++) {
+        got = 0;
+        if (!func_005E6050(t, mask, b, 0)) {
+            continue;
+        }
+        if (!same) {
+            flag = 0;
+            if (func_005491E0(t, from, to, at, &flag)) {
+                got = 1;
+            }
+        }
+        if (!got) {
+            func_003405D0(back, q, t->n);
+            func_003404F0(q, q, to);
+            flag = 0;
+            if (func_005491E0(t, from, q, at, &flag)) {
+                got = 1;
+            }
+        }
+        if (!got) {
+            for (k = 0; k < 3; k++) {
+                if (func_00341050(r, t->v[k], t->v[(k + 1) % 3], to, at) == 1) {
+                    got = 1;
+                    break;
+                }
+            }
+        }
+        if (!got) {
+            continue;
+        }
+        if (count != 0) {
+            d = func_001916E0(from, at);
+            if (!(best <= d)) {
+                best = d;
+                n[0] = t->n[0];
+                n[1] = t->n[1];
+                n[2] = t->n[2];
+                hit[0] = at[0];
+                hit[1] = at[1];
+                hit[2] = at[2];
+                *kind = func_005E61E0(t->info);
+            }
+        } else {
+            n[0] = t->n[0];
+            n[1] = t->n[1];
+            n[2] = t->n[2];
+            hit[0] = at[0];
+            hit[1] = at[1];
+            hit[2] = at[2];
+            best = func_001916E0(from, hit);
+            *kind = func_005E61E0(t->info);
+        }
+        count++;
+    }
+    return count;
+}
+#endif
 extern f32 D_006DB1C0[][2];     /* per quarter of a cell: which way the next cells lie */
 
 /* A sphere of radius r along from-to against the walls: the cells along the way and the four
