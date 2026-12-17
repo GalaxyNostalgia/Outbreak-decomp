@@ -390,6 +390,18 @@ s32 func_006A5A30(void) {
 extern u32 D_006FF640[16];      /* the map's palette */
 u32 *func_001B56E0(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h);
 
+/* Packets uploading 256-colour palettes (16x16, four pages apart from tbp2). */
+u8 *func_006A8E80(MapState *st, u8 *p) {
+    u32 i;
+    s32 dbp = st->tbp2;
+
+    for (i = 0; i < st->nclut; i++) {
+        p = (u8 *)func_001B56E0((u32 *)p, (u32)&st->clut[i << 10], dbp, 1, 0, 0, 0, 16, 16);
+        dbp += 4;
+    }
+    return p;
+}
+
 /* Packets uploading the map's palettes. */
 u8 *func_006A9550(MapState *st, u8 *p) {
     u32 i;
