@@ -2048,8 +2048,57 @@ void func_001B4340(s32 a);
 void func_001B4370(s32 a);
 void func_001B4380(u32 rgba);
 void func_001B43C0(const char *s);
-void func_006B5A20(void);
-s32 func_006B5B30(MapSprite *s);
+/* Black borders round the menu screens (16 wide at the sides, top and bottom 16 high). */
+void func_006B5A20(void) {
+    MapRect2D r;
+    s16 *y0;
+    s16 *x1;
+    s16 *y1;
+    u32 *c;
+
+    func_001AE9C0(0x6C, 0);
+    func_001AE430(4, 5);
+    r.x0 = 0;
+    y0 = &r.y0;
+    *y0 = 0;
+    x1 = &r.x1;
+    *x1 = 0x280;
+    y1 = &r.y1;
+    *y1 = 0x10;
+    c = &r.color;
+    *c = 0xFF000000;
+    func_001AAE10(&r);
+    r.x0 = 0;
+    *y0 = 0x1B0;
+    *x1 = 0x280;
+    *y1 = 0x1C0;
+    *c = 0xFF000000;
+    func_001AAE10(&r);
+    r.x0 = 0;
+    *y0 = 0;
+    *x1 = 0x10;
+    *y1 = 0x1C0;
+    *c = 0xFF000000;
+    func_001AAE10(&r);
+    r.x0 = 0x270;
+    *y0 = 0;
+    *x1 = 0x280;
+    *y1 = 0x1C0;
+    *c = 0xFF000000;
+    func_001AAE10(&r);
+    func_001AE9C0(0x6C, 1);
+}
+
+/* How many sprites a list holds (ended by a negative id). */
+s32 func_006B5B30(MapSprite *s) {
+    s32 n = 0;
+
+    while (s->id >= 0) {
+        n++;
+        s++;
+    }
+    return n;
+}
 char *strcpy(char *d, const char *s);
 extern MapSprite D_006FF1F0[];  /* the options screen's sprites (offline) */
 extern MapSprite D_006FF350[];  /* (online) */
