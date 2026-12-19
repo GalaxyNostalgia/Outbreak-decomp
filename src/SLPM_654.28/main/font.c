@@ -364,6 +364,18 @@ u8 *func_001B35E0(s32 prio, s32 x, s32 y, s32 timer, s32 size, u8 *text, s32 fad
 }
 #endif
 
+s32 func_001A8AD0(s32 id, s32 slot);
+s32 func_006AC490(void);            /* GAME.BIN */
+
+/* Shows text (func_001B35E0, no fade), except prio 0-5 messages while the map screen is up in
+   game (with the loader busy). */
+void func_001B3720(s32 prio, s32 x, s32 y, s32 timer, s32 size, u8 *text) {
+    if (func_001A8AD0(2, 0) != 0 && D_00306590.unk0 != 0 && prio < 6 && func_006AC490() != 0) {
+        return;
+    }
+    func_001B35E0(prio, x, y, timer, size, text, 0);
+}
+
 /* Shows text at x, y for timer frames (prio 1, no fade) at alpha. */
 void func_001B37E0(s32 x, s32 y, s32 timer, s32 size, u8 *text, u8 alpha) {
     u8 *a = func_001B35E0(1, x, y, timer, size, text, 0);

@@ -3,6 +3,7 @@
 #include "game.h"
 #include "object.h"
 #include "system.h"
+#include "item.h"
 
 /* The map: the rooms seen (per room, its parts {count, count parts of 8 bytes}). */
 
@@ -4294,7 +4295,7 @@ extern char D_00720790[];       /* the message */
 extern char D_0070DBF0[];       /* "... を手に入れた" style format */
 extern char D_0070DC10[];       /* the English patch's */
 char *func_006ACBC0(u16 id);
-void func_001B3720(s32 a, s32 x, s32 y, s32 w, s32 h, const char *s);
+void func_001B3720(s32 prio, s32 x, s32 y, s32 timer, s32 size, u8 *text);
 
 /* Tells player (when it is us and the map isn't in mode 0x10) that item id was taken. */
 void func_006ACD70(u16 id, u8 player);
@@ -4315,6 +4316,332 @@ void func_006ACD70(u16 id, u8 player) {
     } else {
         sprintf(D_00720790, D_0070DC10, name);
     }
-    func_001B3720(7, (0x280 - (s32)((strlen(D_00720790) - 8) * 10)) / 2, 0x17C, 0x5A, 0x14, D_00720790);
+    func_001B3720(7, (0x280 - (s32)((strlen(D_00720790) - 8) * 10)) / 2, 0x17C, 0x5A, 0x14, (u8 *)D_00720790);
+}
+#endif
+
+/* Copies message s (bytes inverted) into d. */
+void func_006AB960(const char *s, char *d) {
+    s32 n = strlen(s);
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        if (*s == 0) {
+            break;
+        }
+        *d++ = *s++ ^ 0xFF;
+    }
+    *d = 0;
+}
+
+/* The room messages' block (of four, 0x1084 bytes) for room, or NULL. */
+u8 *func_006B9860(u8 room) {
+    u8 *p = D_0023BFC4;
+    s32 i;
+
+    if (p == NULL) {
+        return NULL;
+    }
+    for (i = 0; i < 4; p += 0x1084, i++) {
+        if (p[0] == room) {
+            return p;
+        }
+    }
+    return NULL;
+}
+
+extern char D_00723FA2[];       /* an item's name */
+extern u16 D_006FE4E0[9][2];    /* item id ranges: first, count */
+extern u8 D_006FE508[];         /* each range's first and last entry in the common messages */
+
+/* Item id's name: a room item's from the room's messages (ids from 10000), else from the common
+   ones; "" when it has none. */
+#ifdef NON_MATCHING   /* first draft (follows the asm) */
+char *func_006ACBC0(u16 id) {
+    char *e = NULL;
+    u8 *t;
+    u8 *q;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 last;
+
+    D_00723FA2[0] = 0;
+    if (id >= 10000) {
+        t = func_006B9860(D_00306590.unk1A);
+        if (t != NULL) {
+            k = id - D_00723EC4[0];
+            for (i = 0, q = t + 4; i < 0x20; i++, q += 4) {
+                if (q[3] == k) {
+                    break;
+                }
+            }
+            if (t[3] >= i) {
+                e = (char *)t + (i << 6) + 0x84;
+            }
+        }
+    } else {
+        t = D_0023BFC0;
+        if (t != NULL) {
+            for (j = 0; j < 9; j++) {
+                if (id < D_006FE4E0[j][0] + D_006FE4E0[j][1]) {
+                    break;
+                }
+            }
+            if (j >= 9) {
+                j = 8;
+            }
+            i = D_006FE508[j];
+            last = D_006FE508[j + 1];
+            k = id - D_006FE4E0[j][0];
+            for (q = t + 4 + i * 4; i <= last; i++, q += 4) {
+                if (q[3] == k) {
+                    break;
+                }
+            }
+            if (i <= last) {
+                e = (char *)t + (i << 6) + 0x204;
+            }
+        }
+    }
+    if (e == NULL) {
+        return D_00723FA2;
+    }
+    func_006AB960(e, D_00723FA2);
+    return D_00723FA2;
+}
+#endif
+
+/* An item on the item menu (0x98 bytes; per player 12 from D_00720BE0.unk10 + 0x20, and our
+   0x20 extra slots at D_0023BFBC + 0x1D38). */
+typedef struct {
+    u8 flags;           /* 0x00: bit 0 shown, bit 7 its message's flag */
+    u8 index;           /* 0x01: the slot's index */
+    u16 id;             /* 0x02: the item id */
+    s16 count;          /* 0x04 */
+    s16 unk6;           /* 0x06 */
+    char name[0x40];    /* 0x08 */
+    u32 iflags;         /* 0x48: its type's flags */
+    u8 slot;            /* 0x4C */
+    u8 room;            /* 0x4D: 1 a room item (id 10000 on) */
+    s8 unk4E;           /* 0x4E: its type's byte 0x10 */
+    s8 unk4F;           /* 0x4F: its type's unkC */
+    s8 unk50;           /* 0x50: the slot's unk2C */
+    u8 entry;           /* 0x51: its message entry in its range */
+    u16 first;          /* 0x52: its range's first id */
+    char desc[0x40];    /* 0x54 */
+    u8 *msg;            /* 0x94: its message entry */
+} MenuItem;
+
+extern u16 D_00358F00[][6];     /* the characters' models (0x3E7 ends) */
+extern char *D_0023B1A8[];      /* an item with no name: common, room */
+ItemInfo *func_00583E30(u8 i);
+char *func_001C0180(s32 n);
+char *strcpy(char *d, const char *s);
+extern u8 D_00720BD5[];         /* per player: the menu shows its dropped items */
+extern u8 D_0048AC10[];
+
+/* Model id's entry in D_00358F00, or -1. */
+s32 func_006AAFC0(s32 id) {
+    u16 *p = D_00358F00[0];
+    s32 i = 0;
+
+    for (;;) {
+        if (*p == 0x3E7) {
+            return -1;
+        }
+        if (*p == id) {
+            return i;
+        }
+        p += 6;
+        i++;
+    }
+}
+
+/* Fills item menu entry e from item slot s: its id, count, name and description (from the
+   room's or the common messages; else D_0023B1A8's). */
+void func_006ADE30(ItemSlot *s, MenuItem *e);
+#ifdef NON_MATCHING   /* first draft (the original repeats the type fill inline) */
+void func_006ADE30(ItemSlot *s, MenuItem *e) {
+    char name[0x40];
+    char desc[0x40];
+    u8 *t;
+    u8 *q;
+    u8 *p;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 last;
+
+    e->index = s->index;
+    e->id = s->unk6;
+    e->count = s->unk24;
+    e->unk6 = *(s16 *)s->unk26;
+    e->unk50 = s->unk2C;
+    if (e->id >= 10000) {
+        e->room = 1;
+    } else {
+        e->room = 0;
+    }
+    if (e->room != 0) {
+        t = func_006B9860(D_00306590.unk1A);
+        if (t == NULL) {
+            goto none;
+        }
+        k = e->id - D_00723EC4[0];
+        for (i = 0, q = t + 4; i < 0x20; i++, q += 4) {
+            if (q[3] == k) {
+                break;
+            }
+        }
+        if (t[3] < i) {
+            goto none;
+        }
+        p = t + (i << 6);
+        strcpy(name, (char *)p + 0x84);
+        strcpy(desc, (char *)p + 0x884);
+        e->msg = q;
+    } else {
+        t = D_0023BFC0;
+        if (t == NULL) {
+            goto none;
+        }
+        for (j = 0; j < 9; j++) {
+            if (e->id < D_006FE4E0[j][0] + D_006FE4E0[j][1]) {
+                break;
+            }
+        }
+        if (j >= 9) {
+            j = 8;
+        }
+        e->first = D_006FE4E0[j][0];
+        e->entry = e->id - e->first;
+        i = D_006FE508[j];
+        last = D_006FE508[j + 1];
+        for (q = D_0023BFC0 + 4 + i * 4; i <= last; i++, q += 4) {
+            if (e->entry == q[3]) {
+                break;
+            }
+        }
+        if (last < i) {
+            goto none;
+        }
+        strcpy(name, (char *)D_0023BFC0 + (i << 6) + 0x204);
+        strcpy(desc, (char *)D_0023BFC0 + (i << 6) + 0x2204);
+        e->msg = q;
+    }
+    func_006AB960(name, e->name);
+    func_006AB960(desc, e->desc);
+    return;
+none:
+    strcpy(e->name, D_0023B1A8[e->room]);
+    e->desc[0] = 0;
+    e->msg = NULL;
+}
+#endif
+
+#ifdef NON_MATCHING
+/* The rest of e from its type (0 when the slot has none). */
+static void menuItemType(MenuItem *e) {
+    ItemInfo *info;
+
+    func_006ADE30(&D_003967D0[e->slot], e);
+    info = func_00583E30(e->slot);
+    if (info == NULL) {
+        e->flags = 0;
+        return;
+    }
+    e->iflags = info->flags;
+    e->unk4F = info->unkC;
+    e->unk4E = info->unk10[0];
+    e->flags |= ((e->msg != NULL ? e->msg[2] : 0) & 1) << 7;
+}
+#endif
+
+/* Our character's 0x20 extra slots (unkC88) on the item menu. */
+void func_006AD550(DrawObjFull *o);
+#ifdef NON_MATCHING   /* first draft (the original repeats the type fill inline) */
+void func_006AD550(DrawObjFull *o) {
+    MenuItem *e;
+    s32 i;
+
+    if (o->kind != D_0048BF7D[0]) {
+        return;
+    }
+    e = (MenuItem *)(D_0023BFBC + 0x1D38);
+    for (i = 0; i < 0x20; i++, e++) {
+        e->flags = o->unkC88[i] != 0;
+        if (e->flags == 0) {
+            continue;
+        }
+        e->slot = o->unkC88[i];
+        menuItemType(e);
+        if (e->flags != 0 && e->slot == o->unkC7C) {
+            *(s16 *)(D_0023BFBC + 0x304C + o->kind * 2) = o->unkC7C;
+        }
+    }
+}
+#endif
+
+/* Fills the item menu m (cleared with init 1) for player: its name, its items (a downed other
+   player's dropped ones, character 6's eight when not ours, else the four) and which is in
+   hand (0x304C), then our extra slots. */
+#ifdef NON_MATCHING   /* first draft (the original repeats the type fill inline) */
+void func_006AD960(void *mp, u8 player, s32 init) {
+    u8 *m = mp;
+    DrawObjFull *o;
+    MenuItem *e;
+    s32 k;
+    s32 i;
+    u8 v;
+
+    if (init == 1) {
+        memset(m, 0, 0x3138);
+        m[5] = player;
+        player = m[5];
+    }
+    o = &D_00476DD0[player];
+    D_0023BFBC[0x310E + player * 10] = 0;
+    k = func_006AAFC0(o->unkBB4 - 1);
+    if (k >= 0) {
+        strcpy((char *)&D_0023BFBC[0x310E + player * 10], func_001C0180(k));
+    }
+    *(s16 *)(m + 0x304C + player * 2) = -1;
+    e = (MenuItem *)(m + 0x20 + player * 0x720);
+    if (player != D_0048BF7D[0] && (o->unkBA0 & 0x4A0)) {
+        D_00720BD5[player] = 1;
+        D_0023BFBC[0x3109 + player] = 8;
+        for (i = 0; i < D_0023BFBC[0x3109 + player]; i++, e++) {
+            v = D_0048AC10[player * 8 + i + 0x11D2];
+            e->flags = v != 0;
+            if (e->flags == 0) {
+                memset(e, 0, sizeof(MenuItem));
+                continue;
+            }
+            e->slot = v;
+            menuItemType(e);
+        }
+    } else {
+        D_00720BD5[player] = 0;
+        if (player != D_0048BF7D[0] && o->unkB98 == 6) {
+            D_0023BFBC[0x3109 + player] = 8;
+        } else {
+            D_0023BFBC[0x3109 + player] = 4;
+        }
+        for (i = 0; i < D_0023BFBC[0x3109 + player]; i++, e++) {
+            v = i < 4 ? o->unkC84[i] : o->unkC88[i - 3];
+            e->flags = v != 0;
+            if (e->flags == 0) {
+                memset(e, 0, sizeof(MenuItem));
+                continue;
+            }
+            e->slot = v;
+            menuItemType(e);
+            if (e->flags != 0 && e->slot == o->unkC7C) {
+                *(s16 *)(m + 0x304C + player * 2) = o->unkC7C;
+            }
+        }
+    }
+    func_006AD550(o);
 }
 #endif
