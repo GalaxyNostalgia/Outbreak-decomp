@@ -1078,10 +1078,17 @@ void func_00562F10(ItemObj *o) {
 /* An item spot zone's who-may-take test (0x44: 0 anyone, 1 the player numbered 0x46, 2 the
    character 0x46; 0x48 says whether that must or mustn't be so). */
 typedef struct {
-    u8 unk0[0x44];
+    u8 unk0[0x20];
+    s32 top;            /* 0x20 */
+    s32 bottom;         /* 0x24 */
+    u8 unk28[0x34 - 0x28];
+    DrawObjFull *who;   /* 0x34: who stepped in */
+    u8 unk38[0x40 - 0x38];
+    s32 item;           /* 0x40: the item slot it holds */
     u16 test;           /* 0x44 */
     u16 val;            /* 0x46 */
     u16 want;           /* 0x48 */
+    u16 msg;            /* 0x4A: said when who may not take it (0xFFFF: nothing) */
 } ZoneWho;
 
 s32 func_00562BF0(ZoneWho *z, DrawObjFull *o) {
@@ -1161,6 +1168,43 @@ s32 func_00562C80(u16 who, u8 item) {
     }
     return 1;
 }
+
+extern f32 D_006E76E0[4];       /* the pick-up heights: how high the item sits above the feet */
+void func_00540120(u16 msg, s32 a, s32 b);
+
+/* Who stepped into an item spot zone picks its item up, when it may (the pick-up's height by how
+   high the zone sits; 3 when it can't take this item); else the zone's message. */
+void func_00562E10(ZoneWho *z);
+#ifdef NON_MATCHING   /* z is tested before it's copied to s1; 0xFFFF built with dli */
+void func_00562E10(ZoneWho *z) {
+    DrawObjFull *o;
+    s32 k;
+    f32 h;
+
+    if (z == NULL) {
+        return;
+    }
+    o = z->who;
+    if (func_00562BF0(z, o) == 0) {
+        if (z->msg != 0xFFFF) {
+            func_00540120(z->msg, 0x3C, 3);
+        }
+        return;
+    }
+    o->unkC78 = 1;
+    o->unkC7A = z->item;
+    h = 0.5f * (z->bottom + z->top) - o->unk38[1];
+    for (k = 0; k < 4; k++) {
+        if (h < D_006E76E0[k]) {
+            break;
+        }
+    }
+    o->unkC79 = k;
+    if (func_00562C80(o->kind, z->item) == 0) {
+        o->unkC78 = 3;
+    }
+}
+#endif
 
 s8 func_005827B0(ItemSlot *a, ItemSlot *b);
 s8 func_00582870(ItemSlot *a, ItemSlot *b);
