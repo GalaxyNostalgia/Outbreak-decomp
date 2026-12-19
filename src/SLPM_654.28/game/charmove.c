@@ -6666,7 +6666,7 @@ s32 func_0061AA50(DrawObjFull *o) {
     return 0;
 }
 
-s32 func_0061F060(DrawObjFull *o);
+DrawObjFull *func_0061F060(DrawObjFull *o);
 void func_0061EF30(DrawObjFull *o, s32 a);
 void func_00540080(s32 n);
 s32 func_0067D590(u8 thing, DrawObjFull *o);
@@ -6699,7 +6699,7 @@ s32 func_0061DB40(DrawObjFull *o) {
         o->unkC74 = 0;
         return 1;
     }
-    if (o->type == 0 && func_001AF540(o) == 1 && (a = func_0061F060(o)) != 0) {
+    if (o->type == 0 && func_001AF540(o) == 1 && (a = (s32)func_0061F060(o)) != 0) {
         func_0061EF30(o, a);
         o->unkAB8 = 0;
         o->unkC78 = 0;
@@ -8866,4 +8866,170 @@ void func_006352B0(DrawObjFull *o) {
     if (o != NULL && o->type == 0 && o->unkD30 < 0xFFFF) {
         o->unkD30++;
     }
+}
+
+DrawObjFull *func_00634FC0(DrawObjFull *o, f32 range, s32 a);
+extern u16 D_0038968A[];        /* (file notes) times we helped a partner in danger */
+
+/* The player o (one of ours, able to act) could help now: the nearest within 100 in danger (or
+   poisoned), standing or crouching; counts the help to a poisoned one. */
+#ifdef NON_MATCHING   /* the early NULL returns' branch layout */
+DrawObjFull *func_0061F060(DrawObjFull *o) {
+    DrawObjFull *p;
+
+    if (D_0048BF88[0] != 0) {
+        return NULL;
+    }
+    if (o->type != 0) {
+        return NULL;
+    }
+    if (o->unk54F == 0x16) {
+        return NULL;
+    }
+    if (o->unkBA0 & 0x1E8) {
+        return NULL;
+    }
+    p = func_00634FC0(o, 100.0f, 4);
+    if (p == NULL) {
+        return NULL;
+    }
+    if (p->unkBD0 != 0) {
+        return NULL;
+    }
+    if (func_001AF4D0() == 1 && o->isNpc != 0 && p->kind == 0 && !(p->unkBA0 & 8)) {
+        return NULL;
+    }
+    switch (p->unk54F) {
+    case 3:
+    case 1:
+    case 0:
+        break;
+    default:
+        return NULL;
+    }
+    if (p->unkB9B == 2 || (p->unkBA0 & 8)) {
+        if (func_001AF540(o) == 1 && (p->unkBA0 & 8)) {
+            D_0038968A[0]++;
+            if (p->type == 0) {
+                func_0034B7D0(9, p->unkB98, 0);
+            }
+        }
+        return p;
+    }
+    return NULL;
+}
+#endif
+
+/* Whether p is in front of o (mode 1: o faces within a quarter turn of p) or (0) faces the same
+   way within a quarter turn. */
+s32 func_0062DA50(DrawObjFull *o, DrawObjFull *p, s8 mode);
+#ifdef NON_MATCHING   /* the original returns v0 unset for other modes (ours 0), so mode stays in a2 */
+s32 func_0062DA50(DrawObjFull *o, DrawObjFull *p, s8 mode) {
+    s16 ang[4];
+
+    switch (mode) {
+    case 0:
+        return ((s16)(p->unk92 - o->unk92 + 0x4000) & 0xFFFF) < 0x8001;
+    case 1:
+        func_00346DE0(o, p, ang);
+        return ((ang[1] - o->unk92 + 0x4000) & 0xFFFF) < 0x8001;
+    }
+    return 0;
+}
+#endif
+
+/* Whether p (at o's height) is within *range of o and fits test (0 anyone; 1 in front; 2 also
+   able to be acted on; 3 also more than 20 above or below; 4 within 30 of o's height, in front,
+   and when o is in danger, p too; 5 crouched or down, act[2] < 40; 6 not busy): p, with *range
+   cut to its distance; else NULL. */
+DrawObjFull *func_00634C30(DrawObjFull *o, DrawObjFull *p, f32 *range, s32 test) {
+    DrawObjFull *r = NULL;
+    f32 v[3];
+    f32 d;
+
+    if (p->active == 0 || p->visible == 0) {
+        return NULL;
+    }
+    *(Vec3 *)v = *(Vec3 *)o->unk38;
+    v[1] = p->unk38[1];
+    d = func_001916E0(v, p->unk38);
+    if (!(d <= *range)) {
+        return NULL;
+    }
+    switch ((u8)test) {
+    default:
+        *range = d;
+        r = p;
+        break;
+    case 4:
+        if (!(p->unkBA0 & 0x10000E0) &&
+            p->unk38[1] <= o->unk38[1] + 30.0f && !(p->unk38[1] < o->unk38[1] - 30.0f)) {
+            if (func_0062DA50(o, p, 1)) {
+                *range = d;
+                r = p;
+            }
+            if (r != NULL && o->unkB9B == 2 && !(p->unkBA0 & 0x10)) {
+                r = NULL;
+            }
+        }
+        break;
+    case 2:
+        if (p->unkBA0 & 0x10001E0) {
+            break;
+        }
+    case 1:
+        if (func_0062DA50(o, p, 1)) {
+            *range = d;
+            r = p;
+        }
+        break;
+    case 3:
+        if (!(p->unkBA0 & 0x10001E0) && func_0062DA50(o, p, 1) &&
+            !(func_00191A70(p->unk38[1] - o->unk38[1]) <= 20.0f)) {
+            *range = d;
+            r = p;
+        }
+        break;
+    case 5:
+        if (!(p->unkBA0 & 0x10001E0) && (p->unk54F == 0x1B || p->unk54F == 0x3C) && p->act[2] < 0x28 &&
+            func_0062DA50(o, p, 1) && !(func_00191A70(p->unk38[1] - o->unk38[1]) <= 20.0f)) {
+            *range = d;
+            r = p;
+        }
+        break;
+    case 6:
+        if (!(p->unkBA0 & 0x28942F8) && func_0062DA50(o, p, 1)) {
+            *range = d;
+            r = p;
+        }
+        break;
+    }
+    return r;
+}
+
+extern DrawObjFull *D_0023BE04;     /* the NPCs in use */
+
+/* The last player (not o) or NPC that fits test within range, nearer each time (func_00634C30). */
+DrawObjFull *func_00634FC0(DrawObjFull *o, f32 range, s32 test) {
+    DrawObjFull *best = NULL;
+    DrawObjFull *r;
+    DrawObjFull *p;
+    u32 i;
+
+    for (i = 0; i < D_0023BE14; i++) {
+        p = &D_00476DD0[i];
+        if (o->kind != p->kind) {
+            r = func_00634C30(o, p, &range, test);
+            if (r != NULL) {
+                best = r;
+            }
+        }
+    }
+    for (p = D_0023BE04; p != NULL; p = (DrawObjFull *)p->next) {
+        r = func_00634C30(o, p, &range, test);
+        if (r != NULL) {
+            best = r;
+        }
+    }
+    return best;
 }
