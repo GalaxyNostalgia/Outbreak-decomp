@@ -150,7 +150,13 @@ typedef struct {
     u8 level[16];       /* 0x58: per floor record, its level (0xFF: not shown) */
     s32 group;          /* 0x68: the floors shown together */
     f32 zoomScale;      /* 0x6C */
-    u8 unk70[0x16C - 0x70];
+    u8 shown[4];        /* 0x70: per player, on the map (func_006A6F60 places them) */
+    u8 unk74[0xB8 - 0x74];
+    char name[0x20];    /* 0xB8: the floor's name */
+    char title[0x20];   /* 0xD8: (func_006A7360 / func_006A7D60 fill them) */
+    char sub[0x30];     /* 0xF8 */
+    u8 items[0x40];     /* 0x128: the room items shown (D_00724030), 0xFF ends */
+    u8 pstate[4];       /* 0x168: per player, 0xFF fine, else a mark (1-3) */
     s16 left;           /* 0x16C: the floor's extent, for panning */
     s16 top;            /* 0x16E */
     s16 right;          /* 0x170 */
@@ -3270,3 +3276,276 @@ char *func_006A4E40(char *key) {
     }
     return NULL;
 }
+
+/* The map screen's pictures (func_006B72D0). */
+typedef struct {
+    s16 xy[3][2];
+    u32 color[3];
+} MapTri;
+
+extern MapTile D_006FE758;      /* a player's mark: in danger */
+extern MapTile D_006FE780;      /* dead */
+extern MapSprite D_006FEE10[];  /* the screen's frame */
+extern MapSprite D_006FEFF0[];  /* the floor list's frame */
+extern s16 D_006FFE38[];        /* by scenario: the frame's title tile */
+extern s16 D_006FFE48[];        /* the floor list's */
+extern MapTri D_006FFE60[2];    /* our arrow */
+extern u8 D_0023B230[];         /* by item kind: its tile */
+extern u8 D_00724030[];         /* the room's items (8 bytes each: flags, -, -, -, x, y) */
+extern s32 D_00281DBC[];        /* the screen's width */
+extern u8 D_0048BF7D[];         /* our player number */
+extern f32 D_00239D30;          /* 2 pi */
+extern f32 D_00239CA0;          /* pi */
+void func_00193920(MapRect2D *line);
+void func_001940B0(MapTri *t);
+void func_00191610(f32 a, f32 *v);
+void func_00191510(f32 a, f32 *v);
+void func_006A7360(f32 zoom, s32 floor, s32 x, s32 y, f32 scale);
+void func_006A7D60(f32 zoom, s32 floor, s32 x, s32 y, f32 scale);
+void func_006A8C90(void);
+s32 func_006A7080(MapView *v, s32 x, s32 y, f32 *pos);
+s32 func_006A6F60(MapView *v, s32 player, f32 *pos);
+s32 strlen(const char *s);
+
+/* Draws the map screen: the cross lines, the floor (func_006A7360, func_006A7D60), the room's
+   items, our arrow when the floor shown is ours, the other players' marks, the frames, and the
+   floor's names. */
+#ifdef NON_MATCHING   /* first draft (follows the asm) */
+#define MV ((MapView *)D_0023BFB8)
+static void mapItems(f32 scale, s16 ox, s16 oy) {
+    s32 i;
+    u8 *e;
+    MapTile *t;
+    MapSprite2D sp;
+    f32 pos[3];
+
+    for (i = 0; i < 0x40; i++) {
+        if (MV->items[i] == 0xFF) {
+            break;
+        }
+        e = &D_00724030[MV->items[i] * 8];
+        if (!(e[0] & 0x80)) {
+            continue;
+        }
+        t = &D_006FE570[D_0023B230[e[0] & 0x7F]];
+        func_001AE430(4, 5);
+        func_0019CD60(1, &D_00720BE0.tex[t->tex]);
+        func_001AE9C0(4, D_00720BE0.tex[t->tex]);
+        sp.w = t->w;
+        sp.h = t->h;
+        sp.u0 = t->u;
+        sp.v0 = t->v;
+        sp.u1 = sp.u0 + sp.w;
+        sp.v1 = sp.v0 + sp.h;
+        if (MV->zoomStep == 2) {
+            sp.w = (s32)(sp.w * scale);
+            sp.h = (s32)(sp.h * scale);
+        }
+        sp.color = -1;
+        if (func_006A7080(MV, *(s16 *)(e + 4), *(s16 *)(e + 6), pos) == 1) {
+            pos[0] *= MV->zoomScale;
+            pos[1] *= MV->zoomScale;
+            sp.x = (s16)(s32)pos[0] + ox;
+            sp.y = (s16)(s32)pos[1] + oy;
+            sp.x -= (s16)(sp.w / 2);
+            sp.y -= (s16)(sp.h / 2);
+            if (sp.x < 0x280 && sp.x + sp.w > 0 && sp.y < 0x1C0 && sp.y + sp.h > 0) {
+                func_001AAB10(&sp);
+            }
+        }
+    }
+}
+
+static void mapTileSprite(MapSprite2D *sp, s32 *h, MapTile *t) {
+    *h = D_00723EB4[t->tex];
+    sp->w = t->w;
+    sp->h = t->h;
+    sp->u0 = t->u;
+    sp->v0 = t->v;
+    sp->u1 = sp->u0 + sp->w;
+    sp->color = -1;
+    sp->v1 = sp->v0 + sp->h;
+}
+
+static void mapTextCentred(const char *s, u32 color, s32 w, s32 cw, s32 x, s32 y) {
+    s32 n;
+
+    func_001B4380(color);
+    n = strlen(s);
+    if (n != 0) {
+        func_001B4320((w - n * cw) / 2 + x, y);
+        func_001B43C0(s);
+    }
+}
+
+void func_006B72D0(void) {
+    f32 scale;
+    MapRect2D line;
+    s32 x0;
+    s32 ox;
+    s32 oy;
+    s16 fx;
+    s16 fy;
+    f32 zs;
+    f32 pos[3];
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 n;
+    MapSprite s;
+    MapTri tri;
+    MapSprite2D marks[4];
+    s32 h[4];
+
+    scale = MV->zoomScale;
+    if (scale < 1.0f) {
+        scale = 1.0f;
+    }
+    line.x0 = 0;
+    line.y0 = 0xE0;
+    line.x1 = D_00281DBC[0];
+    line.y1 = 0xE0;
+    line.color = 0xA0C00000;
+    func_00193920(&line);
+    line.x0 = D_00281DBC[0] / 2;
+    line.y0 = 0;
+    line.x1 = D_00281DBC[0] / 2;
+    line.y1 = 0x1C0;
+    func_00193920(&line);
+
+    MV->title[0] = 0;
+    MV->sub[0] = 0;
+    zs = MV->zoomScale;
+    x0 = 0x140 - (s32)(MV->panX * zs);
+    ox = x0 - (s32)(MV->x * zs);
+    oy = (0xE0 - (s32)(MV->panY * zs)) - (s32)(MV->y * zs);
+    func_006A7360(MV->zoom, MV->floor, ox, oy, MV->unk20 * zs);
+    func_006A8C90();
+    func_001AE9C0(0x63, 0x10000);
+    func_001AE9C0(0x6C, 0);
+    func_001AE430(4, 5);
+    func_006A7D60(MV->zoom, MV->floor, ox, oy, MV->unk20 * MV->zoomScale);
+    fx = ox;
+    fy = oy;
+
+    mapItems(scale, fx, fy);
+
+    if (MV->floor == MV->here) {
+        u8 me = D_0048BF7D[0];
+        f32 sx = (f32)D_00281DBC[0] / 640.0f;
+        f32 a = (D_00239D30 * (f32)((D_00476DD0[me].unk92 + 0x4000) & 0xFFFF)) / 65536.0f;
+        s32 cx;
+        s16 cy;
+
+        func_0019CD60(1, D_00723EB8);
+        func_001AE9C0(4, D_00723EB8[0]);
+        zs = MV->zoomScale;
+        cx = ox + (s32)(MV->x * zs);
+        cy = oy + (s32)(MV->y * zs);
+        for (i = 0; i < 2; i++) {
+            tri = D_006FFE60[i];
+            if (MV->zoomStep == 2) {
+                for (j = 0; j < 3; j++) {
+                    tri.xy[j][0] = (s32)(tri.xy[j][0] * scale);
+                    tri.xy[j][1] = (s32)(tri.xy[j][1] * scale);
+                }
+            }
+            for (j = 0; j < 3; j++) {
+                pos[0] = tri.xy[j][0];
+                pos[1] = tri.xy[j][1];
+                pos[2] = 0.0f;
+                func_00191610(a, pos);
+                func_00191510(D_00239CA0, pos);
+                tri.xy[j][0] = (s32)(sx * ((f32)cx + pos[0]));
+                tri.xy[j][1] = cy + (s16)(s32)pos[1];
+            }
+            if (tri.xy[0][0] < -0x14 || tri.xy[0][0] >= 0x295 ||
+                tri.xy[0][1] < -0x14 || tri.xy[0][1] >= 0x1D7) {
+                break;
+            }
+            func_001940B0(&tri);
+        }
+    }
+
+    /* The other players: [3] fine (animated), [2] tile 0x42+, [1] dead, [0] in danger. */
+    func_001AE430(4, 5);
+    k = (MV->frames & 0xC) >> 2;
+    mapTileSprite(&marks[3], &h[3], &D_006FE570[k + 0x3E]);
+    mapTileSprite(&marks[2], &h[2], &D_006FE570[k + 0x42]);
+    mapTileSprite(&marks[1], &h[1], &D_006FE780);
+    mapTileSprite(&marks[0], &h[0], &D_006FE758);
+    if (MV->zoomStep == 2) {
+        for (j = 0; j < 4; j++) {
+            marks[j].w = (s32)(marks[j].w * scale);
+            marks[j].h = (s32)(marks[j].h * scale);
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        if (i == D_0048BF7D[0]) {
+            continue;
+        }
+        if (MV->pstate[i] == 0xFF) {
+            if (MV->shown[i] == 0 || func_006A6F60(MV, i, pos) != 1) {
+                continue;
+            }
+            k = 3;
+        } else {
+            if (func_006A6F60(MV, i, pos) != 1) {
+                continue;
+            }
+            k = MV->pstate[i] - 1;
+            if (k == 1 && MV->shown[i] != 0) {
+                k = 2;
+            }
+        }
+        pos[0] *= MV->zoomScale;
+        pos[1] *= MV->zoomScale;
+        marks[k].x = (s16)(s32)pos[0] + fx;
+        marks[k].y = (s16)(s32)pos[1] + fy;
+        marks[k].x -= (s16)(marks[k].w / 2);
+        marks[k].y -= (s16)(marks[k].h / 2);
+        func_0019CD60(1, &h[k]);
+        func_001AE9C0(4, h[k]);
+        if (marks[k].x < 0x280 && marks[k].x + marks[k].w > 0 &&
+            marks[k].y < 0x1C0 && marks[k].y + marks[k].h > 0) {
+            func_001AAB10(&marks[k]);
+        }
+    }
+
+    n = func_006B5B30(D_006FEE10);
+    for (i = 0; i < n; i++) {
+        s = D_006FEE10[i];
+        if (s.id == 0x18) {
+            s.id = D_006FFE38[D_00306590.unk2C];
+        }
+        func_006B9650(&s, 1, -1);
+    }
+    if (MV->nused >= 2) {
+        n = func_006B5B30(D_006FEFF0);
+        for (i = 0; i < n; i++) {
+            s = D_006FEFF0[i];
+            if (s.id == 0x17) {
+                s.id = D_006FFE48[D_00306590.unk2C];
+            }
+            func_006B9650(&s, 1, -1);
+        }
+        func_001B4340(-2);
+        func_001B4300(0x12);
+        func_001B4370(0);
+        mapTextCentred(MV->name, 0x80808080, 0xD0, 9, 0x104, 0x174);
+    }
+
+    mapItems(scale, fx, fy);
+
+    func_001B4340(-2);
+    func_001B4300(0x18);
+    func_001B4370(0);
+    mapTextCentred(MV->title, 0x80508080, 0x160, 12, 0x90, 0x1E);
+    func_001B4300(0x14);
+    mapTextCentred(MV->sub, 0x80808080, 0xD4, 10, 0xD6, 0x43);
+    func_006B5A20();
+    func_001AE9C0(0x6C, 1);
+    func_001AE430(4, 5);
+}
+#undef MV
+#endif
