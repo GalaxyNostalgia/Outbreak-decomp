@@ -252,6 +252,10 @@ void func_00686F80(DrawObjFull *p, TalkEntry *e) {
         D_007194C0.unkC4[e->kind] = e->id + 1;
     }
 }
+/* Kind 3's pick becomes the first of the list (func_00686CF0 fills it). */
+void func_00686F10(void) {
+    D_007194C0.unkC4[3] = D_007194C0.unkE4[0];
+}
 void func_00686DF0(s32 a);
 
 /* Runs our character's kind-3 talk entries. */
@@ -425,7 +429,7 @@ s32 func_00686BB0(DrawObjFull *p) {
     return r;
 }
 
-void func_00686F10(DrawObjFull *p);
+void func_00686F10(void);
 s32 func_006862A0(DrawObjFull *p);
 
 void func_00686F30(void);
@@ -622,7 +626,6 @@ s32 func_00686840(DrawObjFull *p) {
 }
 s32 func_006862A0(DrawObjFull *p);
 
-#ifdef NON_MATCHING   /* a nop left in func_00686F10's delay slot */
 void func_00685D80(DrawObjFull *p) {
     s32 i;
     s32 k;
@@ -699,7 +702,7 @@ void func_00685D80(DrawObjFull *p) {
     p->unkDD0 = 0;
     if (func_00686BB0(p) == 0) {
         if (p->kind == D_0048BF60.unk1D) {
-            func_00686F10(p);
+            func_00686F10();
         }
         if (func_00686840(p) == 0) {
             n = p->type == 0 ? 5000 : 6000;
@@ -718,7 +721,6 @@ void func_00685D80(DrawObjFull *p) {
     }
     p->talk = 0;
 }
-#endif
 
 void func_00686290(DrawObjFull *p, s32 n) {
 }
