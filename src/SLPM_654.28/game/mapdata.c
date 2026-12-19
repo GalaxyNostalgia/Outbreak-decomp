@@ -165,9 +165,11 @@ typedef struct {
     u8 group;           /* 0x41: floors of a group are stacked by height */
     s16 nparts;         /* 0x42 */
     s32 parts;          /* 0x44: in the map file, 6 bytes each (byte 0: its room record) */
-    u8 unk48[4];
+    s16 zoom;           /* 0x48 */
+    s16 originX;        /* 0x4A: (-1, with the height and originZ: none) */
     s16 height;         /* 0x4C: the floor above starts here */
-    u8 unk4E[0x58 - 0x4E];
+    s16 originZ;        /* 0x4E */
+    u8 unk50[0x58 - 0x50];
     f32 scale;          /* 0x58 */
 } MapFloor;
 
@@ -2559,9 +2561,65 @@ void func_006AA8A0(void);
 void func_006AF010(void);
 void func_006B3600(void);
 void func_006B32D0(void);
-void func_006A6D60(MapView *v);
-u8 func_006A87D0(DrawObjFull *o);
-s32 func_006A87F0(void);
+/* Sets the map view up for its floor: its scale and zoom, and where the floor (from its origin)
+   and we stand on it, at the centre when the floor has no origin; its level. */
+void func_006A6D60(MapView *v) {
+    MapState *st = &D_00720AA0;
+    MapFloor *f;
+
+    if (D_00720AA0.floors == NULL) {
+        return;
+    }
+    f = st->floors;
+    f += v->floor;
+    v->unk20 = func_006A89C0(v->floor);
+    v->zoom = f->zoom;
+    if (f->originX == -1 && f->height == -1 && f->originZ == -1) {
+        v->scroll[0] = 0;
+        v->scroll[1] = 0;
+        v->scroll[2] = 0;
+        v->scroll[3] = 0;
+        v->x = 0x140;
+        v->y = 0xE0;
+    } else {
+        v->scroll[0] = v->unk20 * (f->originX / 100.0f * v->zoom);
+        v->scroll[1] = v->unk20 * (f->originZ / 100.0f * v->zoom);
+        v->scroll[2] = 0;
+        v->scroll[3] = 0;
+        v->x = v->unk20 * (v->zoom * ((D_00476DD0[D_0048BF60.unk1D].unk38[0] - f->originX) / 100.0f));
+        v->y = v->unk20 * (v->zoom * ((D_00476DD0[D_0048BF60.unk1D].unk38[2] - f->originZ) / 100.0f));
+    }
+    v->group = f->level;
+}
+/* The floor the player stands on (by its room and height). */
+s32 func_006A87D0(DrawObjFull *o) {
+    return func_006A8860(o->unk1E2, o->unk38[1]);
+}
+
+/* The next floor after the shown one (wrapping over the 16 records) with another level that is
+   shown; -1 if none. */
+s32 func_006A87F0(void) {
+    s32 n;
+    s32 i;
+    u8 *cur;
+    MapView *v;
+
+    v = D_0023BFB8;
+    n = 0;
+    i = v->floor;
+    cur = &v->unk37;
+
+    for (; n < 16; n++) {
+        i++;
+        if (i >= 16) {
+            i -= 16;
+        }
+        if (v->level[i] != *cur && v->level[i] != 0xFF) {
+            return i;
+        }
+    }
+    return -1;
+}
 extern f32 D_00239CF0;              /* the zoom's speed */
 
 #define MV ((MapView *)D_0023BFB8)
