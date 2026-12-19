@@ -1,5 +1,6 @@
 #include "system.h"
 #include "ps2mem.h"
+#include "fltex.h"
 
 /* Flat 2D rectangles (fades, the screen clear) built as GS packets. */
 
@@ -232,6 +233,171 @@ s32 func_001AB4F0(Tri2D *t) {
     *(u64 *)PS2_SPR(0x70000048) = ((u64)(u32)D_00281DB0.zMax << 32) | ((s64)x1 | ((s64)y1 << 16));
     *(u64 *)PS2_SPR(0x70000050) = (s64)(t->u2 * 16 + 8) | ((s64)(t->v2 * 16 + 8) << 16);
     *(u64 *)PS2_SPR(0x70000058) = ((u64)(u32)D_00281DB0.zMax << 32) | ((s64)x2 | ((s64)y2 << 16));
+    func_001937B0((u32 *)PS2_SPR(0x70000000));
+    return 1;
+}
+#endif
+
+/* Screen coordinates (640x448) less the drawing offset; y halves in field mode. */
+s16 func_001981D0(s32 x);
+#ifdef NON_MATCHING   /* the difference goes through a0; the parameter isn't sign-extended at entry */
+s16 func_001981D0(s32 x) {
+    s16 r = x - *(s16 *)&D_00281DB0.unk3AC;
+    return r;
+}
+#endif
+
+s16 func_001981F0(s32 y);
+#ifdef NON_MATCHING   /* the difference goes through a0; the parameter isn't sign-extended at entry */
+s16 func_001981F0(s32 y) {
+    s16 r = y - *(s16 *)&D_00281DB0.unk3B0;
+    if (D_00281DB0.field == 0) {
+        r = r >> 1;
+    }
+    return r;
+}
+#endif
+
+/* Whether a point is on the GS's drawing area and within the depth range. */
+#ifdef NON_MATCHING   /* the compares come out inverted (c.le/bc1t for c.lt/bc1f) */
+s32 func_00193860(f32 x, f32 y, f32 z) {
+    x += D_00281DB0.offsetX;
+    y += D_00281DB0.offsetY;
+    if (x > 0xFFF) {
+        return 0;
+    }
+    if (x < 0) {
+        return 0;
+    }
+    if (y > 0xFFF) {
+        return 0;
+    }
+    if (y < 0) {
+        return 0;
+    }
+    if (z < 0) {
+        return 0;
+    }
+    return !(z > D_00281DB0.zMax);
+}
+#endif
+
+/* A GS XYZ2 value. */
+#define XYZ(x, y) (((u64)(u32)D_00281DB0.zMax << 32) | \
+                   (((D_00281DB0.offsetX + (x)) << 4) | ((u64)((D_00281DB0.offsetY + (y)) << 4) << 16)))
+#define RGBAQ(c) (((u64)(((c) >> 16) & 0xFF) | ((u64)(((c) >> 8) & 0xFF) << 8) | \
+                   ((u64)((c) & 0xFF) << 16) | ((u64)(((c) >> 24) & 0xFF) << 24)) | ((u64)1 << 32))
+
+extern u32 D_002123C0[];    /* line packet: tags, PRIM, RGBAQ, XYZ2 x2 */
+extern u32 D_00212450[];    /* flat triangle packet: XYZ2 x3 */
+extern u32 D_002124A0[];    /* textured triangle packet: (UV, XYZ2) x3 */
+
+s32 func_00193860(f32 x, f32 y, f32 z);
+
+/* Draw a line (x0, y0)-(x1, y1) in 640x448 screen coordinates; 0 if an end is off the GS area. */
+s32 func_00193920(Rect2D *l);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00193920(Rect2D *l) {
+    s16 x;
+    s16 y;
+    u32 c;
+
+    if (D_00281DB0.unk3F4 != 0) {
+        return 1;
+    }
+    func_00189618((u128 *)D_002123C0, (u128 *)PS2_SPR(0x70000000), 3);
+    c = func_001982C0(l->color, 1);
+    *(u64 *)PS2_SPR(0x70000028) = RGBAQ(c);
+    x = func_001981D0(l->x0);
+    y = func_001981F0(l->y0);
+    if (!func_00193860(x, y, 1.0f)) {
+        return 0;
+    }
+    *(u64 *)PS2_SPR(0x70000030) = XYZ(x, y);
+    x = func_001981D0(l->x1);
+    y = func_001981F0(l->y1);
+    if (!func_00193860(x, y, 1.0f)) {
+        return 0;
+    }
+    *(u64 *)PS2_SPR(0x70000038) = XYZ(x, y);
+    func_001937B0((u32 *)PS2_SPR(0x70000000));
+    return 1;
+}
+#endif
+
+/* A triangle: three corners, a colour (flat) or texture places (func_001940B0). */
+typedef struct {
+    s16 xy[3][2];
+    u32 color;
+} FlatTri2D;
+
+typedef struct {
+    s16 xy[3][2];
+    s16 uv[3][2];
+} TexTri2D;
+
+/* Draw a flat triangle in 640x448 screen coordinates. */
+s32 func_00193E00(FlatTri2D *t);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00193E00(FlatTri2D *t) {
+    s16 x;
+    s16 y;
+    u32 c;
+
+    if (D_00281DB0.unk3F4 != 0) {
+        return 1;
+    }
+    func_00189618((u128 *)D_00212450, (u128 *)PS2_SPR(0x70000000), 3);
+    c = func_001982C0(t->color, 1);
+    *(u64 *)PS2_SPR(0x70000028) = RGBAQ(c);
+    x = func_001981D0(t->xy[0][0]);
+    y = func_001981F0(t->xy[0][1]);
+    *(u64 *)PS2_SPR(0x70000030) = XYZ(x, y);
+    x = func_001981D0(t->xy[1][0]);
+    y = func_001981F0(t->xy[1][1]);
+    *(u64 *)PS2_SPR(0x70000038) = XYZ(x, y);
+    x = func_001981D0(t->xy[2][0]);
+    y = func_001981F0(t->xy[2][1]);
+    *(u64 *)PS2_SPR(0x70000040) = XYZ(x, y);
+    func_001937B0((u32 *)PS2_SPR(0x70000000));
+    return 1;
+}
+#endif
+
+/* Clamps texture places to the texture's size. */
+void func_00198190(FlTexture *t, u16 *u, u16 *v) {
+    if (t->w < *u) {
+        *u = t->w;
+    }
+    if (t->h < *v) {
+        *v = t->h;
+    }
+}
+
+extern u32 D_0023BAA8;      /* the current texture's handle (func_00195970 4) */
+
+/* Draw a triangle of the current texture in 640x448 screen coordinates. */
+s32 func_001940B0(TexTri2D *t);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_001940B0(TexTri2D *t) {
+    FlTexture *tex;
+    s16 x;
+    s16 y;
+    s32 i;
+
+    if (D_00281DB0.unk3F4 != 0) {
+        return 1;
+    }
+    func_00189618((u128 *)D_002124A0, (u128 *)PS2_SPR(0x70000000), 3);
+    tex = &D_0027AAC0[*(u16 *)&D_0023BAA8 - 1];
+    *(u64 *)PS2_SPR(0x70000028) = 0x80808080 | ((u64)1 << 32);
+    for (i = 0; i < 3; i++) {
+        func_00198190(tex, (u16 *)&t->uv[i][0], (u16 *)&t->uv[i][1]);
+        *(u64 *)PS2_SPR(0x70000030 + i * 0x10) = (s64)(t->uv[i][0] << 4) | ((s64)(t->uv[i][1] << 4) << 16);
+        x = func_001981D0(t->xy[i][0]);
+        y = func_001981F0(t->xy[i][1]);
+        *(u64 *)PS2_SPR(0x70000038 + i * 0x10) = XYZ(x, y);
+    }
     func_001937B0((u32 *)PS2_SPR(0x70000000));
     return 1;
 }

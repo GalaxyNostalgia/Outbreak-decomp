@@ -23,6 +23,36 @@ void func_001918A0(f32 *dst, const f32 *src) {
 
 void func_00191B80(f32 *s, f32 *c, f32 x);
 
+/* Turns v by angle about x. */
+void func_00191510(f32 *v, f32 angle);
+#ifdef NON_MATCHING   /* the copy's middle component is read through an address register (as func_00191590) */
+void func_00191510(f32 *v, f32 angle) {
+    Vec3f t;
+    f32 sn;
+    f32 c;
+
+    t = *(Vec3f *)v;
+    func_00191B80(&sn, &c, angle);
+    v[1] = c * t.y - sn * t.z;
+    v[2] = sn * t.y + c * t.z;
+}
+#endif
+
+/* Turns v by angle about z. */
+void func_00191610(f32 *v, f32 angle);
+#ifdef NON_MATCHING   /* the copy's middle component is read through an address register (as func_00191590) */
+void func_00191610(f32 *v, f32 angle) {
+    Vec3f t;
+    f32 sn;
+    f32 c;
+
+    t = *(Vec3f *)v;
+    func_00191B80(&sn, &c, angle);
+    v[0] = c * t.x - sn * t.y;
+    v[1] = sn * t.x + c * t.y;
+}
+#endif
+
 /* Turns v by angle about y. */
 void func_00191590(f32 *v, f32 angle);
 #ifdef NON_MATCHING   /* the copy's z is read through an address register */
@@ -133,5 +163,21 @@ double func_001115F8(f32 x);
 #ifdef NON_MATCHING   /* the PC converts natively; the original is libgcc's software float */
 double func_001115F8(f32 x) {
     return x;
+}
+#endif
+
+/* newlib's strchr (the original reads 16 bytes at a time with the EE's 128-bit instructions). */
+char *func_0010AA28(const char *s, s32 c);
+#ifdef NON_MATCHING   /* plain C for the PC */
+char *func_0010AA28(const char *s, s32 c) {
+    c &= 0xFF;
+    for (;; s++) {
+        if ((u8)*s == c) {
+            return (char *)s;
+        }
+        if (*s == 0) {
+            return NULL;
+        }
+    }
 }
 #endif

@@ -150,8 +150,10 @@ typedef struct {
     u8 level[16];       /* 0x58: per floor record, its level (0xFF: not shown) */
     s32 group;          /* 0x68: the floors shown together */
     f32 zoomScale;      /* 0x6C */
-    u8 shown[4];        /* 0x70: per player, on the map (func_006A6F60 places them) */
-    u8 unk74[0xB8 - 0x74];
+    u8 shown[4];        /* 0x70: per player, in a room drawn this frame */
+    u8 room[4];         /* 0x74: per player, the room last heard of */
+    s32 timer[4];       /* 0x78: frames it stays known (counts down) */
+    u8 unk88[0xB8 - 0x88];
     char name[0x20];    /* 0xB8: the floor's name */
     char title[0x20];   /* 0xD8: (func_006A7360 / func_006A7D60 fill them) */
     char sub[0x30];     /* 0xF8 */
@@ -166,7 +168,8 @@ typedef struct {
 extern DrawObjFull D_00476DD0[8];
 /* A floor record of the map file (0x5C bytes). */
 typedef struct {
-    u8 unk0[0x40];
+    char name[0x20];    /* 0x00: its name (bytes inverted) */
+    char title[0x20];   /* 0x20: the map's title */
     u8 level;           /* 0x40: its level (func_00540A10 says whether it is shown) */
     u8 group;           /* 0x41: floors of a group are stacked by height */
     s16 nparts;         /* 0x42 */
@@ -181,9 +184,14 @@ typedef struct {
 
 /* A room's record in the map file (0x58 bytes). */
 typedef struct {
-    u8 unk0;
-    u8 id;              /* 0x01: the room */
-    u8 unk2[0x58 - 2];
+    u8 page;            /* 0x00: its texture page (bits 0-1: u / 256, bits 2-: v / 256) */
+    u8 id;              /* 0x01: the room (0: a picture only) */
+    u8 u;               /* 0x02 */
+    u8 v;               /* 0x03 */
+    u16 w;              /* 0x04 */
+    u16 h;              /* 0x06 */
+    char name[0x20];    /* 0x08: its name (bytes inverted) */
+    char nameE[0x30];   /* 0x28: the English patch's */
 } MapRoom;
 
 /* A picture of the map module (0x48 bytes; MapState starts the same way, a second at 0x8C). */
@@ -224,19 +232,21 @@ typedef struct {
     s32 tbp2;           /* 0x3C */
     s32 used;           /* 0x40: bytes of the map buffer used */
     s32 unk44;          /* 0x44: packet entries */
-    u8 unk48[0x50 - 0x48];
-    s32 unk50;          /* 0x50 */
-    u8 unk54[0x58 - 0x54];
-    s32 unk58;          /* 0x58 */
-    s32 unk5C;          /* 0x5C */
+    s32 unk48;          /* 0x48: the map packet's entries this frame */
+    s32 unk4C;          /* 0x4C: last frame's */
+    s32 unk50;          /* 0x50: the next room picture's width on screen */
+    s32 unk54;          /* 0x54: height */
+    s32 unk58;          /* 0x58: the next room picture's x (func_006A7170) */
+    s32 unk5C;          /* 0x5C: y */
     s32 unk60;          /* 0x60 */
-    s32 unk64;          /* 0x64 */
-    u32 rgba;           /* 0x68 */
+    s32 unk64;          /* 0x64: its palette (0 plain, 1 visited, 2 here; func_006A7190) */
+    u32 rgba;           /* 0x68: (func_006A71A0) */
     u32 nfloors;        /* 0x6C */
     u32 unk70;          /* 0x70 */
     MapRoom *rooms;     /* 0x74 */
     MapFloor *floors;   /* 0x78 */
-    u8 unk7C[0x84 - 0x7C];
+    s32 u;              /* 0x7C: the next room picture's texture place */
+    s32 v;              /* 0x80 */
     s32 tw;             /* 0x84: log2 of width (8-10) */
     s32 th;             /* 0x88 */
     MapPic pic2;        /* 0x8C: the second picture (the item message screen's frames) */
@@ -1579,6 +1589,33 @@ void func_006A8A90(s32 a) {
     bg->unk84 = 0;
 }
 
+void func_001AE9C0(s32 id, s32 on);
+/* Sends the map's packet (when the map is shown and has entries) and flips to the other. */
+void func_006A8C90(void) {
+    MapState *st = &D_00720AA0;
+    u32 *p;
+
+    if (D_00306590.unk45 != 1) {
+        D_00720AA0.unk0 = 0;
+    } else if (st->unk0 != 0 && st->unk48 != 0) {
+        func_001AE9C0(0x63, 0x10000);
+        func_001AE9C0(0x5F, 5);
+        func_001AE9C0(0x60, 0);
+        func_001AE9C0(0x6C, 0);
+        p = (u32 *)st->unk34;
+        p[0] = 0xF0000000;
+        p[1] = 0;
+        p[2] = 0;
+        p[3] = 0;
+        func_0018C9A0((u32)st->pkt[st->unk30] & 0x0FFFFFFF, &D_00281AF0);
+        func_001AE9C0(0x6C, 1);
+    }
+    st->unk30 ^= 1;
+    st->unk34 = st->pktEnd[st->unk30];
+    st->unk4C = st->unk48;
+    st->unk48 = 0;
+}
+
 /* A sprite of the map screen's (func_006B9650 draws them). */
 typedef struct {
     s16 id;             /* 0x0 */
@@ -2597,6 +2634,628 @@ void func_006A6D60(MapView *v) {
     }
     v->group = f->level;
 }
+/* Where a point of the room (x, z) is on the map view's floor, in pos (x, y); 0 if the floor
+   has no origin. */
+s32 func_006A7080(MapView *v, s32 x, s32 y, f32 *pos) {
+    MapState *st = &D_00720AA0;
+    MapFloor *f;
+
+    if (D_00720AA0.floors == NULL) {
+        return 0;
+    }
+    f = st->floors;
+    f += v->floor;
+    v->zoom = f->zoom;
+    if (f->originX == -1 && f->height == -1 && f->originZ == -1) {
+        return 0;
+    }
+    pos[0] = v->unk20 * (v->zoom * (((f32)x - f->originX) / 100.0f));
+    pos[1] = v->unk20 * (v->zoom * (((f32)y - f->originZ) / 100.0f));
+    return 1;
+}
+
+/* The same for player i. */
+s32 func_006A6F60(MapView *v, s32 i, f32 *pos) {
+    MapState *st = &D_00720AA0;
+    MapFloor *f;
+
+    if (D_00720AA0.floors == NULL) {
+        return 0;
+    }
+    f = st->floors;
+    f += v->floor;
+    v->zoom = f->zoom;
+    if (f->originX == -1 && f->height == -1 && f->originZ == -1) {
+        return 0;
+    }
+    pos[0] = v->unk20 * (v->zoom * ((D_00476DD0[i].unk38[0] - f->originX) / 100.0f));
+    pos[1] = v->unk20 * (v->zoom * ((D_00476DD0[i].unk38[2] - f->originZ) / 100.0f));
+    return 1;
+}
+void func_006A7170(s32 x, s32 y) {
+    D_00720AA0.unk58 = x;
+    D_00720AA0.unk5C = y;
+}
+
+void func_006A7190(s32 clut) {
+    D_00720AA0.unk64 = clut;
+}
+
+void func_006A71A0(u32 rgba) {
+    D_00720AA0.rgba = rgba;
+}
+
+s32 func_00540A10(s32 level);
+s32 func_006AB470(s32 part, s32 room);
+u8 *func_006A9620(MapState *st, u8 *p);
+char *func_0010AA28(const char *s, s32 c);
+s32 strlen(const char *s);
+extern u8 D_00724030[];         /* the room's items (8 bytes each: flags, -, room, x, y) */
+extern u8 D_0048BF7D[];         /* our player number */
+
+/* A room picture's sprite into p (the map texture at st->u, v, its size, the palette unk64)
+   at unk58, unk5C (640x448), unk50 x unk54 on screen: TEX0, TEX1, then the sprite. */
+#ifdef NON_MATCHING   /* scheduling and register allocation; values follow the asm */
+u8 *func_006A9620(MapState *st, u8 *p) {
+    s32 ox;
+    s32 oy;
+    s32 x0;
+    s32 x1;
+    s32 y0;
+    s32 y1;
+    s32 dy;
+    u32 h;
+    u32 vh;
+    u32 u0;
+    u32 u1;
+    u32 v0;
+    u32 v1;
+    f32 sx;
+
+    dy = st->unk5C << 4;
+    v0 = st->v << 4;
+    u0 = st->u << 4;
+    ox = (0x1000 - D_00281DB0.width) / 2 << 4;
+    oy = (0x1000 - D_00281DB0.dispHeight) / 2 << 4;
+    h = (u32)st->unk54 << 4;
+    sx = D_00281DB0.width / 640.0f;
+    vh = st->pic2.width << 4;
+    u1 = st->pic2.unk0 << 4;
+    x0 = ox + (s32)(16.0f * (st->unk58 * sx));
+    x1 = x0 + (u32)(16.0f * ((u32)st->unk50 * sx));
+    y0 = oy + dy;
+    if (D_00281DB0.field == 0) {
+        dy >>= 1;
+        h >>= 1;
+        vh >>= 1;
+        y0 = oy + dy;
+    }
+    y1 = y0 + h;
+    v1 = v0 + vh;
+    u1 = u0 + u1;
+    if (u0 >= 8) {
+        u0 -= 8;
+    }
+    if (u1 >= 8) {
+        u1 -= 8;
+    }
+    if (v0 >= 8) {
+        v0 -= 8;
+    }
+    if (v1 >= 8) {
+        v1 -= 8;
+    }
+    ((u32 *)p)[0] = 0x10000008;
+    ((u32 *)p)[1] = 0;
+    ((u32 *)p)[2] = 0;
+    ((u32 *)p)[3] = 0x51000008;
+    ((u64 *)p)[2] = 0x1000000000000003;
+    ((u64 *)p)[3] = 0xE;
+    ((u64 *)p)[4] = 0;
+    ((u64 *)p)[5] = 0x3F;
+    ((u64 *)p)[6] = (u64)(u32)st->tbp | ((u64)(st->width >> 6) << 14) | 0x1400000 |
+                    ((u64)(u32)st->tw << 26) | ((u64)(u32)st->th << 30) | ((u64)4 << 32) |
+                    ((u64)(u32)(st->tbp2 + st->unk64) << 37) | ((u64)0x20000000 << 32);
+    ((u64 *)p)[7] = 6;
+    ((u64 *)p)[8] = 0x60;
+    ((u64 *)p)[9] = 0x14;
+    ((u64 *)p)[10] = 0x6400000000008001;
+    ((u64 *)p)[11] = 0x535310;
+    ((u64 *)p)[12] = 0x156;
+    ((u64 *)p)[13] = st->rgba;
+    ((u64 *)p)[14] = (u64)(u0 + 8) | ((u64)(v0 + 8) << 16);
+    ((u64 *)p)[15] = ((u64)(u32)st->unk60 << 32) | ((s64)x0 | ((s64)y0 << 16));
+    ((u64 *)p)[16] = (u64)(u1 + 8) | ((u64)(v1 + 8) << 16);
+    ((u64 *)p)[17] = ((u64)(u32)st->unk60 << 32) | ((s64)x1 | ((s64)y1 << 16));
+    return p + 0x90;
+}
+#endif
+
+#define MV ((MapView *)D_0023BFB8)
+
+/* Builds the floor's picture into the map packet: each room part at (ox, oy) + its place *
+   scale, its palette by whether the room was visited or is ours (only shown floors draw the
+   unvisited ones); the floor's extent; the room under the screen's centre names it and lists its
+   items and the players in it (in danger, or ...); the floor's names. */
+#ifdef NON_MATCHING   /* register allocation (ours spills ox/oy); logic follows the asm */
+s32 func_006A7360(f32 zoom, s32 floor, s32 ox, s32 oy, f32 scale) {
+    MapState *st = &D_00720AA0;
+    MapFloor *f;
+    MapRoom *r;
+    u8 *e;
+    u8 *d;
+    u8 *it;
+    char *c;
+    char *t;
+    DrawObjFull *o;
+    s32 lit;
+    s32 count;
+    s32 nparts;
+    s32 k;
+    s32 i;
+    s32 n;
+    s32 x;
+    s32 y;
+    u16 cur;
+    s32 sts;
+
+    MV->title[0] = 0;
+    MV->sub[0] = 0;
+    MV->right = 0;
+    MV->left = 0;
+    MV->bottom = 0;
+    MV->top = 0;
+    for (i = 0; i < 0x40; i++) {
+        MV->items[i] = 0xFF;
+    }
+    for (i = 0; i < 4; i++) {
+        MV->pstate[i] = 0xFF;
+    }
+    if (st->unk18 == NULL) {
+        return 0;
+    }
+    if (D_00306590.unk45 != 1) {
+        return 0;
+    }
+    if (MV != NULL) {
+        for (i = 0; i < 4; i++) {
+            s32 *tm = &MV->timer[i];
+            if (*tm != 0) {
+                *tm = *tm - 1;
+                if (MV->timer[i] == 0) {
+                    MV->room[i] = 0;
+                }
+            }
+            MV->shown[i] = 0;
+        }
+    }
+    f = st->floors;
+    f += floor;
+    lit = func_00540A10(f->level);
+    count = 0;
+    nparts = f->nparts;
+    e = f->parts + D_00306590.mapBuf;
+    func_006A71A0(0x80808080);
+    for (k = 0; k < nparts; k++, e += 6) {
+        cur = D_00306590.unk1A;
+        if (cur == 0x1C || cur == 0x29 || cur < 3U || cur == 0x23) {
+            r = &st->rooms[e[0]];
+            if (r->id != 0) {
+                if (func_006AB470(e[1], r->id) == 0) {
+                    if (lit == 0) {
+                        continue;
+                    }
+                    func_006A7190(0);
+                } else if (D_00306590.unk1C == r->id) {
+                    func_006A7190(2);
+                } else {
+                    func_006A7190(1);
+                }
+                if (MV != NULL) {
+                    for (i = 0; i < 4; i++) {
+                        if (r->id == MV->room[i] && MV->timer[i] != 0) {
+                            MV->shown[i] = 1;
+                        }
+                    }
+                }
+            } else {
+                if (lit == 0 || r->w == 0 || r->h == 0) {
+                    continue;
+                }
+                func_006A7190(0);
+            }
+        } else {
+            func_006A7190(0);
+        }
+        count++;
+        r = &st->rooms[e[0]];
+        x = ox + (s32)(*(s16 *)(e + 2) * scale);
+        y = oy + (s32)(*(s16 *)(e + 4) * scale);
+        func_006A7170(x, y);
+        st->u = r->u + ((r->page % 4) << 8);
+        st->v = r->v + ((r->page >> 2) << 8);
+        st->pic2.unk0 = r->w;
+        st->pic2.width = r->h;
+        st->unk50 = (u32)(r->w * scale);
+        st->unk54 = (u32)(r->h * scale);
+        if (count == 1) {
+            MV->left = *(s16 *)(e + 2);
+            MV->top = *(s16 *)(e + 4);
+            MV->right = *(s16 *)(e + 2) + r->w;
+            MV->bottom = *(s16 *)(e + 4) + r->h;
+        } else {
+            if (*(s16 *)(e + 2) < MV->left) {
+                MV->left = *(s16 *)(e + 2);
+            }
+            if (*(s16 *)(e + 4) < MV->top) {
+                MV->top = *(s16 *)(e + 4);
+            }
+            if (MV->right < *(s16 *)(e + 2) + r->w) {
+                MV->right = *(s16 *)(e + 2) + r->w;
+            }
+            if (MV->bottom < *(s16 *)(e + 4) + r->h) {
+                MV->bottom = *(s16 *)(e + 4) + r->h;
+            }
+        }
+        if (x + st->unk50 < 0 || x >= 0x280 || y + st->unk54 < 0 || y >= 0x1C0) {
+            continue;
+        }
+        if (r->id != 0 && x <= 0x140 && x + st->unk50 >= 0x140 && y <= 0xE0 && y + st->unk54 >= 0xE0) {
+            if (D_00306590.unk3D != 0) {
+                c = r->nameE;
+                n = 0x30;
+            } else {
+                c = r->name;
+                n = 0x20;
+            }
+            t = MV->sub;
+            for (i = 0; i < n; i++) {
+                if (*c == 0) {
+                    break;
+                }
+                *t++ = *c++ ^ 0xFF;
+            }
+            *t = 0;
+            t = func_0010AA28(MV->sub, '\n');
+            if (t != NULL) {
+                *t = ' ';
+            }
+            d = MV->items;
+            for (i = 0; i < 0x40; i++, d++) {
+                if (*d == 0xFF) {
+                    break;
+                }
+            }
+            it = D_00724030;
+            for (i = 0; i < 0x40; i++, it += 8) {
+                if ((it[0] & 0x80) && *(u16 *)(it + 2) == r->id) {
+                    *d++ = i;
+                }
+            }
+            for (i = 0; i < 4; i++) {
+                if (i == D_0048BF7D[0]) {
+                    continue;
+                }
+                o = &D_00476DD0[i];
+                sts = o->unkBA0;
+                if ((sts & 0x4A0) && r->id == o->unk1E2 && MV->pstate[i] == 0xFF) {
+                    MV->pstate[i] = 1;
+                    continue;
+                }
+                if ((sts & 0x18) && r->id == o->unk1E2 && MV->pstate[i] == 0xFF) {
+                    MV->pstate[i] = 2;
+                }
+            }
+        }
+        st->unk34 = func_006A9620(st, st->unk34);
+        st->unk48++;
+    }
+    st->unk48++;
+    func_006A7190(0);
+    c = f->title;
+    t = MV->title;
+    n = strlen(c);
+    for (i = 0; i < n; i++) {
+        *t++ = *c++ ^ 0xFF;
+    }
+    *t = 0;
+    c = f->name;
+    t = MV->name;
+    n = strlen(c);
+    for (i = 0; i < n; i++) {
+        *t++ = *c++ ^ 0xFF;
+    }
+    *t = 0;
+    return 0;
+}
+#endif
+#undef MV
+
+/* A door of a room's (func_006AB240 lists them, 8 bytes each). */
+typedef struct {
+    s16 x;              /* 0x0: (-1, -1: none) */
+    s16 y;              /* 0x2 */
+    u8 type;            /* 0x4: bits 4-7 its kind (2, 3, 5, 6 arrows by their way; 4 wide; 7),
+                           bit 4 ... */
+    u8 to;              /* 0x5: where it leads */
+    u8 unk6[2];
+} MapDoor;
+
+/* A flat triangle (func_00193E00). */
+typedef struct {
+    s16 xy[3][2];
+    u32 color;
+} MapTri3;
+
+extern u8 D_0048AC10[];         /* the scene's data: + 0x3A0, by room, 12 bytes (u16 doors
+                                   known, u16 doors unlocked, a bit each) */
+extern f32 D_00239D4C;
+extern f32 D_00239D30;          /* 2 pi */
+void func_00193E00(MapTri3 *t);
+void func_001AE9C0(s32 id, s32 on);
+s32 func_001AAE10(MapRect2D *r);
+void func_00191610(f32 *v, f32 angle);
+
+/* Whether room was seen (part unused). */
+#ifdef NON_MATCHING   /* if (x) return 1; return 0; folds into sltu */
+s32 func_006AB470(s32 part, s32 room) {
+    MapData *m = &D_00720990;
+
+    if (D_00720990.loaded != 0) {
+        if (m->seen[room] != 0) {
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+#endif
+
+/* Map part i's doors (their count in *n); with no n, marks them all seen and gives NULL. */
+MapDoor *func_006AB240(s32 i, s32 *n);
+#ifdef NON_MATCHING   /* register allocation */
+MapDoor *func_006AB240(s32 i, s32 *n) {
+    s32 cnt;
+    s32 k;
+    MapData *m = &D_00720990;
+    MapDoor *d;
+    s32 *r;
+
+    if (n != NULL) {
+        *n = 0;
+    }
+    if (m->loaded == 0) {
+        return NULL;
+    }
+    r = m->rooms;
+    for (k = 0; k < i; k++) {
+        d = (MapDoor *)(r + 1);
+        r = (s32 *)(d + r[0]);
+    }
+    if ((u8 *)r >= m->end) {
+        return NULL;
+    } else {
+        d = (MapDoor *)(r + 1);
+    }
+    cnt = r[0];
+    if (d == NULL) {
+        return NULL;
+    }
+    if (n != NULL) {
+        *n = cnt;
+        return d;
+    }
+    for (k = 0; k < cnt; k++, d++) {
+        d->unk6[0] = 1;
+    }
+    return NULL;
+}
+#endif
+
+/* Draws the floor's doors over its picture: for each visited room part, each of its doors once
+   (by where it leads; ours always): an arrow (kinds 2, 3, 5, 6, turned by the kind) or a bar,
+   yellow when locked, red when unlocked and known, blue when unlocked. */
+void func_006A7D60(f32 zoom, s32 floor, s32 ox, s32 oy, f32 scale);
+#ifdef NON_MATCHING   /* first draft (follows the asm) */
+void func_006A7D60(f32 zoom, s32 floor, s32 ox, s32 oy, f32 scale) {
+    MapState *st = &D_00720AA0;
+    MapFloor *f;
+    MapRoom *r;
+    MapDoor *d;
+    u8 *e;
+    u8 seen[0x80];
+    MapTri3 tri;
+    MapRect2D rect;
+    f32 p[4][3];
+    s32 nparts;
+    s32 n;
+    s32 k;
+    s32 j;
+    s32 t;
+    s32 type;
+    s32 ok;
+    s32 ang;
+    u16 known;
+    u16 open;
+    s16 sox;
+    s16 soy;
+    s16 sx;
+    s16 cx;
+    s16 cy;
+    f32 w8;
+    f32 w3;
+    f32 w7;
+    f32 w16;
+    f32 z;
+    f32 w;
+    f32 h;
+    f32 a;
+    u32 color;
+
+    if (D_00720AA0.unk18 == NULL || D_00306590.unk45 != 1) {
+        return;
+    }
+    func_001AE9C0(0x6C, 0);
+    f = st->floors;
+    f += floor;
+    e = f->parts + D_00306590.mapBuf;
+    nparts = f->nparts;
+    for (t = 0x7F; t >= 0; t--) {
+        seen[t] = 0xFF;
+    }
+    soy = oy;
+    sx = (s32)(D_00239D4C * (f32)ox);
+    sox = ox;
+    w8 = 8.0f * scale;
+    w3 = 3.0f * scale;
+    w7 = 7.0f * scale;
+    w16 = 16.0f * scale;
+    ang = 0;
+    for (k = 0; k < nparts; k++, e += 6) {
+        if (e[0] == 0) {
+            continue;
+        }
+        r = &st->rooms[e[0]];
+        if (func_006AB470(e[1], r->id) == 0) {
+            continue;
+        }
+        known = *(u16 *)(D_0048AC10 + 0x3A0 + r->id * 12);
+        open = *(u16 *)(D_0048AC10 + 0x3A2 + r->id * 12);
+        d = func_006AB240(e[1], &n);
+        for (j = 0; j < n; j++, d++, open >>= 1, known >>= 1) {
+            if (d->x == -1 && d->y == -1) {
+                continue;
+            }
+            ok = 0;
+            for (t = 0; t < 0x80; t++) {
+                if (seen[t] == 0xFF) {
+                    seen[t] = d->to;
+                    ok = 1;
+                    break;
+                }
+                if (r->id != D_00306590.unk1C && seen[t] == d->to) {
+                    break;
+                }
+            }
+            if (!ok) {
+                continue;
+            }
+            type = (u8)((d->type & 0xF0) >> 4);
+            if (type == 7 || type == 6 || type == 5 || type == 3 || type == 2) {
+                if (!(open & 1)) {
+                    if (type == 7) {
+                        continue;
+                    }
+                    color = 0xFFFFFF00;
+                } else if (type == 7) {
+                    type = 0;
+                    goto bar;
+                } else if (known & 1) {
+                    color = 0xFFFF0000;
+                } else {
+                    color = 0xFF0000FF;
+                }
+                /* an arrow: a w x h box turned by the kind, as two triangles */
+                z = f->zoom / 6.0f;
+                w = w8 * z;
+                if (w < 2.0f) {
+                    w = 2.0f;
+                }
+                h = w3 * z;
+                if (h < 1.0f) {
+                    h = 1.0f;
+                }
+                tri.color = color;
+                cx = (s32)(D_00239D4C * ((d->x + 1) * scale));
+                cy = (s32)((d->y - 1) * scale);
+                p[0][0] = -(w / 2.0f);
+                p[0][1] = -(h / 2.0f);
+                p[0][2] = 0.0f;
+                p[1][0] = p[0][0] + w;
+                p[1][1] = p[0][1];
+                p[1][2] = 0.0f;
+                p[2][0] = p[0][0];
+                p[2][1] = p[0][1] + h;
+                p[2][2] = 0.0f;
+                p[3][0] = p[0][0] + w;
+                p[3][1] = p[0][1] + h;
+                p[3][2] = 0.0f;
+                switch (type) {
+                case 6:
+                    ang = 0xF000;
+                    break;
+                case 5:
+                    ang = 0x1000;
+                    break;
+                case 3:
+                    ang = 0xE000;
+                    break;
+                case 2:
+                    ang = 0x2000;
+                    break;
+                }
+                a = (D_00239D30 * (f32)(u32)(ang & 0xFFFF)) / 65536.0f;
+                func_00191610(p[0], a);
+                func_00191610(p[1], a);
+                func_00191610(p[2], a);
+                func_00191610(p[3], a);
+                for (t = 0; t < 2; t++) {
+                    tri.xy[0][0] = sx + ((s16)(s32)p[t][0] + cx);
+                    tri.xy[0][1] = soy + ((s16)(s32)p[t][1] + cy);
+                    tri.xy[1][0] = sx + ((s16)(s32)p[t + 1][0] + cx);
+                    tri.xy[1][1] = soy + ((s16)(s32)p[t + 1][1] + cy);
+                    tri.xy[2][0] = sx + ((s16)(s32)p[t + 2][0] + cx);
+                    tri.xy[2][1] = soy + ((s16)(s32)p[t + 2][1] + cy);
+                    if (tri.xy[1][0] < 0 || tri.xy[0][0] >= 0x280 ||
+                        tri.xy[1][1] < 0 || tri.xy[0][1] >= 0x1C0) {
+                        break;
+                    }
+                    func_00193E00(&tri);
+                }
+                continue;
+            }
+            if (d->type & 0x10) {
+                /* a narrow upright bar */
+                z = f->zoom / 6.0f;
+                cx = (s32)((d->x + 1) * scale);
+                cy = (s32)((d->y - 1) * scale);
+                w = w3 * z;
+                h = w7 * z;
+            } else {
+bar:
+                z = f->zoom / 6.0f;
+                w = ((u8)type == 4 ? w16 : w8) * z;
+                h = w3 * z;
+                cx = (s32)(d->x * scale);
+                cy = (s32)(d->y * scale);
+            }
+            if (w < 2.0f) {
+                w = 2.0f;
+            }
+            if (h < 1.0f) {
+                h = 1.0f;
+            }
+            rect.x0 = cx + sox;
+            rect.y0 = cy + soy;
+            rect.x1 = rect.x0 + (s16)(s32)w;
+            rect.y1 = rect.y0 + (s16)(s32)h;
+            if (rect.x1 < 0 || rect.x0 >= 0x280 || rect.y1 < 0 || rect.y0 >= 0x1C0) {
+                continue;
+            }
+            if (!(open & 1)) {
+                rect.color = 0xFFFFFF00;
+            } else if (known & 1) {
+                rect.color = 0xFFFF0000;
+            } else {
+                rect.color = 0xFF0000FF;
+            }
+            func_001AAE10(&rect);
+        }
+    }
+    func_001AE9C0(0x6C, 1);
+}
+#endif
+
 /* The floor the player stands on (by its room and height). */
 s32 func_006A87D0(DrawObjFull *o) {
     return func_006A8860(o->unk1E2, o->unk38[1]);
@@ -3298,9 +3957,9 @@ extern f32 D_00239D30;          /* 2 pi */
 extern f32 D_00239CA0;          /* pi */
 void func_00193920(MapRect2D *line);
 void func_001940B0(MapTri *t);
-void func_00191610(f32 a, f32 *v);
-void func_00191510(f32 a, f32 *v);
-void func_006A7360(f32 zoom, s32 floor, s32 x, s32 y, f32 scale);
+void func_00191610(f32 *v, f32 angle);
+void func_00191510(f32 *v, f32 angle);
+s32 func_006A7360(f32 zoom, s32 floor, s32 ox, s32 oy, f32 scale);
 void func_006A7D60(f32 zoom, s32 floor, s32 x, s32 y, f32 scale);
 void func_006A8C90(void);
 s32 func_006A7080(MapView *v, s32 x, s32 y, f32 *pos);
@@ -3454,8 +4113,8 @@ void func_006B72D0(void) {
                 pos[0] = tri.xy[j][0];
                 pos[1] = tri.xy[j][1];
                 pos[2] = 0.0f;
-                func_00191610(a, pos);
-                func_00191510(D_00239CA0, pos);
+                func_00191610(pos, a);
+                func_00191510(pos, D_00239CA0);
                 tri.xy[j][0] = (s32)(sx * ((f32)cx + pos[0]));
                 tri.xy[j][1] = cy + (s16)(s32)pos[1];
             }
