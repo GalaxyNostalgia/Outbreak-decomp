@@ -114,16 +114,28 @@ s32 func_006A6620(void *buf) {
 
 /* The map screen's state (D_0023BFB8). */
 typedef struct {
-    u8 unk0[0x14];
+    u8 phase;           /* 0x00: 0 looking, 1 zooming, 2 picking a floor */
+    u8 zoomDir;         /* 0x01: 0 in, 1 out */
+    u8 zoomStep;        /* 0x02: 0 (0.5), 1 (1.0), 2 (1.5) */
+    u8 unk3;
+    u8 state;           /* 0x04: 0 shown, 1 opening, 2 picking the floor we are on */
+    u8 unk5[3];
+    s16 hold;           /* 0x08: frames a button is held while opening */
+    s16 wait;           /* 0x0A: frames before the stick zooms again */
+    s16 unkC;
+    s16 frames;         /* 0x0E */
+    u8 unk10[4];
     u8 floor;           /* 0x14: the floor shown */
-    u8 nrooms;          /* 0x15 */
-    u8 unk16[4];
+    u8 nrooms;          /* 0x15: floors to cycle through */
+    s16 x;              /* 0x16 */
+    s16 y;              /* 0x18 */
     u8 here;            /* 0x1A: the floor we are on */
     u8 unk1B;
     f32 zoom;           /* 0x1C */
     f32 unk20;          /* 0x20: the floor's scale */
     s16 scroll[4];      /* 0x24 */
-    u8 unk2C[4];
+    s16 panX;           /* 0x2C */
+    s16 panY;           /* 0x2E */
     u8 *file;           /* 0x30: the map file: a header of 8 words, offsets from here */
     u8 unk34;           /* 0x34 */
     u8 nfloors;         /* 0x35: floor records (D_00720B18, 0x5C bytes) */
@@ -136,6 +148,13 @@ typedef struct {
     u8 *unk44;          /* 0x44 */
     u8 unk48[0x58 - 0x48]; /* 0x48: (func_006A8970) */
     u8 level[16];       /* 0x58: per floor record, its level (0xFF: not shown) */
+    s32 group;          /* 0x68: the floors shown together */
+    f32 zoomScale;      /* 0x6C */
+    u8 unk70[0x16C - 0x70];
+    s16 left;           /* 0x16C: the floor's extent, for panning */
+    s16 top;            /* 0x16E */
+    s16 right;          /* 0x170 */
+    s16 bottom;         /* 0x172 */
 } MapView;
 
 extern DrawObjFull D_00476DD0[8];
@@ -2540,7 +2559,239 @@ void func_006AA8A0(void);
 void func_006AF010(void);
 void func_006B3600(void);
 void func_006B32D0(void);
+void func_006A6D60(MapView *v);
+u8 func_006A87D0(DrawObjFull *o);
+s32 func_006A87F0(void);
+extern f32 D_00239CF0;              /* the zoom's speed */
+
+#define MV ((MapView *)D_0023BFB8)
+
+/* The map screen's input each frame (closed when the player is gone): while it opens, holding
+   the map button for 10 frames keeps it (else the button opens the files); the floor we are on
+   picked; then L1/R1 cycle the floors, the left stick up/down zooms (0.5, 1, 1.5), the right
+   stick pans within the floor's extent, X picks another floor, triangle closes. */
 void func_006B38E0(void);
+#ifdef NON_MATCHING   /* first draft (follows the asm) */
+void func_006B38E0(void) {
+    MapScreen *m = &D_00720BE0;
+    DrawObjFull *o = &D_00476DD0[D_0023BFBC[5]];
+    u16 btn;
+    s32 i;
+    s16 ox;
+    s16 oy;
+    s16 x0;
+    s16 y0;
+
+    if (o->act[0] != 1) {
+        func_006AE930();
+        return;
+    }
+    MV->frames++;
+    switch (MV->state) {
+    case 0:
+        break;
+    case 1:
+        func_006A6D60(MV);
+        if (D_0023BB98 == 1) {
+            MV->state = 0;
+        } else if ((m->held & 0xF30) == 0x200) {
+            MV->hold++;
+            if (MV->hold >= 10) {
+                MV->hold = 0;
+                MV->wait = 0;
+                MV->state = 2;
+                D_0048BF60.unk1E[0] = 0;
+                MV->zoomStep = 1;
+                func_006B95C0();
+            }
+        } else {
+            D_00476DD0[D_0048BF60.unk1D].unkBA0 |= 0x8000;
+            MV->hold = 0;
+            MV->wait = 0;
+            MV->state = 0;
+            func_006B95C0();
+            MV->zoomStep = 1;
+        }
+        break;
+    case 2:
+        func_006A6D60(MV);
+        if ((m->held & 0x200) && !(m->held & 0xD20)) {
+            MV->floor = func_006A87D0(o);
+            if (MV->floor == 0xFF) {
+                func_006AE930();
+            }
+            MV->here = MV->floor;
+        } else {
+            func_006AE930();
+        }
+        return;
+    }
+    switch (MV->phase) {
+    case 0:
+        btn = m->pad;
+        if (btn & 0x10) {
+            func_006AE930();
+            return;
+        }
+        if (MV->nused >= 2 && (btn & 0x20)) {
+            MV->phase = 2;
+            return;
+        }
+        if (MV->nrooms != 0) {
+            if (btn & 0x400) {
+                func_001B6E80(10, 0);
+                i = MV->floor;
+                for (;;) {
+                    if (i == MV->nrooms - 1) {
+                        i = 0;
+                    } else {
+                        i++;
+                    }
+                    if (MV->group != MV->unk48[i]) {
+                        continue;
+                    }
+                    if (func_00540A10(MV->unk48[i])) {
+                        break;
+                    }
+                    if (i == MV->floor) {
+                        break;
+                    }
+                }
+                MV->floor = i;
+                return;
+            }
+            if (btn & 0x800) {
+                func_001B6E80(10, 0);
+                i = MV->floor;
+                for (;;) {
+                    if (i == 0) {
+                        i = MV->nrooms - 1;
+                    } else {
+                        i--;
+                    }
+                    if (MV->group != MV->unk48[i]) {
+                        continue;
+                    }
+                    if (func_00540A10(MV->unk48[i])) {
+                        break;
+                    }
+                    if (i == MV->floor) {
+                        break;
+                    }
+                }
+                MV->floor = i;
+                return;
+            }
+        }
+        if (MV->wait != 0) {
+            MV->wait--;
+        } else if (m->ly != 0) {
+            if (m->ly < -0x40 && MV->zoomStep != 2) {
+                MV->zoomDir = 0;
+                MV->phase++;
+                return;
+            }
+            if (!(m->ly < 0x41) && MV->zoomStep != 0) {
+                MV->zoomDir = 1;
+                MV->phase++;
+                return;
+            }
+        }
+        ox = MV->panX;
+        oy = MV->panY;
+        if (m->ry != 0) {
+            if (m->ry < -0x40) {
+                MV->panY -= (s32)(4.0f * ((u16)m->rmag / 127.0f));
+            } else if (!(m->ry < 0x41)) {
+                MV->panY += (s32)(4.0f * ((u16)m->rmag / 127.0f));
+            }
+        }
+        if (m->rx != 0) {
+            if (m->rx < -0x40) {
+                MV->panX -= (s32)(4.0f * ((u16)m->rmag / 127.0f));
+            } else if (!(m->rx < 0x41)) {
+                MV->panX += (s32)(4.0f * ((u16)m->rmag / 127.0f));
+            }
+        }
+        if (ox == MV->panX && oy == MV->panY) {
+            return;
+        }
+        x0 = 0x140 - (s32)(1.5f * MV->panX) - (s32)(1.5f * MV->x);
+        y0 = 0xE0 - (s32)(1.5f * MV->panY) - (s32)(1.5f * MV->y);
+        if (m->rx < 0) {
+            if (!((s16)(x0 + (s32)(1.5f * (MV->left * MV->unk20)) + 0x140) < 0x280)) {
+                MV->panX = ox;
+            }
+        } else if (!((s16)(x0 + (s32)(1.5f * (MV->right * MV->unk20)) - 0x140) > 0)) {
+            MV->panX = ox;
+        }
+        if (m->ry < 0) {
+            if (!((s16)(y0 + (s32)(1.5f * (MV->top * MV->unk20)) + 0xE0) < 0x1C0)) {
+                MV->panY = oy;
+            }
+        } else if (!((s16)(y0 + (s32)(1.5f * (MV->bottom * MV->unk20)) - 0xE0) > 0)) {
+            MV->panY = oy;
+        }
+        break;
+    case 1:
+        switch (MV->zoomDir) {
+        case 0:
+            MV->zoomScale += D_00239CF0;
+            switch (MV->zoomStep) {
+            case 0:
+                if (!(MV->zoomScale < 1.0f)) {
+                    MV->zoomScale = 1.0f;
+                    MV->zoomStep = 1;
+                    MV->phase--;
+                    MV->wait = 8;
+                }
+                break;
+            case 1:
+                if (!(MV->zoomScale < 1.5f)) {
+                    MV->zoomScale = 1.5f;
+                    MV->zoomStep = 2;
+                    MV->phase--;
+                    MV->wait = 8;
+                }
+                break;
+            }
+            break;
+        case 1:
+            MV->zoomScale -= D_00239CF0;
+            switch (MV->zoomStep) {
+            case 2:
+                if (MV->zoomScale <= 1.0f) {
+                    MV->zoomScale = 1.0f;
+                    MV->zoomStep = 1;
+                    MV->phase--;
+                    MV->wait = 8;
+                }
+                break;
+            case 1:
+                if (MV->zoomScale <= 0.5f) {
+                    MV->zoomScale = 0.5f;
+                    MV->zoomStep = 0;
+                    MV->phase--;
+                    MV->wait = 8;
+                }
+                break;
+            }
+            break;
+        }
+        break;
+    case 2:
+        i = func_006A87F0();
+        if (i >= 0) {
+            MV->floor = i;
+            MV->unk37 = MV->level[i];
+            func_006A6D60(MV);
+        }
+        MV->phase = 0;
+        break;
+    }
+}
+#endif
+#undef MV
 void func_001AE010(void);
 void func_001AE9D0(s32 x, s32 y);
 void func_001B6D70(u8 sound);
