@@ -768,6 +768,29 @@ s32 func_00821D20(s32 room) {
     return p;
 }
 
+/* Whether player i (0-3) is in our room (offline: by the room's four players). */
+s32 func_00821C80(s32 i);
+#ifdef NON_MATCHING   /* the first test goes through at */
+s32 func_00821C80(s32 i) {
+    u8 *p;
+    s32 k;
+
+    if (i >= 4) {
+        return 0;
+    }
+    if (D_00306590.unk1C >= 0x80) {
+        return 0;
+    }
+    p = D_0083BD60[D_00306590.unk1C];
+    for (k = 0; k < 4; k++, p++) {
+        if (*p == (u8)i) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
+
 extern char D_0083B170[];
 extern char D_0083B190[];
 void func_00107B50(void *dst, const void *src, s32 n);

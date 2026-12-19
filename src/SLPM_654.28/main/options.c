@@ -582,6 +582,23 @@ s32 func_001AF110(s32 i) {
     return i == 0;
 }
 
+s32 func_00821C80(s32 i);      /* SINGLE.BIN */
+s32 func_008214F0(s32 i);      /* NETAQ.BIN */
+
+/* Player i is around (always, outside the network modes). */
+s32 func_001AF3C0(s32 i) {
+    switch (func_001AF500()) {
+    case 0:
+        return func_00821C80(i);
+    case 1:
+        return func_008214F0(i);
+    case 2:
+    case 3:
+        break;
+    }
+    return 1;
+}
+
 s32 func_00821D20(s32 room);   /* SINGLE.BIN */
 s32 func_00821590(s32 room);   /* NETAQ.BIN */
 

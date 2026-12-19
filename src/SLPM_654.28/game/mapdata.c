@@ -1661,8 +1661,12 @@ typedef struct {
     s16 lmag;           /* 0x32D0 */
     u8 unk32D2[0x32D4 - 0x32D2];
     s32 tex[4];         /* 0x32D4: the map screen's textures (D_00723EB4) */
-    u8 unk32E4[0x33C0 - 0x32E4];
-    s8 unk33C0;         /* 0x33C0 */
+    u8 unk32E4[0x33B4 - 0x32E4];
+    u8 unk33B4;         /* 0x33B4 */
+    u8 unk33B5[0x33BE - 0x33B5];
+    u8 tab;             /* 0x33BE: the menu's page (D_00723F9E: 0 items, 1, 2) */
+    u8 prevTab;         /* 0x33BF */
+    u8 unk33C0;         /* 0x33C0: 1 next page, 2 the one before */
 } MapScreen;
 
 extern MapScreen D_00720BE0;
@@ -4645,3 +4649,202 @@ void func_006AD960(void *mp, u8 player, s32 init) {
     func_006AD550(o);
 }
 #endif
+
+/* Leaving a page of the menu: its cursor (unk0) cleared. */
+void func_006AC370(void) {
+    MapScreen *m = &D_00720BE0;
+
+    switch (D_00720BE0.prevTab) {
+    case 0:
+    case 1:
+    case 2:
+        m->unk0[3] = 0;
+        m->unk0[2] = 0;
+        m->unk0[1] = 0;
+        m->unk0[0] = 0;
+        m->unk33B4 = 0;
+        break;
+    }
+}
+
+void func_001B6EC0(void);
+
+/* Turns the menu's page as unk33C0 asks (1 on, 2 back, wrapping round three), with a sound. */
+void func_006AC3C0(void) {
+    MapScreen *m = &D_00720BE0;
+
+    switch (D_00720BE0.unk33C0) {
+    case 0:
+        break;
+    case 1:
+        m->prevTab = m->tab;
+        if (m->tab == 2) {
+            m->tab = 0;
+        } else {
+            m->tab++;
+        }
+        func_006AC370();
+        func_001B6EC0();
+        break;
+    case 2:
+        m->prevTab = m->tab;
+        if (m->tab == 0) {
+            m->tab = 2;
+        } else {
+            m->tab--;
+        }
+        func_006AC370();
+        func_001B6EC0();
+        break;
+    }
+    m->unk33C0 = 0;
+}
+
+extern u8 D_00720BC9[];         /* per player: its status icon (6 down, 5, 4, else its condition) */
+extern u8 D_00720BCD[];         /* its condition (func_005C6170; 4 when down) */
+extern u8 D_00720BD1[];         /* func_005C6240 */
+extern u8 D_0048BF7E[];
+extern u32 D_0023BE14;          /* players */
+s32 func_005C6170(s32 i);
+s32 func_005C6240(s32 i);
+s32 func_001AF3C0(s32 i);
+void func_006B1D00(void);
+void func_006B60E0(void);
+void func_006B8670(void);
+void func_006B66F0(void);
+
+/* Player i's status on the menu. */
+void func_006AD690(s32 i);
+#ifdef NON_MATCHING   /* first draft (follows the asm) */
+void func_006AD690(s32 i) {
+    s32 st = D_00476DD0[i].unkBA0;
+    s32 k;
+    u8 c;
+
+    if (st & 0x4A0) {
+        D_00720BCD[i] = 4;
+        D_00720BC9[i] = 6;
+    } else {
+        k = 0;
+        if (st & 2) {
+            k = 5;
+            D_00720BC9[i] = k;
+        } else if (st & 1) {
+            k = 4;
+            D_00720BC9[i] = k;
+        }
+        c = func_005C6170(i);
+        D_00720BCD[i] = c;
+        if (k == 0) {
+            D_00720BC9[i] = c;
+        }
+    }
+    D_00720BD1[i] = func_005C6240(i);
+}
+#endif
+
+/* The players the item menu shows (D_0023BFBC + 0x14, 0xFF ends): us, then those in our room
+   (online: the downed ones there, and the others around). */
+void func_006AD7A0(void);
+#ifdef NON_MATCHING   /* first draft (follows the asm) */
+void func_006AD7A0(void) {
+    DrawObjFull *o;
+    s32 n;
+    u32 i;
+
+    D_0023BFBC[0x14] = D_0048BF7D[0];
+    func_006AD690(D_0048BF7D[0]);
+    n = 1;
+    for (i = 0; i < D_0023BE14; i++) {
+        o = &D_00476DD0[i];
+        if (i == D_0048BF7D[0]) {
+            continue;
+        }
+        if (func_001AF500() == 1) {
+            if (o->unkBA0 & 0x4A0) {
+                if (o->unk1E2 != D_00306590.unk1C) {
+                    continue;
+                }
+            } else if (func_001AF3C0(i) != 1) {
+                continue;
+            }
+        } else if (o->unk1E2 != D_00306590.unk1C) {
+            continue;
+        }
+        D_0023BFBC[0x14 + n] = i;
+        func_006AD690(i);
+        n++;
+    }
+    for (; n < 4; n++) {
+        D_0023BFBC[0x14 + n] = 0xFF;
+    }
+}
+#endif
+
+/* Whether the item menu must close (we're down or busy, ...); closes it. */
+s32 func_006AEF40(void);
+#ifdef NON_MATCHING   /* first draft (follows the asm) */
+s32 func_006AEF40(void) {
+    u8 me = D_0048BF7D[0];
+    DrawObjFull *o;
+
+    if (D_0023BFBC[5] != me) {
+        return 0;
+    }
+    o = &D_00476DD0[D_0023BFBC[5]];
+    if (o->unkBA0 & 0x120) {
+        func_006AE930();
+        return 1;
+    }
+    if (o->unk54F != 9 && D_0048BF7E[0] == 0) {
+        func_006AE930();
+        return 1;
+    }
+    if ((D_0048BF60.unkB6 & (1 << me)) == 1) {
+        func_006AE930();
+        return 1;
+    }
+    return 0;
+}
+#endif
+
+/* The item menu's page each frame: the shown players' lists refreshed, the input (cursor 0). */
+void func_006AF010(void) {
+    MapScreen *m = &D_00720BE0;
+    s32 i;
+
+    if (func_006AEF40() == 1) {
+        return;
+    }
+    func_006AD7A0();
+    for (i = 0; i < 4; i++) {
+        if (D_0023BFBC[0x14 + i] != 0xFF) {
+            func_006AD960(D_0023BFBC, D_0023BFBC[0x14 + i], 0);
+        }
+    }
+    switch (m->unk0[0]) {
+    case 0:
+        func_006B1D00();
+    case 1:
+        break;
+    }
+    *(u16 *)(D_0023BFBC + 6) += 0x100;
+}
+
+/* Draws the menu's page. */
+void func_006B9300(void) {
+    switch (D_00720BE0.tab) {
+    case 0:
+        func_006B60E0();
+        break;
+    case 1:
+        func_006B8670();
+        break;
+    case 2:
+        func_006B66F0();
+        break;
+    }
+    func_006B5A20();
+    func_001AE9C0(0x6C, 1);
+    func_001AE430(4, 5);
+}
