@@ -4208,3 +4208,113 @@ void func_006B72D0(void) {
 }
 #undef MV
 #endif
+
+/* A room item's mark on the map (D_00724030, 0x40 of them). */
+typedef struct {
+    u8 flags;           /* 0x0: 0x80 used, bits 0-6 its kind (func_00584C40 - 1) */
+    u8 slot;            /* 0x1: its item slot */
+    u16 room;           /* 0x2 */
+    s16 x;              /* 0x4 */
+    s16 y;              /* 0x6 */
+} MapItem;
+
+/* Takes the mark of item slot off the map. */
+void func_006B9CD0(s32 slot) {
+    MapItem *e = (MapItem *)D_00724030;
+    s32 i;
+
+    for (i = 0; i < 0x40; i++, e++) {
+        if ((e->flags & 0x80) && e->slot == slot) {
+            e->flags &= 0x7F;
+            return;
+        }
+    }
+}
+
+/* Puts mark m on the map (kind 5 as 4): over the item's own mark only when that is a kind 4;
+   when the map is full the oldest goes. */
+void func_006B9A20(MapItem *m);
+#ifdef NON_MATCHING   /* a nop left in the first test's delay slot */
+void func_006B9A20(MapItem *m) {
+    MapItem *e;
+    s32 i;
+
+    if (m->flags == 5) {
+        m->flags = 4;
+    }
+    e = (MapItem *)D_00724030;
+    for (i = 0; i < 0x40; i++, e++) {
+        if (!(e->flags & 0x80)) {
+            break;
+        }
+        if (e->slot == m->slot) {
+            if ((e->flags & 0x7F) != 4) {
+                return;
+            }
+            func_006B9CD0(e->slot);
+            break;
+        }
+    }
+    if (i >= 0x40) {
+        MapItem *f;
+        e = (MapItem *)D_00724030;
+        f = (MapItem *)D_00724030 + 1;
+        for (i = 0; i < 0x3F; i++) {
+            *e++ = *f++;
+        }
+    }
+    *e = *m;
+    e->flags = (e->flags & 0x7F) | 0x80;
+}
+#endif
+
+/* Whether the virus gauge holds the map open (D_00720BE0.open - 1). */
+s32 func_006AE410(void) {
+    return D_00720BE0.open - 1;
+}
+
+/* Takes the mark of item slot off the map, closing the gap. */
+void func_006B9B50(s32 slot) {
+    MapItem *e = (MapItem *)D_00724030;
+    MapItem *f;
+    s32 i;
+
+    for (i = 0; i < 0x40; i++, e++) {
+        if ((e->flags & 0x80) && e->slot == slot) {
+            e->flags &= 0x7F;
+            break;
+        }
+    }
+    for (f = e + 1; i < 0x3F; i++) {
+        *e++ = *f++;
+    }
+}
+
+extern char D_00720790[];       /* the message */
+extern char D_0070DBF0[];       /* "... を手に入れた" style format */
+extern char D_0070DC10[];       /* the English patch's */
+char *func_006ACBC0(u16 id);
+void func_001B3720(s32 a, s32 x, s32 y, s32 w, s32 h, const char *s);
+
+/* Tells player (when it is us and the map isn't in mode 0x10) that item id was taken. */
+void func_006ACD70(u16 id, u8 player);
+#ifdef NON_MATCHING   /* the centring's registers swap */
+void func_006ACD70(u16 id, u8 player) {
+    char *name;
+
+    if (player != D_0048BF7D[0]) {
+        return;
+    }
+    if (D_00720BE0.unk5[0] == 0x10) {
+        return;
+    }
+    D_00720790[0] = 0;
+    name = func_006ACBC0(id);
+    if (D_00306590.unk3D == 0) {
+        sprintf(D_00720790, D_0070DBF0, name);
+    } else {
+        sprintf(D_00720790, D_0070DC10, name);
+    }
+    func_001B3720(7, (0x280 - (s32)((strlen(D_00720790) - 8) * 10)) / 2, 0x17C, 0x5A, 0x14, D_00720790);
+}
+#endif

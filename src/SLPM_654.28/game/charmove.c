@@ -4379,7 +4379,7 @@ s32 func_0061DF00(DrawObjFull *o) {
 DrawObjFull *func_006350A0(DrawObjFull *o);
 void func_0061DF90(DrawObjFull *o, s32 k);
 s32 func_001AF510(void);
-s16 func_00635120(s32 k);
+u16 func_00635120(DrawObjFull *p);
 void func_0064C620(DrawObjFull *o, s32 kind);
 s32 func_001AF540(DrawObjFull *o);
 void func_005C4260(void);
@@ -4428,7 +4428,7 @@ s32 func_0061E020(DrawObjFull *o) {
                         case 0:
                             o->unkC64 = 2;
                             o->unkC65 = 3;
-                            o->unkC66 = func_00635120(k);
+                            o->unkC66 = func_00635120((DrawObjFull *)k);
                             func_0064C620(o, 8);
                             break;
                         case 1:
@@ -4437,7 +4437,7 @@ s32 func_0061E020(DrawObjFull *o) {
                     }
                     o->unkC64 = 0;
                     o->unkC65 = 0;
-                    o->unkC66 = func_00635120(k);
+                    o->unkC66 = func_00635120((DrawObjFull *)k);
                     o->unkBA0 |= 0x80000;
                     o->act[0] = 1;
                     o->act[1] = 0xAC;
@@ -6667,7 +6667,7 @@ s32 func_0061AA50(DrawObjFull *o) {
 }
 
 DrawObjFull *func_0061F060(DrawObjFull *o);
-void func_0061EF30(DrawObjFull *o, s32 a);
+void func_0061EF30(DrawObjFull *o, DrawObjFull *p);
 void func_00540080(s32 n);
 s32 func_0067D590(u8 thing, DrawObjFull *o);
 
@@ -6700,7 +6700,7 @@ s32 func_0061DB40(DrawObjFull *o) {
         return 1;
     }
     if (o->type == 0 && func_001AF540(o) == 1 && (a = (s32)func_0061F060(o)) != 0) {
-        func_0061EF30(o, a);
+        func_0061EF30(o, (DrawObjFull *)a);
         o->unkAB8 = 0;
         o->unkC78 = 0;
         o->unkC74 = 0;
@@ -9032,4 +9032,60 @@ DrawObjFull *func_00634FC0(DrawObjFull *o, f32 range, s32 test) {
         }
     }
     return best;
+}
+
+/* A character's id as hits and helps name it: a player's number, an NPC's model + 1 | 0x8000. */
+u16 func_00635120(DrawObjFull *p) {
+    switch (p->type) {
+    case 0:
+        return p->kind;
+    case 1:
+        return p->unkBB4 | 0x8000;
+    }
+#ifdef NON_MATCHING   /* the original falls off the end (v0 unset) */
+    return 0;
+#endif
+}
+
+/* o helps p (func_0061F060): o's helping action (a player, or 2 an NPC), each told who the
+   other is (unkC64 2, unkC65 1), and the server told. */
+void func_0061EF30(DrawObjFull *o, DrawObjFull *p) {
+    switch (p->type) {
+    case 0:
+        o->act[0] = 1;
+        o->act[1] = 0xA1;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        o->unkC64 = 2;
+        o->unkC65 = 1;
+        o->unkC66 = func_00635120(p);
+        func_0064C620(o, 8);
+        p->unkC64 = 2;
+        p->unkC65 = 1;
+        p->unkC68[0] = 0;
+        p->unkC66 = o->kind;
+        o->unkC64 = 0;
+        o->unkC65 = 0;
+        o->unkC66 = func_00635120(p);
+        break;
+    case 1:
+        o->act[0] = 1;
+        o->act[1] = 0xA1;
+        o->act[2] = 2;
+        o->act[3] = 0;
+        func_00635920(o);
+        o->unkC64 = 2;
+        o->unkC65 = 1;
+        o->unkC66 = func_00635120(p);
+        func_0064C620(o, 8);
+        p->unkC64 = 2;
+        p->unkC65 = 1;
+        p->unkC68[0] = 0;
+        p->unkC66 = o->kind;
+        o->unkC64 = 0;
+        o->unkC65 = 0;
+        o->unkC66 = func_00635120(p);
+        break;
+    }
 }

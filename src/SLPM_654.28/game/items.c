@@ -235,3 +235,46 @@ void func_005861E0(s16 kind, s16 arg, s16 x, DrawObjFull *o) {
     }
 }
 #endif
+
+/* The map mark of the item in slot i: 1 (flag 4), 2 (1), 3 (2), else 4; 0 for none. */
+s8 func_00584C40(u8 i);
+#ifdef NON_MATCHING   /* the last test folds into movz */
+s8 func_00584C40(u8 i) {
+    ItemSlot *e = &D_003967D0[i];
+    u32 f;
+
+    if (e->active == 0) {
+        return 0;
+    }
+    if (e->type == 0xFF) {
+        return 0;
+    }
+    f = D_00716980[e->type].flags;
+    if (f & 4) {
+        return 1;
+    }
+    if (f & 1) {
+        return 2;
+    }
+    if (f & 2) {
+        return 3;
+    }
+    return 4;
+}
+#endif
+
+/* The flag (func_00540970) the item in slot i sets when taken, if it has flag 0x10; else -1. */
+s8 func_00584870(u8 i) {
+    ItemSlot *e = &D_003967D0[i];
+
+    if (e->active == 0) {
+        return -1;
+    }
+    if (e->type == 0xFF) {
+        return -1;
+    }
+    if (func_00583EA0(i, 0x10) == 0) {
+        return -1;
+    }
+    return (s8)D_00716980[e->type].unkA[0];
+}

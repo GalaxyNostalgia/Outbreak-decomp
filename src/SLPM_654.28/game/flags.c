@@ -86,6 +86,13 @@ void func_00540700(s32 row, s32 bit, s32 col) {
 
 extern u8 D_0048AE10[];         /* flags, a bit each */
 
+/* Sets flag n (below 0x80). */
+void func_00540970(u32 n) {
+    if (n < 0x80) {
+        D_0048AE10[n >> 3] |= 1 << (n & 7);
+    }
+}
+
 s32 func_005409B0(u32 n) {
     return (D_0048AE10[n >> 3] & (1 << (n & 7))) != 0;
 }

@@ -1298,7 +1298,20 @@ s16 func_005838F0(ItemSlot *a, ItemSlot *b, s16 *arg) {
     }
     return kind;
 }
+
 #endif
+
+/* How items in slots a and b combine (func_005838F0); 0 when either slot is empty. */
+s16 func_00583880(u8 a, u8 b) {
+    s16 arg;
+    ItemSlot *x = &D_003967D0[a];
+    ItemSlot *y = &D_003967D0[b];
+
+    if (x->active == 0 || y->active == 0) {
+        return 0;
+    }
+    return func_005838F0(x, y, &arg);
+}
 void func_005861E0(s16 kind, s16 arg, s16 x, DrawObjFull *o);
 
 /* Combines item slots ia and ib (both carried): func_005838F0 says how, each way its function;
