@@ -569,3 +569,218 @@ s32 func_005C3C70(DrawObjFull *o, s32 busy) {
     return 1;
 }
 #endif
+
+s8 func_00582F40(u8 ia, u8 ib);
+s8 func_005816C0(u8 ia, u8 ib);
+s8 func_005818B0(u8 ia, u8 ib);
+void func_00581320(u8 i);
+void func_00581560(u8 slot);
+void func_005810A0(u8 i, u8 who);
+void func_005810E0(u8 i, u8 who);
+s32 func_001AF0A0(void);
+s32 func_001AF4D0(void);
+
+/* mode 0: o must be us, 1: must not be (func_005C4900). */
+#define CHECK_MODE(o, mode) \
+    if ((o)->type != 0) { \
+        return -1; \
+    } \
+    switch (mode) { \
+    case 0: \
+        if ((o)->kind != D_0048BF7D[0]) { \
+            return -1; \
+        } \
+        break; \
+    case 1: \
+        if ((o)->kind == D_0048BF7D[0]) { \
+            return -1; \
+        } \
+        break; \
+    }
+
+/* Combines o's item drop with slot, being taken from player from + 1 (0: the floor): 0 they
+   don't, 1 some of slot is left (o takes it if there's room), 2 it is used up. */
+s8 func_005C4400(DrawObjFull *o, u8 mode, u8 from, u8 drop, u8 slot) {
+    s8 r = 0;
+    DrawObjFull *p;
+
+    CHECK_MODE(o, mode)
+    switch (func_00582F40(drop, slot)) {
+    case 0:
+        return 0;
+    case 1:
+        r = 1;
+        o->unk54F = 0x3E;
+        if (func_005C1C50(o) == 0) {
+            if (from) {
+                func_00581320(slot);
+            }
+        } else if (func_00581230(slot, o->kind) == 1) {
+            func_005C1A60(o, slot);
+            func_005C15E0(o);
+            if (from) {
+                if (D_00476DD0[from - 1].unkBA0 & 0x5E4) {
+                    func_00585C20(from - 1, slot);
+                    func_00585DA0(from - 1);
+                } else {
+                    o->unk54F = 0x3E;
+                    p = &D_00476DD0[from - 1];
+                    func_005C1430(p, slot);
+                    func_005C15E0(p);
+                }
+            }
+            func_005C5E20(o, from, slot);
+        }
+        break;
+    case 2:
+        r = 2;
+        if (from) {
+            if (D_00476DD0[from - 1].unkBA0 & 0x5E4) {
+                func_00585C20(from - 1, slot);
+                func_00585DA0(from - 1);
+            } else {
+                o->unk54F = 0x3E;
+                p = &D_00476DD0[from - 1];
+                func_005C1430(p, slot);
+                func_005C15E0(p);
+            }
+        }
+        func_006ACD70(D_003967D0[drop].unk6, o->kind);
+        func_005C5E20(o, from, drop);
+        break;
+    }
+    if (mode == 1) {
+        return r;
+    }
+    o->unkD92 |= 0x100;
+    o->unkDA2 = drop;
+    o->unkDA3 = slot;
+    o->unkDA4 = from;
+    return r;
+}
+
+/* o swaps its item drop for slot, on the floor (func_005816C0's 1; 0 when it can't). */
+s8 func_005C4730(DrawObjFull *o, u8 mode, u8 slot, u8 drop) {
+    s8 r;
+
+    CHECK_MODE(o, mode)
+    if (o->unkC7C == drop) {
+        o->unkC7C = 0;
+        o->unkCA8 = 0;
+    }
+    func_00581560(drop);
+    r = func_005816C0(slot, drop);
+    switch (r) {
+    case 1:
+        func_005C1430(o, drop);
+        if (func_001AF0A0() != 0) {
+            func_005810E0(drop, o->kind);
+        }
+        func_006ACD70(D_003967D0[slot].unk6, o->kind);
+        if (func_001AF540(o) == 1) {
+            func_0034B7D0(0x20, D_003967D0[slot].unk6, 0);
+        }
+        break;
+    case 0:
+    case 2:
+        func_0064E360(o, 2, slot);
+        return 0;
+    }
+    if (mode == 1) {
+        return r;
+    }
+    o->unkD92 |= 2;
+    o->unkDA2 = slot;
+    o->unkDA3 = drop;
+    return r;
+}
+
+extern u8 D_00476890[];         /* D_00476DD0[-1].unkBA0 */
+
+/* o swaps its item drop for slot, carried by player from + 1 (as func_005C4730); our notes count
+   it both ways. */
+#ifdef NON_MATCHING   /* two loads swapped before the last func_0034B7D0 */
+s8 func_005C4B00(DrawObjFull *o, u8 mode, u8 from, u8 slot, u8 drop) {
+    DrawObjFull *us;
+    u8 got;
+    u8 gave;
+    s32 *st;
+    DrawObjFull *other;
+    s8 r;
+
+    if (o->type != 0) {
+        return -1;
+    }
+    switch (mode) {
+    case 0:
+        if (o->kind != D_0048BF7D[0]) {
+            return -1;
+        }
+        other = &D_00476DD0[from - 1];
+        us = o;
+        got = slot;
+        gave = drop;
+        break;
+    case 1:
+        if (o->kind == D_0048BF7D[0]) {
+            return -1;
+        }
+        us = &D_00476DD0[from - 1];
+        other = o;
+        gave = slot;
+        got = drop;
+        break;
+    }
+    if (o->unkC7C == drop) {
+        o->unkC7C = 0;
+        o->unkCA8 = 0;
+    }
+    func_00581560(drop);
+    r = func_005818B0(slot, drop);
+    switch (r) {
+    case 1:
+        if (from) {
+            if (func_001AF0A0() != 0) {
+                if (D_00476DD0[from - 1].unkBA0 & 0x5E4) {
+                    func_005810E0(slot, from - 1);
+                } else {
+                    func_005810A0(slot, from - 1);
+                }
+                func_005810A0(drop, o->kind);
+                if (func_001AF4D0() == 1) {
+                    func_005810E0(slot, 0xFF);
+                    func_005810E0(drop, 0xFF);
+                }
+            }
+            st = (s32 *)((u8 *)D_00476890 + from * sizeof(DrawObjFull));
+            if (*st & 0x5E4) {
+                func_00585DA0(from - 1);
+            } else {
+                o->unk54F = 0x3E;
+                func_005C15E0(&D_00476DD0[from - 1]);
+            }
+            func_005C15E0(o);
+            func_006ACD70(D_003967D0[drop].unk6, o->kind);
+            if (func_001AF540(us) == 1 && !(*st & 0x5E4)) {
+                D_0038968E[0]++;
+                func_0034B7D0(0xA, D_003967D0[got].unk6, other->unkB98);
+                D_00389690[0]++;
+                func_0034B7D0(0xB, D_003967D0[gave].unk6, other->unkB98);
+            }
+        }
+        break;
+    case 0:
+    case 2:
+        func_0064E360(o, 2, slot);
+        return 0;
+    }
+    if (mode == 1) {
+        return r;
+    }
+    o->unkD92 |= 4;
+    o->unkDA2 = slot;
+    o->unkDA3 = drop;
+    o->unkDA4 = from;
+    return r;
+}
+#endif

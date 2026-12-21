@@ -1,4 +1,5 @@
 #include "common.h"
+#include "object.h"
 
 /* Headings between points. */
 
@@ -433,4 +434,90 @@ s32 func_00340630(const f32 *a, const f32 *b, const f32 *p, f32 *out) {
     func_00191820(out, w, u);
     func_00191750(out);
     return func_00191690(out) != 0.0f;
+}
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 w;
+} Rot4;
+
+f32 func_00341860(f32 x);
+
+/* The angles from one point to another: its pitch and heading. */
+void func_00346CD0(Rot4 *out, f32 *from, f32 *to);
+#ifdef NON_MATCHING   /* the original keeps d on the stack */
+void func_00346CD0(Rot4 *out, f32 *from, f32 *to) {
+    extern f32 D_00239CE4;          /* (instead of 0) */
+    Vec3 d;
+    Rot4 r;
+    f32 h;
+
+    d.x = to[0] - from[0];
+    d.y = to[1] - from[1];
+    d.z = to[2] - from[2];
+    if (d.x == 0.0f) {
+        d.x = D_00239CE4;
+    }
+    h = func_00341860(d.x * d.x + d.z * d.z);
+    if (h == 0.0f) {
+        h = D_00239CE4;
+    }
+    r.y = func_001918C0(func_00191B50(d.x, d.z));
+    r.x = func_001918C0(func_00191B50(d.y, h));
+    r.z = 0;
+    *out = r;
+}
+#endif
+
+/* From one character to another. */
+void func_00346DE0(DrawObjFull *from, DrawObjFull *to, Rot4 *out) {
+    Rot4 r;
+
+    func_00346CD0(&r, from->unk38, to->unk38);
+    *out = r;
+}
+
+/* Turns angle a a step towards to, the short way; 1 when it is there. */
+s32 func_00346BB0(s16 *a, s16 to, s16 step) {
+    s16 d = to - *a;
+
+    if ((u16)d > 0x8000) {
+        *a -= step;
+        if (d + step >= 0) {
+            *a = to;
+            return 1;
+        }
+    } else {
+        *a += step;
+        if (d - step <= 0) {
+            *a = to;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* From a bone of one character (its place when it has no bones) to one of another's. */
+void func_00346E40(DrawObjFull *from, u16 bone, DrawObjFull *to, u16 toBone, Rot4 *out) {
+    Rot4 r;
+    f32 **m;
+    f32 *p;
+    f32 *q;
+
+    m = (f32 **)((u8 *)from->model + 0x820);
+    if (m[0] != NULL) {
+        p = m[bone] + 12;
+    } else {
+        p = from->unk38;
+    }
+    m = (f32 **)((u8 *)to->model + 0x820);
+    if (m[0] != NULL) {
+        q = m[toBone] + 12;
+    } else {
+        q = to->unk38;
+    }
+    func_00346CD0(&r, p, q);
+    *out = r;
 }

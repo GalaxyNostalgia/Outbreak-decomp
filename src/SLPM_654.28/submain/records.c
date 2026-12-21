@@ -109,7 +109,10 @@ typedef struct RecordNode {
     s16 id;             /* 0x0C */
     s8 used;            /* 0x0E */
     s8 level;           /* 0x0F */
-    u8 unk10[8];
+    u16 room;           /* 0x10 */
+    s16 a;              /* 0x12: (what the kind of note needs) */
+    s16 b;              /* 0x14 */
+    u8 unk16[2];
 } RecordNode;
 
 extern RecordNode *D_0035E070[0x80];    /* the free ones */
@@ -160,10 +163,10 @@ s32 func_0034BAC0(void) {
     while (n != NULL) {
         if (D_0023BD2C >= n->level) {
             next = n->next;
-            n = next;
             if (func_0034B9F0(n) == 0) {
                 return 0;
             }
+            n = next;
         } else {
             n = n->next;
         }
@@ -226,3 +229,111 @@ void func_0034B260(void) {
         }
     }
 }
+
+/* Node n goes back to the free ones; 0 if they are all there already. */
+s32 func_0034B9F0(RecordNode *n) {
+    if (D_0023BD30 == 0x80) {
+        return 0;
+    }
+    D_0035E070[D_0023BD30] = n;
+    D_0023BD30++;
+    if (D_0023BD38 == n) {
+        if (n->next == NULL) {
+            D_0023BD34 = NULL;
+            D_0023BD38 = NULL;
+        } else {
+            n->next->prev = NULL;
+            D_0023BD38 = n->next;
+        }
+        return 1;
+    }
+    if (D_0023BD34 == n) {
+        if (n->prev == NULL) {
+            D_0023BD34 = NULL;
+            D_0023BD38 = NULL;
+        } else {
+            n->prev->next = NULL;
+            D_0023BD34 = n->prev;
+        }
+        return 1;
+    }
+    n->prev->next = n->next;
+    n->next->prev = n->prev;
+    return 1;
+}
+
+extern s8 D_00359350[];         /* by kind of note: its level */
+
+static inline s32 anyFree(void) {
+    return D_0023BD30 != 0;
+}
+
+/* Notes something the player did (kind; a and b its own), when the log takes its level. */
+void func_0034B7D0(s32 kind, s32 a, s32 b);
+#ifdef NON_MATCHING   /* the free count's test (sltu, xori) and the loop's exits */
+void func_0034B7D0(s32 kind, s32 a, s32 b) {
+    RecordNode *n;
+    s8 *lv;
+
+    for (;;) {
+        if (anyFree()) {
+            lv = &D_00359350[(u16)kind];
+            if (*lv < D_0023BD2C) {
+                return;
+            }
+            n = func_0034B950();
+            if (n != NULL) {
+                n->used = 2;
+                n->time = D_0048BF60.unk18;
+                if (n->time > 0xA4C478) {
+                    n->time = 0xA4C478;
+                }
+                n->id = kind;
+                n->level = *lv;
+                n->a = a;
+                n->b = b;
+                n->room = D_00306590.unk1C;
+            }
+            return;
+        }
+        if (D_0023BD2C >= 9) {
+            return;
+        }
+        if (func_0034BAC0() == 0) {
+            return;
+        }
+    }
+}
+#endif
+
+extern s8 D_0035D3F0[];         /* each of the second table's done */
+s32 func_001AF4D0(void);
+
+/* Item id was used: the room's events that wait for it. */
+void func_0034B330(s32 item);
+#ifdef NON_MATCHING   /* id and done swap s0/s1 */
+void func_0034B330(s32 item) {
+    RoomEvent *e;
+    s32 i;
+    u16 id;
+    s8 *done;
+
+    func_001AF4D0();
+    id = item;
+    e = D_00359AF0[D_00359AC0[D_00306590.unk1A]][1];
+    for (i = 0; e->cond[0] != 0xFF; e++, i++) {
+        done = &D_0035D3F0[i];
+        if (*done == 0) {
+            switch (e->cond[0]) {
+            case 1:
+                if (e->arg[0] == id) {
+                    func_0034BB70(e);
+                    *done = 1;
+                    func_0034B720(e->id);
+                }
+                break;
+            }
+        }
+    }
+}
+#endif

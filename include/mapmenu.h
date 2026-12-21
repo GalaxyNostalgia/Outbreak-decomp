@@ -62,6 +62,7 @@ typedef struct {
     u8 tab;             /* 0x33BE: the menu's page (D_00723F9E: 0 items, 1, 2) */
     u8 prevTab;         /* 0x33BF */
     u8 unk33C0;         /* 0x33C0: 1 next page, 2 the one before */
+    u8 unk33C1;         /* 0x33C1: (leaving the game) the scene it was asked in */
 } MapScreen;
 
 extern MapScreen D_00720BE0;

@@ -314,13 +314,13 @@ void func_00638C00(DrawObjFull *obj, u8 kind) {
 #endif
 
 /* The condition from the health percentage (D_006E6EE0: the two thresholds) and the status. */
-extern f32 D_006E6EE0[2];
+extern f32 D_006E6EE0[];
 
-#ifdef NON_MATCHING   /* first draft */
 s32 func_0062E0F0(DrawObjFull *obj) {
+    f32 pct;
     u8 i;
 
-    if (obj->type >= 2) {
+    if (obj->type > 1) {
         return 0;
     }
     if (obj->unkBA0 & 8) {
@@ -331,8 +331,9 @@ s32 func_0062E0F0(DrawObjFull *obj) {
         obj->unkB9B = 2;
         return 0;
     }
+    pct = (f32)obj->unk544 * 100.0f / (f32)obj->unk546;
     for (i = 0; i < 2; i++) {
-        if (!(100.0f * obj->unk544 / obj->unk546 < D_006E6EE0[i])) {
+        if (!(pct < D_006E6EE0[i])) {
             obj->unkB9B = i;
             return 0;
         }
@@ -340,7 +341,6 @@ s32 func_0062E0F0(DrawObjFull *obj) {
     obj->unkB9B = 2;
     return 0;
 }
-#endif
 
 /* The character's unk199 (players: by character, partners 10; type 1: 30; type 2: per slot,
    offline or online table). */

@@ -1407,7 +1407,6 @@ void func_006A9E20(FileSprite *s) {
     bg->unk84++;
 }
 #endif
-void func_006AA100(void);
 
 /* The marked frame's texture rectangle in the packet: 512 x 512 from (0, frameV); q its first
    UV. */
@@ -1442,6 +1441,41 @@ extern s16 D_0023B218[2];       /* the special slot's place */
 extern u8 *D_006FE520[];        /* the action lists (0xFF ends) */
 extern s16 D_006FED50[][2];     /* the actions' places */
 extern u8 D_0048BF7D[];
+
+/* The menu's three tabs, the page's framed. */
+void func_006AA100(void);
+#ifdef NON_MATCHING   /* keeps bg and &s.y in t9/t8 across func_006A9E20 (a leaf: needs it matching) */
+void func_006AA100(void) {
+    extern FileSprite D_006FFAA4;
+    extern FileSprite D_006FFAC8;   /* the frame */
+    extern s16 D_0023B208[3];       /* their x */
+    extern u8 D_00723F9E[];         /* the page */
+    FileBg *bg = D_0023BFD4;
+    FileSprite s;
+    s32 i;
+
+    s = D_006FFAA4;
+    for (i = 0; i < 3; i++) {
+        s.x = D_0023B208[i] + 7;
+        s.y = 0x1C;
+        func_006A9E20(&s);
+    }
+    s = D_006FFAC8;
+    s.unk20 = (s32 *)bg->unk58;
+    s.x = D_0023B208[D_00723F9E[0]] + 7;
+    s.y = 0x1C;
+    func_006A9E20(&s);
+    func_006A8A00(bg, bg->unk58[bg->unk30]);
+}
+#endif
+
+/* The frame's texture scrolls. */
+void func_006A8A60(FileBg *bg) {
+    bg->frameV += 0x10;
+    if (bg->frameV > 0x200) {
+        bg->frameV -= 0x200;
+    }
+}
 
 /* The item page's backdrop: our status line with its beat, the players' panels, the frame of the
    item the cursor is on, the action list. */
@@ -1558,7 +1592,6 @@ void func_006AA210(s32 a) {
     func_006A9E20(&D_006FFB10);
 }
 #endif
-void func_006A8A60(FileBg *bg);
 s32 func_0018C9A0(u32 entry, DmaQueue *q);
 
 /* Spark i bounces off the edges of its box (522-580 across, 334-392 down). */
@@ -4381,6 +4414,31 @@ void func_006B9B50(s32 slot) {
     }
     for (f = e + 1; i < 0x3F; i++) {
         *e++ = *f++;
+    }
+}
+
+/* Takes the kind 4 marks off the map, and closes the gaps. */
+void func_006B9BE0(void) {
+    MapItem *e;
+    MapItem *f;
+    MapItem *d;
+    s32 i;
+    s32 j;
+
+    for (e = (MapItem *)D_00724030, i = 0; i < 0x40; i++, e++) {
+        if ((e->flags & 0x80) && (e->flags & 0x7F) == 4) {
+            func_006B9CD0(e->slot);
+        }
+    }
+    for (i = 0, e = (MapItem *)D_00724030; i < 0x40; i++, e++) {
+        if (!(e->flags & 0x80)) {
+            d = e;
+            f = e + 1;
+            for (j = i; j < 0x3F; j++) {
+                *d++ = *f++;
+            }
+            d->flags = 0;
+        }
     }
 }
 

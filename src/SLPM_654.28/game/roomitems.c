@@ -1235,11 +1235,11 @@ s8 func_00582970(ItemSlot *a, ItemSlot *b, s32 arg) {
     }
     return r;
 }
-s8 func_005829B0(ItemSlot *a, ItemSlot *b, s16 arg);
-s8 func_00582C60(ItemSlot *a, ItemSlot *b, s16 arg);
-s8 func_00582CB0(ItemSlot *a, ItemSlot *b, s16 arg);
-s8 func_00582E30(ItemSlot *a, ItemSlot *b, s16 arg);
-s8 func_00582EB0(ItemSlot *a, ItemSlot *b, s16 arg);
+s8 func_005829B0(ItemSlot *a, ItemSlot *b, s32 arg);
+s8 func_00582C60(ItemSlot *a, ItemSlot *b, s32 arg);
+s8 func_00582CB0(ItemSlot *a, ItemSlot *b, s32 arg);
+s8 func_00582E30(ItemSlot *a, ItemSlot *b, s32 arg);
+s8 func_00582EB0(ItemSlot *a, ItemSlot *b, s32 arg);
 typedef struct {
     s16 with;           /* the other item's id */
     s16 arg;
@@ -1549,3 +1549,607 @@ s8 func_00581230(u8 i, u16 who) {
     }
     return 1;
 }
+
+/* The ways to combine two items (func_005823A0's by kind; a kept, b going into it): 0 nothing, 1
+   done, 2 a is used up, 3 b is. arg: the item that comes out. */
+
+/* b's count goes into a (a weapon: the types differ), up to its maximum. */
+s8 func_005827B0(ItemSlot *a, ItemSlot *b) {
+    s8 r = 0;
+    s16 max;
+    s16 sum;
+
+    if (b->unk24 <= 0) {
+        return 0;
+    }
+    max = func_00583DD0(a)->max;
+    if (a->unk24 < max) {
+        sum = a->unk24 + b->unk24;
+        if (sum > max) {
+            a->unk24 = max;
+            sum = sum - max;
+        } else {
+            a->unk24 = sum;
+            sum = 0;
+        }
+        b->unk24 = sum;
+        r = 1;
+        if (b->unk24 <= 0) {
+            func_005815C0(b->index);
+            r = 3;
+        }
+    }
+    return r;
+}
+
+/* The same for two of one item; nothing when either is full. */
+s8 func_00582870(ItemSlot *a, ItemSlot *b) {
+    s8 r = 0;
+    s16 max;
+    s16 sum;
+
+    if (a->unk6 == b->unk6) {
+        max = func_00583DD0(a)->max;
+        if (a->unk24 == max || b->unk24 == max) {
+            return 0;
+        }
+        sum = a->unk24 + b->unk24;
+        if (sum > max) {
+            a->unk24 = max;
+            b->unk24 = sum - max;
+        } else {
+            a->unk24 = sum;
+            b->unk24 = 0;
+        }
+        r = 1;
+        if (b->unk24 <= 0) {
+            func_005815C0(b->index);
+            r = 3;
+        }
+    }
+    return r;
+}
+
+/* Loads weapon a with rounds b of another kind: a becomes arg, and its old rounds (0x101-0x105)
+   come out in b. */
+#ifdef NON_MATCHING   /* register allocation (r shares a's s4) */
+s8 func_005829B0(ItemSlot *a, ItemSlot *b, s32 arg) {
+    s8 r;
+    s32 n;
+    s32 old;
+    s32 id;
+    s16 max;
+
+    if (b->unk24 < 0) {
+        return 0;
+    }
+    switch (a->unk6) {
+    case 0x17:
+        id = 0x101;
+        break;
+    case 0x18:
+        id = 0x102;
+        break;
+    case 0x19:
+        id = 0x103;
+        break;
+    case 0x1A:
+        id = 0x104;
+        break;
+    case 0x1B:
+        id = 0x105;
+        break;
+    default:
+        id = -1;
+        break;
+    }
+    if ((s16)id < 0) {
+        return 0;
+    }
+    old = a->unk24;
+    a->unk24 = 0;
+    func_00584740(a, arg);
+    n = b->unk24;
+    max = func_00583DD0(a)->max;
+    if ((s16)n > max) {
+        a->unk24 = max;
+        n = (s16)(n - max);
+    } else {
+        a->unk24 = n;
+        n = 0;
+    }
+    r = 1;
+    if ((s16)old > 0) {
+        func_00584740(b, id);
+        b->unk24 = old;
+    } else if ((s16)n > 0) {
+        b->unk24 = n;
+    } else {
+        func_005815C0(b->index);
+        r = 3;
+    }
+    return r;
+}
+#endif
+
+/* The two trade counts (two of a weapon). */
+s8 func_00582B30(ItemSlot *a, ItemSlot *b) {
+    s16 n = b->unk24;
+
+    if (n < func_00583DD0(b)->max) {
+        if (a->unk24 > 0) {
+            b->unk24 = a->unk24;
+            a->unk24 = n;
+        }
+    }
+    return 1;
+}
+
+/* a is filled up from b. */
+s8 func_00582BA0(ItemSlot *a, ItemSlot *b) {
+    s8 r = 0;
+    s16 max = func_00583DD0(a)->max;
+    s16 need;
+
+    if (b->unk24 <= 0) {
+        return 0;
+    }
+    if (a->unk24 < max) {
+        need = max - a->unk24;
+        if (need < b->unk24) {
+            a->unk24 = max;
+            b->unk24 -= need;
+        } else {
+            a->unk24 = a->unk24 + b->unk24;
+            b->unk24 = 0;
+        }
+        r = 1;
+        if (b->unk24 <= 0) {
+            func_005815C0(b->index);
+            r = 3;
+        }
+    }
+    return r;
+}
+
+/* b becomes arg with an a of 0x195 (which stays). */
+s8 func_00582C60(ItemSlot *a, ItemSlot *b, s32 arg) {
+    s8 r = 0;
+
+    if (a->unk6 != 0x195) {
+        return 0;
+    }
+    if ((s16)arg >= 0) {
+        func_00584740(b, arg);
+        r = 1;
+    }
+    return r;
+}
+
+void func_005846A0(u8 slot, s32 id);
+
+/* Character 4's (func_00583AD0): a becomes arg and b goes, for one of the 0x199 in her extra
+   slots. */
+#ifdef NON_MATCHING   /* a->owner goes to v1, and its compare to at */
+s8 func_00582CB0(ItemSlot *a, ItemSlot *b, s32 arg) {
+    s8 r = 0;
+    s16 n = 1;
+    DrawObjFull *o;
+    ItemSlot *e;
+    s32 i;
+    u8 s;
+
+    if ((u16)a->owner >= 5) {
+        return 0;
+    }
+    if ((s16)arg >= 0) {
+        o = &D_00476DD0[(u16)a->owner - 1];
+        for (i = 0; i < 0x20; i++) {
+            s = o->unkC88[i];
+            if (s == 0) {
+                continue;
+            }
+            e = &D_003967D0[s];
+            if (e->active != 0 && e->unk6 == 0x199 && e->unk24 > 0) {
+                e->unk24--;
+                if (e->unk24 <= 0) {
+                    func_005C1430(o, o->unkC88[i]);
+                    func_005815C0(o->unkC88[i]);
+                }
+                break;
+            }
+        }
+        if ((s16)arg == 0x1D) {
+            if (a->unk6 == 0x1C) {
+                n = a->unk24;
+            } else {
+                n = b->unk24;
+            }
+        }
+        func_005846A0(a->index, arg);
+        if ((s16)arg == 0x1D) {
+            a->unk24 = n;
+        }
+        func_005815C0(b->index);
+        r = 3;
+    }
+    return r;
+}
+#endif
+
+/* b becomes arg with one use of an a of 0x19A. */
+s8 func_00582E30(ItemSlot *a, ItemSlot *b, s32 arg) {
+    s8 r = 0;
+
+    if (a->unk6 != 0x19A) {
+        return 0;
+    }
+    if ((s16)arg >= 0) {
+        func_00584740(b, arg);
+        a->unk24--;
+        r = 1;
+        if (a->unk24 <= 0) {
+            func_005815C0(a->index);
+            r = 2;
+        }
+    }
+    return r;
+}
+
+/* a becomes arg, and b what it becomes with the new a. */
+s8 func_00582EB0(ItemSlot *a, ItemSlot *b, s32 arg) {
+    s8 r = 0;
+    s16 x;
+
+    if ((s16)arg >= 0) {
+        func_00584740(a, arg);
+        r = 1;
+        if (func_005838F0(b, a, &x) == 0x14) {
+            if (x >= 0) {
+                func_00584740(b, x);
+            }
+        }
+    }
+    return r;
+}
+
+/* Character 4's ways to combine a with b (kind 0x11, the result in arg), while she has a 0x199 in
+   her extra slots; 0 if there's none. */
+s16 func_00583AD0(ItemSlot *a, ItemSlot *b, s16 *arg) {
+    extern s16 D_006D6540[];        /* {with, result} */
+    s32 n = 0;
+    s16 r = 0;
+    s32 i;
+    s32 base;
+    s16 *t;
+    ItemSlot *e;
+    DrawObjFull *o = &D_00476DD0[(u16)a->owner - 1];
+    u8 s;
+
+    for (i = 0; i < 0x20; i++) {
+        s = o->unkC88[i];
+        if (s != 0) {
+            e = &D_003967D0[s];
+            if (e->unk6 == 0x199 && e->unk24 > 0) {
+                n = 1;
+                break;
+            }
+        }
+    }
+    if ((s16)n == 0) {
+        return 0;
+    }
+    switch (a->unk6) {
+    case 0x1C:
+        base = 0;
+        n = 1;
+        break;
+    case 0x66:
+        base = 2;
+        n = 2;
+        break;
+    case 0x67:
+        base = 6;
+        n = 2;
+        break;
+    case 0x6A:
+        base = 0xA;
+        n = 1;
+        break;
+    case 0x6F:
+        base = 0xC;
+        n = 2;
+        break;
+    case 0x76:
+        base = 0x10;
+        n = 1;
+        break;
+    case 0x1C2:
+        base = 0x12;
+        n = 1;
+        break;
+    case 0x1C7:
+        base = 0x14;
+        n = 1;
+        break;
+    default:
+        n = 0;
+        break;
+    }
+    if (n <= 0) {
+        return 0;
+    }
+    t = &D_006D6540[base];
+    for (i = 0; i < n; i++, t += 2) {
+        if (b->unk6 == t[0]) {
+            *arg = t[1];
+            r = 0x11;
+            break;
+        }
+    }
+    return r;
+}
+
+/* Item i goes, carried or in the room (with its thing and its collision). */
+void func_00581620(u8 i) {
+    ItemSlot *e = &D_003967D0[i];
+
+    if (e->active != 0) {
+        if ((u16)e->owner != 0) {
+            func_005815C0(i);
+        } else {
+            if (e->obj != NULL) {
+                func_005609F0(e->obj);
+                e->obj = NULL;
+            }
+            if (e->unk20 != 0) {
+                func_00590CC0(e->unk20);
+                e->unk20 = 0;
+            }
+            func_00561810(e->index);
+        }
+    }
+}
+
+/* Combining a carried item (a) with one being picked up (b): the counts; 1, 2 when b is used
+   up. */
+s8 func_00583040(ItemSlot *a, ItemSlot *b) {
+    s8 r = 0;
+    s16 max;
+    s16 sum;
+
+    if (a->unk6 == b->unk6) {
+        sum = a->unk24 + b->unk24;
+        max = func_00583DD0(a)->max;
+        if (sum > max) {
+            a->unk24 = max;
+            b->unk24 = sum - max;
+        } else {
+            a->unk24 = sum;
+            b->unk24 = 0;
+        }
+        r = 1;
+        if (b->unk24 <= 0) {
+            func_00581620(b->index);
+            r = 2;
+        }
+    }
+    return r;
+}
+
+/* a becomes id and b goes (2). */
+s8 func_005830F0(ItemSlot *a, ItemSlot *b, s32 id) {
+    s8 r = 0;
+
+    if ((s16)id >= 0) {
+        func_00584740(a, id);
+        func_00581620(b->index);
+        r = 2;
+    }
+    return r;
+}
+
+/* Combines carried item ia with ib, being picked up: 0 they don't, 1 some of ib is left, 2 it is
+   used up. */
+s8 func_00582F40(u8 ia, u8 ib) {
+    s8 r = 0;
+    ItemSlot *a = &D_003967D0[ia];
+    ItemSlot *b = &D_003967D0[ib];
+    s16 arg;
+    s16 kind;
+
+    if (a->active == 0 || b->active == 0) {
+        return 0;
+    }
+    a->flags |= 1;
+    b->flags |= 1;
+    kind = func_005838F0(a, b, &arg);
+    switch ((u8)kind) {
+    case 3:
+        r = func_00583040(a, b);
+        break;
+    case 4:
+        r = func_005830F0(a, b, arg);
+        break;
+    }
+    return r;
+}
+
+/* Swaps ia, on the floor, with ib, carried: 1; 2 when func_00562C80 says no. */
+s8 func_005816C0(u8 ia, u8 ib) {
+    extern s32 D_006EF3AC[][7];     /* D_006EF3A0 from its column 3: on the floor, by unkC */
+    ItemInfo *info;
+    s8 r = 0;
+    ItemSlot *a = &D_003967D0[ia];
+    ItemSlot *b = &D_003967D0[ib];
+
+    if (a->active == 0 || b->active == 0) {
+        return 0;
+    }
+    a->flags |= 1;
+    b->flags |= 1;
+    if ((u16)a->owner == 0 && (u16)b->owner != 0) {
+        if (func_00562C80((u16)b->owner - 1, ia) == 0) {
+            return 2;
+        }
+        a->owner = *(u16 *)&b->owner;
+        a->unk2C = func_00583DD0(a)->unkC + 2;
+        a->flags |= 0x800;
+        b->unk1 = *(u8 *)&a->unk1;
+        b->place = a->place;
+        b->owner = 0;
+        b->unk2D = *(s8 *)&a->unk2D;
+        b->flags |= a->flags & 0xC00;
+        info = func_00583DD0(b);
+        b->unk2C = D_006EF3AC[(s8)b->unk2D][info->unkC];
+        a->flags &= ~0x400;
+        if (a->unk3 != 0) {
+            *(Vec3 *)b->pos = *(Vec3 *)a->unk30;
+            b->unk14 = 0;
+            b->unk16 = a->unk2E;
+            a->unk3 = 0;
+        } else {
+            *(Vec3 *)b->pos = *(Vec3 *)a->pos;
+            memcpy(&b->unk14, &a->unk14, 4);
+        }
+        func_00581320(ia);
+        func_00561270(b);
+        r = 1;
+    }
+    return r;
+}
+
+/* Swaps two carried items (their holders and slots): 1; 2 when func_00562C80 says no. */
+s8 func_005818B0(u8 ia, u8 ib) {
+    s8 r = 0;
+    ItemSlot *a = &D_003967D0[ia];
+    ItemSlot *b = &D_003967D0[ib];
+    ItemSlot t;
+    u16 own;
+    u8 idx;
+
+    if (a->active == 0 || b->active == 0) {
+        return 0;
+    }
+    if ((u16)a->owner != 0 && (u16)b->owner != 0) {
+        if (func_00562C80((u16)b->owner - 1, ia) == 0) {
+            return 2;
+        }
+        if (func_00562C80((u16)a->owner - 1, ib) == 0) {
+            return 2;
+        }
+        func_00581320(ia);
+        func_00581320(ib);
+        memcpy(&t, a, sizeof(ItemSlot));
+        memcpy(a, b, sizeof(ItemSlot));
+        memcpy(b, &t, sizeof(ItemSlot));
+        own = *(u16 *)&a->owner;
+        a->owner = *(u16 *)&b->owner;
+        b->owner = own;
+        idx = a->index;
+        a->index = b->index;
+        b->index = idx;
+        r = 1;
+    }
+    return r;
+}
+
+typedef struct {
+    u8 unk0[0x11D2];
+    u8 items[4][8];     /* 0x11D2: (D_0048BDE2) the NPCs' items, by player */
+} NpcItems;
+
+extern NpcItems D_0048AC10;
+
+static inline void clear(u8 *p, s32 n) {
+    if (p != NULL) {
+        do {
+            *p++ = 0;
+        } while (--n != 0);
+    }
+}
+
+/* Takes item (if set) from the NPC who's: the rest close up, by kind (ItemInfo.unk15, the last
+   first); whether it had it. */
+s8 func_00585C20(s8 who, u8 item);
+#ifdef NON_MATCHING   /* matches with func_00583DD0 static (kept a/t registers across it), once all its callers are in C */
+s8 func_00585C20(s8 who, u8 item) {
+    u8 list[4][8];
+    s32 n[4];
+    s8 found = 0;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 m;
+    u8 s;
+
+    clear((u8 *)n, sizeof(n));
+    for (i = 0; i < 8; i++) {
+        s = D_0048AC10.items[who][i];
+        if (s == 0) {
+            continue;
+        }
+        if (s == item) {
+            found = 1;
+            continue;
+        }
+        if (D_003967D0[s].active == 0) {
+            continue;
+        }
+        k = func_00583DD0(&D_003967D0[s])->unk15[0];
+        list[k][n[k]] = s;
+        n[k]++;
+    }
+    if (found == 0) {
+        return 0;
+    }
+    memset(D_0048AC10.items[who], 0, 8);
+    for (k = 3, m = 0; k >= 0; k--) {
+        for (j = 0; j < n[k]; j++) {
+            if (m >= 12) {
+                break;
+            }
+            D_0048AC10.items[who][m++] = list[k][j];
+        }
+    }
+    return found;
+}
+#endif
+
+/* Sorts the NPC who's items the same way; how many it has. */
+s8 func_00585DA0(s8 who);
+#ifdef NON_MATCHING   /* matches with func_00583DD0 static (kept a/t registers across it), once all its callers are in C */
+s8 func_00585DA0(s8 who) {
+    u8 list[4][8];
+    s32 n[4];
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 m;
+    u8 s;
+
+    clear((u8 *)n, sizeof(n));
+    for (i = 0; i < 8; i++) {
+        s = D_0048AC10.items[who][i];
+        if (s == 0) {
+            continue;
+        }
+        if (D_003967D0[s].active == 0) {
+            continue;
+        }
+        k = func_00583DD0(&D_003967D0[s])->unk15[0];
+        list[k][n[k]] = s;
+        n[k]++;
+    }
+    memset(D_0048AC10.items[who], 0, 8);
+    for (k = 3, m = 0; k >= 0; k--) {
+        for (j = 0; j < n[k]; j++) {
+            if (m >= 12) {
+                break;
+            }
+            D_0048AC10.items[who][m++] = list[k][j];
+        }
+    }
+    return m;
+}
+#endif

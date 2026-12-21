@@ -1,0 +1,423 @@
+#include "common.h"
+#include "options.h"
+#include "game.h"
+#include "ctrl.h"
+#include "mapmenu.h"
+
+/* The pause menu's other pages: the list of files read (page 2) and of special items (page 1),
+   and the question whether to leave the game. */
+
+extern u8 *D_0023BFB4;          /* the files' texts: their number, then the entries, each with the
+                                   offsets of the next, its end and its pages */
+extern Ctrl D_003063E0;         /* menus: player 1 with repeat */
+
+#define SCR D_00720BE0
+
+s32 func_001AE9C0(s32 id, s32 on);
+void func_001AE430(s32 a, s32 b);
+void func_001B4300(s32 a);
+void func_001B4320(s32 x, s32 y);
+void func_001B4340(s32 a);
+void func_001B4370(s32 a);
+void func_001B4380(u32 rgba);
+void func_001B43C0(const char *s);
+s32 func_001B6980(s32 slot);
+void func_001B6E80(s32 id, s32 bank);
+void func_001B6EA0(void);
+void func_001B6EB0(void);
+void func_001B6EC0(void);
+s32 func_001BF5B0(void);
+void func_001C0940(s32 mode, s32 kind);
+s32 func_001C0C20(void);
+void func_0034E1C0(void);
+s32 func_005409B0(u32 n);
+void func_006AB4E0(s32 which);
+void func_006AC8A0(void);
+void func_006AE930(void);
+s32 func_006AEF40(void);
+s32 func_006B5B30(MapSprite *s);
+void func_006B6330(char *d, u8 *text, s32 from, s32 to);
+void func_006B95C0(void);
+void func_006B9650(MapSprite *s, s32 n, s32 c);
+
+/* A file's entry in D_0023BFB4. */
+typedef struct {
+    s32 next;           /* 0x0: the next entry */
+    u32 pages;          /* 0x4: how many; its picture in the high half */
+    s32 name;           /* 0x8: where the name starts */
+    s32 page[1];        /* 0xC: where each page does (the name ends at the first) */
+} FileText;
+
+/* Opens file n (all of them counted). */
+s32 func_006B6B20(s32 n);
+#ifdef NON_MATCHING   /* the entry's register reused for the file's start */
+s32 func_006B6B20(s32 n) {
+    u8 *p;
+    FileText *e;
+    s32 i;
+    s32 end;
+    u32 pages;
+    s32 name;
+
+    MW->pages = 0;
+    MW->page = 0;
+    MW->pageOfs = NULL;
+    e = (FileText *)D_0023BFB4;
+    p = (u8 *)e;
+    if (e == NULL) {
+        return 0;
+    }
+    e = (FileText *)((u8 *)e + 4);
+    for (i = 0; i < n; i++) {
+        e = (FileText *)(p + e->next);
+    }
+    end = e->next;
+    pages = e->pages;
+    name = e->name;
+    MW->pageOfs = e->page;
+    func_006B6330(MW->fileName, p, name, e->page[0]);
+    MW->pages = pages & 0xFFFF;
+    MW->filePic = (pages & 0xFFFF0000) >> 16;
+    MW->textEnd = (s32)(p + end);
+    return 1;
+}
+#endif
+
+/* Opens file n of the ones read (all of them once 0x5B says so). */
+void func_006B69D0(s32 n);
+#ifdef NON_MATCHING   /* the entry's register reused for the file's start */
+void func_006B69D0(s32 n) {
+    u8 *p;
+    FileText *e;
+    s32 i;
+    s32 k;
+    s32 end;
+    u32 pages;
+    s32 name;
+
+    MW->pages = 0;
+    MW->page = 0;
+    MW->pageOfs = NULL;
+    e = (FileText *)D_0023BFB4;
+    p = (u8 *)e;
+    if (e == NULL) {
+        return;
+    }
+    e = (FileText *)((u8 *)e + 4);
+    if (func_001B6980(0x5B) == 0) {
+        for (i = 0, k = 0; i < *(s16 *)&MW->unk3077[1]; i++) {
+            if (func_005409B0(i) == 1) {
+                if (k == n) {
+                    break;
+                }
+                k++;
+            }
+            e = (FileText *)(p + e->next);
+        }
+    } else {
+        for (i = 0; i < n; i++) {
+            e = (FileText *)(p + e->next);
+        }
+    }
+    end = e->next;
+    pages = e->pages;
+    name = e->name;
+    MW->pageOfs = e->page;
+    func_006B6330(MW->fileName, p, name, e->page[0]);
+    MW->pages = pages & 0xFFFF;
+    MW->filePic = (pages & 0xFFFF0000) >> 16;
+    MW->textEnd = (s32)(p + end);
+}
+#endif
+
+/* How many files were read. */
+s32 func_006B6C00(void) {
+    s32 n;
+    s32 i;
+
+    if (D_0023BFB4 == NULL) {
+        return 0;
+    }
+    *(s16 *)&MW->unk3077[1] = D_0023BFB4[0];
+    for (i = 0, n = 0; i < *(s16 *)&MW->unk3077[1]; i++) {
+        if (func_001B6980(0x5B) == 0) {
+            if (func_005409B0(i) == 1) {
+                n++;
+            }
+        } else {
+            n++;
+        }
+    }
+    return n;
+}
+
+/* The pages' own sprites. */
+void func_006B92B0(void) {
+    extern MapSprite D_006FF560[];
+
+    func_006B9650(D_006FF560, func_006B5B30(D_006FF560), -1);
+    func_001AE9C0(0x6C, 1);
+    func_001AE430(4, 5);
+}
+
+/* L1 / R1 on the lists: the menu's page before or after. */
+#define PAGE_KEYS() \
+    if (m->unk0[0] == 1 || m->unk0[0] == 2) { \
+        if (m->pad & 0x400) { \
+            m->unk33C0 = 1; \
+            return; \
+        } \
+        if (m->pad & 0x800) { \
+            m->unk33C0 = 2; \
+            return; \
+        } \
+    }
+
+/* Up and down a list of 6 shown rows. */
+#define LIST_KEYS() \
+    if (m->repeat & 1) { \
+        if (MW->row != 0) { \
+            MW->row--; \
+            func_001B6EC0(); \
+            return; \
+        } \
+        if (MW->top != 0) { \
+            MW->top--; \
+            func_001B6EC0(); \
+            return; \
+        } \
+    } \
+    if (m->repeat & 2) { \
+        if (MW->row != 5) { \
+            if (MW->row != MW->count - 1) { \
+                MW->row++; \
+                func_001B6EC0(); \
+                return; \
+            } \
+        } else if (MW->top + 5 != MW->count - 1) { \
+            MW->top++; \
+            func_001B6EC0(); \
+            return; \
+        } \
+    }
+
+/* The files page's input: the list, then a file's pages. */
+void func_006B32D0(void);
+#ifdef NON_MATCHING   /* branch targets keep their first instruction (a return inside the switch) */
+void func_006B32D0(void) {
+    MapScreen *m = &SCR;
+
+    if (func_006AEF40() == 1) {
+        return;
+    }
+    PAGE_KEYS()
+    switch (m->unk0[0]) {
+    case 0:
+        IM.unk24[0] = 1;
+        MW->unk3074[0] = 0;
+        MW->unk3074[1] = 0;
+        MW->row = 0;
+        MW->count = (u8)func_006B6C00();
+        MW->top = 0;
+        m->unk0[0]++;
+        break;
+    case 1:
+        if (MW->count != 0) {
+            m->unk0[0]++;
+        } else if (m->pad & 0x8010) {
+            func_006AE930();
+        }
+        break;
+    case 2:
+        LIST_KEYS()
+        if (m->pad & 0x8010) {
+            func_006AE930();
+        } else if (m->pad & 0x20) {
+            MW->page = 0;
+            m->unk0[0]++;
+            func_006B69D0(MW->row + MW->top);
+            func_001B6EA0();
+        }
+        break;
+    case 3:
+        if (m->pad & 0x8000) {
+            func_006AE930();
+        } else if (m->pad & 0x10) {
+            m->unk0[0]--;
+            func_001B6EB0();
+        } else {
+            if (m->repeat & 8) {
+                if (MW->page != MW->pages - 1) {
+                    MW->page++;
+                    func_001B6E80(0xA, 0);
+                    break;
+                }
+            }
+            if (m->repeat & 4) {
+                if (MW->page != 0) {
+                    MW->page--;
+                    func_001B6E80(0xA, 0);
+                }
+            }
+        }
+        break;
+    }
+}
+#endif
+
+extern u8 D_0048AEA9[];         /* how many special items we have */
+
+/* The special items page's input. */
+void func_006B3600(void);
+#ifdef NON_MATCHING   /* as func_006B32D0 */
+void func_006B3600(void) {
+    MapScreen *m = &SCR;
+
+    if (func_006AEF40() == 1) {
+        return;
+    }
+    PAGE_KEYS()
+    switch (m->unk0[0]) {
+    case 0:
+        IM.unk24[0] = 1;
+        MW->unk3074[0] = 0;
+        MW->unk3074[1] = 0;
+        MW->row = 0;
+        if (func_001B6980(0x5B) != 0) {
+            MW->count = 0x104;
+        } else {
+            MW->count = D_0048AEA9[0];
+        }
+        MW->top = 0;
+        m->unk0[0]++;
+        break;
+    case 1:
+        if (MW->count != 0) {
+            m->unk0[0]++;
+        } else if (m->pad & 0x8010) {
+            func_006AE930();
+        }
+        break;
+    case 2:
+        if (func_001B6980(0x5B) != 0) {
+            MW->count = 0x104;
+        } else {
+            MW->count = D_0048AEA9[0];
+        }
+        LIST_KEYS()
+        if (m->pad & 0x8010) {
+            func_006AE930();
+        } else if (m->pad & 0x20) {
+            MW->page = 0;
+            m->unk0[0]++;
+            func_001B6EA0();
+        }
+        break;
+    case 3:
+        if (m->pad & 0x8000) {
+            func_006AE930();
+        } else if (m->pad & 0x10) {
+            m->unk0[0]--;
+            func_001B6EB0();
+        }
+        break;
+    }
+}
+#endif
+
+extern char *D_0023B238;        /* the question's two lines */
+extern char *D_0023B23C;
+extern char D_0070DFE0[];       /* the answers, marked and not */
+extern char D_0070DFE8[];
+extern char D_0070DFF0[];
+extern char D_0070DFF8[];
+
+/* Whether to leave the game: asks (no is marked first), then waits for the fade. */
+void func_006BA610(void) {
+    MapScreen *m;
+    Ctrl *c;
+    u16 pressed;
+    u32 keys;
+
+    c = &D_003063E0;
+    m = &SCR;
+    pressed = *(u16 *)&D_0048BF60.unkC0[0];
+
+    switch (SCR.unk0[0]) {
+    case 0:
+        func_006AC8A0();
+        func_006B95C0();
+        FIELD(&D_00306590, u8, 0xC8) = 0;
+        func_0034E1C0();
+        m->unk0[1] = 1;
+        m->unk0[0]++;
+    case 1:
+        keys = c->pressed | c->repeat;
+        if (keys & 8) {
+            if (m->unk0[1] == 0) {
+                func_001B6EC0();
+                m->unk0[1] = 1;
+                goto draw;
+            }
+        }
+        if (keys & 4) {
+            if (m->unk0[1] == 1) {
+                func_001B6EC0();
+                m->unk0[1] = 0;
+                goto draw;
+            }
+        }
+        if (pressed & 0x20) {
+            if (m->unk0[1] == 1) {
+                func_001B6EB0();
+                FIELD(&D_0048BF60, u8, 0xC7) = 0;
+                D_0048BF60.unkC4 = 0;
+                func_006AE930();
+                func_006AB4E0(0);
+                break;
+            }
+            D_0048BF60.unkAE = 0;
+            D_0048BF60.unkAC = 0;
+            D_0048BF60.unkAD = 0;
+            func_001B6EA0();
+            FIELD(&D_00306590, u8, 0xC8) = 1;
+            m->unk33C1 = FIELD(&D_00306590, u8, 0xB6);
+            func_001C0940(3, 1);
+            m->unk0[0]++;
+        }
+    draw:
+        func_001B4340(-2);
+        func_001B4300(0x14);
+        func_001B4370(0);
+        func_001B4380(0x80808080);
+        func_001B4320(0x96, 0xB8);
+        func_001B43C0(D_0023B238);
+        func_001B4320(0x96, 0xCC);
+        func_001B43C0(D_0023B23C);
+        if (m->unk0[1] == 0) {
+            func_001B4380(0x80000080);
+            func_001B43C0(D_0070DFE0);
+            func_001B4380(0x80808080);
+            func_001B43C0(D_0070DFE8);
+        } else {
+            func_001B4380(0x80808080);
+            func_001B43C0(D_0070DFF0);
+            func_001B4380(0x80000080);
+            func_001B43C0(D_0070DFF8);
+        }
+        break;
+    case 2:
+        if (func_001C0C20() == 0) {
+            if (func_001BF5B0() >= 0 && m->unk33C1 == FIELD(&D_00306590, u8, 0xB6)) {
+                FIELD(&D_0048BF60, u8, 0xC7) = 2;
+                m->unk0[0]++;
+            } else {
+                FIELD(&D_00306590, u8, 0xC8) = 0;
+                m->unk0[0] = 0;
+            }
+        }
+        break;
+    case 3:
+        break;
+    }
+}
