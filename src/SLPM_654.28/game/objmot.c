@@ -25,7 +25,8 @@ typedef struct {
     u8 nlayers;         /* 0x1 */
     u8 kind;            /* 0x2: 0 and 2 by frame/100 and frame%100; 1 through an index */
     u8 pad3;
-    u16 ids[1];         /* 0x4 */
+    u16 ids[2000];      /* 0x4 */
+    u16 index[2000];    /* 0xFA4 */
 } MotionSet;
 
 typedef struct {
@@ -48,7 +49,7 @@ f32 func_00191A70(f32 x);
 void func_00191F90(f32 from, f32 to, f32 *out, AnimRoot *root);
 void func_00192500(void *anim, u16 layer);
 void func_001925C0(void *anim, s32 id, u16 layer);
-void func_00192BD0(void *anim, u16 layer, f32 frame);
+void func_00192BD0(f32 frame, void *anim, u16 layer);
 f32 func_00192740(s32 id);
 s8 func_00192760(s32 id, f32 *out);
 void func_005A3A70(DrawObjFull *o, u16 layer);
@@ -120,7 +121,7 @@ s32 func_0055B6D0(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 star
     }
     id = (u16)id;
     func_001925C0(a->anim, id, layer);
-    func_00192BD0(a->anim, layer, start);
+    func_00192BD0(start, a->anim, layer);
     if (layer == 0) {
         if (start < speed) {
             R(o)[9] = 0.0f;
@@ -386,7 +387,7 @@ s32 func_0055BE60(DrawObjFull *o, u16 layer, f32 speed) {
     r = func_0055BC80(l, speed);
     if (r >= 2 && layer == 0) {
         if (l->start != 0.0f) {
-            func_00192BD0((*m)->anim, layer, l->start);
+            func_00192BD0(l->start, (*m)->anim, layer);
             func_00191F90(prev, l->unk4, &tmp.x, (*m)->root);
             func_00191F90(l->unk8, l->start, R(o), (*m)->root);
             R(o)[0] += tmp.x;
@@ -403,7 +404,7 @@ s32 func_0055BE60(DrawObjFull *o, u16 layer, f32 speed) {
         R(o)[10] = 0.0f;
         R(o)[11] = 0.0f;
     }
-    func_00192BD0((*m)->anim, layer, l->start);
+    func_00192BD0(l->start, (*m)->anim, layer);
     if (layer == 0) {
         func_0055C3D0(o, *m);
     }
@@ -1782,3 +1783,112 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
 }
 
 #endif
+
+/* The motion layers of o's skeleton and of its second one. */
+typedef struct {
+    u8 unk0[0x1E4];
+    ObjLayer first[12]; /* 0x1E4 */
+    ObjLayer second[12];    /* 0x364 */
+} ObjLayers;
+
+/* Mixes the second skeleton's pose (w 1: only this one) into layer of the first. */
+void func_0055CB30(DrawObjFull *o, u16 layer, f32 w, f32 inv) {
+    ObjAnim **m = (ObjAnim **)o->model;
+    void *other = m[1]->anim;
+
+    if (other != NULL) {
+        func_00192060(m[0]->anim, other, layer, w, inv);
+    }
+}
+
+/* Starts motion (in ms) at frame start on layer of o's skeleton (which 0) or of its second one
+   (its layers from 0x364), without blending. */
+void func_0055CB90(DrawObjFull *o, MotionSet *ms, u32 motion, u16 layer, f32 start, s32 which) {
+    ObjAnim **m;
+    s32 first;
+    void *anim;
+    ObjAnim *a;
+    ObjLayer *l;
+    u32 id;
+    u16 *row;
+
+    first = !which;
+    m = (ObjAnim **)o->model;
+    if (first) {
+        anim = m[0]->anim;
+    } else {
+        anim = m[1]->anim;
+    }
+    if (first) {
+        l = &((ObjLayers *)o)->first[layer];
+    } else {
+        l = &((ObjLayers *)o)->second[layer];
+    }
+    a = m[0];
+    switch (ms->kind) {
+    case 0:
+    case 2:
+        id = ms->ids[(layer - ms->first) + (motion / 100 * 200 + motion % 100 * ms->nlayers)];
+        break;
+    case 1:
+        row = (u16 *)ms + (motion & 0x7FFF);
+        id = ms->ids[row[0x7D2] + layer];       /* ms->index[motion] */
+        if (id == 0 && layer == 2) {
+            func_00192500(a->anim, layer);
+            memset(l, 0, sizeof(ObjLayer));
+            return;
+        }
+        break;
+    }
+    if (anim != NULL && id != 0) {
+        memset(l, 0, sizeof(ObjLayer));
+        id = (u16)id;
+        l->motion = motion;
+        l->start = start;
+        l->unk4 = func_00192740(id);
+        l->unkC = func_00192760(id, &l->unk8);
+        if (l->unk8 < 0.0f) {
+            l->unk8 = 0.0f;
+        }
+        if ((s32)l->unk4 % 2 != 0) {
+            l->unk4 -= 1.0f;
+        }
+        if (l->unkC % 2 != 0) {
+            l->unkC -= 1.0f;
+        }
+        func_001925C0(anim, id, layer);
+        func_00192BD0(start, anim, layer);
+    }
+}
+
+/* Advances layer of o's skeleton (which 0) or of its second one by speed (twice that at 30
+   frames a second): func_0055BC80's result, -1 without a skeleton. */
+s8 func_0055CE10(DrawObjFull *o, u16 layer, f32 speed, s32 which) {
+    ObjAnim **m;
+    s32 first;
+    void *anim;
+    s8 r;
+    ObjLayer *l;
+
+    first = !which;
+    m = (ObjAnim **)o->model;
+    if (first) {
+        anim = m[0]->anim;
+    } else {
+        anim = m[1]->anim;
+    }
+    if (first) {
+        l = &((ObjLayers *)o)->first[layer];
+    } else {
+        l = &((ObjLayers *)o)->second[layer];
+    }
+    if (anim == NULL) {
+        return -1;
+    }
+    if (D_00306590.unkC) {
+        speed *= 2.0f;
+    }
+    r = func_0055BC80(l, speed);
+    func_00192BD0(l->start, anim, layer);
+    return r;
+}

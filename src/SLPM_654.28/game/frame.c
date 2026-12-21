@@ -755,7 +755,36 @@ void func_00682810(u8 i) {
    rotation) until all are done; a carried one shows its holder's pose when it aims. */
 extern RoomObjModel D_0039A3D0;
 void func_00562F10(ItemObj *o);
-f32 func_006826A0(u8 *data, s16 frame, s32 n, s32 *end);
+/* A key of a channel: its value at a frame. */
+typedef struct {
+    f32 v;
+    s32 frame;
+} AnimKey;
+
+/* The channel's value at frame, between its n keys; past the last one *end is set. */
+f32 func_006826A0(AnimKey *k, s32 frame, s32 n, s32 *end) {
+    s32 i;
+    AnimKey *b;
+    AnimKey *a;
+    f32 t;
+
+    for (i = 0; i < n; i++) {
+        if (k[i].frame > frame) {
+            break;
+        }
+    }
+    if (i == n) {
+        *end = 1;
+        return k[i - 1].v;
+    }
+    if (i == 0) {
+        return k[0].v;
+    }
+    a = &k[i - 1];
+    b = &k[i];
+    t = (f32)(frame - a->frame) / (f32)(b->frame - a->frame);
+    return a->v + t * (b->v - a->v);
+}
 void func_0018FCA0(f32 rx, f32 ry, f32 rz, f32 *m);
 void func_0018FAB0(f32 *out, const f32 *m);
 void func_0018FA30(f32 x, f32 y, f32 z, f32 *m);
@@ -837,7 +866,7 @@ void func_00682230(ItemObj *o) {
                     continue;
                 }
                 n = 0;
-                v[c] = func_006826A0(o->animData + ch[c * 2], o->frame, ch[c * 2 + 1], &n);
+                v[c] = func_006826A0((AnimKey *)(o->animData + ch[c * 2]), o->frame, ch[c * 2 + 1], &n);
                 if (n != 0) {
                     *d |= (s8)bit;
                 }

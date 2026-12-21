@@ -8122,8 +8122,106 @@ void func_00554EF0(DrawObjFull *o) {
 }
 
 void func_00556800(DrawObjFull *o, s32 a);
-s32 func_005562F0(DrawObjFull *o);
 s32 func_00556680(DrawObjFull *o);
+
+ItemInfo *func_00583E30(u8 i);
+s32 func_005561A0(DrawObjFull *o, u8 item);
+
+/* Attacks with what is in hand (action 2): 2 / 3 bare-handed or a shot, 2 / 2 a blow, 2 / 4,
+   2 / 0xB - 0xE special ones by weapon and character. An empty weapon is used as a club when it
+   can be (2 / 2); a partner reloads it (1 / 0x3F). Always 1. */
+s32 func_005562F0(DrawObjFull *o) {
+    s32 w = (u16)o->unkCA8;
+    u8 slot = o->unkC7C;
+    s32 fl;
+
+    if (w == 0) {
+        o->act[0] = 2;
+        o->act[1] = 3;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (D_003967D0[slot].unk24 == 0) {
+        switch (o->type) {
+        case 1:
+            if (func_005561A0(o, slot)) {
+                o->act[0] = 1;
+                o->act[1] = 0x3F;
+                o->act[2] = 0;
+                o->act[3] = 0;
+                func_00635920(o);
+                return 1;
+            }
+            break;
+        }
+        if (D_006E5940[(u16)o->unkCA8].flags & 0x10) {
+            o->act[0] = 2;
+            o->act[1] = 2;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        }
+        return 1;
+    }
+    if (o->unkB98 == 4 && (D_006E5940[(u16)w].flags & 0x400)) {
+        o->act[0] = 2;
+        o->act[1] = 0xD;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (D_006E5940[(u16)w].hold == 6) {
+        o->act[0] = 2;
+        o->act[1] = 0xB;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    fl = D_006E5940[(u16)w].flags;
+    if (fl & 0x40000) {
+        o->act[0] = 2;
+        o->act[1] = 0xC;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (fl & 0x10) {
+        o->act[0] = 2;
+        o->act[1] = 2;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (func_00583E30(slot)->flags & 0x1000000) {
+        o->act[0] = 2;
+        o->act[1] = 4;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (o->unkB98 == 1 && (D_006E5940[(u16)o->unkCA8].flags & 0x10000) && (o->unkBA4 & 0x800)) {
+        o->act[0] = 2;
+        o->act[1] = 0xE;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    o->act[0] = 2;
+    o->act[1] = 3;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+}
 
 /* Kind 0: unless 0x40 / 0x400 are held, done (1); a press of 0x20 (with a weapon without flag
    2) tries func_005562F0, of 0x10 func_00556680. 1 when one of them started. */
@@ -8316,8 +8414,8 @@ void func_00556800(DrawObjFull *o, s32 smooth) {
 }
 
 s32 func_005C1570(DrawObjFull *o);
-void func_005A69B0(DrawObjFull *o, s32 a);
-void func_005A6E30(DrawObjFull *o, f32 speed);
+void func_005A69B0(DrawObjFull *o, u8 a);
+u8 func_005A6E30(DrawObjFull *o, f32 speed);
 extern s16 D_006DC420[];
 extern s16 D_006DC468[];
 extern s16 D_006DC470[];

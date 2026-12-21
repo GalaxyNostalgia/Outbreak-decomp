@@ -38,8 +38,9 @@ s32 func_005C7F90(Unk5C7F90a *a, Unk5C7F90b *b) {
 }
 
 typedef struct { u8 unk0[0x51C]; s32 unk51C; } Unk55CB70;
-extern void func_0055CB90(Unk55CB70 *p, s32 a, s32 b, s32 c, s32 d);
+extern void func_0055CB90(Unk55CB70 *p, s32 set, u32 motion, u16 layer, f32 start, s32 which);
 
-void func_0055CB70(Unk55CB70 *p, s32 a, s32 b, s32 c) {
-    func_0055CB90(p, p->unk51C, a, b, c);
+/* func_0055CB90 from the character's own motion set. */
+void func_0055CB70(Unk55CB70 *p, u32 motion, u16 layer, f32 start, s32 which) {
+    func_0055CB90(p, p->unk51C, motion, layer, start, which);
 }

@@ -3645,3 +3645,72 @@ void func_00825DA0(void) {
 /* An empty thinking step. */
 void func_0082A720(DrawObjFull *obj) {
 }
+
+extern s8 D_0023B908[8];        /* per character: the chance (in 100) to do as asked */
+extern s8 D_0023B910[8];        /* to come along when our player's room is another */
+
+extern f32 D_00239E34;          /* 1.3 */
+extern f32 D_00239D80;          /* 0.7 */
+
+/* Whether partner obj agrees to what our player asked (a 0): likelier when the player is in
+   danger, less when it is itself. a 1: to a request that would take it from where it is, not
+   in the room it last refused in (kept in unk107C) or with enemies in view. */
+s32 func_00822EC0(DrawObjFull *obj, DrawObjFull *player, s32 a) {
+    f32 c;
+    s32 n;
+    s32 yes;
+    s32 r;
+    s32 stay;
+
+    if (a == 0) {
+        c = D_0023B908[obj->unkB98];
+        if (player->unk1077) {
+            c *= D_00239E34;
+        }
+        if (obj->unk1077) {
+            c *= D_00239D80;
+        }
+        n = c;
+        if (n >= 100) {
+            return 1;
+        }
+        if (c <= 0.0f) {
+            return 0;
+        }
+        r = func_001ADEF0(1) & 0xFFFF;
+        if (r == 0) {
+            return 0;
+        }
+        if (n < r % 100) {
+            return 0;
+        }
+        return 1;
+    }
+    stay = 0;
+    if (obj->unk1E2 == obj->unk107C) {
+        stay = 1;
+    } else if (obj->unk107E) {
+        stay = 1;
+    }
+    if (stay) {
+        return 0;
+    }
+    c = D_0023B910[obj->unkB98];
+    n = c;
+    yes = 0;
+    if (n >= 100) {
+        yes = 1;
+    } else if (c <= 0.0f) {
+        yes = 0;
+    } else {
+        r = func_001ADEF0(1) & 0xFFFF;
+        if (r != 0 && r % 100 <= n) {
+            yes = 1;
+        }
+    }
+    if (yes) {
+        return 1;
+    }
+    obj->unk107C = obj->unk1E2;
+    return 0;
+}

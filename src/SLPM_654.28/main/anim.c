@@ -291,7 +291,7 @@ s32 func_00192AF0(f32 frame, FlBone *b, u16 id) {
     return 1;
 }
 
-s32 func_00192BD0(FlBone *root, u16 id, f32 frame) {
+s32 func_00192BD0(f32 frame, FlBone *root, u16 id) {
     return func_00192AA0(root, id, frame);
 }
 

@@ -353,14 +353,13 @@ typedef struct {
 s8 func_00192760(s32 motion, f32 *out);
 
 /* The length (in frames, 0 or more) of motion id's layer-0 (which 0) or layer-1 (1) motion. */
-f32 func_005A41B0(DrawObjFull *o, s32 id, u16 which);
-#ifdef NON_MATCHING   /* one addu's operands swapped */
 f32 func_005A41B0(DrawObjFull *o, s32 id, u16 which) {
     MotInfo info;
     MotRef m;
     f32 len = 0.0f;
     u16 f;
     MotionSet *set;
+    u16 *row;
 
     m = *func_005A3E60(o, id);
     func_005A3D10(o, &info, &m);
@@ -376,13 +375,13 @@ f32 func_005A41B0(DrawObjFull *o, s32 id, u16 which) {
     if (set == NULL) {
         return 0.0f;
     }
-    func_00192760(set->anims[set->index[f & 0x7FFF] + which], &len);
+    row = (u16 *)set + (f & 0x7FFF);
+    func_00192760(set->anims[row[0x7D2] + which], &len);
     if (len < 0.0f) {
         len = 0.0f;
     }
     return len;
 }
-#endif
 
 typedef struct {
     u8 unk0[0x1E4];
@@ -393,13 +392,12 @@ typedef struct {
 f32 func_00192740(s32 motion);
 
 /* The last frame of motion id's layer-0 (which 0) or layer-1 (1) motion. */
-f32 func_005A40D0(DrawObjFull *o, s32 id, u16 which);
-#ifdef NON_MATCHING   /* one addu's operands swapped (as func_005A41B0) */
 f32 func_005A40D0(DrawObjFull *o, s32 id, u16 which) {
     MotInfo info;
     MotRef m;
     u16 f;
     MotionSet *set;
+    u16 *row;
 
     m = *func_005A3E60(o, id);
     func_005A3D10(o, &info, &m);
@@ -415,9 +413,9 @@ f32 func_005A40D0(DrawObjFull *o, s32 id, u16 which) {
     if (set == NULL) {
         return 0.0f;
     }
-    return func_00192740(set->anims[set->index[f & 0x7FFF] + which]);
+    row = (u16 *)set + (f & 0x7FFF);
+    return func_00192740(set->anims[row[0x7D2] + which]);
 }
-#endif
 
 /* Where layer `which` is in motion id, mapped from its own frames (begin..end) onto id's
    (func_005A41B0..func_005A40D0). */
@@ -5385,3 +5383,148 @@ void func_005A7320(DrawObjFull *o) {
     }
 }
 
+extern s16 D_006F17B0[][0x10];  /* by how a weapon is held: the aiming motions, and the pairs [1]-[3],
+                                   [5]-[7] this mixes (up, level, down) */
+extern s16 D_006F1950[9];       /* hold 8: three of them at random */
+extern s16 D_006F1962[9];       /* hold 9 */
+void func_0055CB30(DrawObjFull *o, u16 layer, f32 w, f32 inv);
+void func_0055CB90(DrawObjFull *o, void *ms, u32 motion, u16 layer, f32 start, s32 which);
+s8 func_0055CE10(DrawObjFull *o, u16 layer, f32 speed, s32 which);
+void func_00543410(DrawObjFull *o, f32 speed);
+void func_0055C3D0(DrawObjFull *o, void *a);
+f32 func_00191A70(f32 x);
+
+/* A motion layer while two poses are mixed on it (0x20 bytes from 0x1E4). */
+typedef struct {
+    u8 unk0[0xD];
+    s8 flags;           /* 0x0D */
+    s16 motion;         /* 0x0E */
+    f32 step;           /* 0x10 */
+    f32 pos;            /* 0x14: the level pose's share */
+    s16 frames;         /* 0x18 */
+    u8 unk1A[6];
+} MixLayer;
+
+typedef struct {
+    u8 unk0[0x1E4];
+    MixLayer l[2];      /* 0x1E4 */
+} MixLayers;
+#define MIX(o, i) (((MixLayers *)(o))->l[i])
+
+/* Starts the aiming (a 0) or firing (1) motions of weapons aimed at any height: the level one,
+   and on the second skeleton the one up or down, mixed by the aim's pitch. */
+void func_005A69B0(DrawObjFull *o, u8 a) {
+    u16 hold;
+    u16 id;
+    u8 cond = o->unkB9B;
+    s32 r = (func_001ADEF0(1) & 0xFFFF) % 3;
+    void *ms;
+    s16 f1;
+    s16 f0;
+    f32 t;
+    MixLayer *l;
+    u16 i;
+    u16 down;
+    MotRef *m;
+    s8 set;
+
+    if (o->unkBA0 & 0x18) {
+        cond = 3;
+    }
+    if (o->unkBA0 & 0xA0) {
+        cond = 0;
+    }
+    hold = D_006E5944[(u16)o->unkCA8].unk1[0];
+    switch (a) {
+    case 0:
+        func_005A4490(o, D_006F17B0[hold][2], 0.0f, 0.0f);
+        break;
+    case 1:
+        switch (hold) {
+        case 8:
+            func_005A4490(o, D_006F1950[r * 3 + 1], 0.0f, 0.0f);
+            break;
+        case 9:
+            func_005A4490(o, D_006F1962[r * 3 + 1], 0.0f, 0.0f);
+            break;
+        default:
+            func_005A4490(o, D_006F17B0[hold][6], 0.0f, 0.0f);
+            break;
+        }
+        break;
+    }
+    down = 0;
+    for (i = 0; i < (u8)o->unk524; i++) {
+        l = &MIX(o, i);
+        *(Vec3 *)((u8 *)o + 0x4FC) = *(Vec3 *)((u8 *)o + 0x4E4);
+        MIX(o, i).flags |= 8;
+        MIX(o, i).frames = 2;
+        MIX(o, i).step = 0.0f;
+        t = (o->unkCD4 + o->unkBC8) / 8192.0f;
+        MIX(o, i).pos = t;
+        if (t < 0.0f) {
+            down = 1;
+            t *= -1.0f;
+            l->pos = t;
+        }
+        l->pos = 1.0f - (l->pos > 1.0f ? 1.0f : l->pos);
+    }
+    switch (a) {
+    case 0:
+        id = D_006F17B0[hold][down ? 3 : 1];
+        break;
+    case 1:
+        switch (hold) {
+        case 8:
+            id = D_006F1950[r * 3 + (down ? 2 : 0)];
+            break;
+        case 9:
+            id = D_006F1962[r * 3 + (down ? 2 : 0)];
+            break;
+        default:
+            id = D_006F17B0[hold][down ? 7 : 5];
+            break;
+        }
+        break;
+    }
+    m = &D_006F2780[D_006F2250[id & 0xFFF][cond]];
+    set = (((u8 *)m)[0] & 0xF0) >> 4;
+    if (set == 0xF) {
+        m = &D_006F2780[(u16)m->v[3] + o->unkB98];
+        set = (((u8 *)m)[0] & 0xF0) >> 4;
+    }
+    f1 = (u16)m->v[2] & 0xFFF;
+    f0 = (u16)m->v[3] & 0xFFF;
+    ms = func_005A3FB0(o, set);
+    func_0055CB90(o, ms, f1, 1, 0.0f, 1);
+    func_0055CB90(o, ms, f0, 0, 0.0f, 1);
+    func_0055CB30(o, 1, MIX(o, 1).pos, 1.0f - MIX(o, 1).pos);
+    func_0055CB30(o, 0, MIX(o, 0).pos, 1.0f - MIX(o, 0).pos);
+}
+
+/* Advances those motions by speed, their shares following the aim; func_0055BC80's result for
+   layer 0 (whether it ended). */
+u8 func_005A6E30(DrawObjFull *o, f32 speed) {
+    u32 i;
+    u8 r;
+
+    func_00543410(o, speed);
+    for (i = 0; i < (u8)o->unk524; i++) {
+        *(Vec3 *)((u8 *)o + 0x4FC) = *(Vec3 *)((u8 *)o + 0x4E4);
+        MIX(o, i).frames = 2;
+        MIX(o, i).step = 0.0f;
+        MIX(o, i).pos = func_00191A70((s16)(o->unkCD4 + o->unkBC8) / 8192.0f);
+        MIX(o, i).pos = 1.0f - (MIX(o, i).pos > 1.0f ? 1.0f : MIX(o, i).pos);
+    }
+    func_0055CE10(o, 1, speed, 1);
+    func_0055CE10(o, 0, speed, 1);
+    func_0055CE10(o, 1, speed, 0);
+    r = func_0055CE10(o, 0, speed, 0);
+    func_0055CB30(o, 1, MIX(o, 1).pos, 1.0f - MIX(o, 1).pos);
+    func_0055CB30(o, 0, MIX(o, 0).pos, 1.0f - MIX(o, 0).pos);
+    func_0055C3D0(o, *(void **)o->model);
+    for (i = 0; i < (u8)o->unk524; i++) {
+        MIX(o, i).frames = 0;
+    }
+    return r;
+}
