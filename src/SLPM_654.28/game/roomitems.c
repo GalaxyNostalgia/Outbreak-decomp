@@ -2153,3 +2153,34 @@ s8 func_00585DA0(s8 who) {
     return m;
 }
 #endif
+
+/* What item s goes with in combinations of kind (the first of them; 0 nothing), and in *made what
+   they make. */
+s32 func_00583C90(ItemSlot *s, s32 kind, s16 *made);
+#ifdef NON_MATCHING   /* the count and the index swap registers */
+s32 func_00583C90(ItemSlot *s, s32 kind, s16 *made) {
+    s32 with = 0;
+    s32 first;
+    s32 n;
+    s32 i;
+    s16 *c;
+
+    if (s == NULL) {
+        return 0;
+    }
+    first = func_00583DD0(s)->combo;
+    n = func_00583DD0(s)->combos;
+    if (first < 0 || n <= 0) {
+        return 0;
+    }
+    c = (s16 *)D_007177A0 + first;
+    for (i = 0; i < n; i++, c += 3) {
+        if ((s16)kind == c[2]) {
+            with = c[0];
+            *made = c[1];
+            break;
+        }
+    }
+    return with;
+}
+#endif

@@ -601,6 +601,83 @@ typedef struct {
 
 extern EffWeapon D_006E5940[];
 
+s32 func_00583C90(ItemSlot *s, s32 kind, s16 *made);
+
+/* Which of o's four items is of id: the one with the most of it (what 0) or the least (1, the
+   later of two); 0xFF none. */
+u8 func_00555F80(DrawObjFull *o, u8 what, u16 id) {
+    ItemSlot *it;
+    u16 n;
+    u8 i;
+    u16 best = 0xFFFF;
+    u8 r = 0xFF;
+
+    switch (what) {
+    case 0:
+        break;
+    case 1:
+        best = 0;
+        break;
+    }
+    for (i = 0; i < 4; i++) {
+        if (o->unkC84[i] == 0) {
+            continue;
+        }
+        it = &D_003967D0[o->unkC84[i]];
+        if (id != it->unk6) {
+            continue;
+        }
+        switch (what) {
+        case 0:
+            n = it->unk24;
+            if (!(n > best) && n != 0) {
+                best = n;
+                r = i;
+            }
+            break;
+        case 1:
+            n = it->unk24;
+            if (n >= best && n != 0) {
+                best = n;
+                r = i;
+            }
+            break;
+        }
+    }
+    return r;
+}
+
+/* Which of o's items loads the weapon in slot: ammunition for it (kind 1: the smallest stack), or
+   another weapon to take in its place (0xC: with more in it than this one); 0xFF none. */
+u8 func_00556070(DrawObjFull *o, s32 slot, s32 kind) {
+    s16 made;
+    s16 id;
+    s16 k;
+    s32 what;
+
+    id = func_00583C90(&D_003967D0[slot & 0xFF], kind, &made);
+    if (id == 0) {
+        return 0xFF;
+    }
+    switch ((s16)kind) {
+    case 1:
+        what = 0;
+        break;
+    case 0xC:
+        what = 1;
+        break;
+    }
+    k = func_00555F80(o, (u8)what, id);
+    if (k == 0xFF) {
+        return 0xFF;
+    }
+    if ((s16)kind == 0xC &&
+        !(D_003967D0[slot & 0xFF].unk24 < D_003967D0[o->unkC84[k]].unk24)) {
+        return 0xFF;
+    }
+    return k;
+}
+
 /* Whether o can load the weapon in slot now (not full, and ammunition of its kinds at hand,
    func_00556070). */
 s32 func_005561A0(DrawObjFull *o, s32 slot) {
