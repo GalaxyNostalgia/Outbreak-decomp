@@ -541,3 +541,40 @@ void func_00341740(const f32 *a, const f32 *b, const f32 *c, f32 *out, f32 t) {
     out[1] = p[1] + d[1] * t;
 }
 #endif
+
+f32 func_00191A70(f32 x);
+
+/* The line from-to cut where it leaves the room's quarter (x and z are never negative). */
+void func_00341250(f32 *from, f32 *to) {
+    f32 t;
+    f32 u;
+    f32 d;
+
+    if (to[0] < 0.0f || to[2] < 0.0f) {
+        t = 0.0f;
+        if (to[0] < 0.0f) {
+            d = from[0] - to[0];
+            if (d != 0.0f) {
+                t = func_00191A70(to[0] / d);
+            }
+        }
+        if (to[2] < 0.0f) {
+            d = from[2] - to[2];
+            if (d != 0.0f) {
+                u = func_00191A70(to[2] / d);
+                if (t < u) {
+                    t = u;
+                }
+            }
+        }
+        to[0] = to[0] + t * (from[0] - to[0]);
+        to[1] = to[1] + t * (from[1] - to[1]);
+        to[2] = to[2] + t * (from[2] - to[2]);
+        if (to[0] < 0.0f) {
+            to[0] = 0.0f;
+        }
+        if (to[2] < 0.0f) {
+            to[2] = 0.0f;
+        }
+    }
+}

@@ -313,7 +313,7 @@ void func_001AD470(void);
 void func_001AD680(s32 a, s32 b, s32 frames);
 void func_001AECB0(void (*fn)(void));
 void func_001B6EF0(s32 a);
-s32 func_0034A290(void);    /* SUBMAIN: movie state, 2 finished */
+ret_u8 func_0034A290(void);    /* SUBMAIN: movie state, 2 finished */
 void func_0034A7E0(void);   /* SUBMAIN: start the movie */
 void func_00349E20(void);   /* SUBMAIN: stop it */
 f32 func_00191B60(f32 x);   /* sin */
@@ -1558,7 +1558,7 @@ extern u8 D_00301D60[];         /* the system save */
 extern u8 D_0030665B[];         /* (Options) */
 s32 func_0034B080(s32 c);
 s32 func_0034B0C0(s32 i);
-s32 func_0034D610(s32 i);
+u8 func_0034D610(s32 i);
 
 #ifdef NON_MATCHING   /* first draft from m2c */
 /* Sets the select screen up: its pictures, and the save files with their items. */

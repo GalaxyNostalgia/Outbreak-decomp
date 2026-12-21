@@ -37,4 +37,18 @@ typedef struct Mat44 {
     f32 m[4][4];
 } Mat44;
 
+/* What a caller that reads a whole register calls the result of a function that returns less. The
+   PS2's functions extend it themselves; on the PC the rest of the register is garbage. */
+#ifdef PLATFORM_PC
+typedef s8 ret_s8;
+typedef u8 ret_u8;
+typedef s16 ret_s16;
+typedef u16 ret_u16;
+#else
+typedef s32 ret_s8;
+typedef s32 ret_u8;
+typedef s32 ret_s16;
+typedef u32 ret_u16;
+#endif
+
 #endif

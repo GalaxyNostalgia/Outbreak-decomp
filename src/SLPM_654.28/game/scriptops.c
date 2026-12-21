@@ -668,7 +668,7 @@ s32 func_00661850(u32 *args) {
 #ifdef PLATFORM_PC
 u8 func_00634640(DrawObjFull *p, s32 a);
 #else
-s32 func_00634640(DrawObjFull *p, s32 a);   /* (returns u8, but this file saw s32: no masking) */
+ret_u8 func_00634640(DrawObjFull *p, s32 a);   /* (returns u8, but this file saw s32: no masking) */
 #endif
 
 /* if character args[0] (4: ours) is (args[2] != 0) or isn't player args[1], and alive */

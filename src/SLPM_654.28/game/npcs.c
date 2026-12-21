@@ -1151,7 +1151,7 @@ void func_0068B150(Npc *n) {
     n->unkBA0 &= ~0x80000;
 }
 s32 func_0068B1B0(Npc *n);
-s32 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+ret_s8 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 typedef struct {
     s32 unk0;
     f32 pos[3];         /* 0x04 */

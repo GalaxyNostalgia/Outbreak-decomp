@@ -13,7 +13,7 @@ extern Ctrl D_003063E0;         /* menus: player 1 with repeat */
 
 #define SCR D_00720BE0
 
-s32 func_001AE9C0(s32 id, s32 on);
+void func_001AE9C0(s32 id, s32 on);
 void func_001AE430(s32 a, s32 b);
 void func_001B4300(s32 a);
 void func_001B4320(s32 x, s32 y);

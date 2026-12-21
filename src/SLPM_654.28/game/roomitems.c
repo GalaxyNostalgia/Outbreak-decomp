@@ -1125,7 +1125,7 @@ s32 func_00562BF0(ZoneWho *z, DrawObjFull *o) {
 
 extern u16 D_003065AA[];        /* the scenario */
 s32 func_00583EA0(u8 item, s32 flag);
-s32 func_005C14C0(DrawObjFull *o, u16 id);
+ret_u8 func_005C14C0(DrawObjFull *o, u16 id);
 
 /* Whether character who (players 0-3, NPCs 4 on) may take item slot item: not a one-of-a-kind
    (0x8000000) it has, nor (scenario 0x23) one of the 0x34BC-0x34BE set it can't hold together. */

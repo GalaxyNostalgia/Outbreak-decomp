@@ -14,7 +14,7 @@ extern Thing D_003FFCA0[50];
 s32 func_001AF4D0(void);
 f32 func_001916E0(const f32 *a, const f32 *b);
 s16 func_00346C50(const f32 *from, const f32 *to);
-s8 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a);
+s8 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 s8 func_0054D4F0(const f32 *from, const f32 *to, s32 a, s32 b);
 
 /* Sorts n distances, and their ids alike, nearest first. */
@@ -46,6 +46,7 @@ void func_006A3B60(void) {
     f32 rows[68][68];
     f32 cols[68][68];
     s32 count[10];
+    s32 hit;
     f32 from[3];
     f32 to[3];
     DrawObjFull *p;
@@ -109,7 +110,7 @@ void func_006A3B60(void) {
             to[2] = pos[2];
             r->angle = func_00346C50(from, to);
             if (r->dist < 3000.0f) {
-                r->hidden = func_00549860(from, to, 0x4FFFF, 0);
+                r->hidden = func_00549860(from, to, 0x4FFFF, 0, &hit);
             } else {
                 r->hidden = 1;
             }

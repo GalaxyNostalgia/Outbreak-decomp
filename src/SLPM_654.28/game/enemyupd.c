@@ -1049,8 +1049,8 @@ void func_00664D00(Thing *t) {
     D_006E4CF0[t->unk4](t);
 }
 
-s32 func_00688C10(void);
-s32 func_00634640(DrawObjFull *p, s32 a);
+ret_u8 func_00688C10(void);
+ret_u8 func_00634640(DrawObjFull *p, s32 a);
 f32 func_005794A0(Thing *t, s8 i);
 f32 func_00579870(Thing *t, s8 i);
 extern u32 D_006FB4C0[];
@@ -2060,7 +2060,7 @@ void func_00666770(Thing *t) {
     }
 }
 
-s32 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+ret_s8 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 s32 func_00602A20(f32 *out, f32 *a, f32 *b);
 extern void (*D_0023AD98[2])(Thing *t);  /* by act[2] */
 
@@ -2091,7 +2091,7 @@ void func_00667980(Thing *t) {
     t->unkC37 = 1;
 }
 
-s32 func_00346C50(const f32 *a, const f32 *b);
+ret_s16 func_00346C50(const f32 *a, const f32 *b);
 
 /* Turns t by d, at most by turn; 1 when it got all the way. */
 u8 func_00679E60(Thing *t, s16 d, s16 turn) {
@@ -3863,7 +3863,7 @@ void func_00677320(Thing *t) {
     }
 }
 
-s32 func_00579C60(Thing *t);
+s8 func_00579C60(Thing *t);
 
 /* Whether it lunges for its target (action 2 / the kind of lunge; 1 when it did): by the height
    between them (dy), within reach (100 / 150) by func_00603640. Kind 9 only when func_00579C60
@@ -3943,7 +3943,7 @@ s32 func_0067A010(Thing *t) {
     return r;
 }
 
-void func_005ABBE0(f32 *pos, Thing *t, f32 r, s32 n);
+void func_005ABBE0(f32 r, f32 *pos, Thing *t, s32 n);
 /* A wall's 2 bits from D_00470090.unk898, as func_005E6200 gives them, for a hit kind. */
 s32 func_005E6370(u32 kind);
 #ifdef NON_MATCHING   /* the inner return 0: ours shares the delay slot */
@@ -3998,7 +3998,7 @@ void func_0060E2D0(Thing *t, s32 a) {
             probe[1] = t->pos[1] + out[1];
             probe[2] = t->pos[2] + out[2];
             t->unkC9C = 0;
-            func_005ABBE0(probe, t, 50.0f, 1);
+            func_005ABBE0(50.0f, probe, t, 1);
             blocked = 0;
             if (func_00549860(from, to, 0x20FFFF, 0, &hit) == 1) {
                 switch (func_005E6370(hit)) {

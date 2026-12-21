@@ -312,7 +312,7 @@ void func_00347830(DrawObjFull *o);
 extern s8 D_0048BF88[];
 extern u8 D_00343340[];         /* (SUBMAIN.BIN) the blob shadow's draw callback */
 f32 func_00341860(f32 x);
-s32 func_00346C50(const f32 *a, const f32 *b);
+s16 func_00346C50(const f32 *a, const f32 *b);
 
 void func_003404F0(Vec3 *out, Vec3 *a, Vec3 *b);
 

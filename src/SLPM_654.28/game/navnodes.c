@@ -114,8 +114,8 @@ s8 func_006022A0(const f32 *pos, s8 group) {
 }
 
 f32 func_001916E0(const f32 *a, const f32 *b);
-s32 func_00346C50(const f32 *a, const f32 *b);
-s32 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+s16 func_00346C50(const f32 *a, const f32 *b);
+s8 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 
 /* The node nearest pos (in group, unless negative). flags 2: one that can be seen from pos;
    flags 1: rather the nearest within 45 degrees of ang, if there is one. */

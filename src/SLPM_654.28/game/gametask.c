@@ -306,7 +306,7 @@ void func_005BA730(GameState *g) {
 void func_001ADDF0(s32 a);
 s32 func_001ADBA0(s32 a);
 void func_00349D00(void);
-s32 func_0034A290(void);
+ret_u8 func_0034A290(void);
 s32 func_0034A2F0(void);
 void func_001ADC30(s32 a);
 void func_00349E20(void);
@@ -1044,7 +1044,7 @@ void func_006A4D10(void);
 void func_006A4D90(void);
 s32 func_001ADBA0(s32 n);
 void func_001ADC30(s32 n);
-s32 func_0034A290(void);
+ret_u8 func_0034A290(void);
 s32 func_0034A2F0(void);
 void func_00349B40(void);
 

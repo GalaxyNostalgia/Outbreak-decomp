@@ -62,7 +62,7 @@ void func_001BAD20(void) {
 }
 
 s32 func_001AFB10(void);
-s32 func_001BB210(void);
+s32 func_001BB210(Task *t);
 void func_001C0940(s32 a, s32 b);
 s32 func_001C0C20(void);
 void func_001BA7A0(s16 id);
@@ -85,7 +85,7 @@ void func_001BAE80(Task *t) {
         }
         break;
     case 1:
-        if (func_001BB210() == 0) {
+        if (func_001BB210(t) == 0) {
             t->sub++;
         }
         break;

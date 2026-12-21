@@ -315,7 +315,7 @@ void func_0055FB20(Obj250L *p);
 void func_0055FBF0(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k);
 void func_00347040(f32 x, f32 y, f32 *v, f32 *a, f32 *b);
 f32 func_005906C0(f32 near, f32 far, f32 *pos);
-void func_0018FA40(f32 x, f32 y, f32 z, f32 *m);
+void func_0018FA40(f32 *m, f32 x, f32 y, f32 z);
 void func_0018FA30(f32 x, f32 y, f32 z, f32 *m);
 void func_0018FAB0(f32 *out, const f32 *m);
 
@@ -440,7 +440,7 @@ void func_005470B0(Obj250L *p0) {
     if (l->flags & 0x20) {
         if (p->mtx != NULL) {
             func_00190ED0((f32 *)&m, (f32 *)p->mtx);
-            func_0018FA40(p->pos[0], p->pos[1], p->pos[2], (f32 *)&m);
+            func_0018FA40((f32 *)&m, p->pos[0], p->pos[1], p->pos[2]);
             *(LightVec *)w = *(LightVec *)m.m[3];
         } else {
             w[0] = p->pos[0];

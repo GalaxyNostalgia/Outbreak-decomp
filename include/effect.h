@@ -43,7 +43,8 @@ typedef struct Obj250L {
     u8 unkF4[0x114 - 0xF4];
     s16 partIds[16];    /* 0x114 */
     void *parts[16];    /* 0x134 */
-    u8 unk174[0x1F0 - 0x174];
+    u8 unk174[0x1E4 - 0x174];
+    f32 near[3];        /* 0x1E4: a part's place nearer the camera */
     Mat44 *mtx;         /* 0x1F0: follows this matrix (pos is then an offset) */
     void *unk1F4;       /* 0x1F4 */
     s32 unk1F8;         /* 0x1F8 */
@@ -52,7 +53,8 @@ typedef struct Obj250L {
     u32 flags;          /* 0x200 */
     s16 id;             /* 0x204 */
     s16 unk206;         /* 0x206 */
-    u8 unk208[0x234 - 0x208];
+    f32 colour[4];      /* 0x208: red, green, blue, how much it shows */
+    u8 unk218[0x234 - 0x218];
     s32 unk234;         /* 0x234: (on an item) its id */
     u8 unk238[2];
     s16 unk23A;         /* 0x23A */
@@ -85,7 +87,12 @@ typedef struct {
     s16 unk2;           /* 0x2 */
     s32 unk4;           /* 0x4 */
     void *owner;        /* 0x8 */
-    u8 unkC[0x70 - 0xC];
+    f32 colour[4];      /* 0xC */
+    u8 unk1C[0x24 - 0x1C];
+    f32 pos[3];         /* 0x24 */
+    s16 rot[4];         /* 0x30 */
+    f32 scale[3];       /* 0x38 */
+    u8 unk44[0x70 - 0x44];
 } EffectPart;
 
 #endif

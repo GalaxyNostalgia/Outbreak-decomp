@@ -242,7 +242,7 @@ s32 func_00562BF0(Zone *z, DrawObjFull *obj);
 s32 func_00562C80(u8 who, u8 item);
 u8 *func_00583E30(u8 item);
 u8 func_008360C0(DrawObjFull *obj, u16 id);
-s32 func_00583880(u8 a, u8 b);
+ret_s16 func_00583880(u8 a, u8 b);
 s32 func_005C1C50(DrawObjFull *obj);
 s32 func_005C1CD0(DrawObjFull *obj, s32 item);
 s32 func_00583EA0(u8 item, s32 flag);
@@ -347,7 +347,7 @@ typedef struct {
 } ItemIds5;
 extern ItemIds5 D_0083A228;     /* items that refill ... */
 extern ItemIds5 D_0083A238;     /* ... these */
-s32 func_005C14C0(DrawObjFull *obj, u16 a);
+ret_u8 func_005C14C0(DrawObjFull *obj, u16 a);
 
 /* The item slot (in the character's four, 0xC84) holding item id; character 6 asks
    func_005C14C0. 0: none. */
@@ -369,7 +369,7 @@ u8 func_008360C0(DrawObjFull *obj, u16 id) {
     }
     return r;
 }
-s32 func_005823A0(u8 a, u8 b);
+s8 func_005823A0(u8 a, u8 b);
 void func_005C1430(DrawObjFull *obj, u8 slot);
 
 /* Combines item slots a and b (func_005823A0): 2 used a up, 3 used b up (then dropped from
@@ -407,8 +407,8 @@ s32 func_00836BD0(DrawObjFull *obj, u8 *slots) {
     }
     return n;
 }
-s32 func_00584910(u8 slot);
-s32 func_00583880(u8 a, u8 b);
+s16 func_00584910(u8 slot);
+ret_s16 func_00583880(u8 a, u8 b);
 
 /* The partner tidies its items: refills each of D_0083A238's from D_0083A228's, then merges
    pairs of part-full stacks that combine (func_00583880 3). */
@@ -2079,7 +2079,7 @@ s32 func_00823B90(DrawObjFull *obj);
 s32 func_00829B70(DrawObjFull *obj, Zone **out);
 f32 func_00191950(u32 a);
 void func_00191590(f32 *v, f32 angle);
-s32 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+ret_s8 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 s32 func_00822EC0(DrawObjFull *obj, DrawObjFull *player, s32 a);
 extern s8 *D_00839200[];        /* per remark: the chance (in 100) per character */
 typedef struct {
@@ -2155,7 +2155,7 @@ void func_00823090(DrawObjFull *obj, u32 what) {
     }
 }
 #endif
-s32 func_005C14C0(DrawObjFull *obj, u16 a);
+ret_u8 func_005C14C0(DrawObjFull *obj, u16 a);
 
 /* A partner's look at the scene each frame: where it waits, whether it is stuck, how it
    stands to us and the other partner, its wishes (unk10C8: mode's + reaction's + danger's),

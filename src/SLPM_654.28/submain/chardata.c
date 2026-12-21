@@ -86,8 +86,8 @@ void func_00347580(void) {
 extern f32 D_00306338[3];       /* the camera */
 extern f32 D_00306344[3];       /* what it looks at */
 f32 func_00191BD0(f32 x);
-u32 func_00340140(const f32 *a, const f32 *b);
-u32 func_00340190(const f32 *a, const f32 *b);
+ret_u16 func_00340140(const f32 *a, const f32 *b);
+ret_u16 func_00340190(const f32 *a, const f32 *b);
 
 void func_00347040(f32 x, f32 y, f32 *v, f32 *outA, f32 *outB) {
     f32 b;

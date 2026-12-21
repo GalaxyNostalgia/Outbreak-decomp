@@ -47,7 +47,7 @@ void func_00581560(u8 slot);
 void func_005815C0(u8 i);
 void func_005810E0(u8 i, u8 who);
 s8 func_005823A0(u8 ia, u8 ib);
-s32 func_00583880(u8 a, u8 b);
+ret_s16 func_00583880(u8 a, u8 b);
 ItemInfo *func_00583DD0(ItemSlot *e);
 ItemInfo *func_00583E30(u8 i);
 s32 func_00583EA0(u8 i, s32 mask);

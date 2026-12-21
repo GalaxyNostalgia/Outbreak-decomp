@@ -17,6 +17,9 @@ void func_00190E00(f32 *out, const f32 *m);
 void func_00190ED0(f32 *dst, const f32 *src);
 void func_001913A0(f32 *out, const f32 *v, const f32 *m);
 void func_00191410(f32 *v, const f32 *m);
+void func_00340410(f32 *out, const f32 *a, const f32 *b);
+void func_00340FC0(f32 len, const f32 *dir, const f32 *base, f32 *out);
+s32 func_001ADEF0(s32 a);
 void func_001B2870(const char *fmt, ...);
 void func_00541EC0(DrawObjFull *o, f32 *m, f32 *pos, s32 a, u32 b);
 s32 func_00620530(Obj250L *p);
@@ -179,16 +182,39 @@ s32 func_00620ED0(Obj250L *p, EffectPart *e, s32 n) {
     *(f32 *)(q + 0x38) = pose.scale[0];
     *(f32 *)(q + 0x3C) = pose.scale[1];
     *(f32 *)(q + 0x40) = pose.scale[2];
-    *(f32 *)(q + 0xC) = *(f32 *)&p->unk208[0];
-    *(f32 *)(q + 0x10) = *(f32 *)&p->unk208[4];
-    *(f32 *)(q + 0x14) = *(f32 *)&p->unk208[8];
+    *(f32 *)(q + 0xC) = p->colour[0];
+    *(f32 *)(q + 0x10) = p->colour[1];
+    *(f32 *)(q + 0x14) = p->colour[2];
     *(s32 *)(q + 0x20) = 0;
     *(s32 *)(q + 0x1C) = 0;
     return 1;
 }
 #endif
 
+static inline u16 rnd(void) {
+    return func_001ADEF0(1);
+}
+
 #define STATE(p, i) ((p)->unk8[i])
+
+/* The end of an effect that played (unk1FF 1: it goes, 2: it stays hidden, else again). */
+static inline void played(Obj250L *p) {
+    if (p->unk1FF == 2) {
+        STATE(p, 1)++;
+    } else {
+        STATE(p, 0) = 0;
+        STATE(p, 1) = 0;
+        if (p->unk1FF == 1) {
+            if (p->flags & 0x2000) {
+                func_00621540(p);
+            }
+            func_00620530(p);
+        } else {
+            p->unkE = p->unk240;
+            p->unk10 = 0;
+        }
+    }
+}
 
 /* All its parts, then a frame (2) on. */
 #define MOVE_PARTS(p) \
@@ -226,24 +252,10 @@ void func_006217F0(Obj250L *p) {
         case 1:
             p->unkE -= 2;
             if (p->unkE < 0) {
-                if (p->unk1FF == 2) {
-                    STATE(p, 1)++;
-                } else {
-                    STATE(p, 0) = 0;
-                    STATE(p, 1) = 0;
-                    if (p->unk1FF == 1) {
-                        if (p->flags & 0x2000) {
-                            func_00621540(p);
-                        }
-                        func_00620530(p);
-                    } else {
-                        p->unkE = p->unk240;
-                        p->unk10 = 0;
-                    }
-                }
-                break;
+                played(p);
+            } else {
+                MOVE_PARTS(p)
             }
-            MOVE_PARTS(p)
             break;
         case 2:
             break;
@@ -345,3 +357,244 @@ void func_0055F870(Obj250L *p) {
 
     D_006D5BE8[STATE(p, 0)](p);
 }
+
+/* As func_00560430, times f. */
+void func_00560550(Obj250L *p, EffectPart *e, f32 f);
+#ifdef NON_MATCHING   /* first draft, as func_00560430 */
+void func_00560550(Obj250L *p, EffectPart *e, f32 f) {
+    u8 *a = *(u8 **)((u8 *)p->unk1F4 + 0x18);
+    u8 *b = *(u8 **)((u8 *)p->unk1F4 + 0x1C);
+    s32 k = *(s16 *)(a + (u16)e->unk2 * 0x20 + e->unk1 * 2 + 0x1024);
+    u8 *t = *(u8 **)(a + 0x808) + k * 0x98;
+    EffectCurve *c;
+    f32 *v;
+    u32 i;
+
+    for (i = 0; i < *(u32 *)(t + 4); i++) {
+        c = (EffectCurve *)(b + *(s32 *)(b + 4)) + *(s32 *)(t + i * 4 + 8);
+        if (c->what == 0xB) {
+            v = (f32 *)((u8 *)e + 0x50 + i * 4);
+            *v = 1.0f - func_005607B0((CurveKey *)(b + c->keys), p->unk10, c->n) / 16.0f;
+            *v = *v * f;
+        }
+    }
+}
+#endif
+
+/* Part e drawn f nearer the camera (its place kept in p's 0x1E4). */
+void func_006214C0(Obj250L *p, EffectPart *e, f32 f) {
+    extern f32 D_00306338[3];       /* the camera */
+    f32 v[4];
+
+    func_00340410(v, D_00306338, e->pos);
+    func_00340FC0(f, v, e->pos, p->near);
+    e->pos[0] = p->near[0];
+    e->pos[1] = p->near[1];
+    e->pos[2] = p->near[2];
+}
+
+/* What part e of an effect moves by, besides its curves (Obj250L.unk23E). */
+#define FX_MOVE 1               /* the effect's 0xD8 */
+#define FX_TURN 2               /* its 0x90 */
+#define FX_SCALE 4              /* its 0xB4 */
+#define FX_BRIGHT 8             /* fully lit */
+#define FX_NEARER 0x20          /* drawn 0xEC nearer the camera */
+#define FX_DIM 0x100            /* lit times its 0xA8 */
+
+/* As func_00620ED0, with the effect's own movement by flags. */
+s32 func_00621060(Obj250L *p, EffectPart *e, s32 n, s32 flags);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00621060(Obj250L *p, EffectPart *e, s32 n, s32 flags) {
+    f32 v[4];
+    EffectPose pose;
+    u8 *q = (u8 *)e;
+    u8 *a;
+    u8 *t;
+    u32 i;
+
+    if (n == 0 || e == NULL) {
+        return 0;
+    }
+    pose.pos[2] = 0.0f;
+    pose.pos[1] = 0.0f;
+    pose.pos[0] = 0.0f;
+    pose.scale[2] = 1.0f;
+    pose.scale[1] = 1.0f;
+    pose.scale[0] = 1.0f;
+    pose.rot[2] = 0;
+    pose.rot[1] = 0;
+    pose.rot[0] = 0;
+    pose.rot[3] = 0;
+    func_00560080(p, &pose, p->unk206, n - 1);
+    if (flags & FX_BRIGHT) {
+        a = *(u8 **)((u8 *)p->unk1F4 + 0x18);
+        t = (u8 *)(*(s16 *)(a + (u16)e->unk2 * 0x20 + e->unk1 * 2 + 0x1024) * 0x98);
+        for (i = 0; i < *(u32 *)(t + *(u32 *)(a + 0x808) + 4); i++) {
+            *(f32 *)(q + 0x50 + i * 4) = 1.0f;
+        }
+    } else if (flags & FX_DIM) {
+        func_00560550(p, e, *(f32 *)((u8 *)p + 0xA8));
+    } else {
+        func_00560430(p, e);
+    }
+    if (flags & FX_MOVE) {
+        pose.pos[0] += *(f32 *)((u8 *)p + 0xD8);
+        pose.pos[1] += *(f32 *)((u8 *)p + 0xDC);
+        pose.pos[2] += *(f32 *)((u8 *)p + 0xE0);
+    }
+    if (p->mtx != NULL) {
+        func_001913A0(v, pose.pos, (f32 *)p->mtx);
+    } else {
+        *(Vec3 *)v = *(Vec3 *)pose.pos;
+    }
+    *(f32 *)(q + 0x24) = p->ofs[0] + v[0];
+    *(f32 *)(q + 0x28) = p->ofs[1] + v[1];
+    *(f32 *)(q + 0x2C) = p->ofs[2] + v[2];
+    if (flags & FX_TURN) {
+        pose.rot[0] += *(s16 *)((u8 *)p + 0x90);
+        pose.rot[1] += *(s16 *)((u8 *)p + 0x92);
+        pose.rot[2] += *(s16 *)((u8 *)p + 0x94);
+    }
+    *(s16 *)(q + 0x30) = pose.rot[0];
+    *(s16 *)(q + 0x32) = pose.rot[1];
+    *(s16 *)(q + 0x34) = pose.rot[2];
+    *(s16 *)(q + 0x36) = pose.rot[3];
+    if (flags & FX_SCALE) {
+        pose.scale[0] *= p->unkB4[0];
+        pose.scale[1] *= p->unkB4[1];
+        pose.scale[2] *= p->unkB4[2];
+    }
+    *(f32 *)(q + 0x38) = pose.scale[0];
+    *(f32 *)(q + 0x3C) = pose.scale[1];
+    *(f32 *)(q + 0x40) = pose.scale[2];
+    if (!(e->unk4 & 0x40)) {
+        *(f32 *)(q + 0x14) = 1.0f;
+        *(f32 *)(q + 0x10) = 1.0f;
+        *(f32 *)(q + 0xC) = 1.0f;
+    }
+    *(s32 *)(q + 0x20) = 0;
+    *(s32 *)(q + 0x1C) = 0;
+    if (flags & FX_NEARER) {
+        func_006214C0(p, e, p->unkEC);
+    }
+    return 1;
+}
+#endif
+
+/* Effect p and its parts take the colour (r, g, b). */
+void func_00621770(Obj250L *p, f32 r, f32 g, f32 b) {
+    PartList *l;
+    u8 *q;
+    s32 i;
+
+    if (p != NULL) {
+        l = (PartList *)p->partIds;
+        p->flags |= 0x40;
+        p->colour[0] = r;
+        p->colour[1] = g;
+        p->colour[2] = b;
+        p->colour[3] = 1.0f;
+        for (i = 0; i < p->nparts; i++) {
+            q = l->parts[i];
+            if (q != NULL) {
+                *(s32 *)(q + 4) |= 0x40;
+                *(f32 *)(q + 0xC) = r;
+                *(f32 *)(q + 0x10) = g;
+                *(f32 *)(q + 0x14) = b;
+                *(f32 *)(q + 0x18) = 1.0f;
+            }
+        }
+    }
+}
+
+/* Effect p takes the room's colour for effects, and shows as much as it says. */
+void func_005BA250(Obj250L *p) {
+    extern f32 D_0048BE14[4];
+
+    func_00621770(p, D_0048BE14[0], D_0048BE14[1], D_0048BE14[2]);
+    *(f32 *)((u8 *)p + 0xA8) = D_0048BE14[3];
+    p->unk23E |= 0x100;
+}
+
+/* An effect that plays once with its own movement (func_00621060; 0x23E bit 7: turned at random). */
+void func_00622660(Obj250L *p) {
+    PartList *l;
+    s32 i;
+
+    if (STATE(p, 0) == 0) {
+        STATE(p, 0)++;
+        p->unk1 = 1;
+        p->unk1F8 = *(s32 *)((u8 *)p->unk1F4 + 0x18);
+        p->pos.x = p->ofs[0];
+        p->pos.y = p->ofs[1];
+        p->pos.z = p->ofs[2];
+        if (p->unk23E & 0x80) {
+            p->unk92 = func_001ADEF0(1);
+            p->unk23E |= FX_TURN;
+        }
+    }
+    if (p->unkE < 0) {
+        func_00621540(p);
+        func_00620530(p);
+        return;
+    }
+    l = (PartList *)p->partIds;
+    for (i = 0; i < p->nparts; i++) {
+        p->unkF4[i] = func_00621060(p, l->parts[i], l->ids[i], p->unk23E);
+    }
+    p->unkE -= 2;
+    p->unk10 += 2;
+}
+
+/* As func_006217F0, its second part turned by one of 16 steps at random (a hole in a wall). */
+void func_006219B0(Obj250L *p);
+#ifdef NON_MATCHING   /* a jump to a jump kept in the original */
+void func_006219B0(Obj250L *p) {
+    PartList *l;
+    EffectPart *e;
+    s32 i;
+
+    switch (STATE(p, 0)) {
+    case 0:
+        STATE(p, 0)++;
+        p->unk1 = 0;
+        p->unk1F8 = *(s32 *)((u8 *)p->unk1F4 + 0x18);
+    case 1:
+        switch (STATE(p, 1)) {
+        case 0:
+            if (--p->unkC >= 0) {
+                break;
+            }
+            p->unk1 = 1;
+            STATE(p, 1)++;
+            p->pos.x = p->ofs[0];
+            p->pos.y = p->ofs[1];
+            p->pos.z = p->ofs[2];
+            *(s16 *)((u8 *)p + 0x9C) = (rnd() & 0xF) << 12;
+        case 1:
+            p->unkE -= 2;
+            if (p->unkE < 0) {
+                played(p);
+            } else {
+                l = (PartList *)p->partIds;
+                for (i = 0; i < p->nparts; i++) {
+                    e = l->parts[i];
+                    if (func_00620ED0(p, e, l->ids[i])) {
+                        if (i == 1) {
+                            *(s16 *)((u8 *)e + 0x34) = *(s16 *)((u8 *)p + 0x9C);
+                        }
+                        p->unkF4[i] = 1;
+                    } else {
+                        p->unkF4[i] = 0;
+                    }
+                }
+                p->unk10 += 2;
+            }
+            break;
+        case 2:
+            break;
+        }
+        break;
+    }
+}
+#endif

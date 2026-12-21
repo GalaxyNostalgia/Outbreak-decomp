@@ -69,7 +69,7 @@ f32 func_00191A70(f32 x);
 
 extern Thing D_003FFCA0[50];
 f32 func_00191A70(f32 x);
-s32 func_00346C50(const f32 *a, const f32 *b);
+ret_s16 func_00346C50(const f32 *a, const f32 *b);
 
 /* The nth thing (enemy) in o's view: active, posed, not hidden (0xC94 bit 0), within range, at
    most 300 above and 100 below, in sight, and within fov/2 of o's heading (by the heading kept
@@ -273,7 +273,7 @@ extern u32 D_0023ACC4;          /* and the fixed part */
 extern f32 D_00477EE8[3];      /* a point in the room (mode 2 looks 170 above it) */
 extern s8 D_0048BF88[];
 void func_0055C480(DrawObjFull *o, s32 bone, s16 *ang);
-s32 func_00346C50(const f32 *a, const f32 *b);
+ret_s16 func_00346C50(const f32 *a, const f32 *b);
 void func_00346CD0(s16 *ang, const f32 *from, const f32 *to);
 u16 func_001ADEF0(s32 n);
 
@@ -1666,7 +1666,7 @@ void func_0062CB30(DrawObjFull *o) {
 
 u16 func_001ADEF0(s32 n);
 void func_00634260(DrawObjFull *o, s32 a);
-s32 func_0062E5B0(DrawObjFull *o, u16 dmg, s32 a);
+ret_s8 func_0062E5B0(DrawObjFull *o, u16 dmg, s32 a);
 extern s8 D_0048BF88[];
 s32 func_0062E880(DrawObjFull *o);
 void func_0062EBF0(DrawObjFull *o, s32 cond);
@@ -2039,7 +2039,7 @@ void func_00637B40(DrawObjFull *o) {
     func_00637C60(o);
 }
 
-s32 func_0062CDE0(DrawObjFull *o, u8 item);
+ret_s8 func_0062CDE0(DrawObjFull *o, u8 item);
 void func_0062CF10(DrawObjFull *o, u8 item);
 s8 func_00582220(u8 item, DrawObjFull *o);
 void func_001B7310(DrawObjFull *o, s32 a);
@@ -3845,7 +3845,7 @@ void func_006196E0(DrawObjFull *o) {
     }
 }
 void *memset(void *p, s32 c, u32 n);
-s32 func_00346C50(const f32 *a, const f32 *b);
+ret_s16 func_00346C50(const f32 *a, const f32 *b);
 extern u8 D_0048C01D[];
 extern u8 D_003AEF54[];         /* the camera cut this frame */
 extern f32 D_00306338[3];       /* the camera */
@@ -4562,7 +4562,7 @@ void func_006AC7D0(void);
 void func_00636F90(DrawObjFull *o);
 s32 func_0062EFC0(DrawObjFull *o);
 void func_00634260(DrawObjFull *o, s32 a);
-s32 func_0062E5B0(DrawObjFull *o, u16 dmg, s32 a);
+ret_s8 func_0062E5B0(DrawObjFull *o, u16 dmg, s32 a);
 extern s16 D_0023AE70[];
 extern s8 D_00389694;
 extern DrawObjFull D_00476DD0[];
@@ -6926,7 +6926,7 @@ void func_0055BB70(DrawObjFull *o, s16 frame, s32 a, f32 start, f32 blend);
 void func_005A4D20(DrawObjFull *o, u16 a, u16 b, f32 c);
 s8 func_005A4F70(DrawObjFull *o, f32 speed, f32 w);
 void func_00543410(DrawObjFull *o, f32 speed);
-s8 func_0055CE10(DrawObjFull *o, s32 a, s32 b, f32 speed);
+s8 func_0055CE10(DrawObjFull *o, u16 layer, f32 speed, s32 which);
 void func_0055CB30(DrawObjFull *o, s32 a, f32 w, f32 inv);
 s32 func_0055BE60(DrawObjFull *o, u16 layer, f32 speed);
 
@@ -7071,8 +7071,8 @@ s32 func_0063C1B0(DrawObjFull *o, u8 how) {
             break;
         case 1:
             func_00543410(o, o->unkBA8);
-            func_0055CE10(o, 0, 1, o->unkBA8);
-            r = func_0055CE10(o, 0, 0, o->unkBA8);
+            func_0055CE10(o, 0, o->unkBA8, 1);
+            r = func_0055CE10(o, 0, o->unkBA8, 0);
             func_0055CB30(o, 0, FIELD(o, f32, 0x1F8), 1.0f - FIELD(o, f32, 0x1F8));
             func_0055BE60(o, 1, o->unkBA8);
             break;
@@ -8002,22 +8002,22 @@ void func_006482D0(DrawObjFull *o) {
 s32 func_00554EE0(DrawObjFull *o);
 s32 func_00555120(DrawObjFull *o);
 s32 func_00555210(DrawObjFull *o);
-void func_00555610(DrawObjFull *o);
-void func_00555770(DrawObjFull *o);
+s32 func_00555610(DrawObjFull *o);
+s32 func_00555770(DrawObjFull *o);
 s32 func_005558D0(DrawObjFull *o);
-void func_00555950(DrawObjFull *o);
-void func_00555A40(DrawObjFull *o);
+s32 func_00555950(DrawObjFull *o);
+s32 func_00555A40(DrawObjFull *o);
 s32 func_00555B30(DrawObjFull *o);
 s32 func_00555BF0(DrawObjFull *o);
 s32 func_00555C30(DrawObjFull *o);
 s32 func_00555CC0(DrawObjFull *o);
 s32 func_00555D50(DrawObjFull *o);
-void func_00555D90(DrawObjFull *o);
+s32 func_00555D90(DrawObjFull *o);
 s32 func_00555F00(DrawObjFull *o);
 s32 func_005F7EC0(DrawObjFull *o);
-void func_005F7F00(DrawObjFull *o);
-void func_005F7FF0(DrawObjFull *o);
-void func_005F8110(DrawObjFull *o);
+s32 func_005F7F00(DrawObjFull *o);
+s32 func_005F7FF0(DrawObjFull *o);
+s32 func_005F8110(DrawObjFull *o);
 s32 func_005F81F0(DrawObjFull *o);
 s32 func_005F8230(DrawObjFull *o);
 s32 func_005F8270(DrawObjFull *o);
@@ -8248,7 +8248,7 @@ s32 func_00555120(DrawObjFull *o) {
 }
 
 extern f32 D_006D5700[];        /* per character: frames to hold the aim */
-void func_005C13D0(DrawObjFull *o);
+s32 func_005C13D0(DrawObjFull *o, u8 slot);
 
 /* Kind 1 (holding the aim): let go of 0x40 / 0x400 -> 2 / 7; an item gone from the hand is
    dropped; presses of 0x20 / 0x10 as kind 0, 0x800 picks a target (2 / 10); for characters 0, 1
@@ -8268,7 +8268,7 @@ s32 func_00555210(DrawObjFull *o) {
         return 1;
     }
     if (o->unkC7C != 0 && D_003967D0[o->unkC7C].active == 0) {
-        func_005C13D0(o);
+        func_005C13D0(o, o->unkC7C);
         o->unkC7C = 0;
     }
     o->unkCA8 = func_005C1240(o);
@@ -8413,7 +8413,7 @@ void func_00556800(DrawObjFull *o, s32 smooth) {
     }
 }
 
-s32 func_005C1570(DrawObjFull *o);
+ret_u8 func_005C1570(DrawObjFull *o, u8 slot);
 void func_005A69B0(DrawObjFull *o, u8 a);
 u8 func_005A6E30(DrawObjFull *o, f32 speed);
 extern s16 D_006DC420[];
@@ -8445,7 +8445,7 @@ void func_00646AE0(DrawObjFull *o) {
         return;
     }
     if (o->unkC7C != 0 && D_003967D0[o->unkC7C].active == 0) {
-        k = func_005C1570(o);
+        k = func_005C1570(o, o->unkC7C);
         o->unkC7C = 0;
         if (k != -1) {
             o->unkC84[k] = 0;
@@ -8558,7 +8558,7 @@ void func_00646AE0(DrawObjFull *o) {
 }
 #endif
 
-s32 func_005C14C0(DrawObjFull *o, s32 item);
+u8 func_005C14C0(DrawObjFull *o, s32 item);
 void func_005C15E0(DrawObjFull *o);
 
 /* Whether character o has item 0x198 at hand: 1; when its slot is gone, it is dropped (and 0). */
@@ -8571,7 +8571,7 @@ s32 func_00556610(DrawObjFull *o) {
         return 0;
     }
     if (D_003967D0[k].active == 0) {
-        func_005C13D0(o);
+        func_005C13D0(o, k);
         func_005C15E0(o);
         return 0;
     }

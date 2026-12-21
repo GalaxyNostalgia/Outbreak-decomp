@@ -632,10 +632,10 @@ typedef struct {
 
 extern MotWeapon D_006E5940[];
 void func_00565820(s32 frame, DrawObjFull *o, s32 a, f32 speed);
-void func_00565A50(s32 frame, DrawObjFull *o, s32 unused, f32 speed);
+void func_00565A50(s32 frame, DrawObjFull *o, f32 speed, s32 unused);
 void func_00565BC0(s32 frame, DrawObjFull *o, s32 a, f32 speed);
 void func_00565C20(s32 frame, DrawObjFull *o, s32 a, f32 speed);
-void func_00566090(s32 frame, DrawObjFull *o, s32 a, s32 unused, f32 speed);
+void func_00566090(s32 frame, DrawObjFull *o, s32 a, f32 speed, s32 unused);
 void func_0056E7D0(DrawObjFull *o, f32 speed);
 
 #ifdef NON_MATCHING   /* generated from the original's tables; the case order and shared tails differ */
@@ -696,10 +696,10 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x193:
         func_005659F0(0xA, o, 0, 0x18, speed);
-        func_00566090(0x22, o, 5, 0, speed);
+        func_00566090(0x22, o, 5, speed, 0);
         break;
     case 0x192:
-        func_00565A50(0, o, 0, speed);
+        func_00565A50(0, o, speed, 0);
         if (D_006E5940[(u16)o->unkCA8].flags & 0x20) {
             func_005659F0(0xA, o, 0, 7, speed);
         }
@@ -711,12 +711,12 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
         break;
     case 0x18E:
         func_005659F0(0xA, o, 0, 2, speed);
-        func_00566090(0, o, 3, 0, speed);
+        func_00566090(0, o, 3, speed, 0);
         break;
     case 0x18D:
         func_005659F0(0x1E, o, 0, 4, speed);
         func_005659F0(0x20, o, 0, 4, speed);
-        func_00566090(0, o, 2, 0, speed);
+        func_00566090(0, o, 2, speed, 0);
         break;
     case 0x39E:
         func_00565790(4, o, 0, speed);
@@ -1344,7 +1344,7 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
         func_00565790(0x2A, o, 0, speed);
         break;
     case 0x1DB:
-        func_00566090(0, o, 2, 0, speed);
+        func_00566090(0, o, 2, speed, 0);
         func_00565DA0(0, o, 5, 0x19, 0, speed);
         func_005659F0(0x10, o, 0, 2, speed);
         func_005659F0(0x48, o, 0, 3, speed);
@@ -1408,7 +1408,7 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
         func_005659F0(0x14, o, 0, 6, speed);
         break;
     case 0x1A6:
-        func_00566090(0, o, 2, 0, speed);
+        func_00566090(0, o, 2, speed, 0);
         func_005659F0(0xE, o, 0, 2, speed);
         break;
     case 0x1A5:

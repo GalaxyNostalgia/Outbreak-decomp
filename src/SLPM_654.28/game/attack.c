@@ -910,3 +910,281 @@ s32 func_005C4FB0(DrawObjFull *o, u8 who) {
     return 0;
 }
 #endif
+
+s32 func_0061D9A0(DrawObjFull *o);
+s32 func_00555210(DrawObjFull *o);
+s32 func_00556680(DrawObjFull *o);
+extern void (*D_006DEC90[])(DrawObjFull *o);
+void func_0064C620(DrawObjFull *o, s32 a);
+extern s32 D_006E6C70[];        /* per character: a full virus gauge */
+
+/* An action's buttons (by act[0]; 2: func_00554EF0). */
+void func_00639D30(DrawObjFull *o) {
+    D_006DEC90[o->act[0]](o);
+}
+
+/* What the player's buttons do during each of them (func_00554EF0's kinds): 1 when they changed
+   the action. The shot (2): an automatic weapon goes on while 0x20 and the aim are held and
+   rounds are left; past the frame the motion allows (0xCE2 bit 7) any button does as at the aim. */
+s32 func_00555610(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    if (D_006E5940[(u16)o->unkCA8].flags & 8) {
+        if (!(o->ctrl.cur & 0x20)) {
+            o->act[0] = 2;
+            o->act[1] = 8;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        }
+        if (!(o->ctrl.cur & 0x440)) {
+            o->act[0] = 2;
+            o->act[1] = 8;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        }
+        if (D_003967D0[o->unkC7C].unk24 == 0) {
+            o->act[0] = 2;
+            o->act[1] = 8;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        }
+    }
+    if (o->unkCE2 & 0x80) {
+        if ((o->ctrl.cur & 0xB3F) && func_00555210(o)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* The blow (3): the same, but only the aim's buttons. */
+s32 func_00555770(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    if (D_006E5940[(u16)o->unkCA8].flags & 8) {
+        if (!(o->ctrl.cur & 0x20)) {
+            o->act[0] = 2;
+            o->act[1] = 8;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        }
+        if (!(o->ctrl.cur & 0x440)) {
+            o->act[0] = 2;
+            o->act[1] = 8;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        }
+        if (D_003967D0[o->unkC7C].unk24 == 0) {
+            o->act[0] = 2;
+            o->act[1] = 8;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        }
+    }
+    if (o->unkCE2 & 0x80) {
+        if (!(o->ctrl.cur & 0x440)) {
+            return 0;
+        } else if (func_00555210(o)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Turning right (5): over when the aim or the direction (8) is let go; 0x20 attacks, 0x10 as at
+   the aim. */
+s32 func_00555950(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    if (!(o->ctrl.cur & 0x440)) {
+        o->act[0] = 2;
+        o->act[1] = 9;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (o->ctrl.pressed & 0x20) {
+        func_00555210(o);
+        return 1;
+    }
+    if ((o->ctrl.pressed & 0x10) && func_00556680(o)) {
+        return 1;
+    }
+    o->unkCDC = 0xFF;
+    if (!(o->ctrl.cur & 8)) {
+        o->act[0] = 2;
+        o->act[1] = 9;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    return 0;
+}
+
+/* Turning left (6; direction 4). */
+s32 func_00555A40(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    if (!(o->ctrl.cur & 0x440)) {
+        o->act[0] = 2;
+        o->act[1] = 9;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (o->ctrl.pressed & 0x20) {
+        func_00555210(o);
+        return 1;
+    }
+    if ((o->ctrl.pressed & 0x10) && func_00556680(o)) {
+        return 1;
+    }
+    o->unkCDC = 0xFF;
+    if (!(o->ctrl.cur & 4)) {
+        o->act[0] = 2;
+        o->act[1] = 9;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    return 0;
+}
+
+/* Kind 0xD, a run of blows: 0x20 again between two frames of the first (14 to 26) or the second
+   (12 to 24) goes on to the next one, too early or late spoils it (steps 10, 11). */
+s32 func_00555D90(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    switch (o->act[2]) {
+    case 2:
+        if (o->unkBCD == 1 && (o->ctrl.pressed & 0x20)) {
+            if (!(o->unk1E4 < 14.0f) && o->unk1E4 <= 26.0f) {
+                o->act[2] = 3;
+                return 1;
+            }
+            o->act[2] = 10;
+            return 1;
+        }
+        break;
+    case 5:
+        if (o->ctrl.pressed & 0x20) {
+            if (!(o->unk1E4 < 12.0f) && o->unk1E4 <= 24.0f) {
+                o->act[2] = 6;
+                return 1;
+            }
+            o->act[2] = 11;
+            return 1;
+        }
+        break;
+    }
+    if (o->unkCE2 & 0x80) {
+        if (!(o->ctrl.cur & 0x440)) {
+            return 0;
+        } else if (func_00555210(o)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* While steps 10 and 11 hold: 8 / 4 turn, 2 degrees a frame at 60; letting go of 0x10 or the aim
+   ends it (step 0xFF). */
+s32 func_005F7F00(DrawObjFull *o) {
+    s16 turn = 364;
+
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    switch (o->act[2]) {
+    case 10:
+    case 11:
+        turn *= (s16)(D_00306590.unkC != 0 ? 2 : 1);
+        if (o->ctrl.cur & 8) {
+            o->unk92 -= turn;
+        }
+        if (o->ctrl.cur & 4) {
+            o->unk92 += turn;
+        }
+        if (!(o->ctrl.cur & 0x10) || !(o->ctrl.cur & 0x440)) {
+            o->act[2] = 0xFF;
+        }
+        break;
+    }
+    return 0;
+}
+
+/* Step 4 ends when the virus gauge is full or 0x10 let go; step 5, past its frame, gets up (1 / 0,
+   func_00639D30) unless it is full. */
+s32 func_005F7FF0(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    switch (o->act[2]) {
+    case 4:
+        if ((u32)o->unkBAC >= (u32)D_006E6C70[o->unkB98]) {
+            o->act[2] = 0xFF;
+        } else if (!(o->ctrl.cur & 0x10)) {
+            o->act[2] = 0xFF;
+        }
+        break;
+    case 5:
+        if ((u32)o->unkBAC < (u32)D_006E6C70[o->unkB98] && (o->unkCE2 & 0x80) && (o->unkCE2 & 0x40)) {
+            o->unkCE2 |= 0x20;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            func_00639D30(o);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+/* Step 2 (step 5 and func_0064C620) and step 3 (2 / 0xF) end when 0x10 or the aim is let go. */
+s32 func_005F8110(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o)) {
+        return 1;
+    }
+    switch (o->act[2]) {
+    case 2:
+        if (!(o->ctrl.cur & 0x10) || !(o->ctrl.cur & 0x440)) {
+            o->act[2] = 5;
+            func_0064C620(o, 1);
+        }
+        break;
+    case 3:
+        if (!(o->ctrl.cur & 0x10) || !(o->ctrl.cur & 0x440)) {
+            o->act[0] = 2;
+            o->act[1] = 0xF;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+        }
+        break;
+    }
+    return 0;
+}

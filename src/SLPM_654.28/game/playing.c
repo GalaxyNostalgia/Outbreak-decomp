@@ -79,7 +79,7 @@ void func_005CDFC0(void) {
 
 void func_0064FAD0(void);
 void func_00341A70(void);
-void func_0065A9E0(void);
+void func_0065A9E0();      /* (its argument, a hint for func_0065A8C0, is left over here) */
 void func_0034B260(void);
 void func_006A3B60(void);
 void func_006383E0(void);
@@ -117,7 +117,11 @@ void func_005D3010(void);
 void func_005CDE40(void) {
     func_0064FAD0();
     func_00341A70();
+#ifdef PLATFORM_PC
+    func_0065A9E0(0);
+#else
     func_0065A9E0();
+#endif
     if (func_005CDFA0() != 0) {
         func_0034B260();
         return;

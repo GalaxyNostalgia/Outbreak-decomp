@@ -195,7 +195,7 @@ s32 func_005C1CD0(DrawObjFull *o, s32 item);
 s32 func_005C1430(DrawObjFull *o, u8 slot);
 s16 func_00583880(u8 a, u8 b);
 s8 func_00584870(u8 i);
-s32 func_00584C40(u8 i);
+s8 func_00584C40(u8 i);
 s8 func_00581230(u8 i, u16 who);
 void func_00540970(u32 n);
 s8 func_005C4400(DrawObjFull *o, u8 mode, u8 from, u8 drop, u8 slot);

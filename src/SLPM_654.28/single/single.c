@@ -1181,7 +1181,7 @@ s32 func_00821C30(s32 player);
 s32 func_00581140(u8 item, u8 who);
 void func_005810A0(u8 item, u8 who);
 void func_005810E0(u8 item, u8 who);
-s32 func_0067E0F0(u8 item, u16 dir);
+s8 func_0067E0F0(u8 item, u16 dir);
 void func_0067E290(u8 item);
 s32 func_0067D110(u8 item);
 void func_0067D060(u8 item);

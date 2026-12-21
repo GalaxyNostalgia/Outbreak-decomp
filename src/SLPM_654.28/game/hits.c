@@ -581,7 +581,7 @@ s32 func_0054AA40(f32 r, f32 rr, f32 *c, f32 *p, f32 *out) {
 void func_00340410(f32 *out, const f32 *a, const f32 *b);
 f32 func_001917C0(const f32 *a, const f32 *b);
 void func_00341140(const f32 *a, const f32 *b, const f32 *p, f32 *out);
-void func_00340FC0(const f32 *dir, const f32 *base, f32 *out, f32 len);
+void func_00340FC0(f32 len, const f32 *dir, const f32 *base, f32 *out);
 f32 func_00341860(f32 x);
 
 /* Whether the segment a-b swept with radius rr touches the sphere at c (radius r): out where it
@@ -616,11 +616,11 @@ s32 func_00549BB0(f32 r, f32 rr, f32 *a, f32 *b, f32 *c, f32 *out) {
                 out[2] = a[2];
             } else {
                 func_00340410(u, a, q);
-                func_00340FC0(u, q, out, h);
+                func_00340FC0(h, u, q, out);
             }
         } else {
             func_00340410(u, q, c);
-            func_00340FC0(u, c, out, r);
+            func_00340FC0(r, u, c, out);
         }
     } else if (d1 < 0.0f) {
         d = func_001916E0(c, a);
@@ -633,7 +633,7 @@ s32 func_00549BB0(f32 r, f32 rr, f32 *a, f32 *b, f32 *c, f32 *out) {
             out[2] = a[2];
         } else {
             func_00340410(u, a, c);
-            func_00340FC0(u, c, out, r);
+            func_00340FC0(r, u, c, out);
         }
     } else {
         d = func_001916E0(c, b);
@@ -645,10 +645,10 @@ s32 func_00549BB0(f32 r, f32 rr, f32 *a, f32 *b, f32 *c, f32 *out) {
             d = func_001916E0(c, q);
             h = func_00341860(r * r - d * d);
             func_00340410(u, a, b);
-            func_00340FC0(u, q, out, h);
+            func_00340FC0(h, u, q, out);
         } else {
             func_00340410(u, b, c);
-            func_00340FC0(u, c, out, r);
+            func_00340FC0(r, u, c, out);
         }
     }
     return 1;
@@ -1018,5 +1018,738 @@ s32 func_0054AB30(f32 r, Hit *h, f32 *from, f32 *to) {
         }
     }
     return n;
+}
+#endif
+
+/* Whether the line a-b touches the sphere at c (radius r): out where it first enters it (a itself
+   when it starts inside). */
+s32 func_00549A20(f32 r, f32 *a, f32 *b, f32 *c, f32 *out) {
+    f32 u[4];
+    f32 w[4];
+    f32 q[4];
+    f32 d;
+    f32 h;
+
+    if (func_001916E0(c, a) < r) {
+        out[0] = a[0];
+        out[1] = a[1];
+        out[2] = a[2];
+        return 1;
+    }
+    func_00340410(u, c, a);
+    func_00340410(w, c, b);
+    func_00341140(a, b, c, q);
+    if (func_001917C0(u, w) < 0.0f) {
+        d = func_001916E0(c, q);
+        if (!(d <= r)) {
+            return 0;
+        }
+        h = func_00341860(r * r - d * d);
+        func_00340410(u, a, q);
+        func_00340FC0(h, u, q, out);
+        return 1;
+    }
+    if (!(func_001916E0(c, b) <= r)) {
+        return 0;
+    }
+    d = func_001916E0(c, q);
+    h = func_00341860(r * r - d * d);
+    func_00340410(u, a, b);
+    func_00340FC0(h, u, q, out);
+    return 1;
+}
+
+/* A player's attack d on another player's character (as func_00578300, but the share comes from
+   one table for all). */
+#ifdef NON_MATCHING   /* the clamp's and the reaction step's layout; one compare into at (as func_00578300) */
+s32 func_005785B0(f32 f, u8 *t, u8 *a, HitDef2 *d, u8 *k) {
+    extern s16 D_007074B0[][3][2];
+    s16 range;
+    s16 pct;
+    s16 dmg;
+    s16 *tbl;
+    f32 v;
+    f32 dist;
+
+    if (d->id >= 200) {
+        *k = d->unk11;
+        return d->power2;
+    }
+    if (d->id >= 0x80) {
+        *k = 0;
+        return 0;
+    }
+    dist = func_001916E0((f32 *)(t + 0x38), (f32 *)(a + 0x38));
+    if (dist < 200.0f) {
+        range = 0;
+    } else if (dist < 600.0f) {
+        range = 1;
+    } else {
+        range = 2;
+    }
+    tbl = D_007074B0[0][range + d->id * 3];
+    pct = tbl[0];
+    *k = tbl[1];
+    dmg = D_00700090[d->id] * pct / 100;
+    if (a[2] == 0 && a[0xB98] == 1) {
+        switch (d->id) {
+        case 0x22:
+        case 0x23:
+        case 0x26:
+        case 0x27:
+        case 0x29:
+        case 0x2A:
+        case 0x35:
+        case 0x36:
+        case 0x37:
+            dmg = 1.5f * dmg;
+            break;
+        }
+    }
+    v = dmg * FIELD(a, f32, 0xBC4);
+    v *= f;
+    if (v < -0x7FFF) {
+        v = -0x7FFF;
+    } else if (!(v <= 0x7FFF)) {
+        v = 0x7FFF;
+    }
+    dmg = v;
+    if (!(f <= 1.0f) && *k < 2) {
+        *k = *k + 1;
+    }
+    return dmg;
+}
+#endif
+
+/* Whether h can reach an object of o's kind (0x19: the kinds; characters turned (0xBA0 bit 7)
+   count as enemies). */
+#define REACHES(h, o, m)                                                                      \
+    ((D_0048BF60.unkC6 & 2) && ((h)->unk19 & 2)                                               \
+         ? ((o)[2] == 0 ? ((m) = (h)->unk19 | 5, (FIELD(o, u32, 0xBA0) & 0x80) ? (m) & 2 : (m) & 1) \
+                        : ((h)->unk19 | 1) & D_0023A7CC[(o)[2]])                               \
+         : ((o)[2] == 0 ? ((FIELD(o, u32, 0xBA0) & 0x80) ? (h)->unk19 & 2 : (h)->unk19 & 1)    \
+                        : (h)->unk19 & D_0023A7CC[(o)[2]]))
+
+/* What the attack h that hit o at p leaves there: as in func_0054AB30, but the direction is the
+   attack's. */
+#define TAKE_HIT(o, h, k, f, p, j, whole)                                                     \
+    do {                                                                                      \
+        (o)[0x13C] = (h)->def2->power;                                                        \
+        (o)[0x142] = (h)->def2->id;                                                           \
+        (o)[0x143] = (h)->def2->unk17;                                                        \
+        func_00548D80(o, h);                                                                  \
+        (o)[0x13D] = (h)->def2->unk4;                                                         \
+        (o)[0x140] = k;                                                                       \
+        (o)[0x141] = (h)->def2->unk12;                                                        \
+        (o)[0x14C] = (h)->def2->unk7;                                                         \
+        (o)[0x14D] = (h)->def2->unk8;                                                         \
+        if (whole) {                                                                          \
+            FIELD(o, u8 *, 0x11C) = (h)->owner;                                               \
+            FIELD(o, u8 *, 0x144) = (h)->target;                                              \
+        }                                                                                     \
+        func_00548E40(o, h);                                                                  \
+        *(Vec3 *)((o) + 0x120) = *(Vec3 *)(p);                                                \
+        *(Vec3 *)out = *(Vec3 *)(p);                                                          \
+        FIELD(o, f32, 0x12C) = to[0] - from[0];                                               \
+        FIELD(o, f32, 0x130) = to[1] - from[1];                                               \
+        FIELD(o, f32, 0x134) = to[2] - from[2];                                               \
+        func_00191750((f32 *)((o) + 0x12C));                                                  \
+        (o)[0x13E] = j;                                                                       \
+        if (!((f) <= 1.0f)) {                                                                 \
+            func_00548DF0(o);                                                                 \
+        }                                                                                     \
+    } while (0)
+
+s8 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+void func_005419D0(f32 *pos, f32 *dir);
+
+/* A shot from from to to (radius r, 0 a line) against this frame's targets: each it goes through
+   (def2 unkD & 1), or only the nearest, takes its damage (as in func_0054AB30); def2's 0x20: only
+   what nothing hides. out gets where. A bullet that goes on leaves blood behind them
+   (func_005419D0). Returns how many it reached. */
+#ifdef NON_MATCHING   /* first draft (checked with accesscmp) */
+s32 func_00549EA0(f32 r, Hit *h, f32 *from, f32 *to, f32 *out) {
+    f32 at[4];
+    f32 best_at[4];
+    f32 v[4];
+    u32 i;
+    u32 j;
+    s32 n = 0;
+    s32 mine;
+    s32 wall;
+    s32 bestj = 0;
+    f32 best = 0.0f;
+    f32 near;
+    f32 d;
+    f32 f = 1.0f;
+    u8 *o = NULL;
+    u8 *bo = NULL;
+    u8 *a;
+    u8 m;
+    u8 k;
+    HitSphere *sp;
+    f32 *c;
+
+    for (i = 0; i < (u16)D_0023BE08; i++) {
+        o = D_003937A0[i];
+        if (h->owner == o || FIELD(h->owner, u8 *, 0x28) == o) {
+            continue;
+        }
+        if (!REACHES(h, o, m)) {
+            continue;
+        }
+        near = 0.0f;
+        sp = FIELD(o, HitSphere *, 0x1D8);
+        c = FIELD(o, f32 *, 0x1DC);
+        mine = 0;
+        for (j = 0; j < o[0x1E0]; j++, c += 3, sp++) {
+            if ((h->def2->noHit & 0x20) && func_00549860(from, c, 0x2FFFF, 0, &wall) == 1) {
+                continue;
+            }
+            if (!(r <= 0.0f)) {
+                if (!func_00549BB0(sp->r, r, from, to, c, at)) {
+                    continue;
+                }
+            } else if (!func_00549A20(sp->r, from, to, c, at)) {
+                continue;
+            }
+            d = func_00191A70(func_001916E0(from, at));
+            if (h->def2->unkD & 1) {
+                if (mine == 0 || d < near) {
+                    near = d;
+                    bestj = j;
+                    bo = o;
+                    *(Vec3 *)best_at = *(Vec3 *)at;
+                }
+                mine++;
+            } else if (n == 0 || d < best) {
+                best = d;
+                bestj = j;
+                bo = o;
+                *(Vec3 *)best_at = *(Vec3 *)at;
+            }
+            n++;
+        }
+        if (mine != 0 && (h->def2->unkD & 1)) {
+            HIT_DAMAGE(bo, a, k, f);
+            FIELD(bo, s32, 0x138) = CLAMP16(FIELD(bo, s32, 0x138));
+            if (bo[0x13C] < h->def2->power) {
+                TAKE_HIT(bo, h, k, f, best_at, bestj, 0);
+            }
+        }
+    }
+    if (n != 0 && !(h->def2->unkD & 1)) {
+        HIT_DAMAGE(bo, a, k, f);
+        /* (the original clamps the last target looked at, not this one) */
+        FIELD(o, s32, 0x138) = CLAMP16(FIELD(o, s32, 0x138));
+        if (bo[0x13C] < h->def2->power) {
+            TAKE_HIT(bo, h, k, f, best_at, bestj, 1);
+        }
+    }
+    if (n != 0 && !(r <= 0.0f) && !(h->def2->noHit & 1) && bo != NULL) {
+        if (bo[2] == 0 && (FIELD(bo, u32, 0xBA0) & 8)) {
+            return n;
+        }
+        if (bo[2] == 2 && (FIELD(bo, u32, 0xC94) & 0x1000)) {
+            return n;
+        }
+        func_00340410(v, to, from);
+        if (v[0] == 0.0f && v[1] == 0.0f && v[2] == 0.0f) {
+            v[0] = 1.0f;
+        } else {
+            func_00191750(v);
+        }
+        func_005419D0(out, v);
+    }
+    return n;
+}
+#endif
+
+/* Where a shot goes: from a point (on a bone, or the attacker's body), a direction, a length. */
+typedef struct {
+    f32 ofs[3];         /* 0x00 */
+    f32 dir[3];         /* 0x0C */
+    u16 radius;         /* 0x18 */
+    u16 length;         /* 0x1A */
+    u16 bone;           /* 0x1C: 0xFFFF none */
+} ShotShape;
+
+s32 func_005494C0(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, u32 *kind);
+void func_00341250(f32 *from, f32 *to);
+void func_005ACBE0(Hit *h, f32 *wall, f32 *normal, f32 *wallNormal, u8 what);
+
+/* A shot (HitDef kind 3): its line is cut at the first thing it can't go through (flag 0x10: the
+   room's things and doors, which may take the damage themselves: 1 a door, 2 another, *k which)
+   and at the walls; then the targets on it (func_00549EA0), else what the wall shows
+   (func_005ACBE0). *done when it hit anything. */
+#ifdef NON_MATCHING   /* first draft (checked with accesscmp) */
+s32 func_005AAE60(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done) {
+    ShotShape *s = (ShotShape *)d->shape;
+    s32 r = 0;
+    u8 what;
+    u32 kind;
+    Vec3 from;
+    Vec3 to;
+    f32 normal[4];
+    f32 wallNormal[4];
+    Vec3 wall;
+    Vec3 at;
+    f32 *m;
+
+    if (s->bone == 0xFFFF) {
+        func_001913A0(&from.x, s->ofs, (f32 *)(o + 0x50));
+        from.x += FIELD(o, f32, 0x38);
+        from.y += FIELD(o, f32, 0x3C);
+        from.z += FIELD(o, f32, 0x40);
+        func_001913A0(&to.x, s->dir, (f32 *)(o + 0x50));
+    } else {
+        m = FIELD(FIELD(o, u8 *, 0x34) + s->bone * 4, f32 *, 0x820);
+        func_001913A0(&from.x, s->ofs, m);
+        from.x += m[12];
+        from.y += m[13];
+        from.z += m[14];
+        func_001913A0(&to.x, s->dir, m);
+    }
+    to.x = from.x + to.x * s->length;
+    to.y = from.y + to.y * s->length;
+    to.z = from.z + to.z * s->length;
+    func_00341250(&from.x, &to.x);
+    what = 0;
+    if ((h->unk19 & 0x10) && func_005494C0(&from.x, &to.x, h->pos, normal, 0x2FFFF, 0, &kind) == 1) {
+        if ((kind & 0x4002) && !(h->def2->noHit & 8)) {
+            *k = (((kind & 0xFFFF0000) >> 16) & 0xF00) >> 8;
+            if (kind & 2) {
+                if (D_00470090[0x4731 + *k * 0x60] == 0) {
+                    r = 1;
+                }
+            } else {
+                r = 2;
+                *k += 0x10;
+            }
+        }
+        to = *(Vec3 *)h->pos;
+        h->result = 1;
+        *done = 1;
+    }
+    if (func_0054D420(&from.x, &to.x, &wall.x, wallNormal, 0, 0, &what) == 1) {
+        to = wall;
+        h->result = 2;
+        *done = 1;
+        r = 0;
+        if (o[2] == 9 && what == 0x81) {
+            o[0x188] = 1;
+        }
+    }
+    if (func_00549EA0(s->radius, h, &from.x, &to.x, &at.x)) {
+        h->result = 0;
+        *done = 1;
+        to = at;
+        r = 0;
+    } else if (h->result != 0 && !(h->def2->noHit & (1 << h->result))) {
+        func_005ACBE0(h, &wall.x, normal, wallNormal, what);
+    }
+    if (*done != 0) {
+        h->hits++;
+    }
+    return r;
+}
+#endif
+
+/* An attack that hit no one but the room: its result noted on the attacker (0x116; no targets in
+   0x117-0x11A), and on the attack's own object when someone holds it. */
+#ifdef NON_MATCHING   /* the second 0xFF in its own register */
+void func_00548FC0(Hit *h) {
+    u8 *o = h->owner;
+    u8 *w = FIELD(o, u8 *, 0x28);
+    u8 *own = NULL;
+
+    if (w != NULL) {
+        own = o;
+        o = w;
+    }
+    o[0x116] = h->result;
+    o[0x117] = 0xFF;
+    o[0x118] = 0xFF;
+    o[0x119] = 0xFF;
+    o[0x11A] = 0xFF;
+    if (own != NULL) {
+        own[0x116] = o[0x116];
+        own[0x117] = 0xFF;
+        own[0x118] = 0xFF;
+        own[0x119] = 0xFF;
+        own[0x11A] = 0xFF;
+    }
+}
+#endif
+
+f32 func_00191B50(f32 y, f32 x);
+void func_00191B80(f32 *s, f32 *c, f32 x);
+void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+void func_00340560(f32 *out, const f32 *a, const f32 *b);
+void func_003405D0(f32 s, f32 *out, const f32 *v);
+
+/* Whether the sphere at c (radius r) touches the cone from its point apex along dir (length len,
+   radius wide at its end): out a point of it (when the sphere is off the axis, only the offset from the
+   point). */
+s32 func_006BDEA0(f32 r, f32 len, f32 wide, f32 *c, f32 *apex, f32 *dir, f32 *out);
+#ifdef NON_MATCHING   /* first draft (follows the asm) */
+s32 func_006BDEA0(f32 r, f32 len, f32 wide, f32 *c, f32 *apex, f32 *dir, f32 *out) {
+    f32 sn;
+    f32 cs;
+    Vec3 axis;
+    f32 v[4];
+    f32 u[4];
+    f32 w[4];
+    f32 e;
+    f32 uu;
+    f32 vv;
+    f32 h;
+    f32 t;
+    f32 k;
+    s32 in = 0;
+
+    if (c == NULL || apex == NULL || dir == NULL) {
+        return 0;
+    }
+    if (r <= 0.0f) {
+        return 0;
+    }
+    if (len <= 0.0f || wide <= 0.0f) {
+        return 0;
+    }
+    func_00191B80(&sn, &cs, func_00191B50(wide, len));
+    if (sn == 0.0f || cs == 0.0f) {
+        return 0;
+    }
+    if (!(func_001916E0(c, apex) <= r + len / cs)) {
+        return 0;
+    }
+    axis = *(Vec3 *)dir;
+    func_00191750(&axis.x);
+    func_00340560(v, c, apex);
+    func_003405D0(r / sn, u, &axis.x);
+    func_003404F0(u, u, v);
+    e = func_001917C0(u, &axis.x);
+    uu = u[0] * u[0] + u[1] * u[1] + u[2] * u[2];
+    vv = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+    if (!(e <= 0.0f) && !(e * e < uu * (cs * cs))) {
+        e = -func_001917C0(v, &axis.x);
+        in = 1;
+        if (!(e <= 0.0f) && !(e * e < vv * (sn * sn))) {
+            in = vv <= r * r;
+        }
+    }
+    if (!in) {
+        return 0;
+    }
+    e = func_001917C0(v, &axis.x);
+    if (vv <= r * r || (!(e * e < vv * (cs * cs)) && !(e <= 0.0f))) {
+        func_003405D0(-(r / func_00341860(vv)), w, v);
+        func_003404F0(out, c, w);
+        return 1;
+    }
+    h = func_00341860(func_00191A70(vv - e * e));
+    t = cs * e + sn * h;
+    t = t - func_00341860(r * r + (t * t - vv));
+    func_003405D0(-e, w, &axis.x);
+    func_003404F0(w, w, v);
+    k = sn / h;
+    out[0] = t * (cs * axis.x + k * w[0]);
+    out[1] = t * (cs * axis.y + k * w[1]);
+    out[2] = t * (cs * axis.z + k * w[2]);
+    return 1;
+}
+#endif
+
+/* A spread of shot from from along dir (len long, of radius wide at its
+   end) against this frame's targets: as
+   func_0054AB30, by func_006BDEA0; def2's 0x20: only what nothing hides. */
+s32 func_0054B5C0(f32 wide, f32 len, Hit *h, f32 *from, f32 *dir);
+#ifdef NON_MATCHING   /* first draft (checked with accesscmp) */
+s32 func_0054B5C0(f32 wide, f32 len, Hit *h, f32 *from, f32 *dir) {
+    f32 at[4];
+    f32 best_at[4];
+    u32 i;
+    u32 j;
+    s32 n = 0;
+    s32 one;
+    s32 wall;
+    s32 bestj = 0;
+    f32 best = 0.0f;
+    f32 d;
+    f32 f = 1.0f;
+    u8 *o = NULL;
+    u8 *bo = NULL;
+    u8 *a;
+    u8 m;
+    u8 k;
+    HitSphere *sp;
+    f32 *c = NULL;
+
+    for (i = 0; i < (u16)D_0023BE08; i++) {
+        o = D_003937A0[i];
+        if (h->owner == o || FIELD(h->owner, u8 *, 0x28) == o) {
+            continue;
+        }
+        if (!REACHES(h, o, m)) {
+            continue;
+        }
+        sp = FIELD(o, HitSphere *, 0x1D8);
+        c = FIELD(o, f32 *, 0x1DC);
+        one = 0;
+        for (j = 0; j < o[0x1E0]; j++, c += 3, sp++) {
+            if (one) {
+                continue;
+            }
+            if ((h->def2->noHit & 0x20) && func_00549860(from, c, 0x2FFFF, 0, &wall) == 1) {
+                continue;
+            }
+            if (func_006BDEA0(sp->r, len, wide, c, from, dir, at) != 1) {
+                continue;
+            }
+            d = func_00191A70(func_001916E0(from, at));
+            if (h->def2->unkD & 1) {
+                one = 1;
+                HIT_DAMAGE(o, a, k, f);
+                FIELD(o, s32, 0x138) = CLAMP16(FIELD(o, s32, 0x138));
+                if (o[0x13C] < h->def2->power) {
+                    o[0x13C] = h->def2->power;
+                    o[0x142] = h->def2->id;
+                    o[0x143] = h->def2->unk17;
+                    func_00548D80(o, h);
+                    o[0x13D] = h->def2->unk4;
+                    o[0x140] = k;
+                    o[0x141] = h->def2->unk12;
+                    o[0x14C] = h->def2->unk7;
+                    o[0x14D] = h->def2->unk8;
+                    FIELD(o, f32, 0x12C) = from[0] - c[0];
+                    FIELD(o, f32, 0x130) = from[1] - c[1];
+                    FIELD(o, f32, 0x134) = from[2] - c[2];
+                    func_00191750((f32 *)(o + 0x12C));
+                    FIELD(o, u8 *, 0x11C) = h->owner;
+                    FIELD(o, u8 *, 0x144) = h->target;
+                    func_00548E40(o, h);
+                    *(Vec3 *)(o + 0x120) = *(Vec3 *)at;
+                    o[0x13E] = j;
+                    if (!(f <= 1.0f)) {
+                        func_00548DF0(o);
+                    }
+                }
+            } else if (n == 0 || d < best) {
+                best = d;
+                bestj = j;
+                bo = o;
+                *(Vec3 *)best_at = *(Vec3 *)at;
+            }
+            n++;
+        }
+    }
+    if (n == 0) {
+        return n;
+    }
+    if (!(h->def2->unkD & 1)) {
+        HIT_DAMAGE(bo, a, k, f);
+        /* (the original clamps the last target looked at, not this one, and points the hit from
+           that one's last sphere) */
+        FIELD(o, s32, 0x138) = CLAMP16(FIELD(o, s32, 0x138));
+        if (bo[0x13C] < h->def2->power) {
+            bo[0x13C] = h->def2->power;
+            bo[0x142] = h->def2->id;
+            bo[0x143] = h->def2->unk17;
+            func_00548D80(bo, h);
+            bo[0x13D] = h->def2->unk4;
+            bo[0x140] = k;
+            bo[0x141] = h->def2->unk12;
+            bo[0x14C] = h->def2->unk7;
+            bo[0x14D] = h->def2->unk8;
+            FIELD(bo, u8 *, 0x11C) = h->owner;
+            FIELD(bo, u8 *, 0x144) = h->target;
+            func_00548E40(bo, h);
+            *(Vec3 *)(bo + 0x120) = *(Vec3 *)best_at;
+            FIELD(bo, f32, 0x12C) = from[0] - c[0];
+            FIELD(bo, f32, 0x130) = from[1] - c[1];
+            FIELD(bo, f32, 0x134) = from[2] - c[2];
+            func_00191750((f32 *)(bo + 0x12C));
+            bo[0x13E] = bestj;
+            if (!(f <= 1.0f)) {
+                func_00548DF0(bo);
+            }
+        }
+    }
+    return n;
+}
+#endif
+
+/* The room's things and doors in a shot's way (flag 0x10), as in func_005AAE60: to is cut there. */
+#define THINGS_IN_WAY(h, k, done, r, from, to, normal, kind)                                  \
+    if (((h)->unk19 & 0x10) &&                                                                \
+        func_005494C0(&(from).x, &(to).x, (h)->pos, normal, 0x2FFFF, 0, &(kind)) == 1) {      \
+        if (((kind) & 0x4002) && !((h)->def2->noHit & 8)) {                                   \
+            *(k) = ((((kind) & 0xFFFF0000) >> 16) & 0xF00) >> 8;                              \
+            if ((kind) & 2) {                                                                 \
+                if (D_00470090[0x4731 + *(k) * 0x60] == 0) {                                  \
+                    (r) = 1;                                                                  \
+                }                                                                             \
+            } else {                                                                          \
+                (r) = 2;                                                                      \
+                *(k) += 0x10;                                                                 \
+            }                                                                                 \
+        }                                                                                     \
+        (to) = *(Vec3 *)(h)->pos;                                                             \
+        (h)->result = 1;                                                                      \
+        *(done) = 1;                                                                          \
+    }
+
+/* Attack kind 4, a spread of shot: like kind 3, but a cone (ShotShape.radius at its end), narrower
+   when a wall cuts it short. */
+#ifdef NON_MATCHING   /* first draft (checked with accesscmp) */
+s32 func_005AB3C0(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done) {
+    ShotShape *s = (ShotShape *)d->shape;
+    s32 r = 0;
+    u8 what = 0;
+    u32 kind;
+    Vec3 from;
+    Vec3 dir;
+    Vec3 end;
+    Vec3 to;
+    f32 normal[4];
+    f32 wallNormal[4];
+    Vec3 wall;
+    f32 len;
+    f32 wide;
+    f32 *m;
+
+    if (s->bone == 0xFFFF) {
+        func_001913A0(&from.x, s->ofs, (f32 *)(o + 0x50));
+        from.x += FIELD(o, f32, 0x38);
+        from.y += FIELD(o, f32, 0x3C);
+        from.z += FIELD(o, f32, 0x40);
+        func_001913A0(&dir.x, s->dir, (f32 *)(o + 0x50));
+    } else {
+        m = FIELD(FIELD(o, u8 *, 0x34) + s->bone * 4, f32 *, 0x820);
+        func_001913A0(&from.x, s->ofs, m);
+        from.x += m[12];
+        from.y += m[13];
+        from.z += m[14];
+        func_001913A0(&dir.x, s->dir, m);
+    }
+    len = s->length;
+    wide = s->radius;
+    end.x = from.x + dir.x * len;
+    end.y = from.y + dir.y * len;
+    end.z = from.z + dir.z * len;
+    to = end;
+    THINGS_IN_WAY(h, k, done, r, from, to, normal, kind)
+    if (func_0054D420(&from.x, &to.x, &wall.x, wallNormal, 0, 0, &what) == 1) {
+        end = wall;
+        h->result = 2;
+        *done = 1;
+        r = 0;
+        if (o[2] == 9 && what == 0x81) {
+            o[0x188] = 1;
+        }
+        len = func_001916E0(&from.x, &end.x);
+        wide *= len / s->length;
+    }
+    if (func_0054B5C0(wide, len, h, &from.x, &dir.x)) {
+        h->result = 0;
+        r = 0;
+        *done = 1;
+    } else if (h->result != 0 && !(h->def2->noHit & (1 << h->result))) {
+        func_005ACBE0(h, &wall.x, normal, wallNormal, what);
+    }
+    if (*done != 0) {
+        h->hits++;
+    }
+    return r;
+}
+#endif
+
+/* Where a cut goes: as ShotShape without a radius. */
+typedef struct {
+    f32 ofs[3];         /* 0x00 */
+    f32 dir[3];         /* 0x0C */
+    u16 length;         /* 0x18 */
+    u16 bone;           /* 0x1A: 0xFFFF none */
+} LineShape;
+
+/* A line for the debug display (func_00194960). */
+typedef struct {
+    Vec3 from;          /* 0x00 */
+    Vec3 to;            /* 0x0C */
+    u32 colour[2];      /* 0x18 */
+} DebugLine;
+
+s32 func_001B6980(s32 flag);
+void func_0018F7C0(f32 *m);
+void func_001AE9C0(s32 id, void *a);
+s32 func_00194960(DebugLine *l);
+
+/* Attack kind 1, a line with no radius: as kind 3 (shown when the debug flag 0x3D is set). */
+#ifdef NON_MATCHING   /* first draft (checked with accesscmp) */
+s32 func_005AA410(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done) {
+    LineShape *s = (LineShape *)d->shape;
+    s32 r = 0;
+    u8 what = 0;
+    u32 kind;
+    Vec3 from;
+    Vec3 to;
+    f32 normal[4];
+    f32 wallNormal[4];
+    Vec3 wall;
+    Vec3 at;
+    f32 id[16];
+    DebugLine line;
+    f32 *m;
+
+    if (s->bone == 0xFFFF) {
+        func_001913A0(&from.x, s->ofs, (f32 *)(o + 0x50));
+        from.x += FIELD(o, f32, 0x38);
+        from.y += FIELD(o, f32, 0x3C);
+        from.z += FIELD(o, f32, 0x40);
+        func_001913A0(&to.x, s->dir, (f32 *)(o + 0x50));
+    } else {
+        m = FIELD(FIELD(o, u8 *, 0x34) + s->bone * 4, f32 *, 0x820);
+        func_001913A0(&from.x, s->ofs, m);
+        from.x += m[12];
+        from.y += m[13];
+        from.z += m[14];
+        func_001913A0(&to.x, s->dir, m);
+    }
+    to.x = from.x + to.x * s->length;
+    to.y = from.y + to.y * s->length;
+    to.z = from.z + to.z * s->length;
+    func_00341250(&from.x, &to.x);
+    THINGS_IN_WAY(h, k, done, r, from, to, normal, kind)
+    if (func_0054D420(&from.x, &to.x, &wall.x, wallNormal, 0, 0, &what) == 1) {
+        to = wall;
+        h->result = 2;
+        *done = 1;
+        r = 0;
+        if (o[2] == 9 && what == 0x81) {
+            o[0x188] = 1;
+        }
+    }
+    if (func_00549EA0(0.0f, h, &from.x, &to.x, &at.x)) {
+        h->result = 0;
+        *done = 1;
+        to = at;
+        r = 0;
+    } else if (h->result != 0 && !(h->def2->noHit & (1 << h->result))) {
+        func_005ACBE0(h, &wall.x, normal, wallNormal, what);
+    }
+    if (func_001B6980(0x3D)) {
+        func_0018F7C0(id);
+        func_001AE9C0(0x1A, id);
+        line.colour[1] = 0xFFFF0000;
+        line.colour[0] = 0xFFFF0000;
+        line.from = from;
+        line.to = to;
+        func_00194960(&line);
+    }
+    if (*done != 0) {
+        h->hits++;
+    }
+    return r;
 }
 #endif

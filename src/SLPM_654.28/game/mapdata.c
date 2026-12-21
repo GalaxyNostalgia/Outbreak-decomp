@@ -1814,7 +1814,7 @@ void func_001AE9C0(s32 id, s32 on);
 void func_001AE430(s32 a, s32 b);
 s32 func_001D04D0(s32 id);
 double func_001115F8(f32 x);
-f32 func_00636540(void);
+f32 func_00636540();
 extern MapTile D_006FE570[];
 void func_0019CD60(s32 n, s32 *h);
 s32 func_001AAB10(MapSprite2D *s);

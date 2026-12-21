@@ -706,7 +706,7 @@ void func_001B7250(DrawObjFull *o, s32 se) {
     }
 }
 
-s32 func_00584790(u8 item);
+s8 func_00584790(u8 item);
 void func_001B71C0(DrawObjFull *o, s32 se);
 
 /* A character's weapon sound se: a player's from their bank (8 + player) at their position when
@@ -1251,7 +1251,37 @@ s32 func_001B8BA0(u8 *o) {
 }
 
 void func_001B8B40(u8 *o, u8 sound);
-void func_001B7880(u8 *o, u8 se, s32 flag);
+/* Hit sound se at o: a player's from its own bank (number + 8; flag: that one or the next), an
+   enemy's or another thing's from bank 12. */
+void func_001B7880(u8 *o, s32 se, s32 flag) {
+    s32 bank;
+    s32 from;
+    s32 id;
+
+    if (se == 0) {
+        return;
+    }
+    id = 0;
+    switch (o[2]) {
+    case 0:
+        from = o[3];
+        bank = from + 8;
+        if (flag == 1) {
+            se += (func_001ADEF0(1) & 0xFFFF) & 1;
+        }
+        break;
+    case 1:
+        return;
+    case 2:
+    case 3:
+        from = o[0x554];
+        bank = 12;
+        id = o[0x33];
+        break;
+    }
+    func_001B7A70(bank, se, from, (f32 *)(o + 0x38), 1, 0, id);
+}
+
 
 /* A player's hit sound: with 0x40 one of their own (func_001B7250), else func_001B7880 (0x80 a
    flag); the low six bits the sound. */

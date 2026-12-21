@@ -740,7 +740,7 @@ extern s8 D_0048AEA3;
 #ifdef PLATFORM_PC
 s8 func_005902F0(f32 *pos, s8 range);
 #else
-s32 func_005902F0(f32 *pos, s8 range);  /* as the original declared it here (s8 in GAME.BIN) */
+ret_s8 func_005902F0(f32 *pos, s8 range);  /* as the original declared it here (s8 in GAME.BIN) */
 #endif
 void func_00680590(DrawObjFull *o);
 

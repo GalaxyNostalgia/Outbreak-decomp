@@ -898,6 +898,18 @@ f32 func_005E5B80(const f32 *p, u8 *sub, s32 want) {
     return func_005E5C20(p, normal, m, &kind, want, sub, &id, 0);
 }
 
+/* m turned to the floor of kind want under p, and set down on it. */
+void func_005E5BC0(const f32 *p, f32 *m, s32 want) {
+    u8 kind;
+    u8 sub;
+    u16 id;
+    f32 normal[3];
+
+    m[13] = func_005E5C20(p, normal, m, &sub, want, &kind, &id, 1);
+    m[12] = p[0];
+    m[14] = p[2];
+}
+
 extern s32 D_0023BEC4;          /* the objects' triangles in use */
 extern CollTri D_0070E750[0x1F];
 
