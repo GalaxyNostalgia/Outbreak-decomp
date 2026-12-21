@@ -2668,19 +2668,7 @@ s32 func_0061CF40(DrawObjFull *o);
 s32 func_0061D000(DrawObjFull *o);
 s32 func_0061C580(DrawObjFull *o, s32 a);
 
-/* Per weapon (0x44 bytes): what it allows, and how it sits in the hand. */
-typedef struct {
-    u32 flags;          /* 0x00: 1 aiming, 4 its run */
-    u8 unk4;
-    u8 hold;            /* 0x05: how it is held (0xC: two-handed, its own way in motion 0x80) */
-    u8 unk6[6];
-    f32 crit;           /* 0x0C: the chance (%) of a critical hit */
-    f32 ofs[2][3];      /* 0x10: in the hand (own, shared motions) */
-    u16 rot[2][4];      /* 0x28: its turn in the hand (0x10000 a turn) */
-    u8 unk38[0xC];
-} WeaponInfo;
-
-extern WeaponInfo D_006E5940[];
+#include "weapon.h"
 s32 func_0062D6A0(DrawObjFull *o);
 s32 func_005561A0(DrawObjFull *o, u8 item);
 s32 func_0061DB40(DrawObjFull *o);
@@ -7820,7 +7808,7 @@ s32 func_0061EC50(DrawObjFull *o) {
 
 /* The target for the weapon in hand: func_0062D3B0 within its range (100 a unit). */
 s32 func_0062D6A0(DrawObjFull *o) {
-    return (s32)func_0062D3B0(o, 100.0f * (f32)(u32)D_006E5940[(u16)o->unkCA8].unk6[4]);
+    return (s32)func_0062D3B0(o, 100.0f * (f32)(u32)D_006E5940[(u16)o->unkCA8].unkA);
 }
 
 extern void (*D_006DF100[])(DrawObjFull *o);

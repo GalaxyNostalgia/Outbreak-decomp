@@ -132,7 +132,7 @@ typedef struct {
     u8 choice2;         /* 0x303D */
     u8 unk303E;
     u8 asking;          /* 0x303F: 0xB a two-way question */
-    u8 unk3040[0x3044 - 0x3040];
+    MenuItem *used;     /* 0x3040: (nothing sets it) an item func_006B59B0 names */
     s16 unk3044;        /* 0x3044 */
     s16 unk3046;        /* 0x3046 */
     s16 unk3048;        /* 0x3048 */

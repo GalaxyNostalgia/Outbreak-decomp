@@ -49,3 +49,32 @@ extern char *D_002176F0[];
 char *func_001C0020(s32 id) {
     return D_002176F0[id];
 }
+
+/* The item menu's own texts, five small tables: the use messages, ... */
+extern char *D_00239FF0[2];
+extern char *D_00217780[];
+extern char *D_002177F0[];
+extern char *D_00239FF8[2];
+extern char *D_00217830[];
+
+/* Why an item did nothing (1: more, for item 0x3201). */
+char *func_001C00E0(s32 i) {
+    return D_00239FF0[i];
+}
+
+/* The menu's words. */
+char *func_001C0100(s32 i) {
+    return D_00217780[i];
+}
+
+char *func_001C0120(s32 i) {
+    return D_002177F0[i];
+}
+
+char *func_001C0140(s32 i) {
+    return D_00239FF8[i];
+}
+
+char *func_001C0160(s32 i) {
+    return D_00217830[i];
+}

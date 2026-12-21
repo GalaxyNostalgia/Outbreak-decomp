@@ -278,8 +278,11 @@ typedef struct {
     s32 unk44;          /* 0x44 */
     u8 unk48[0x50 - 0x48];
     u64 *unk50[2];      /* 0x50: the scroll's registers in each packet */
-    u8 unk58[0x68 - 0x58];
-    s32 unk68[6];       /* 0x68: [0] the scroll */
+    u64 *unk58[2];      /* 0x58: the marked item's frame's registers in each packet */
+    u8 unk60[0x68 - 0x60];
+    s32 unk68[4];       /* 0x68: [0] the scroll */
+    s32 frameV;         /* 0x78: the frame's texture's row */
+    s32 beat;           /* 0x7C: where the status line's beat is (-0x30 to 0x280) */
     u8 unk80[0x84 - 0x80];
     s32 unk84;          /* 0x84 */
     u8 unk88[0xA6 - 0x88];
@@ -1404,8 +1407,157 @@ void func_006A9E20(FileSprite *s) {
     bg->unk84++;
 }
 #endif
-void func_006AA210(s32 a);
 void func_006AA100(void);
+
+/* The marked frame's texture rectangle in the packet: 512 x 512 from (0, frameV); q its first
+   UV. */
+void func_006A8A00(FileBg *bg, u64 *q) {
+    s32 v0 = bg->frameV;
+    s32 v1 = v0 + 0x200;
+    s32 u0 = 0;
+    s32 u1 = 0x200;
+
+    if (D_00281DB0.field == 0) {
+        u0 >>= 1;
+        u1 >>= 1;
+    }
+    q[0] = (s64)v0 | (s64)u0 << 16;
+    q[2] = (s64)v1 | (s64)u1 << 16;
+}
+
+extern FileSprite D_006FF8F0[7];
+extern FileSprite D_006FF9F0;   /* a player's panel */
+extern FileSprite D_006FFA14;
+extern FileSprite D_006FFA38;   /* the frame round the item the cursor is on */
+extern FileSprite D_006FFA5C;   /* an action */
+extern FileSprite D_006FFA80;   /* the one the cursor is on */
+extern FileSprite D_006FFAEC;
+extern FileSprite D_006FFB10;
+extern u32 D_006FF840[4];       /* by condition: the status line's colour */
+extern u32 D_006FF850[4];       /* its beat's */
+extern s16 D_006FEBB0[][2];     /* the panels' places */
+extern s16 D_006FF150[][2];     /* by panel: its two columns' x */
+extern s16 D_0023B210[];        /* the rows' y */
+extern s16 D_0023B218[2];       /* the special slot's place */
+extern u8 *D_006FE520[];        /* the action lists (0xFF ends) */
+extern s16 D_006FED50[][2];     /* the actions' places */
+extern u8 D_0048BF7D[];
+
+/* The item page's backdrop: our status line with its beat, the players' panels, the frame of the
+   item the cursor is on, the action list. */
+void func_006AA210(s32 a);
+#ifdef NON_MATCHING   /* keeps pointers in t8/t9 across func_006A9E20 (a leaf: needs it matching) */
+void func_006AA210(s32 a) {
+    FileBg *bg = D_0023BFD4;
+    s16 cond = IM.cond[D_0048BF7D[0]];
+    FileSprite s;
+    FileSprite *src;
+    s32 i;
+    s32 j;
+    s32 x;
+    s32 y;
+    u32 *col;
+    u8 who;
+    u8 idx;
+    u8 *l;
+
+    if (cond >= 4) {
+        return;
+    }
+    bg->beat += 0x18;
+    if (bg->beat >= 0x280) {
+        bg->beat = -0x30;
+    }
+    for (i = 0, src = D_006FF8F0; i < 7; i++, src++) {
+        s = *src;
+        if (i == 1) {
+            s.v = cond * 64;
+        }
+        if (i == 2) {
+            col = (u32 *)(bg->clut + 0x3C4);
+            for (j = 1; j < 16; j++) {
+                *col = (*col & 0xFF000000) | (D_006FF850[cond] & 0xFFFFFF);
+                col++;
+            }
+            s.x = bg->beat;
+        }
+        if (i >= 4) {
+            s.rgba = D_006FF840[cond];
+        }
+        func_006A9E20(&s);
+    }
+    s = D_006FF9F0;
+    s.x += D_006FEBB0[0][0];
+    s.y += D_006FEBB0[0][1];
+    s.rgba = IM.extraPage == 1 ? 0x19003000 : 0x19300000;
+    func_006A9E20(&s);
+    for (i = 1; i < 4; i++) {
+        who = MW->shown[i];
+        if (who == 0xFF) {
+            continue;
+        }
+        s = D_006FF9F0;
+        s.x += D_006FEBB0[i][0];
+        s.y += D_006FEBB0[i][1];
+        if (MW->slots[who] == 8 && IM.dropped[who] == 1) {
+            s.h *= 2;
+        }
+        s.rgba = 0x19300000;
+        func_006A9E20(&s);
+        if (who != D_0048BF7D[0] && IM.dropped[who] == 0 && D_00476DD0[who].unkB98 == 6) {
+            s.y += 0x62;
+            s.rgba = 0x19003000;
+            func_006A9E20(&s);
+        }
+    }
+    if (IM.extraPage == 0) {
+        func_006A9E20(&D_006FFA14);
+    }
+    for (i = 0; i < 4; i++) {
+        if (MW->shown[i] == MW->player) {
+            break;
+        }
+    }
+    if (IM.cur2Shown || IM.curShown || IM.where == 1) {
+        idx = IM.cur2Shown ? IM.cur2.idx : IM.cur.idx;
+        if ((IM.where == 1 && !IM.cur2Shown) ||
+            (idx == 4 && (IM.cur2Shown || MW->player == D_0048BF7D[0]))) {
+            x = D_0023B218[0];
+            y = D_0023B218[1];
+        } else {
+            x = D_006FF150[i][idx % 2];
+            y = D_0023B210[idx / 2];
+        }
+        s = D_006FFA38;
+        s.x = x;
+        s.y = y;
+        s.unk20 = (s32 *)bg->unk58;
+        func_006A9E20(&s);
+        func_006A8A00(bg, bg->unk58[bg->unk30]);
+    }
+    if (IM.listShown) {
+        l = D_006FE520[IM.list];
+        if (l != NULL) {
+            for (i = 0; *l != 0xFF; l++, i++) {
+                s = D_006FFA5C;
+                s.x = x = D_006FED50[i][0] + 7;
+                s.y = y = D_006FED50[i][1] + 3;
+                func_006A9E20(&s);
+                if (IM.choice == i) {
+                    s = D_006FFA80;
+                    s.unk20 = (s32 *)bg->unk58;
+                    s.x = x;
+                    s.y = y;
+                    func_006A9E20(&s);
+                    func_006A8A00(bg, bg->unk58[bg->unk30]);
+                }
+            }
+        }
+    }
+    func_006A9E20(&D_006FFAEC);
+    func_006A9E20(&D_006FFB10);
+}
+#endif
 void func_006A8A60(FileBg *bg);
 s32 func_0018C9A0(u32 entry, DmaQueue *q);
 
