@@ -1327,3 +1327,10 @@ void func_001B8C60(u8 *o, u8 sound) {
         break;
     }
 }
+
+/* Sound se of thing o's kind (0 to 9), in bank 0xD. */
+void func_001B71C0(DrawObjFull *o, s32 se) {
+    if (o->type == 1) {
+        func_001B7A70(0xD, se, 9 - o->kind, o->unk38, 1, 0, 0);
+    }
+}

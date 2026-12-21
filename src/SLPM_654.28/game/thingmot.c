@@ -435,7 +435,7 @@ u16 func_001ADEF0(s32 n);
 void func_001B79B0(Thing *t, s32 sound, s32 a);
 void func_001B6FD0(f32 *pos, s32 sound);
 void func_001913A0(f32 *out, const f32 *v, const f32 *m);
-void func_005524F0(Thing *t, f32 *m, f32 *pos, s16 *rot, s32 a, s32 b);
+void func_005524F0(Thing *t, f32 *m, f32 *pos, s16 *rot, u8 kind, u8 which);
 void func_005A9960(Thing *t, u8 sound, s32 a);
 void func_00540260(Thing *t, u8 a);
 extern f32 D_006F4D80[];        /* (a point in the thing's space) */

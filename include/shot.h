@@ -40,7 +40,12 @@ typedef struct Shot {
     u8 unk117[4];       /* 0x117: what (0xFF: nothing) */
     u8 unk11B[0x13F - 0x11B];
     u8 unk13F;          /* 0x13F: it hit */
-    u8 unk140[0x1F0 - 0x140];
+    u8 unk140[0x170 - 0x140];
+    f32 floor;          /* 0x170: under it */
+    u8 unk174[0x1AC - 0x174];
+    f32 unk1AC[4];      /* 0x1AC */
+    f32 unk1BC[4];      /* 0x1BC */
+    u8 unk1CC[0x1F0 - 0x1CC];
 } Shot;
 
 #endif

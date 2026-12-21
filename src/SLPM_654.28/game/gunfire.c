@@ -160,9 +160,9 @@ void func_005AE980(ItemObj *o, s32 k, s32 id) {
         p->unk30 = 0;
         func_0018F7C0((f32 *)&p->unk50);
         func_00190F00((f32 *)&p->unk50, o->mat);
-        func_0018FAB0((f32 *)&p->unkC0[0xD8 - 0xC0], o->mat);
+        func_0018FAB0(p->unkD8, o->mat);
         func_001913A0(v, D_006D7DB0[k], o->mat);
-        func_003404F0((f32 *)&p->unkC0[0xD8 - 0xC0], (f32 *)&p->unkC0[0xD8 - 0xC0], v);
+        func_003404F0(p->unkD8, p->unkD8, v);
         p->mtx = &p->unk50;
         p->flags = 0x8193;
         p->unk1F4 = D_00363950;
@@ -472,10 +472,106 @@ void func_006801A0(DrawObjFull *o, f32 *pos) {
     }
 }
 
+f32 func_00340080(s8 a);
+
+/* A blast's light: it flickers for 44 frames, then fades over 20, and goes with its task. */
+void func_005A7D80(u8 *t) {
+    extern f32 D_00239CF0;          /* 0.3 */
+    extern f32 D_00239CF4;          /* 0.85 */
+    extern f32 D_00239CF8;          /* 0.425 */
+    f32 *l = *(f32 **)(t + 0x28);
+    f32 *full = (f32 *)(t + 0x80);
+
+    switch (t[8]) {
+    case 0:
+        t[8]++;
+        *(s16 *)(t + 0xC) = D_00306590.unkC ? 22 : 44;
+        *(s16 *)(t + 0xE) = D_00306590.unkC ? 15 : 30;
+        *(s16 *)(t + 0x10) = D_00306590.unkC ? 10 : 20;
+        *(s16 *)(t + 0x12) = *(s16 *)(t + 0x10);
+    case 1:
+        if (--*(s16 *)(t + 0xE) < 0) {
+            *(s16 *)(t + 0xE) = D_00306590.unkC ? 15 : 30;
+        }
+        l[1] = D_00239CF4 + D_00239CF0 * func_00340080((*(s16 *)(t + 0xE) & 7));
+        l[2] = D_00239CF8 + D_00239CF0 * func_00340080((*(s16 *)(t + 0xE) & 7));
+        if (--*(s16 *)(t + 0xC) < 0) {
+            full[0] = l[1];
+            full[1] = l[2];
+            t[8]++;
+        }
+        break;
+    case 2:
+        if (--*(s16 *)(t + 0x10) < 0) {
+            t[8]++;
+        } else {
+            l[1] = full[0] * ((f32)*(s16 *)(t + 0x10) / (f32)*(s16 *)(t + 0x12));
+            l[2] = full[1] * ((f32)*(s16 *)(t + 0x10) / (f32)*(s16 *)(t + 0x12));
+        }
+        break;
+    case 3:
+        func_00680CA0(l);
+        func_005436F0(t);
+        break;
+    }
+}
+
+/* One that ends with its owner's action (2, 0xB). */
+void func_005A7D30(u8 *t) {
+    DrawObjFull *o = *(DrawObjFull **)(t + 0x24);
+
+    if (o != NULL && !(o->act[0] == 2 && o->act[1] == 0xB)) {
+        t[8] = 3;
+    }
+    func_005A7D80(t);
+}
+
+void func_005A7D70(u8 *t) {
+    func_005A7D80(t);
+}
+
 typedef struct {
-    s16 ids[16];
-    void *parts[16];
-} PartList;
+    s32 unk0[8];
+    Vec3 pos;           /* 0x20 */
+    s32 unk2C[2];
+} BlastLight;
+
+/* A light at pos for o's action (2, 0xB). */
+void func_00680330(DrawObjFull *o, f32 *pos) {
+    extern BlastLight D_006EC170;
+    BlastLight l = D_006EC170;
+    u8 *t;
+
+    if (o != NULL) {
+        if (o->act[0] != 2) {
+            return;
+        }
+        switch (o->act[1]) {
+        case 0xB:
+            break;
+        default:
+            return;
+        }
+    }
+    l.pos = *(Vec3 *)pos;
+    if ((t = func_00543800(NULL, func_005A7D30)) != NULL) {
+        *(void **)(t + 0x28) = func_00680D00(&l, o->unk175, 0);
+        *(void **)(t + 0x24) = o;
+    }
+}
+
+/* A blast's light at pos. */
+void func_00680410(DrawObjFull *o, f32 *pos) {
+    extern BlastLight D_006EC1B0;
+    BlastLight l = D_006EC1B0;
+    u8 *t;
+
+    l.pos = *(Vec3 *)pos;
+    if ((t = func_00543800(NULL, func_005A7D70)) != NULL) {
+        *(void **)(t + 0x28) = func_00680D00(&l, o->unk175, 0);
+        *(void **)(t + 0x24) = o;
+    }
+}
 
 /* The muzzle's flash or smoke, by the weapon's kind (WeaponInfo.unk6[1]). */
 void func_005AC8D0(DrawObjFull *o, f32 *m, f32 *pos, u32 kind) {

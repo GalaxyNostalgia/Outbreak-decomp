@@ -46,11 +46,6 @@ void func_00620670(EffectPart *p) {
     }
 }
 
-typedef struct {
-    s16 ids[16];
-    void *parts[16];
-} PartList;
-
 /* All of effect p's parts do. */
 void func_00621540(Obj250L *p) {
     PartList *l = (PartList *)p->partIds;
@@ -195,7 +190,6 @@ static inline u16 rnd(void) {
     return func_001ADEF0(1);
 }
 
-#define STATE(p, i) ((p)->unk8[i])
 
 /* The end of an effect that played (unk1FF 1: it goes, 2: it stays hidden, else again). */
 static inline void played(Obj250L *p) {
@@ -598,3 +592,58 @@ void func_006219B0(Obj250L *p) {
     }
 }
 #endif
+
+void func_001B7A70(s32 bank, s32 id, s32 unused, f32 *pos, s32 k, s32 once, s32 flag);
+void func_001B71C0(void *o, s32 se);
+
+/* Sound se at pos by what thing o is on. */
+void func_00623520(u8 *o, s32 se, f32 *pos) {
+    if (o[0x554] != 0 || o[0x33] != 0) {
+        func_001B7A70(0xC, se, o[0x554], pos, 1, 0, o[0x33]);
+    }
+}
+
+/* An effect that waits (0xC), then plays once, with a sound 0x12 frames in, by its 4. */
+void func_00622A30(Obj250L *p) {
+    PartList *l;
+    u8 *o;
+    s32 i;
+
+    if (STATE(p, 0) == 0) {
+        if (--p->unkC >= 0) {
+            p->unk1 = 0;
+            return;
+        }
+        p->unk1 = 1;
+        STATE(p, 0) = 1;
+        STATE(p, 1) = 0;
+    }
+    if (STATE(p, 1) == 0 && --p->unk12 < 0) {
+        switch (p->unk4) {
+        case 1:
+            o = p->target;
+            func_001B7A70(o[3] + 8, p->unk23C, o[3], (f32 *)(o + 0x38), 1, 0, 0);
+            break;
+        case 2:
+            func_00623520(p->target, p->unk23C, &p->pos.x);
+            break;
+        case 3:
+            func_001B71C0(p->target, p->unk23C);
+            break;
+        case 0:
+            break;
+        }
+        STATE(p, 1) = 1;
+    }
+    if (p->unkE < 0) {
+        func_00621540(p);
+        func_00620530(p);
+        return;
+    }
+    l = (PartList *)p->partIds;
+    for (i = 0; i < p->nparts; i++) {
+        p->unkF4[i] = func_00620ED0(p, l->parts[i], l->ids[i]);
+    }
+    p->unkE -= 2;
+    p->unk10 += 2;
+}

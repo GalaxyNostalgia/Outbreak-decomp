@@ -25,19 +25,30 @@ typedef struct Obj250L {
     struct Obj250L *next; /* 0x01C */
     struct Obj250L *prev; /* 0x020 */
     void *target;       /* 0x024 */
-    u8 unk28[0x2C - 0x28];
+    void *from;         /* 0x028: (a shot's) whose it is */
     DrawObjFull *owner; /* 0x02C: drawn only when its owner was */
     u8 unk30;
     u8 nparts;          /* 0x031 */
-    u8 unk32[0x38 - 0x32];
+    u8 unk32;           /* 0x032: (a shot's) the kind of who shot it */
+    u8 unk33[0x38 - 0x33];
     Vec3 pos;           /* 0x038 */
     f32 ofs[3];         /* 0x044: (with mtx) the offset from it */
     Mat44 unk50;        /* 0x050: its own copy of the matrix it follows */
-    u8 unk90[2];
-    s16 unk92;          /* 0x092 */
-    u8 unk94[0xB4 - 0x94];
+    union {
+        s16 rot[4];     /* 0x090: (a shot's) */
+        struct {
+            s16 unk90;
+            s16 unk92;
+        };
+    };
+    u8 unk98[0xA8 - 0x98];
+    f32 unkA8;          /* 0x0A8: how much of its light shows */
+    u8 unkAC[0xB4 - 0xAC];
     f32 unkB4[3];       /* 0x0B4: its velocity */
-    u8 unkC0[0xEC - 0xC0];
+    f32 vel[3];         /* 0x0C0: (a shot's) */
+    f32 acc[3];         /* 0x0CC */
+    f32 unkD8[3];       /* 0x0D8 */
+    f32 unkE4[2];       /* 0x0E4 */
     f32 unkEC;          /* 0x0EC */
     f32 unkF0;          /* 0x0F0 */
     u8 unkF4[0x114 - 0xF4];
@@ -94,5 +105,13 @@ typedef struct {
     f32 scale[3];       /* 0x38 */
     u8 unk44[0x70 - 0x44];
 } EffectPart;
+
+/* An effect's own parts (from partIds on). */
+typedef struct {
+    s16 ids[16];
+    void *parts[16];
+} PartList;
+
+#define STATE(p, i) ((p)->unk8[i])
 
 #endif
