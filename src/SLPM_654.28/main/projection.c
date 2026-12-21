@@ -235,3 +235,41 @@ void func_00191A10(f32 *out, const f32 *v) {
     func_00190CD0((f32 *)&m, (f32 *)&D_002771E0);
     func_00191480(out, v, (f32 *)&m);
 }
+
+void func_00191750(f32 *v);     /* mathf.c: unit length */
+void func_00191820(f32 *out, const f32 *a, const f32 *b);
+f32 func_001917C0(const f32 *a, const f32 *b);
+
+/* The view matrix from eye towards at, up as given. */
+void func_00190A40(Mat44 *m, f32 *eye, f32 *at, f32 *up) {
+    f32 x[3];
+    f32 y[3];
+    f32 z[3];
+    f32 u[3];
+
+    z[0] = eye[0] - at[0];
+    z[1] = eye[1] - at[1];
+    z[2] = eye[2] - at[2];
+    *(Vec3 *)u = *(Vec3 *)up;
+    func_00191750(z);
+    func_00191750(u);
+    func_00191820(x, u, z);
+    func_00191750(x);
+    func_00191820(y, z, x);
+    m->m[0][3] = 0;
+    m->m[1][3] = 0;
+    m->m[2][3] = 0;
+    m->m[3][3] = 1.0f;
+    m->m[0][0] = x[0];
+    m->m[1][0] = x[1];
+    m->m[2][0] = x[2];
+    m->m[0][1] = y[0];
+    m->m[1][1] = y[1];
+    m->m[2][1] = y[2];
+    m->m[0][2] = z[0];
+    m->m[1][2] = z[1];
+    m->m[2][2] = z[2];
+    m->m[3][0] = -func_001917C0(eye, x);
+    m->m[3][1] = -func_001917C0(eye, y);
+    m->m[3][2] = -func_001917C0(eye, z);
+}

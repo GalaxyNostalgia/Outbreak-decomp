@@ -1,0 +1,1063 @@
+#include "common.h"
+#include "options.h"
+#include "game.h"
+#include "object.h"
+#include "item.h"
+#include "model.h"
+#include "mapmenu.h"
+
+/* The pause menu's item page (game/itemmenu.c), drawn: the players' panels and slots, the texts,
+   the picked item's model; then the pages of special items and files. */
+
+extern DrawObjFull D_00476DD0[8];
+extern u8 D_00389740[0x10];     /* (itemmenu.c) */
+extern u8 D_0048BF7D[];         /* our player number */
+
+#define ACT D_00389740
+#define ME D_0048BF7D[0]
+#define SCR D_00720BE0
+
+void *memcpy(void *d, const void *s, u32 n);
+char *strcpy(char *d, const char *s);
+s32 sprintf(char *d, const char *f, ...);
+s32 strlen(const char *s);
+void func_001AE9C0(s32 id, s32 on);
+void func_001AE430(s32 a, s32 b);
+void func_001B4300(s32 a);
+void func_001B4320(s32 x, s32 y);
+void func_001B4340(s32 a);
+void func_001B4370(s32 a);
+void func_001B4380(u32 rgba);
+void func_001B43C0(const char *s);
+char *func_001C0100(s32 i);
+char *func_001C0120(s32 i);
+char *func_001C0140(s32 i);
+s32 func_001B6980(void);
+s32 func_001D04D0(s32 id);
+void func_0019CD60(s32 n, s32 *h);
+s32 func_001AAB10(MapSprite2D *s);
+s32 func_005409B0(u32 n);
+void func_006A71D0(s32 i, s32 clut, s32 n, s32 x, s32 y, s32 bright);
+void func_006A72F0(s32 n);
+void func_006A8C90(void);
+void func_006A8D90(void);
+char *func_006AB9D0(s32 id);
+char *func_006ABA20(s32 id);
+void func_006AB960(const char *s, char *d);
+void func_006B5A20(void);
+s32 func_006B5B30(MapSprite *s);
+void func_006B7020(void);
+void func_006B9650(MapSprite *s, s32 n, u32 color);
+
+extern MapTile D_006FE570[];
+
+/* An item's icon from the icon texture: n of its cells (48 square, five a row), w cells wide. */
+void func_006B42E0(s32 n, s32 clut, s32 w, s32 x, s32 y, s32 bright) {
+    s32 h;
+    MapSprite2D s;
+
+    h = func_001D04D0(0x2604);
+    if (h != 0) {
+        func_0019CD60(1, &h);
+        func_001AE9C0(4, h);
+        if (bright == 1) {
+            s.color = -1;
+        } else {
+            s.color = 0x80FFFFFF;
+        }
+        s.x = x;
+        s.y = y;
+        s.w = w * 48;
+        s.h = 48;
+        s.u0 = (u32)n % 5 * 48;
+        s.v0 = (u32)n / 5 * 48;
+        s.u1 = s.u0 + 48;
+        s.v1 = s.v0 + 48;
+        func_001AAB10(&s);
+    }
+}
+
+/* Item e's icon at (x, y). */
+void func_006B4400(s32 col, s32 x, s32 y, MenuItem *e, s32 marked, s32 bright) {
+    u8 *m;
+    s32 n;
+    s32 clut;
+    s32 w;
+
+    if (e->flags != 0 && (m = e->msg) != NULL && (n = m[1]) != 0xFF) {
+        clut = m[0];
+        w = m[2];
+        if (e->room == 0) {
+            func_006A71D0(n, clut, w + 1, x, y, bright);
+        } else {
+            func_006B42E0(n, clut, w + 1, x, y, bright);
+        }
+    }
+}
+
+extern s16 D_0023B218[2];       /* the special slot's place */
+
+/* Our special slot's icon. */
+void func_006B4940(DrawObjFull *o) {
+    if (IM.extraPage == 0 && o->kind == ME) {
+        func_006B4400(0, D_0023B218[0], D_0023B218[1], &MW->extra[0], 0, 1);
+    }
+}
+
+/* Taking an item from a downed player. */
+s32 func_006B49A0(void) {
+    if (SCR.unk0[1] != 1) {
+        return 0;
+    }
+    if (SCR.unk0[2] != 1) {
+        return 0;
+    }
+    if (ACT[4] != 1) {
+        return 0;
+    }
+    return SCR.unk5[0] == 0x10;
+}
+
+/* Item id (its type's flags) has a count to show. */
+s32 func_006B4A00(u32 flags, s32 id);
+#ifdef NON_MATCHING   /* the pairs of ids are tested into at (sltiu) */
+s32 func_006B4A00(u32 flags, s32 id) {
+    if (!(D_0048BF60.unkC6 & 1)) {
+        if ((flags & 1) && (id < 0x64 || id == 0x190 || id == 0x191)) {
+            return 1;
+        }
+        if (flags & 0xC02) {
+            return 1;
+        }
+        if (id >= 0x9C && id < 0xA0) {
+            return 1;
+        }
+        if (id == 0x72) {
+            return 1;
+        }
+        if (id == 0x198) {
+            return 1;
+        }
+    }
+    if (id >= 0x199 && id < 0x19B) {
+        return 1;
+    }
+    if (id == 0x136 || id == 0x137 || (id >= 0x13A && id < 0x13E)) {
+        return 1;
+    }
+    return 0;
+}
+#endif
+
+/* Its count is of uses ("... left") rather than of rounds. */
+s32 func_006B4AE0(s32 id);
+#ifdef NON_MATCHING   /* the pairs of ids are tested into at (sltiu) */
+s32 func_006B4AE0(s32 id) {
+    if ((id >= 0x198 && id < 0x19B) || id == 0x136 || id == 0x137 || (id >= 0x13A && id < 0x13E)) {
+        return 1;
+    }
+    if (id >= 0x9C && id < 0xA0) {
+        return 1;
+    }
+    if (id == 0x72) {
+        return 1;
+    }
+    if (id == 0x1D) {
+        return 1;
+    }
+    return id == 0x1C;
+}
+#endif
+
+/* a (ours) and b (being picked up) are the same item that stacks. */
+s32 func_006B4B80(MenuItem *a, MenuItem *b);
+#ifdef NON_MATCHING   /* the pairs of ids are tested into at (sltiu) */
+s32 func_006B4B80(MenuItem *a, MenuItem *b) {
+    if (b->flags == 0) {
+        return 0;
+    }
+    if ((a->iflags & 2) && b->flags != 0 && (b->iflags & 2) && a->id == b->id) {
+        return 1;
+    }
+    if ((a->id == 0x136 || a->id == 0x137 || (a->id >= 0x13A && a->id < 0x13E)) && a->id == b->id) {
+        return 1;
+    }
+    if (a->id >= 0x9C && a->id < 0xA0 && a->id == b->id) {
+        return 1;
+    }
+    if (a->id == 0x72 && a->id == b->id) {
+        return 1;
+    }
+    return 0;
+}
+#endif
+
+extern u16 D_0023B220[];        /* by panel: its name's x */
+extern s16 D_006FF150[][2];     /* by panel: its two columns' x */
+extern s16 D_0023B210[];        /* the rows' y */
+extern u8 D_006FFC20[][2];      /* by character: ..., its extra slots + 1 */
+extern s32 D_00723EB4[];
+
+/* Panel place's name and item icons, for player; ours can show the extra slots instead. */
+void func_006B4470(s32 player, s32 place);
+#ifdef NON_MATCHING   /* first draft */
+void func_006B4470(s32 player, s32 place) {
+    DrawObjFull *o = &D_00476DD0[player];
+    MenuItem *e = MW->items[player];
+    MenuMark *a = &SCR.marks[0];
+    MenuMark *b = &SCR.marks[1];
+    s32 rows;
+    s32 row;
+    s32 col;
+    s32 step;
+    s32 n = 0;
+    s32 marked;
+    s32 extra = IM.extraPage == 1 && player == ME;
+
+    func_001B4300(0xF);
+    func_001B4370(0);
+    func_001B4380(0x80808080);
+    if (strlen(MW->names[player]) != 0) {
+        func_001B4320(D_0023B220[place], 0x3A);
+        func_001B43C0(MW->names[player]);
+    }
+    if (extra) {
+        rows = (D_006FFC20[o->unkB98][1] - 1) / 2;
+        e = &MW->extra[1];
+        step = o->unkB98 == 7 ? 9 : 1;
+    } else {
+        rows = (MW->slots[player] + 1) / 2;
+        step = 1;
+    }
+    func_001AE9C0(4, D_00723EB4[0]);
+    func_001B4300(0x12);
+    func_001B4370(0);
+    func_001B4380(0x80508080);
+    if (!extra && player == MW->player) {
+        a->on = 0;
+        b->on = 0;
+    }
+    for (row = 0; row < rows; row++) {
+        for (col = 0; col < 2; col++) {
+            marked = 0;
+            if (extra || player == MW->player) {
+                if (n == MW->takeCursor) {
+                    marked = 1;
+                    a->on = 1;
+                    a->player = player;
+                    a->item = e;
+                }
+                if (!extra && MW->step == 2 && MW->otherCursor == n) {
+                    marked = 1;
+                    b->on = 1;
+                    b->player = player;
+                    b->item = e;
+                }
+            }
+            func_006B4400(col, D_006FF150[place][n % 2], D_0023B210[n / 2], e, marked,
+                          extra || player == MW->player);
+            n++;
+            if (!extra && col == 0 && (e->flags & 0x80)) {
+                /* a two-slot item has the row */
+                e++;
+                break;
+            }
+            e += step;
+        }
+    }
+    if (!extra) {
+        func_006B4940(o);
+    }
+}
+#endif
+
+extern char D_0070DD80[];       /* the item's name's format */
+extern char D_0070DD88[];       /* "%s%d": uses, rounds */
+extern char D_0070DD90[];
+extern char D_0070DDA8[];       /* the other item's name's */
+extern char D_0070DDB0[];       /* between the two answers */
+extern char D_0070DDB8[];       /* an empty slot */
+
+/* The item page's texts: the item's name, count, what the buttons do with it, its description. */
+void func_006B4C70(void);
+#ifdef NON_MATCHING   /* first draft */
+static void textAt(s32 y, u32 color) {
+    func_001B4320(0x9A, y);
+    func_001B4380(color);
+}
+
+void func_006B4C70(void) {
+    char buf[0x100];
+    char num[0x100];
+    MenuItem *p = &MW->pickup;
+    MenuItem *e;
+    s32 pick;
+    s32 y = 0x14A;
+    s32 k;
+
+    if (MW->textDelay != 0) {
+        MW->textDelay--;
+        return;
+    }
+    func_001B4300(0x14);
+    pick = p->flags & 1;
+    e = IM.item;
+    buf[0] = 0;
+    if (func_006B49A0() == 1) {
+        if (e != NULL) {
+            if (e->flags & 1) {
+                sprintf(buf, D_0070DD80, e->name);
+            }
+            textAt(0x14A, 0x80508080);
+            func_001B43C0(buf);
+        }
+        return;
+    }
+    if (pick) {
+        if (MW->room == 0) {
+            return;
+        }
+        textAt(y, 0x80508080);
+        sprintf(buf, D_0070DD80, p->name);
+        func_001B43C0(buf);
+        y += 0x14;
+    }
+    if (e == NULL) {
+        return;
+    }
+    if ((e->flags & 1) && ACT[0] != MW->slots[MW->player]) {
+        sprintf(buf, D_0070DD80, e->name);
+        if (!pick && func_006B4A00(e->iflags, e->id) == 1) {
+            textAt(y, 0x80808080);
+            if (func_006B4AE0(e->id) == 1) {
+                sprintf(num, D_0070DD88, func_001C0100(0x12), e->count);
+            } else {
+                sprintf(num, D_0070DD90, func_001C0100(0xD), e->count);
+            }
+            func_001B43C0(num);
+        }
+        if (IM.cur2Shown != 0) {
+            textAt(y, 0x80508080);
+            func_001B43C0(buf);
+            if (IM.other != NULL) {
+                sprintf(buf, D_0070DDA8, IM.other->name);
+                textAt(y + 0x14, 0x80508080);
+                func_001B43C0(buf);
+                textAt(y + 0x14, 0x80808080);
+                func_001B43C0(func_001C0100(IM.list == 9 ? 0x14 : 0x10));
+            } else {
+                textAt(y, 0x80808080);
+                func_001B43C0(func_001C0100(IM.list == 9 ? 0x15 : 0x11));
+            }
+            return;
+        }
+        if (pick) {
+            textAt(y, 0x80808080);
+            if (SCR.combine != 0) {
+                func_001B43C0(func_001C0100(9));
+                if (D_0048BF60.unkB4[0] >= 2) {
+                    if (SCR.combineSel == 0) {
+                        func_001B43C0(func_001C0140(0));
+                        func_001B43C0(D_0070DDB0);
+                        func_001B4380(0x80000080);
+                        func_001B43C0(func_001C0140(1));
+                        func_001B4380(0x80808080);
+                    } else {
+                        func_001B4380(0x80000080);
+                        func_001B43C0(func_001C0140(0));
+                        func_001B4380(0x80808080);
+                        func_001B43C0(D_0070DDB0);
+                        func_001B43C0(func_001C0140(1));
+                    }
+                }
+            } else {
+                func_001B43C0(func_001C0100(func_006B4B80(e, p) != 0 ? 9 : 0xA));
+            }
+            textAt(y + 0x14, 0x80508080);
+            func_001B43C0(buf);
+        } else {
+            textAt(y, 0x80508080);
+            func_001B43C0(buf);
+        }
+    } else if (pick) {
+        textAt(y, 0x80808080);
+        func_001B43C0(func_001C0100(0xB));
+    } else {
+        textAt(y, 0x80508080);
+        func_001B43C0(D_0070DDB8);
+    }
+    k = SCR.unk0[1];
+    if ((k == 1 && SCR.unk0[2] == 0) || (k == 2 && (SCR.unk0[2] == 0 || SCR.unk0[2] == 2))) {
+        if (e->flags != 0) {
+            textAt(y + 0x28, 0x80808080);
+            if (SCR.msgTimer == 0) {
+                func_001B43C0(e->desc);
+            }
+        }
+    }
+    textAt(y, 0x80808080);
+}
+#endif
+
+extern s16 D_006FEDC0[][2];     /* the slots' counts' places */
+extern s16 D_006FEDA0[][2];     /* the "in hand" mark's */
+extern char D_0070DDC8[];       /* a count's format */
+
+/* Slot i's count, in small digits (without its leading zeros). */
+void func_006B5330(s32 i, char *str) {
+    MapSprite s;
+    s32 on;
+    s32 c;
+
+    s.id = 0x65;
+    s.unk2 = 0;
+    s.unk3 = 0;
+    s.x = D_006FEDC0[i][0];
+    s.y = D_006FEDC0[i][1];
+    s.w = 10;
+    s.h = 16;
+    for (on = 0; (c = *str) != 0; str++) {
+        if (on || c != '0') {
+            on = 1;
+            s.id = (s8)c + 0x35;
+            func_006B9650(&s, 1, -1);
+        }
+        s.x += 10;
+    }
+    if (!on) {
+        s.x -= 10;
+        s.id = 0x65;
+        func_006B9650(&s, 1, -1);
+    }
+}
+
+/* Slot i's item is in hand. */
+void func_006B5440(s32 i) {
+    MapSprite s;
+
+    s.id = 0x12;
+    s.unk2 = 0;
+    s.unk3 = 0;
+    s.x = D_006FEDA0[i][0];
+    s.y = D_006FEDA0[i][1];
+    s.w = 40;
+    s.h = 16;
+    func_006B9650(&s, 1, -1);
+}
+
+/* Our slots' counts and the item in hand. */
+void func_006B54B0(s32 player);
+#ifdef NON_MATCHING   /* first draft */
+static void slotMarks(DrawObjFull *o, MenuItem *e, s32 i) {
+    char buf[0x10];
+
+    if (func_006B4A00(e->iflags, e->id) == 1) {
+        sprintf(buf, D_0070DDC8, e->count);
+        func_006B5330(i, buf);
+    }
+    if (o->unkC7C != 0 && e->index == o->unkC7C) {
+        func_006B5440(i);
+    }
+}
+
+void func_006B54B0(s32 player) {
+    DrawObjFull *o;
+    MenuItem *e;
+    char buf[0x10];
+    s32 i;
+    s32 k;
+    s32 n;
+
+    if (player != ME) {
+        return;
+    }
+    o = &D_00476DD0[player];
+    if (IM.extraPage == 0) {
+        e = MW->items[player];
+        for (i = 0; i < MW->slots[player]; i++, e++) {
+            if (e->flags != 0) {
+                slotMarks(o, e, i);
+            }
+        }
+        if (MW->extra[0].flags != 0) {
+            slotMarks(o, &MW->extra[0], i);
+        }
+    } else if (o->unkB98 == 7) {
+        /* how many items each bag holds */
+        e = &MW->extra[1];
+        for (i = 0; i < 3; i++) {
+            n = 0;
+            for (k = 0; k < 9; k++, e++) {
+                if (e->flags != 0) {
+                    n++;
+                }
+            }
+            if (n != 0) {
+                sprintf(buf, D_0070DDC8, n);
+                func_006B5330(i, buf);
+            }
+        }
+    } else {
+        e = &MW->extra[1];
+        for (i = 0; i < MW->slots[player]; i++, e++) {
+            slotMarks(o, e, i);
+        }
+    }
+}
+#endif
+
+extern u8 *D_006FE520[];        /* the action lists (0xFF ends) */
+extern MapSprite D_006FED70[2]; /* an action's frame, and the one under the cursor */
+extern s16 D_006FED50[][2];     /* the actions' places */
+
+/* The item's action list. */
+void func_006B5740(void);
+#ifdef NON_MATCHING   /* first draft */
+void func_006B5740(void) {
+    u8 *l;
+    MapSprite bg;
+    MapSprite cur;
+    s32 i;
+
+    if (IM.listShown == 0) {
+        return;
+    }
+    l = D_006FE520[IM.list];
+    if (l == NULL || MW->step >= 5) {
+        return;
+    }
+    func_001B4300(0x10);
+    func_001B4380(0x80808080);
+    bg = D_006FED70[0];
+    cur = D_006FED70[1];
+    for (i = 0; *l != 0xFF; i++, l++) {
+        bg.x = D_006FED50[i][0];
+        bg.y = D_006FED50[i][1];
+        func_006B9650(&bg, 1, -1);
+        if (IM.choice == i) {
+            cur.x = bg.x;
+            cur.y = bg.y;
+            func_006B9650(&cur, 1, -1);
+        }
+        func_001B4320(bg.x + 0x12, bg.y + 4);
+        if (IM.list == 9 && *l == 4) {
+            func_001B43C0(func_001C0120(0xB));
+        } else {
+            func_001B43C0(func_001C0120(*l - 1));
+        }
+    }
+}
+#endif
+
+/* The page's message, while its time lasts. */
+void func_006B5930(void) {
+    MapScreen *m = &SCR;
+
+    if (SCR.msgTimer != 0) {
+        func_001B4340(-2);
+        func_001B4300(0x14);
+        func_001B4380(0x80808080);
+        func_001B4320(0x9A, 0x172);
+        func_001B43C0(m->msg);
+        m->msgTimer--;
+        if (m->msgTimer == 0) {
+            m->msg[0] = 0;
+        }
+    }
+}
+
+extern MapSprite D_006FEB60[];  /* a panel: its frame, ..., the face, the virus, the condition */
+extern s16 D_006FEB30[][2];     /* the panels' places */
+extern u32 D_006FEB40[];        /* the frame's colour by condition */
+extern s16 D_006FEBB0[][2];     /* their slots' */
+extern MapSprite D_006FEBC0[];  /* four slots, and the cursor on each */
+extern MapSprite D_006FECA0[];
+extern MapSprite D_006FEC00[];  /* eight */
+extern MapSprite D_006FECE0[];
+extern MapSprite D_006FEC70;    /* our special slot, and its cursor */
+extern MapSprite D_006FEC7C;
+
+/* Player's panel, at place. */
+void func_006B5B60(s32 player, s32 place);
+#ifdef NON_MATCHING   /* first draft */
+void func_006B5B60(s32 player, s32 place) {
+    DrawObjFull *o = &D_00476DD0[player];
+    MapSprite s;
+    MapSprite *t;
+    MapSprite *c;
+    u32 color = -1;
+    s32 i;
+
+    for (i = 0; D_006FEB60[i].id >= 0; i++) {
+        s = D_006FEB60[i];
+        s.x += D_006FEB30[place][0];
+        s.y += D_006FEB30[place][1];
+        switch (i) {
+        case 0:
+            color = D_006FEB40[IM.icon[player]];
+            break;
+        case 1:
+            color = -1;
+            break;
+        case 2:
+            if (o->unkBB4 != 0) {
+                continue;
+            }
+            color = -1;
+            s.id += o->unkB98;
+            s.w = D_006FE570[s.id].w;
+            s.h = D_006FE570[s.id].h;
+            break;
+        case 3:
+            color = -1;
+            s.id += IM.virus[player];
+            if (s.id >= 0x79) {
+                s.id = 0x78;
+            }
+            break;
+        case 4:
+            color = -1;
+            s.id += IM.icon[player];
+            s.w = D_006FE570[s.id].w;
+            s.h = D_006FE570[s.id].h;
+            break;
+        }
+        func_006B9650(&s, 1, color);
+    }
+    if (player != ME && (IM.dropped[player] == 1 || o->unkB98 == 6)) {
+        t = D_006FEC00;
+        c = D_006FECE0;
+    } else {
+        t = D_006FEBC0;
+        c = D_006FECA0;
+    }
+    for (i = 0; t[i].id >= 0; i++) {
+        s = t[i];
+        s.x += D_006FEBB0[place][0];
+        s.y += D_006FEBB0[place][1];
+        func_006B9650(&s, 1, -1);
+        if (IM.where != 1 && IM.curShown != 0 && player == MW->player && i == IM.cur.idx) {
+            s = c[i];
+            s.x += D_006FEBB0[place][0];
+            s.y += D_006FEBB0[place][1];
+            func_006B9650(&s, 1, -1);
+        }
+        if (IM.cur2Shown != 0 && player == MW->player && i == IM.cur2.idx) {
+            s = c[i];
+            s.x += D_006FEBB0[place][0];
+            s.y += D_006FEBB0[place][1];
+            func_006B9650(&s, 1, 0xFFFF0000);
+        }
+    }
+    if (player == ME && IM.where != 1) {
+        if (IM.curShown != 0 && player == MW->player && i == IM.cur.idx) {
+            func_006B9650(&D_006FEC7C, 1, -1);
+        }
+        if (IM.cur2Shown != 0 && player == MW->player && i == IM.cur2.idx) {
+            func_006B9650(&D_006FEC7C, 1, 0xFFFF0000);
+        }
+    }
+    func_006B4470(player, place);
+    if (player == ME && IM.extraPage != 1) {
+        func_006B9650(&D_006FEC70, 1, -1);
+        if (IM.where == 1) {
+            func_006B9650(&D_006FEC7C, 1, -1);
+        }
+    }
+}
+#endif
+
+extern RoomObjModel D_0039A3D0;
+extern f32 D_00239D30;          /* 2 pi */
+extern f32 D_00239D3C;          /* the model's x */
+f32 func_005849B0(u16 id);
+u16 func_00584A80(u16 id);
+u16 func_00584B10(u16 id);
+f32 func_00584BA0(u16 id);
+void func_0018F7C0(f32 *m);
+void func_0018F930(f32 s, f32 *m);
+void func_0018FB70(f32 a, f32 *m);
+void func_00190570(f32 rx, f32 ry, f32 rz, f32 *m);
+void func_00190DB0(f32 *a, const f32 *b);
+s16 func_00342450(s16 id);
+
+/* Sets item thing o up to show menu item e's model, turning. */
+void func_006B6CA0(ItemObj *o, MenuItem *e, s32 roomItem, s32 a3);
+#ifdef NON_MATCHING   /* first draft */
+void func_006B6CA0(ItemObj *o, MenuItem *e, s32 roomItem, s32 a3) {
+    f32 m[16];
+    u16 id = e->id;
+    f32 scale = func_005849B0(id);
+    u16 rx = func_00584A80(id);
+    u16 rz = func_00584B10(id);
+    f32 y = func_00584BA0(id);
+    s16 i;
+
+    o->active = 1;
+    o->unk1 = 1;
+    o->unk2 = 8;
+    o->id = id;
+    o->unk4 = roomItem;
+    o->draw = NULL;
+    o->unk238 = 0xFF;
+    func_0018F7C0(o->mat);
+    o->model = func_00342450(id);
+    o->flags = 0;
+    if (o->model >= 0) {
+        for (i = 0; i < D_0039A3D0.count[o->model]; i++) {
+            o->partOn[i] = 1;
+            o->parts[i] = D_0039A3D0.world[o->model][i];
+        }
+    }
+    func_0018F930(scale, o->mat);
+    func_00190570(D_00239D30 * rx / 65536.0f, 0.0f, D_00239D30 * rz / 65536.0f, o->mat);
+    func_0018F7C0(m);
+    func_0018FB70(D_00239D30 * MW->spin / 65536.0f, m);
+    func_00190DB0(o->mat, m);
+    o->pos[0] = D_00239D3C;
+    o->pos[1] = y - 27.0f;
+    o->pos[2] = -100.0f;
+    o->rot[0] = 0;
+    o->rot[1] = 0;
+    o->rot[2] = 0;
+    o->scale[0] = 1.0f;
+    o->scale[1] = 1.0f;
+    o->scale[2] = 1.0f;
+}
+#endif
+
+extern u8 D_006FFD00[];         /* the model's lights */
+extern u8 D_006FFD68[];
+extern u8 D_006FFDD0[];
+s32 func_001A0170(u8 mode, u32 c);
+void func_00345800(void);
+void func_003424B0(void *obj);
+void func_00345740(void);
+
+/* The model of the item under the cursor (or being picked up). */
+void func_006B6F00(void) {
+    ItemObj o;
+    MenuItem *e;
+
+    if (MW->unk0 != 0) {
+        return;
+    }
+    if (D_00476DD0[ME].unk54F == 9) {
+        e = &MW->pickup;
+    } else {
+        e = IM.item;
+    }
+    if (e->flags == 0) {
+        return;
+    }
+    func_001AE9C0(0x6C, 1);
+    func_001A0170(0, 0);
+    func_00345800();
+    func_001AE9C0(0x63, 0);
+    func_001AE9C0(0x67, -1);
+    func_001AE9C0(0xE, -1);
+    func_001AE9C0(0x5A, (s32)D_006FFD00);
+    func_001AE9C0(0x5B, (s32)D_006FFD68);
+    func_001AE9C0(0x5C, (s32)D_006FFDD0);
+    func_006B6CA0(&o, e, e->room != 0, 0);
+    func_003424B0(&o);
+    func_00345740();
+}
+
+extern MapSprite D_006FEA80[5]; /* the page's background */
+extern MapSprite D_006FE9F0[];  /* its frame */
+extern MapSprite D_006FEAD0[];  /* the menu's tabs, the last the cursor on them */
+extern MapSprite D_006FEDE0;
+extern s16 D_0023B208[3];        /* the cursor's x by tab */
+
+/* Draws the item page. */
+void func_006B60E0(void) {
+    MapSprite s;
+    s32 i;
+    MapSprite *t;
+    s16 *w;
+    s16 *h;
+    s32 n;
+    MapTile *k;
+
+    if (MW->player == 0xFF) {
+        return;
+    }
+    i = 0;
+    t = D_006FEA80;
+    w = &s.w;
+    h = &s.h;
+    for (; i < 5; i++) {
+        s = *t++;
+        if (i == 3 || i == 4) {
+            s.id += IM.icon[ME];
+            k = &D_006FE570[s.id];
+            *w = k->w;
+            *h = k->h;
+            func_006B9650(&s, 1, 0x80FFFFFF);
+        } else {
+            func_006B9650(&s, 1, -1);
+        }
+    }
+    func_006B9650(D_006FE9F0, func_006B5B30(D_006FE9F0), -1);
+    t = D_006FEAD0;
+    n = func_006B5B30(t) - 1;
+    func_006B9650(t, n, -1);
+    t += n;
+    s = *t;
+    s.x = D_0023B208[0];
+    func_006B9650(&s, 1, -1);
+    func_006B9650(&D_006FEDE0, 1, -1);
+    for (i = 0; i < 4; i++) {
+        if (D_0023BFBC[0x14 + i] != 0xFF) {
+            func_006B5B60(D_0023BFBC[0x14 + i], i);
+        }
+    }
+    func_006B5740();
+    func_006A8C90();
+    func_006B54B0(ME);
+    func_006B4C70();
+    func_006B5930();
+    func_006B7020();
+    if (SCR.unk33B4 != 0) {
+        func_006B6F00();
+    }
+}
+
+/* Characters from to to - 1 of text (bytes inverted) into d. */
+void func_006B6330(char *d, char *text, s32 from, s32 to) {
+    char buf[0x100];
+    s32 n = to - from;
+
+    memcpy(buf, text + from, n);
+    buf[n] = 0;
+    func_006AB960(buf, d);
+}
+
+extern MapSprite D_006FF060[];  /* the lists' frame */
+extern s16 D_006FF160[];        /* their rows' y */
+extern MapSprite D_006FF170;    /* more above, more below */
+extern MapSprite D_006FF17C;
+extern MapSprite D_006FF188;    /* the page before, the next */
+extern MapSprite D_006FF194;
+extern MapSprite D_006FF1B0[3]; /* the row under the cursor */
+extern s16 D_006FF1E0[];        /* its y by row */
+extern char D_0070DDF8[];       /* the title's format */
+extern char D_0070DE00[];       /* "%d/%d" */
+extern u16 D_0048BE02[];        /* the special items found */
+extern s32 D_0023BFB4;          /* the files' texts */
+
+#ifdef NON_MATCHING
+/* What the two lists' pages share: the tabs (the cursor on tab), the frame. */
+static void listFrame(s32 tab) {
+    MapSprite s;
+    s32 n;
+
+    func_001B4300(0x14);
+    func_001B4380(0x80808080);
+    n = func_006B5B30(D_006FEAD0) - 1;
+    func_006B9650(D_006FEAD0, n, -1);
+    s = D_006FEAD0[n];
+    s.x = D_0023B208[tab];
+    func_006B9650(&s, 1, -1);
+    func_006B9650(D_006FF060, func_006B5B30(D_006FF060), -1);
+}
+
+/* The bar on the cursor's row. */
+static void listCursor(void) {
+    MapSprite s;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        s = D_006FF1B0[i];
+        s.y = D_006FF1E0[MW->row];
+        func_006B9650(&s, 1, -1);
+    }
+}
+
+static void textOrNone(const char *s) {
+    if (s != NULL) {
+        func_001B43C0(s);
+    }
+}
+#endif
+
+/* The file being read: its title, the page's number, its text ("<c1>" colours it, "<c0>" ends
+   that). */
+void func_006B6380(void);
+#ifdef NON_MATCHING   /* first draft (the original's text loop runs on past the end) */
+void func_006B6380(void) {
+    char buf[0x100];
+    char txt[0x100];
+    char *c;
+    char *q;
+    s32 size = D_00306590.unk3D != 0 ? 0x12 : 0x14;
+    s32 *p = &MW->pageOfs[MW->page];
+    s32 start = p[0];
+    s32 end = MW->page == MW->pages - 1 ? MW->textEnd - D_0023BFB4 : p[1];
+    s32 n = end - start;
+    s32 x;
+    s32 y;
+
+    if ((u32)n >= 0x100) {
+        return;
+    }
+    func_001B4340(-2);
+    func_001B4380(0x80808080);
+    func_001B4370(0);
+    func_001B4300(size);
+    func_001B4320(0x90, 0x88);
+    sprintf(buf, D_0070DDF8, MW->fileName);
+    func_001B43C0(buf);
+    x = 0x1D8;
+    if (D_00306590.unk3D != 0) {
+        func_001B4300(size - 2);
+        y = 0x78;
+    } else {
+        func_001B4300(size);
+        y = 0x80;
+    }
+    sprintf(buf, D_0070DE00, MW->page + 1, MW->pages);
+    if ((s32)strlen(buf) - 3 > 0) {
+        x -= ((s32)strlen(buf) - 3) * (size / 2);
+    }
+    func_001B4320(x, y);
+    func_001B43C0(buf);
+
+    memcpy(buf, (char *)(D_0023BFB4 + start), n);
+    buf[n] = 0;
+    func_001B4300(size);
+    x = D_00306590.unk3D != 0 ? 0x80 : 0x8C;
+    y = 0xB8;
+    func_006AB960(buf, txt);
+    func_001B4320(x, y);
+    func_001B4380(0x80808080);
+    q = buf;
+    for (c = txt; *c != 0;) {
+        if (*c == '\n') {
+            *q = 0;
+            func_001B43C0(buf);
+            q = buf;
+            y += size;
+            func_001B4320(x, y);
+            c++;
+        } else if (*c == '<' && c[1] == 'c' && c[3] == '>') {
+            *q = 0;
+            func_001B43C0(buf);
+            q = buf;
+            func_001B4380(c[2] == '0' ? 0x80808080 : 0x80008000);
+            c += 4;
+        } else {
+            *q++ = *c++;
+        }
+    }
+    *q = 0;
+    func_001B43C0(buf);
+    if (MW->page != 0) {
+        func_006B9650(&D_006FF188, 1, -1);
+    }
+    if (MW->page != MW->pages - 1) {
+        func_006B9650(&D_006FF194, 1, -1);
+    }
+}
+#endif
+
+/* Draws the files' page: their list, or the one being read. */
+void func_006B66F0(void);
+#ifdef NON_MATCHING   /* first draft */
+void func_006B66F0(void) {
+    char buf[0x100];
+    u8 *text;
+    s32 *p;
+    s16 *y = D_006FF160;
+    s32 row = 0;
+    s32 n;
+    s32 i;
+
+    listFrame(2);
+    if (SCR.unk0[0] == 3) {
+        func_006A72F0(MW->filePic);
+        func_006A8D90();
+        func_006B6380();
+        return;
+    }
+    text = (u8 *)D_0023BFB4;
+    if (text == NULL) {
+        return;
+    }
+    func_001B4300(0x14);
+    n = *(s32 *)text;
+    p = (s32 *)text + 1;
+    for (i = 0; i < n; i++, p = (s32 *)(text + p[0])) {
+        if (func_001B6980() == 0 && func_005409B0(i) == 0) {
+            continue;
+        }
+        if (row >= MW->top) {
+            if (row > MW->top + 5) {
+                break;
+            }
+            func_006B6330(buf, (char *)text, p[2], p[3]);
+            func_001B4320(0x90, *y++);
+            func_001B43C0(buf);
+            if (row == MW->row + MW->top) {
+                listCursor();
+            }
+        }
+        row++;
+    }
+    if (MW->top != 0) {
+        func_006B9650(&D_006FF170, 1, -1);
+    }
+    if (row < MW->count && row != 0) {
+        func_006B9650(&D_006FF17C, 1, -1);
+    }
+}
+#endif
+
+/* Draws the special items' page: their list, or the one being read. */
+void func_006B8670(void);
+#ifdef NON_MATCHING   /* first draft */
+void func_006B8670(void) {
+    s16 *y = D_006FF160;
+    s32 row = 0;
+    s32 i;
+
+    listFrame(1);
+    if (SCR.unk0[0] == 3) {
+        i = MW->row + MW->top;
+        if (func_001B6980() == 0) {
+            i = D_0048BE02[i];
+        }
+        func_001B4300(0x14);
+        func_001B4380(0x80808080);
+        func_001B4320(0x8C, 0x8C);
+        textOrNone(func_006AB9D0(i));
+        func_001B4320(0x8C, 0xB4);
+        textOrNone(func_006ABA20(i));
+    } else {
+        if (MW->count == 0) {
+            return;
+        }
+        func_001B4300(0x14);
+        for (i = MW->top; i < MW->count; i++, row++) {
+            if (row >= 6) {
+                continue;
+            }
+            func_001B4320(0x90, *y++);
+            textOrNone(func_006AB9D0(func_001B6980() != 0 ? i : D_0048BE02[i]));
+            if (row == MW->row) {
+                listCursor();
+            }
+        }
+        if (MW->top != 0) {
+            func_006B9650(&D_006FF170, 1, -1);
+        }
+        if (row >= 7) {
+            func_006B9650(&D_006FF17C, 1, -1);
+        }
+    }
+    func_006B5A20();
+    func_001AE9C0(0x6C, 1);
+    func_001AE430(4, 5);
+}
+#endif

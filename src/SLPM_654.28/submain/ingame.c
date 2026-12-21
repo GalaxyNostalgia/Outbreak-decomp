@@ -1298,3 +1298,22 @@ void func_001CF7B0(void);
 void func_003419C0(void) {
     func_001CF7B0();
 }
+
+extern f32 D_00358B90[3];       /* the item menu's camera: at the origin, along -z */
+extern f32 D_00358B9C[3];
+extern f32 D_00358BA8[3];
+extern f32 D_00239CEC;
+extern f32 D_00239D38;          /* 4 / 3 */
+void func_00190A40(Mat44 *m, f32 *eye, f32 *at, f32 *up);
+
+/* The projection and camera for the item menu's model. */
+void func_00345800(void);
+#ifdef NON_MATCHING   /* the last call's a0 is set after a1 */
+void func_00345800(void) {
+    Mat44 m;
+
+    func_0018F0E0(50000, 1.0f, D_00239CEC, D_00239D38, 0x20);
+    func_00190A40(&m, D_00358B90, D_00358B9C, D_00358BA8);
+    func_001AE9C0(0x16, &m);
+}
+#endif

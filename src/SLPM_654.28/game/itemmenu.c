@@ -1,0 +1,2146 @@
+#include "common.h"
+#include "options.h"
+#include "game.h"
+#include "object.h"
+#include "item.h"
+#include "mapmenu.h"
+
+/* The pause menu's item page: its cursors, the item actions (use, combine, give ...), drawing. */
+
+extern DrawObjFull D_00476DD0[8];
+extern ItemSlot D_003967D0[];
+extern u8 D_00389740[0x10];     /* [0] the slot picked, [1] the action's place in the list, [2] the
+                                   other slot, [3] (taking) the slot given for it, [4] steps to go,
+                                   [5] sub-step, [8..] the action list (func_005C2250) */
+extern u8 D_0048BF7D[];         /* our player number */
+extern u32 D_0023BE14;          /* players */
+extern u16 D_00723EA0[];        /* D_00720BE0.pad */
+
+#define ACT D_00389740
+#define ME D_0048BF7D[0]
+#define SCR D_00720BE0
+
+void *memset(void *p, s32 c, u32 n);
+char *strcpy(char *d, const char *s);
+s32 sprintf(char *d, const char *f, ...);
+s32 strlen(const char *s);
+s32 func_001AF510(void);
+s32 func_001AF500(void);
+s32 func_001AF3C0(s32 i);
+s32 func_001AF540(DrawObjFull *o);
+void func_001B6E80(s32 id, s32 bank);
+void func_001B6EA0(void);
+void func_001B6EB0(void);
+void func_001B6EC0(void);
+void func_001B6ED0(void);
+void func_001B6EE0(void);
+void func_001B4300(s32 a);
+void func_001B4320(s32 x, s32 y);
+void func_001B4340(s32 a);
+void func_001B4370(s32 a);
+void func_001B4380(u32 rgba);
+void func_001B43C0(const char *s);
+char *func_001C0180(s32 n);
+void func_001B3720(s32 prio, s32 x, s32 y, s32 timer, s32 size, u8 *text);
+ItemInfo *func_00583E30(u8 i);
+s16 func_00583880(u8 a, u8 b);
+s8 func_005823A0(u8 ia, u8 ib);
+void func_00581320(u8 i);
+s32 func_005C0F30(DrawObjFull *o, u8 what);
+void func_005C15E0(DrawObjFull *p);
+s32 func_005C1E20(DrawObjFull *o, u8 drop);
+void func_005C3950(DrawObjFull *o, s32 a);
+void func_00635920(DrawObjFull *o);
+void func_0064C620(DrawObjFull *o, u8 kind);
+void func_0064E360(DrawObjFull *o, s32 kind, u8 item);
+s32 func_006AAFC0(s32 id);
+void func_006ADE30(ItemSlot *s, MenuItem *e);
+void func_006AE930(void);
+void func_006B95C0(void);
+
+/* Text: actions' messages, the action names, ... */
+char *func_001C0100(s32 i);
+char *func_001C0120(s32 i);
+char *func_001C0140(s32 i);
+char *func_001C0160(s32 i);
+
+/* The message (func_006B5930 draws it) goes. */
+void func_006B9910(void) {
+    SCR.msgTimer = 0;
+    SCR.msg[0] = 0;
+}
+
+/* (Nothing.) */
+void func_006B9930(DrawObjFull *o, s32 pad, s32 repeat) {
+}
+
+typedef s32 (*ItemActFn)(DrawObjFull *o, u8 *slot);
+
+extern u8 D_006D8AB0[][8];      /* the action lists by item kind (ItemInfo.unk10) */
+extern ItemActFn D_006D8B30[];  /* the actions */
+extern ItemActFn D_006FFEB0[];  /* those on an extra slot's item */
+
+/* Whether kind's action list has act. */
+u8 func_005C6120(u8 kind, u8 act) {
+    u8 r = 0;
+    u8 i;
+
+    for (i = 0; i < 8; i++) {
+        if (act == D_006D8AB0[kind][i]) {
+            r = 1;
+        }
+    }
+    return r;
+}
+
+/* The picked item's action list to ACT[8..]; 0 if it has none. */
+s32 func_005C2250(DrawObjFull *o) {
+    s8 k = (s8)func_00583E30(o->unkC84[ACT[0]])->unk10[0];
+    u32 i;
+    u8 *t;
+
+    if (k == -1) {
+        return 0;
+    }
+    t = D_006D8AB0[k];
+    for (i = 0; i < 8; i++) {
+        ACT[8 + i] = t[i];
+    }
+    return 1;
+}
+
+/* Runs the picked action on the picked item (telling the server what it did); 1 when done. */
+u8 func_005C22D0(DrawObjFull *o) {
+    u8 *p;
+    u8 r;
+
+    if (o->unkC84[ACT[0]] == 0) {
+        return 1;
+    }
+    p = &o->unkC84[ACT[0]];
+    r = D_006D8B30[ACT[8 + ACT[1]]](o, p);
+    if (o->unkD92 != 0) {
+        func_0064C620(o, 7);
+        o->unkD92 = 0;
+    }
+    return r;
+}
+
+/* The same for an action (k) on an extra slot. */
+u8 func_006B9940(s32 k, DrawObjFull *o, u8 *slot) {
+    u8 r = D_006FFEB0[k](o, slot);
+
+    if (o->unkD92 != 0) {
+        func_0064C620(o, 7);
+        o->unkD92 = 0;
+    }
+    return r;
+}
+
+/* Our own items changed. */
+void func_006B99B0(DrawObjFull *o) {
+    if (o == &D_00476DD0[ME]) {
+        o->unkD92 |= 0x80;
+        D_0048BF60.unk9F[1] = 1;
+    }
+}
+
+typedef struct {
+    u32 repeat;
+    u8 unk4[0x2C];
+} CtrlRepeat;
+
+extern CtrlRepeat D_003064E8[]; /* per pad: Ctrl.repeat (from D_003064D0) */
+
+/* Moves an item cursor (k) with left and right: 0 the slots, 1 the action list, 4 yes/no, 6 the
+   other item's slots. */
+void func_005C3960(DrawObjFull *o, u8 k) {
+    u8 i;
+    u32 r;
+    s32 old;
+
+    if (func_001AF510() == 1) {
+        i = 0;
+    } else {
+        i = o->kind;
+    }
+    switch (k) {
+    case 0:
+        r = D_003064E8[i].repeat;
+        switch ((r | ((r & 0xF0000) >> 16)) & 0xF) {
+        case 1:
+            if (ACT[0] > 0) {
+                ACT[0]--;
+                func_001B6EC0();
+            }
+            break;
+        case 2:
+            if (ACT[0] < 3) {
+                ACT[0]++;
+                func_001B6EC0();
+            }
+            break;
+        }
+        break;
+    case 1:
+        old = ACT[1];
+        r = D_003064E8[i].repeat;
+        switch ((r | ((r & 0xF0000) >> 16)) & 0xF) {
+        case 1:
+            ACT[1] = old - (old > 0);
+            break;
+        case 2:
+            ACT[1] += (u8)(old >= 7 ? 0 : ACT[9 + old] != 0);
+            break;
+        }
+        if (old != ACT[1]) {
+            func_001B6EC0();
+        }
+        break;
+    case 4:
+        old = ACT[2];
+        r = D_003064E8[i].repeat;
+        switch ((r | ((r & 0xF0000) >> 16)) & 0xF) {
+        case 1:
+            ACT[2] = old - (old > 0);
+            break;
+        case 2:
+            ACT[2] = old + (old < 1);
+            break;
+        }
+        if (old != ACT[2]) {
+            func_001B6EC0();
+        }
+        break;
+    case 6:
+        r = D_003064E8[i].repeat;
+        switch ((r | ((r & 0xF0000) >> 16)) & 0xF) {
+        case 1:
+            if (ACT[2] > 0) {
+                ACT[2]--;
+                func_001B6EC0();
+            }
+            break;
+        case 2:
+            if (ACT[2] < 3) {
+                ACT[2]++;
+                func_001B6EC0();
+            }
+            break;
+        }
+        break;
+    case 2:
+    case 3:
+    case 5:
+    case 7:
+    case 8:
+        break;
+    }
+}
+
+/* Moves *sel on a grid two wide (max slots) as the pad says; 1 if it moved. */
+s32 func_006AF0C0(MapScreen *m, u8 *sel, s32 max) {
+    u16 r = m->repeat;
+
+    if ((r & 1) && *sel - 2 >= 0) {
+        *sel = *sel - 2;
+        goto moved;
+    }
+    if ((r & 2) && *sel + 2 < max) {
+        *sel = *sel + 2;
+        goto moved;
+    }
+    if ((r & 8) && *sel < max - 1) {
+        *sel = *sel + 1;
+        goto moved;
+    }
+    if ((r & 4) && *sel > 0) {
+        *sel = *sel - 1;
+        goto moved;
+    }
+    return 0;
+moved:
+    return 1;
+}
+
+/* The same, but two-slot items (flag 0x80) take a row of their own; with the sound. */
+void func_006AF180(MapScreen *m, s32 max, u8 *sel);
+#ifdef NON_MATCHING   /* address sums and the shared k-- come out differently */
+void func_006AF180(MapScreen *m, s32 max, u8 *sel) {
+    s32 k;
+    s32 i = 0;
+    u8 *p;
+    MenuWork *w;
+    u8 old = *sel;
+    s32 n = 0;
+
+    w = MW;
+    k = old;
+    p = &w->player;
+    for (; i < k; i++) {
+        if (w->items[*p][i].flags & 0x80) {
+            n += 2;
+        } else {
+            n++;
+        }
+    }
+    switch (m->repeat & 0xF) {
+    case 1:
+        if (k >= 2) {
+            if (w->items[*p][k].flags & 0x80) {
+                k--;
+            } else {
+                k--;
+                if (!(w->items[*p][k].flags & 0x80) && k > 0) {
+                    k--;
+                }
+            }
+        }
+        break;
+    case 2:
+        if (n + 2 < max && k != max - 1) {
+            if (w->items[*p][k].flags & 0x80) {
+                k++;
+            } else {
+                k++;
+                if (!(w->items[*p][k].flags & 0x80) && k < max - 1) {
+                    k++;
+                }
+            }
+        }
+        break;
+    case 8:
+        if (!(w->items[*p][k].flags & 0x80) && n % 2 == 0) {
+            k++;
+        }
+        break;
+    case 4:
+        if (!(w->items[*p][k].flags & 0x80) && n % 2 != 0) {
+            k--;
+        }
+        break;
+    }
+    if (k != old) {
+        *sel = k;
+        func_001B6EC0();
+    }
+}
+#endif
+
+/* How many choices list i of D_006FFC30 has. */
+extern s16 D_006FFC30[][5];
+
+s32 func_006AF450(s32 i) {
+    s16 *p = D_006FFC30[i];
+    s32 n = 0;
+    s32 k;
+
+    for (k = 1; k < 5; k++, p++) {
+        if (*p != -1) {
+            n++;
+        }
+    }
+    return n;
+}
+
+/* Shows the extra slots, or the four. */
+void func_006AF4A0(void) {
+    IM.where = 0;
+    IM.extraPage = 1;
+}
+
+void func_006AF4C0(void) {
+    IM.extraPage = 0;
+}
+
+/* Back to the first slot of whoever's items are shown. */
+void func_006B1C60(void) {
+    ACT[0] = 0;
+    SCR.cursor = 0;
+    IM.curShown = 1;
+    IM.cur2Shown = 0;
+    IM.cur.idx = 0;
+    IM.cur2.idx = 0;
+    IM.listShown = 0;
+    SCR.unk0[2] = 0;
+    func_001B6EC0();
+}
+
+/* The cursor goes back to us when its player isn't shown any more. */
+void func_006AD910(void);
+#ifdef NON_MATCHING   /* register order of the loop's two loads */
+void func_006AD910(void) {
+    s32 i;
+    u8 *p;
+    MenuWork *w = MW;
+    u8 me = ME;
+
+    p = &w->player;
+
+    if (*p != me) {
+        for (i = 0; i < 4; i++) {
+            if (*p == w->shown[i]) {
+                return;
+            }
+        }
+        *p = me;
+    }
+}
+#endif
+
+/* The next (pad 8) or previous player shown, or -1. */
+s32 func_006B3200(u16 pad) {
+    s32 i;
+    s32 at = 0;
+    MenuWork *w = MW;
+    s32 k;
+    u8 *p = &w->player;
+
+    for (; at < 4; at++) {
+        if (w->shown[at] == *p) {
+            break;
+        }
+    }
+    k = at;
+    if (pad & 8) {
+        for (i = 0; i < 4; i++) {
+            k = (k + 1) & 3;
+            if (k == at) {
+                break;
+            }
+            if (w->shown[k] != 0xFF) {
+                return w->shown[k];
+            }
+        }
+    } else {
+        for (i = 0; i < 4; i++) {
+            k = (k - 1) & 3;
+            if (k == at) {
+                break;
+            }
+            if (w->shown[k] != 0xFF) {
+                return w->shown[k];
+            }
+        }
+    }
+    return -1;
+}
+
+/* The item under the cursor isn't the one with these any more. */
+s32 func_006B1CB0(s32 flags, s32 index, s32 id) {
+    MenuItem *e = IM.item;
+
+    if (e->flags != flags) {
+        return 1;
+    }
+    if (e->id != id) {
+        return 1;
+    }
+    return e->index != index;
+}
+
+/* Item i's action list (of the slots, or with extra the extra ones); 0 for none. */
+s32 func_006AEE70(s32 i, s32 extra) {
+    MenuItem *e;
+    s32 r;
+
+    if (extra == 0) {
+        e = &MW->items[MW->player][i];
+    } else {
+        e = &MW->extra[i];
+    }
+    if (e->flags == 0) {
+        r = 0;
+    } else {
+        r = (s8)func_00583E30(e->index)->unk10[0];
+    }
+    SCR.action = r;
+    return r;
+}
+
+/* Refreshes player's items on the menu (and ours, the extra ones). */
+#ifdef NON_MATCHING
+static void menuSlot(u8 slot, MenuItem *e) {
+    if (slot != 0) {
+        func_006ADE30(&D_003967D0[slot], e);
+    } else {
+        memset(e, 0, sizeof(MenuItem));
+    }
+}
+#endif
+extern u8 D_0048AC10[];
+
+void func_006AE0F0(s32 player);
+#ifdef NON_MATCHING   /* first draft (the original repeats menuSlot inline) */
+void func_006AE0F0(s32 player) {
+    DrawObjFull *o = &D_00476DD0[player];
+    MenuItem *e = MW->items[player];
+    u8 *s;
+    s32 i;
+
+    if (IM.dropped[player] == 1) {
+        s = &D_0048AC10[player * 8 + 0x11D2];
+    } else {
+        s = o->unkC84;
+    }
+    if (player != ME && o->unkB98 == 6 && IM.dropped[player] != 1) {
+        for (i = 0; i < 4; i++) {
+            menuSlot(*s++, e++);
+        }
+        s = &o->unkC88[1];
+        for (; i < MW->slots[player]; i++) {
+            menuSlot(*s++, e++);
+        }
+        return;
+    }
+    for (i = 0; i < MW->slots[player]; i++) {
+        menuSlot(*s++, e++);
+    }
+    if (player == ME) {
+        for (i = 0; i < 0x20; i++) {
+            menuSlot(o->unkC88[i], &MW->extra[i]);
+        }
+    }
+}
+#endif
+
+extern s16 D_006FFC80[4][2];    /* where each player's slots are, by their place on the menu */
+
+/* Puts a cursor (second: the other item's) on slot idx of player: which 0 the slots, 1 the
+   special extra slot, 2 the extra slots. */
+void func_006AEA40(s32 idx, u8 *out, s32 player, s32 which, s32 second);
+#ifdef NON_MATCHING   /* first draft */
+void func_006AEA40(s32 idx, u8 *out, s32 player, s32 which, s32 second) {
+    MenuItem *e;
+    s16 row = 0;
+    s16 x0;
+    s16 x;
+    s16 y;
+    s32 n;
+    s32 k;
+    u32 i;
+
+    if (player != ME) {
+        for (i = 0; i < D_0023BE14; i++) {
+            if (i == ME) {
+                continue;
+            }
+            if (func_001AF3C0(i) == 1 && D_00306590.unk1C == D_00476DD0[i].unk1E2) {
+                row++;
+            }
+            if (i == player) {
+                break;
+            }
+        }
+    }
+    idx &= 0xFF;
+    if (which == 0 && idx < 4) {
+        e = MW->items[player];
+        x0 = D_006FFC80[row][0] - 2;
+        y = D_006FFC80[row][1] + 0x30;
+    } else {
+        e = which == 0 ? MW->items[player] : which == 1 ? MW->extra : &MW->extra[1];
+        x0 = D_006FFC80[0][0] - 2;
+        y = D_006FFC80[0][1] + 0x30;
+    }
+    x = x0;
+    if (which == 1 || (which == 0 && idx >= 4)) {
+        x += 0x34;
+        y += (MW->slots[player] >> 1) * 0x34 + 4;
+    } else {
+        n = 0;
+        for (k = 0; k < idx; k++, e++) {
+            if (e->flags & 0x80) {
+                y += 0x34;
+                x = x0;
+                n += 2;
+            } else {
+                if (n % 2 == 0) {
+                    x += 0x34;
+                } else {
+                    y += 0x34;
+                    x = x0;
+                }
+                n++;
+            }
+        }
+    }
+    if (second == 0) {
+        IM.cur.idx = idx;
+        IM.cur.wide = (e->flags & 0x80) != 0;
+        IM.cur.x = x;
+        IM.cur.y = y;
+    } else {
+        IM.cur2.idx = idx;
+        IM.cur2.wide = (e->flags & 0x80) != 0;
+        IM.cur2.x = x;
+        IM.cur2.y = y;
+        IM.cur2Shown = 1;
+    }
+    *out = idx;
+}
+#endif
+
+extern s32 D_006FFCE0[];        /* by character: its voice for asking */
+void func_001B88D0(DrawObjFull *o, s32 a, s32 id);
+
+/* o asks aloud for an item. */
+void func_006ACE50(DrawObjFull *o) {
+    func_001B88D0(o, 0, D_006FFCE0[o->unkB98]);
+}
+
+extern char D_00720890[];       /* the message */
+extern char D_0070DC78[];       /* its format: a name, the text */
+
+/* Shows that we asked o for an item (0), or something of it (1). */
+void func_006AD3A0(DrawObjFull *o, u8 what);
+#ifdef NON_MATCHING   /* first draft */
+void func_006AD3A0(DrawObjFull *o, u8 what) {
+    char name[0x40];
+    s32 k;
+
+    if (o->unkBB4 == 0) {
+        strcpy(name, func_001C0160(o->unkB98));
+    } else {
+        k = func_006AAFC0(o->unkBB4 - 1);
+        if (k >= 0) {
+            strcpy(name, func_001C0180(k));
+        } else {
+            name[0] = 0;
+        }
+    }
+    sprintf(D_00720890, D_0070DC78, name, func_001C0100(what == 0 ? 0x13 : 0x16));
+    func_001B3720(7, (0x280 - (s32)(strlen(D_00720890) * 10)) / 2, 0x17C, 0x5A, 0x14,
+                  (u8 *)D_00720890);
+}
+#endif
+
+/* The item in slot i stops being in hand. */
+void func_00581560(u8 i) {
+    ItemSlot *e = &D_003967D0[i];
+
+    if (e->active != 0) {
+        func_00581320(i);
+        e->flags &= ~0x20000;
+    }
+}
+
+extern char D_00720910[];       /* the message's second line */
+extern char D_0070DC28[];       /* its formats: a name, the text */
+extern char D_0070DC30[];
+extern char D_0070DC50[];       /* the English patch's: a name, an item */
+void func_001B38B0(char *s);
+s32 func_006AC490(void);
+char *func_006ACBC0(u16 id);
+s32 func_001AF4D0(void);
+void func_001AF000(s32 to, void *msg, s32 kind, s32 a3);
+
+/* Online: shows that player asks for item id (kind 0, with its voice), or offers ... (1). */
+void func_006ACE70(u16 id, u8 player, u8 kind);
+#ifdef NON_MATCHING   /* first draft (the original looks the item's name up inline) */
+void func_006ACE70(u16 id, u8 player, u8 kind) {
+    char item[0x100];
+    char name[0x40];
+    DrawObjFull *o;
+    s32 k;
+    s32 x;
+
+    if (func_001AF500() != 1 || func_006AC490() != 0) {
+        return;
+    }
+    if (strlen(D_00720890) != 0) {
+        func_001B38B0(D_00720890);
+    }
+    if (strlen(D_00720910) != 0) {
+        func_001B38B0(D_00720910);
+    }
+    D_00720890[0] = 0;
+    D_00720910[0] = 0;
+    strcpy(item, func_006ACBC0(id));
+    if (item[0] == 0) {
+        return;
+    }
+    o = &D_00476DD0[player];
+    if (o->unkBB4 == 0) {
+        strcpy(name, func_001C0160(o->unkB98));
+    } else {
+        k = func_006AAFC0(o->unkBB4 - 1);
+        if (k >= 0) {
+            strcpy(name, func_001C0180(k));
+        } else {
+            name[0] = 0;
+        }
+    }
+    if (D_00306590.unk3D == 0) {
+        sprintf(D_00720890, D_0070DC28, name, func_001C0100(kind == 0 ? 0x19 : 0x1A));
+        sprintf(D_00720910, D_0070DC30, item, func_001C0100(kind == 0 ? 0x17 : 0x18));
+        x = (0x280 - (s32)((strlen(D_00720910) - 8) * 10)) / 2;
+        func_001B3720(6, x, 0x17C, 0x5A, 0x14, (u8 *)D_00720890);
+        func_001B3720(6, x, 0x192, 0x5A, 0x14, (u8 *)D_00720910);
+    } else {
+        sprintf(D_00720890, D_0070DC50, func_001C0160(o->unkB98), item);
+        x = (0x280 - (s32)(strlen(D_00720890) * 10)) / 2;
+        func_001B3720(6, x, 0x17C, 0x5A, 0x14, (u8 *)D_00720890);
+    }
+    if (kind == 0) {
+        func_006ACE50(o);
+    }
+}
+#endif
+
+typedef struct {
+    u8 kind;            /* 0xD */
+    u8 len;             /* 8 */
+    u8 unk2;
+    u8 player;          /* asked */
+    u16 id;             /* the item */
+    u8 what;            /* 0 asks for it, 1 */
+    u8 unk7;
+} AskMsg;
+
+/* We (me) ask player for its item id (slot index): shown here offline, sent online; a computer
+   partner in our room takes note. */
+void func_0064F470(s32 me, s32 player, u16 id, s32 index, u8 what);
+#ifdef NON_MATCHING   /* first draft */
+void func_0064F470(s32 me, s32 player, u16 id, s32 index, u8 what) {
+    AskMsg m;
+    DrawObjFull *p;
+
+    if (func_001AF510() == 0) {
+        func_006ACE70(id, me, what);
+        return;
+    }
+    if (me != ME) {
+        return;
+    }
+    m.kind = 0xD;
+    m.len = 8;
+    m.unk2 = 0;
+    m.player = player;
+    m.id = id;
+    m.what = what;
+    func_001AF000(me + 1, &m, 0, 4);
+    if (func_001AF4D0() == 1) {
+        p = &D_00476DD0[player];
+        if (p->isNpc != 0 && D_00476DD0[me].unk1E2 == p->unk1E2) {
+            p->unk108A = 0x96;
+            *(s32 *)p->unk108C = index;
+        }
+    }
+}
+#endif
+
+/* Asks the player whose items are shown for item e when confirmed (what 0; 1 ...), closing the
+   menu; 0 when cancelled. */
+s32 func_006AF4D0(MapScreen *m, MenuItem *e) {
+    SCR.unk33B4 = 1;
+    if (m->pad & 0x20) {
+        if (D_003967D0[e->index].active != 0) {
+            func_0064F470(ME, MW->player, e->id, e->index, 0);
+            func_001B6EA0();
+        } else {
+            func_001B6EB0();
+        }
+        ACT[4]--;
+        func_006B9910();
+        if (D_003967D0[e->index].active != 0) {
+            func_006AD3A0(&D_00476DD0[MW->player], 0);
+            func_006ACE50(&D_00476DD0[ME]);
+        }
+        func_006AE930();
+    }
+    if (m->pad & 0x10) {
+        func_001B6EB0();
+        ACT[4]--;
+        func_006B9910();
+        return 0;
+    }
+    return 1;
+}
+
+s32 func_006AF650(MapScreen *m, MenuItem *e) {
+    SCR.unk33B4 = 1;
+    if (m->pad & 0x20) {
+        if (D_003967D0[e->index].active != 0) {
+            func_0064F470(ME, MW->player, e->id, e->index, 1);
+            func_001B6EA0();
+        } else {
+            func_001B6EB0();
+        }
+        ACT[4]--;
+        func_006B9910();
+        if (D_003967D0[e->index].active != 0) {
+            func_006AD3A0(&D_00476DD0[MW->player], 1);
+        }
+        func_006AE930();
+    }
+    if (m->pad & 0x10) {
+        func_001B6EB0();
+        ACT[4]--;
+        func_006B9910();
+        return 0;
+    }
+    return 1;
+}
+
+/* Taking an item from a downed player: with take 0 whether it's called off (1); with 1 takes it
+   for the slot picked. */
+s32 func_006AFA90(DrawObjFull *o, s32 take);
+#ifdef NON_MATCHING   /* the slot's item goes straight to a1 */
+s32 func_006AFA90(DrawObjFull *o, s32 take) {
+    s32 drop;
+
+    switch (take) {
+    case 0:
+        func_005C3950(o, 0);
+        if (D_0048BF60.unkB4[0] < 2 && !(o->ctrl.pressed & 0x20)) {
+            if (o->ctrl.pressed & 0x10) {
+                func_0064E360(o, 2, o->unkC7A);
+                return 1;
+            }
+            return 0;
+        }
+        if (D_00723EA0[0] & 0x10) {
+            func_0064E360(o, 2, o->unkC7A);
+            return 1;
+        }
+        break;
+    case 1:
+        if (D_0048BF60.unkB4[1] == 1) {
+            func_001B6E80(5, 0);
+        } else {
+            func_001B6E80(8, 0);
+        }
+        func_005C1E20(o, drop = o->unkC84[ACT[0]]);
+        if (drop != 0 && drop == o->unkC84[ACT[0]]) {
+            func_0064E360(o, 2, drop);
+        }
+        func_0064E360(o, 2, o->unkC7A);
+        D_0048BF60.unkB4[0] = 0;
+        return 1;
+    }
+    return 0;
+}
+#endif
+
+/* The steps of taking item e from the downed player shown (ACT[5]): asks the server, waits for
+   its answer (or the time it takes), waits for the button, picks our slot. 0 when over. */
+s32 func_006AF7A0(MapScreen *m, MenuItem *e);
+#ifdef NON_MATCHING   /* one load earlier, one sum swapped */
+s32 func_006AF7A0(MapScreen *m, MenuItem *e) {
+    DrawObjFull *o = &D_00476DD0[ME];
+
+    switch (ACT[5]) {
+    case 0:
+        o->unkC7A = e->index;
+        func_0064E360(o, 1, o->unkC7A);
+        MW->taking = 1;
+        o->unkC = D_00306590.unkC != 0 ? 0x258 : 0x4B0;
+        ACT[1] = MW->player;
+        ACT[5]++;
+        ACT[3] = 0;
+        break;
+    case 1:
+        ACT[1] = MW->player;
+        if (o->unkB34 != 0 && o->unkB35 != o->unkDA7) {
+            o->unkB34 = 0;
+        }
+        if (o->unkB34 == 1) {
+            ACT[5]++;
+        }
+        if (--o->unkC == 0 || o->unkB34 == 2) {
+            return 0;
+        }
+        break;
+    case 2:
+        ACT[1] = MW->player;
+        if (func_006AFA90(o, 0) == 1) {
+            func_0064E360(o, 2, o->unkC7A);
+            MW->taking = 0;
+            return 0;
+        }
+        ACT[3] = ACT[0];
+        if (D_00723EA0[0] & 0x20) {
+            MW->player = ME;
+            MW->takeCursor = 0;
+            ACT[0] = 0;
+            IM.cur.idx = 0;
+            ACT[5]++;
+        }
+        break;
+    case 3:
+        if (func_006AF0C0(m, &MW->takeCursor, *(MW->player + MW->slots)) == 1) {
+            func_001B6EC0();
+        }
+        func_006AEA40(MW->takeCursor, &MW->takeCursor, MW->player, 0, 0);
+        IM.cur.idx = MW->takeCursor;
+        ACT[0] = MW->takeCursor;
+        if (D_00723EA0[0] & 0x20) {
+            func_006AFA90(o, 1);
+            MW->taking = 0;
+            if (o->unkD92 != 0) {
+                func_0064C620(o, 7);
+                o->unkD92 = 0;
+            }
+            return 0;
+        }
+        if (D_00723EA0[0] & 0x10) {
+            func_0064E360(o, 2, o->unkC7A);
+            MW->taking = 0;
+            return 0;
+        }
+        break;
+    }
+    return 1;
+}
+#endif
+
+/* A free place among an extra bag's slots (k 0-2: three each; 3: the last one), in unkC88; -1. */
+s32 func_006B0990(DrawObjFull *o, s32 k) {
+    u8 *p = o->unkC88;
+    u8 *q;
+    s32 i;
+    s32 base = 0;
+
+    switch (k) {
+    case 0:
+        q = p + 1;
+        base = 1;
+        break;
+    case 1:
+        q = p + 10;
+        base = 10;
+        break;
+    case 2:
+        q = p + 0x13;
+        base = 0x13;
+        break;
+    case 3:
+        return p[0x1C] == 0 ? 0x1C : -1;
+    }
+    for (i = 0; i < 3; i++) {
+        if (*q == 0) {
+            return i + base;
+        }
+        q++;
+    }
+    return -1;
+}
+
+/* Moves o's item *slot to its extra slot ACT[2], as func_005823A0 says: 0 can't, 1 joined, 2
+   swapped through the last extra slot (unkC88[0x1C]), 3 used up. */
+void func_006B3000(DrawObjFull *o, u8 *slot) {
+    o->unkDA2 = *slot;
+    o->unkDA3 = o->unkC88[ACT[2]];
+    switch (func_005823A0(*slot, o->unkC88[ACT[2]])) {
+    case 0:
+        func_001B6ED0();
+        break;
+    case 1:
+        func_001B6E80(5, 0);
+        func_006B99B0(o);
+        if (o->unkD92 != 0) {
+            func_0064C620(o, 7);
+            o->unkD92 = 0;
+        }
+        func_001B6EA0();
+        break;
+    case 2:
+        func_001B6E80(5, 0);
+        if (*slot == o->unkC7C) {
+            func_00581560(*slot);
+            o->unkC7C = 0;
+            o->unkCA8 = 0;
+        }
+        *slot = 0;
+        o->unkC88[0x1C] = o->unkC88[ACT[2]];
+        o->unkC88[ACT[2]] = 0;
+        func_005C15E0(o);
+        func_006B99B0(o);
+        if (o->unkD92 != 0) {
+            func_0064C620(o, 7);
+            o->unkD92 = 0;
+        }
+        func_001B6EA0();
+        break;
+    case 3:
+        func_001B6E80(5, 0);
+        if (o->unkC88[ACT[2]] == o->unkC7C) {
+            func_00581560(o->unkC7C);
+            o->unkC7C = 0;
+            o->unkCA8 = 0;
+        }
+        o->unkC88[ACT[2]] = 0;
+        if (slot != &o->unkC88[0x1C]) {
+            o->unkC88[0x1C] = *slot;
+            *slot = 0;
+        }
+        func_005C15E0(o);
+        func_006B99B0(o);
+        if (o->unkD92 != 0) {
+            func_0064C620(o, 7);
+            o->unkD92 = 0;
+        }
+        func_001B6EA0();
+        break;
+    }
+}
+
+#ifdef NON_MATCHING
+/* The actions are over: their messages and the second cursor go. */
+static s32 actionsOver(void) {
+    IM.cur2Shown = 0;
+    func_006B9910();
+    MW->unk1 = 0;
+    MW->unk3046 = 0;
+    return 0;
+}
+
+/* Tells the server what o did with its items. */
+static void sendItems(DrawObjFull *o) {
+    if (o->unkD92 != 0) {
+        func_0064C620(o, 7);
+        o->unkD92 = 0;
+    }
+}
+
+/* Puts our picked item into a free extra slot, first to first + n - 1; 0 if there's none. */
+static s32 toExtra(DrawObjFull *o, s32 first, s32 n) {
+    s32 i;
+
+    for (i = first; i < first + n; i++) {
+        if (o->unkC88[i] == 0) {
+            o->unkC88[i] = o->unkC84[ACT[0]];
+            o->unkC84[ACT[0]] = 0;
+            func_005C15E0(o);
+            func_006B99B0(o);
+            sendItems(o);
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
+
+/* The actions of item e, picked among the four slots (MW->step): 0 when over. ACT[4] 1 the list
+   (D_00720BE0.unk5[0]: 0xF, 0x11 asking another player, 0x10 taking), 2 the action chosen. */
+s32 func_006AFBE0(MenuItem *e);
+#ifdef NON_MATCHING   /* first draft (follows the asm) */
+s32 func_006AFBE0(MenuItem *e) {
+    MapScreen *m = &SCR;
+    DrawObjFull *o;
+    u8 r = 0;
+    s32 last = -1;
+    s32 act;
+    s32 ok;
+
+    func_001B4300(0x12);
+    func_001B4370(0);
+    func_001B4380(0x80808080);
+    func_001B4320(0x9A, 0x14A);
+    o = &D_00476DD0[MW->player];
+    switch (ACT[4]) {
+    case 0:
+        return 0;
+    case 1:
+        switch (SCR.unk5[0]) {
+        case 0xF:
+            if ((m->pad & 1) && IM.choice != 0) {
+                func_001B6EC0();
+                IM.choice = 0;
+                return 1;
+            }
+            if ((m->pad & 2) && IM.choice == 0) {
+                func_001B6EC0();
+                IM.choice = 1;
+                return 1;
+            }
+            if (IM.choice == 0) {
+                return func_006AF4D0(m, e);
+            }
+            return func_006AF650(m, e);
+        case 0x11:
+            return func_006AF4D0(m, e);
+        case 0x10:
+            return func_006AF7A0(m, e);
+        }
+        func_005C3960(o, 1);
+        IM.choice = ACT[1];
+        break;
+    case 2:
+        if (ACT[8 + ACT[1]] == 4) {
+            if (ACT[2] != 4) {
+                last = ACT[2];
+                func_006AF180(m, MW->slots[MW->player], &ACT[2]);
+                if ((m->pad & 2) && o->unkB98 != 2 && o->unkB98 != 4 && o->unkB98 != 5 &&
+                    ACT[2] >= 2 && last == ACT[2]) {
+                    ACT[2] = 4;
+                    func_001B6EC0();
+                }
+            } else if (m->pad & 1) {
+                ACT[2] = 3;
+                func_001B6EC0();
+            }
+        } else {
+            func_005C3960(o, ACT[8 + ACT[1]] + 2);
+        }
+        if (ACT[8 + ACT[1]] == 6) {
+            r = func_005C22D0(o);
+            if (r == 1) {
+                ACT[4]--;
+                func_001B6EB0();
+            }
+        } else if (m->pad & 0x10) {
+            ACT[4]--;
+            func_006B9910();
+            func_001B6EB0();
+        } else if (MW->step < 5) {
+            r = func_005C22D0(o);
+            if (r == 1) {
+                ACT[4]--;
+            }
+        }
+        IM.choice = ACT[1];
+        break;
+    }
+    IM.cur2Shown = 0;
+    switch (MW->step) {
+    case 0:
+        func_006B9910();
+        MW->unk3046 = 0;
+        MW->step++;
+        return 1;
+    case 1:
+        MW->choice = ACT[1];
+        IM.choice = MW->choice;
+        act = ACT[8 + ACT[1]];
+        if (e->flags != 0 && (m->pad & 0x20)) {
+            if (act == 6 && func_005C0F30(o, 6) != 0) {
+                func_001B6ED0();
+                return 1;
+            }
+            ACT[5] = 0;
+            ACT[4]++;
+            if (act != 4 && !(act == 2 && (e->iflags & 4))) {
+                if (func_005C22D0(o) == 1) {
+                    ACT[4]--;
+                }
+            }
+            func_001B6EA0();
+            MW->unk3044 = 2;
+            switch (ACT[8 + ACT[1]]) {
+            case 0:
+            case 1:
+                func_006B9910();
+                break;
+            case 3:
+                func_006B9910();
+                MW->step = 4;
+                break;
+            case 4:
+                func_006B9910();
+                MW->step = 2;
+                MW->depth = ACT[4];
+                ACT[2] = 0;
+                break;
+            case 2:
+                func_006B9910();
+                if (e->iflags & 4) {
+                    ACT[2] = 0;
+                    MW->choice2 = 0;
+                    ACT[4] = 1;
+                    func_006B9940(2, o, &o->unkC84[ACT[0]]);
+                    return actionsOver();
+                }
+                break;
+            case 5:
+                SCR.unk33B4 = 1;
+                MW->unk3046 = 0x78;
+                break;
+            case 6:
+                func_006B9910();
+                MW->step = 3;
+                break;
+            case 8:
+                func_001B6EA0();
+                break;
+            }
+            return 1;
+        }
+        if (m->pad & 0x10) {
+            func_006B9910();
+            IM.cur2Shown = 0;
+            MW->unk1 = 0;
+            MW->unk3046 = 0;
+            func_001B6EB0();
+            return 0;
+        }
+        if (r == 1) {
+            return actionsOver();
+        }
+        return 1;
+    case 2:
+        /* the other item */
+        if (ACT[2] == 4) {
+            if (m->pad & 1) {
+                ACT[2]--;
+                func_001B6EC0();
+            }
+        } else if (func_006AF0C0(m, &MW->otherCursor, MW->slots[MW->player]) == 1) {
+            func_001B6EC0();
+            ACT[2] = MW->otherCursor;
+        } else if ((m->pad & 2) && o->unkB98 != 2 && o->unkB98 != 4 && o->unkB98 != 5 &&
+                   ACT[2] >= 2 && last == ACT[2]) {
+            ACT[2] = 4;
+            func_001B6EC0();
+        }
+        func_006AEA40(ACT[2], &MW->otherCursor, MW->player, 0, 1);
+        if (ACT[2] < 4) {
+            IM.other = &MW->items[MW->player][MW->otherCursor];
+        } else {
+            IM.other = &MW->extra[MW->otherCursor - 4];
+        }
+        if (ACT[2] >= 4 && o->unkB98 >= 6) {
+            if (m->pad & 0x20) {
+                if (o->unkB98 == 6) {
+                    ok = o->unkC84[ACT[0]] != o->unkC7C && toExtra(o, 1, 4);
+                    MW->step = 1;
+                    func_006B9910();
+                    if (ok) {
+                        func_001B6EA0();
+                    } else {
+                        func_001B6ED0();
+                    }
+                    return 1;
+                }
+                switch (MW->items[MW->player][ACT[0]].id) {
+                case 0x12C:
+                    ok = toExtra(o, 1, 3);
+                    break;
+                case 0x12D:
+                    ok = toExtra(o, 10, 3);
+                    break;
+                case 0x12E:
+                    ok = toExtra(o, 0x13, 3);
+                    break;
+                default:
+                    ok = 0;
+                    break;
+                }
+                MW->step = 1;
+                func_006B9910();
+                if (ok) {
+                    func_001B6EA0();
+                } else {
+                    func_001B6ED0();
+                }
+                return actionsOver();
+            }
+        } else if (m->pad & 0x20) {
+            MW->step = o->unk54F == 0x1C ? 4 : 8;
+            return actionsOver();
+        }
+        if (m->pad & 0x10) {
+            MW->step = 1;
+        }
+        if (MW->depth != ACT[4]) {
+            MW->step = 1;
+        }
+        return 1;
+    case 3:
+        if (r == 1 || o->act[0] != 1 || o->act[1] != 0x24) {
+            MW->step = 1;
+            return actionsOver();
+        }
+        func_001B43C0(func_001C0100(0xE));
+        return 1;
+    case 4:
+        if (o->act[0] != 1 || ACT[5] == 0xFF) {
+            return actionsOver();
+        }
+        if (o->unk54F != 0x17 && o->unk54F != 0x1C) {
+            MW->step = 1;
+            return actionsOver();
+        }
+        func_001B43C0(func_001C0100(0xF));
+        return 1;
+    case 5:
+        if (m->pad & 0x10) {
+            MW->step = 1;
+            func_001B6EB0();
+        }
+        return 1;
+    case 6:
+        if (m->pad & 0x20) {
+            func_006B9940(2, o, &o->unkC84[ACT[0]]);
+            func_001B6EA0();
+            MW->unk3048 = 1;
+            if (MW->choice2 == 0) {
+                MW->step++;
+            }
+            ACT[4] = 1;
+        } else if (m->pad & 0x10) {
+            func_001B6EB0();
+            MW->step++;
+            ACT[4] = 1;
+        }
+        return 1;
+    case 7:
+        MW->step = 1;
+        return 1;
+    case 8:
+        ACT[4]--;
+        func_006B9910();
+        return 0;
+    }
+    return 1;
+}
+#endif
+
+extern u8 *D_006FE520[];        /* the action lists (0xFF ends) by D_00720BE0.unk5[0] */
+
+#ifdef NON_MATCHING
+/* The actions are over, the menu's step and message too. */
+static s32 extraOver(void) {
+    MW->unk3044 = 0;
+    MW->step = 0;
+    return actionsOver();
+}
+
+/* Back to the four slots after moving an item between them and the extra ones. */
+static s32 extraMoved(void) {
+    func_006B9910();
+    MW->unk3046 = 0;
+    SCR.unk0[2] = 0;
+    SCR.extraCursor = 0;
+    func_006AF4C0();
+    MW->onExtra = 0;
+    return 1;
+}
+
+/* Calling that off: back to the extra slots. */
+static s32 extraBack(void) {
+    func_006AF4A0();
+    func_006B9910();
+    MW->unk3046 = 0;
+    SCR.unk0[2]--;
+    IM.other = NULL;
+    IM.item = &MW->extra[SCR.extraCursor + 1];
+    return 0;
+}
+
+/* The bag (step 9): the cursor's back on the extra slots. */
+static void bagStep(void) {
+    func_006AF4A0();
+    MW->step = 7;
+    func_006AEA40(SCR.extraCursor, &SCR.extraCursor, MW->player, 0, 0);
+}
+#endif
+
+/* The same for an item among our extra slots; character 7's are three bags of nine. */
+s32 func_006B0A40(MenuItem *e);
+#ifdef NON_MATCHING   /* first draft (follows the asm) */
+s32 func_006B0A40(MenuItem *e) {
+    MapScreen *m = &SCR;
+    DrawObjFull *o;
+    MenuItem *c;
+    u8 *list;
+    s32 n;
+    s32 act;
+    s32 base;
+    s32 j;
+    u8 r;
+    s16 a;
+    s16 b;
+
+    func_001B4300(0x12);
+    func_001B4370(0);
+    func_001B4380(0x80808080);
+    func_001B4320(0x9A, 0x14A);
+    o = &D_00476DD0[MW->player];
+    switch (MW->step) {
+    case 0:
+        MW->step = 1;
+        MW->choice = 0;
+        if (o->unkB98 == 7 && m->unk0[2] == 3 && IM.item->flags == 0) {
+            MW->choice = 3;
+        }
+        IM.choice = MW->choice;
+        return 1;
+    case 1:
+        list = D_006FE520[IM.list];
+        for (n = 0; list[n] != 0xFF; n++) {
+        }
+        act = list[MW->choice];
+        if (o->unkB98 == 7 && m->unk0[2] == 3 && IM.item->flags == 0) {
+            MW->choice = 3;
+        } else if ((m->repeat & 2) && MW->choice < n - 1) {
+            MW->choice++;
+            func_001B6EC0();
+            return 1;
+        } else if ((m->repeat & 1) && MW->choice > 0) {
+            MW->choice--;
+            func_001B6EC0();
+            return 1;
+        }
+        IM.choice = MW->choice;
+        r = 0;
+        if (m->pad & 0x20) {
+            ACT[5] = 0;
+            if (e->flags == 0 && act != 8 && act != 0xA) {
+                func_001B6ED0();
+                return 1;
+            }
+            if (o->unkB98 == 4 && act == 4) {
+                func_001B6EA0();
+                MW->step = 10;
+                MW->extraPicked = SCR.extraCursor;
+                m->slotCursor = 0;
+                MW->otherCursor = 0;
+                IM.cur2.idx = 0;
+                IM.listShown = 0;
+                IM.curShown = 0;
+                IM.item = &MW->extra[IM.cur.idx + 1];
+                return 1;
+            }
+            if (!(o->unkB98 == 7 && act == 2)) {
+                if (o->unkB98 == 7 && act == 4) {
+                    ACT[2] = 0;
+                    MW->otherCursor = 0;
+                }
+                if (act != 4 && act != 8 && act != 0xA && act != 9) {
+                    r = func_006B9940(act, o, &o->unkC88[MW->extraSlot]);
+                }
+            }
+            if (act == 8 || act == 0xA) {
+                IM.listShown = 0;
+                func_001B6EE0();
+            } else {
+                func_001B6EA0();
+            }
+            MW->unk3044 = 2;
+            switch (act) {
+            case 0:
+            case 1:
+                func_006B9910();
+                break;
+            case 3:
+                func_006B9910();
+                MW->step = 4;
+                break;
+            case 4:
+                func_006B9910();
+                MW->step = 2;
+                MW->depth = 0;
+                MW->otherCursor = 0;
+                break;
+            case 2:
+                func_006B9910();
+                if (e->iflags & 4) {
+                    ACT[2] = 0;
+                    ACT[5] = 0;
+                }
+                if (o->unkB98 == 5) {
+                    r = func_006B9940(act, o, &o->unkC88[MW->extraSlot]);
+                } else if (o->unkB98 != 7) {
+                    r = func_006B9940(2, o, &o->unkC88[m->extraCursor + 1]);
+                } else {
+                    r = func_006B9940(2, o, &o->unkC88[m->extraCursor * 9 + 1]);
+                }
+                break;
+            case 5:
+                MW->unk3046 = 0x78;
+                SCR.unk33B4 = 1;
+                break;
+            case 6:
+                func_006B9910();
+                MW->step = 3;
+                break;
+            case 8:
+                func_006B9910();
+                MW->step = 8;
+                MW->extraPicked = SCR.extraCursor;
+                m->slotCursor = 0;
+                break;
+            case 9:
+                func_006B9910();
+                ACT[5] = 0;
+                ACT[2] = 1;
+                func_006B9940(2, o, &o->unkC88[m->extraCursor * 9 + 1]);
+                func_001B6EA0();
+                return extraOver();
+            case 10:
+                func_006B9910();
+                MW->step = 9;
+                MW->extraPicked = SCR.extraCursor;
+                m->slotCursor = 0;
+                break;
+            }
+        }
+        if (m->pad & 0x10) {
+            func_006B9910();
+            MW->unk3046 = 0;
+            if (SCR.unk5[0] == 0xE) {
+                IM.curShown = 1;
+            }
+            m->unk0[2]--;
+            func_001B6EB0();
+            return 0;
+        }
+        if (r == 1) {
+            return actionsOver();
+        }
+        return 1;
+    case 2:
+        /* the item to combine it with */
+        if (func_006AF0C0(m, &MW->otherCursor, MW->slots[MW->player]) == 1) {
+            func_001B6EC0();
+        }
+        func_006AEA40(MW->otherCursor, &MW->otherCursor, MW->player, 0, 1);
+        if (o->unkB98 == 7) {
+            IM.other = &MW->extra[MW->otherCursor * 9 + 1];
+        } else {
+            IM.other = &MW->items[MW->player][MW->otherCursor];
+        }
+        if (m->pad & 0x10) {
+            MW->step = 1;
+            IM.cur2Shown = 0;
+            func_001B6EB0();
+            return 1;
+        }
+        if (e->flags != 0 && (m->pad & 0x20)) {
+            ACT[5] = 0;
+            if (o->unkB98 == 7) {
+                ACT[2] = MW->otherCursor * 9 + 1;
+                base = m->extraCursor * 9;
+                j = ACT[2] == base + 1 ? base + 2 : base + 1;
+                if (ACT[2] != 0x1C && j != 0x1C && o->unkC88[0x1C] != 0) {
+                    func_001B6ED0();
+                } else {
+                    func_006B3000(o, &o->unkC88[j]);
+                }
+                IM.cur2Shown = 0;
+                D_0048BF60.unk9F[1] = 1;
+                return extraOver();
+            }
+            ACT[2] = MW->otherCursor;
+            IM.cur2Shown = 0;
+            D_0048BF60.unk9F[1] = 1;
+            MW->unk3044 = 2;
+            MW->step = 1;
+        }
+        if (o->unkB98 != 7 && o->unkB98 != 4 && func_006B9940(4, o, o->unkC88) == 1) {
+            return extraOver();
+        }
+        return 1;
+    case 3:
+        if (o->act[0] != 1 || o->act[1] == 0x25) {
+            return extraOver();
+        }
+        func_001B43C0(func_001C0100(0xE));
+        return 1;
+    case 4:
+        if (func_006B9940(3, o, &o->unkC88[MW->extraSlot]) != 0) {
+            MW->step = 1;
+            return actionsOver();
+        }
+        func_001B43C0(func_001C0100(0xF));
+        return 1;
+    case 5:
+        if (m->pad & 0x10) {
+            MW->step = 1;
+            func_001B6EB0();
+        }
+        return 1;
+    case 6:
+        if (MW->asking == 0xB) {
+            if ((m->repeat & 1) && MW->choice2 == 1) {
+                MW->choice2 = 0;
+                func_001B6EC0();
+                return 1;
+            }
+            if ((m->repeat & 2) && MW->choice2 == 0) {
+                MW->choice2 = 1;
+                func_001B6EC0();
+                return 1;
+            }
+        }
+        if (m->pad & 0x20) {
+            if (MW->asking == 0xB) {
+                ACT[5] = 0;
+                ACT[2] = MW->choice2;
+                func_006B9940(2, o, &o->unkC88[MW->extraPicked + 1]);
+            } else {
+                func_006B9940(2, o, &o->unkC84[ACT[0]]);
+            }
+            func_001B6EA0();
+            MW->unk3048 = 1;
+            if (MW->choice2 == 0) {
+                MW->step++;
+            }
+            ACT[4] = 1;
+        } else if (m->pad & 0x10) {
+            func_001B6EB0();
+            MW->step++;
+            ACT[4] = 1;
+        }
+        return 1;
+    case 7:
+        IM.listShown = 1;
+        MW->step = 1;
+        return 1;
+    case 8:
+        /* swapping it with one of the four slots */
+        func_006AF4C0();
+        func_006AF180(m, MW->slots[MW->player], &m->slotCursor);
+        func_006AEA40(m->slotCursor, &m->slotCursor, MW->player, 0, 0);
+        IM.item = &MW->items[MW->player][m->slotCursor];
+        IM.other = &MW->extra[m->extraCursor + 1];
+        if (m->pad & 0x20) {
+            a = o->unkC84[m->slotCursor];
+            b = o->unkC88[m->extraCursor + 1];
+            if (a != 0 && a == o->unkC7C) {
+                func_001B6ED0();
+                return 1;
+            }
+            if (a == 0 && b == 0) {
+                func_006AF4A0();
+                func_001B6EB0();
+            } else {
+                o->unkC84[m->slotCursor] = b;
+                o->unkC88[m->extraCursor + 1] = a;
+                func_005C15E0(o);
+                func_001B6EA0();
+            }
+            return extraMoved();
+        }
+        if (m->pad & 0x10) {
+            func_001B6EB0();
+            return extraBack();
+        }
+        return 1;
+    case 9:
+        /* a bag's item with one of the four slots */
+        func_006AF4C0();
+        func_006AF180(m, MW->slots[MW->player], &m->slotCursor);
+        func_006AEA40(m->slotCursor, &m->slotCursor, MW->player, 0, 0);
+        if (m->pad & 0x20) {
+            a = o->unkC84[m->slotCursor];
+            b = o->unkC88[m->extraCursor * 9 + 1];
+            if (a == 0) {
+                if (b == 0) {
+                    func_001B6ED0();
+                } else {
+                    o->unkC84[m->slotCursor] = b;
+                    o->unkC88[m->extraCursor * 9 + 1] = 0;
+                    func_005C15E0(o);
+                    func_001B6EA0();
+                }
+                return extraMoved();
+            }
+            c = &MW->items[MW->player][m->slotCursor];
+            if (c->id < 0x12C || c->id >= 0x12F) {
+                func_001B6ED0();
+                return 1;
+            }
+            j = func_006B0990(o, c->id - 0x12C);
+            if (j == -1) {
+                func_001B6ED0();
+                return 1;
+            }
+            if (b == 0) {
+                o->unkC84[m->slotCursor] = b;
+                o->unkC88[j] = a;
+                bagStep();
+                func_005C15E0(o);
+                func_001B6EA0();
+                return 1;
+            }
+            if (MW->extra[m->extraCursor * 9 + 1].id != c->id) {
+                func_001B6ED0();
+                return 1;
+            }
+            o->unkC84[m->slotCursor] = 0;
+            o->unkC88[j] = a;
+            bagStep();
+            func_005C15E0(o);
+            func_001B6EA0();
+        }
+        if (m->pad & 0x10) {
+            bagStep();
+            func_001B6EB0();
+        }
+        return 1;
+    case 10:
+        /* character 4's: one of the four slots to combine */
+        func_006AF4C0();
+        IM.curShown = 0;
+        if (func_006AF0C0(m, &MW->otherCursor, MW->slots[MW->player]) == 1) {
+            func_001B6EC0();
+        }
+        func_006AEA40(MW->otherCursor, &MW->otherCursor, MW->player, 0, 1);
+        IM.item = &MW->items[MW->player][MW->otherCursor];
+        IM.other = &MW->extra[m->extraCursor + 1];
+        if (m->pad & 0x20) {
+            ACT[2] = MW->otherCursor;
+            func_006B9940(4, o, &o->unkC88[m->extraCursor + 1]);
+            IM.cur2Shown = 0;
+            IM.cur2.idx = 0;
+            IM.other = NULL;
+            IM.item = &MW->extra[0];
+            return extraMoved();
+        }
+        if (m->pad & 0x10) {
+            func_001B6EB0();
+            IM.cur2Shown = 0;
+            IM.cur2.idx = 0;
+            IM.other = NULL;
+            IM.item = &MW->extra[0];
+            return extraBack();
+        }
+        return 1;
+    }
+    return 1;
+}
+#endif
+
+extern s8 D_0023B228[];         /* by character: its extra slots */
+
+#ifdef NON_MATCHING
+/* The cursor's item is the one drawn. */
+static void pickCursorItem(void) {
+    IM.item = &MW->items[MW->player][IM.cur.idx];
+    SCR.unk33B4 = IM.item != NULL;
+}
+
+/* Opens the action list of the item under the cursor. */
+static void openList(DrawObjFull *o, u8 list) {
+    SCR.unk5[0] = list;
+    ACT[1] = 0;
+    ACT[4] = 1;
+    func_005C2250(o);
+    func_006B9910();
+    MW->step = 0;
+    IM.list = list;
+    IM.choice = 0;
+    IM.listShown = 1;
+}
+
+/* To the extra slots, the cursor on the first. */
+static void openExtra(DrawObjFull *o) {
+    SCR.unk0[2] = 2;
+    SCR.extraCursor = 0;
+    func_006AEA40(SCR.extraCursor, &SCR.extraCursor, MW->player, 2, 0);
+    IM.item = &MW->extra[IM.cur.idx + 1];
+    func_006AF4A0();
+    IM.extras = func_006AF450(o->unkB98);
+}
+
+/* The four slots (D_00720BE0.unk0[1] 1). */
+static void slotsInput(DrawObjFull *o) {
+    MapScreen *m = &SCR;
+    MenuItem *e;
+    s32 last;
+    s32 k;
+    s32 n;
+    s32 i;
+
+    switch (m->unk0[2]) {
+    case 0:
+        if (m->pad & 0x8010) {
+            func_006AE930();
+            return;
+        }
+        if (m->pad & 0x400) {
+            m->unk33C0 = 1;
+            return;
+        }
+        if (m->pad & 0x800) {
+            m->unk33C0 = 2;
+            return;
+        }
+        last = ACT[0];
+        func_006AF180(m, MW->slots[MW->player], ACT);
+        if ((m->pad & 2) && last == ACT[0] && MW->player == ME) {
+            m->unk0[1] = 2;
+            m->unk0[2] = 0;
+            m->extraCursor = 0;
+            MW->onExtra = 0;
+            func_001B6EC0();
+            return;
+        }
+        if ((m->pad & 0xC) && last == ACT[0]) {
+            k = func_006B3200(m->pad);
+            if (k != -1 && k != MW->player) {
+                MW->player = k;
+                func_006B1C60();
+                return;
+            }
+        }
+        func_006AEA40(ACT[0], &m->cursor, MW->player, 0, 0);
+        pickCursorItem();
+        if (m->pad & 0x20) {
+            if (MW->player != ME) {
+                if (IM.item->flags == 0) {
+                    func_001B6ED0();
+                    return;
+                }
+                SCR.unk5[0] = func_001AF500() == 0 ? 0x11 : 0xF;
+                ACT[1] = 0;
+                ACT[4] = 1;
+                func_006B9910();
+                MW->step = 0;
+                IM.choice = 0;
+                IM.listShown = 1;
+                SCR.action = SCR.unk5[0];
+                IM.list = SCR.unk5[0];
+                m->unk0[2] = 1;
+                if (IM.dropped[MW->player] == 1) {
+                    ACT[5] = 0;
+                    SCR.unk5[0] = 0x10;
+                    SCR.action = 0x10;
+                    IM.list = 0x10;
+                }
+                func_001B6EE0();
+                return;
+            }
+            k = func_006AEE70(m->cursor, 0);
+            if (k == 0) {
+                func_001B6ED0();
+                return;
+            }
+            openList(o, k);
+            m->unk0[2] = 1;
+            func_001B6EE0();
+            return;
+        }
+        if ((m->pad & 0x100) && MW->player == ME) {
+            /* drops it at once */
+            k = func_006AEE70(m->cursor, 0);
+            if (k == 0) {
+                return;
+            }
+            if (func_005C6120(k, 6) == 0 || func_005C0F30(o, 6) != 0) {
+                func_001B6ED0();
+                return;
+            }
+            o->unkC7F = IM.item->index;
+            o->act[0] = 1;
+            o->act[1] = 0x24;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            func_0064C620(o, 1);
+            func_006AE930();
+            if (D_00306590.unk2C != 1) {
+                *(u32 *)D_0048BF60.unkC0 &= ~0x100;
+            }
+        }
+        break;
+    case 1:
+        pickCursorItem();
+        e = IM.item;
+        i = e->index;
+        k = e->flags;
+        n = e->id;
+        if (func_006AFBE0(e) == 0) {
+            m->unk0[2] = 0;
+            IM.listShown = 0;
+            return;
+        }
+        if (IM.item->flags == 0 && SCR.unk5[0] == 0x10) {
+            return;
+        }
+        if (func_006B1CB0(k, i, n) != 0) {
+            actionsOver();
+            m->unk0[2] = 0;
+            IM.listShown = 0;
+        }
+        break;
+    case 2:
+        /* picking an item up with the slots full: the one to give up, or to combine it with */
+        if (D_0048BF60.unkB4[0] >= 2) {
+            if (MW->room == 0 || m->combine == 0) {
+                return;
+            }
+            if ((m->pad & 4) && m->combineSel == 0) {
+                m->combineSel = 1;
+                func_001B6E80(0xB, 0);
+            } else if ((m->pad & 8) && m->combineSel == 1) {
+                m->combineSel = 0;
+                func_001B6E80(0xB, 0);
+            }
+            D_0048BF60.unkB4[1] = m->combineSel;
+            return;
+        }
+        last = ACT[0];
+        if (last != 4) {
+            func_006AF180(m, MW->slots[MW->player], ACT);
+            if ((m->pad & 2) && o->unkB98 >= 6 && ACT[0] >= 2 && last == ACT[0]) {
+                ACT[0] = 4;
+                func_001B6EC0();
+                return;
+            }
+        } else if (m->pad & 1) {
+            ACT[0] = last - 1;
+            func_001B6EC0();
+            return;
+        }
+        func_006AEA40(ACT[0], &m->cursor, MW->player, 0, 0);
+        k = ACT[0];
+        if (k < 4) {
+            pickCursorItem();
+        }
+        if (k == 4) {
+            MW->room = 1;
+            IM.item = &MW->extra[k - 4];
+            return;
+        }
+        m->combine = 0;
+        if (k < 4) {
+            /* room once this one is given up (as the original counts, from the cursor on) */
+            e = IM.item;
+            n = 0;
+            for (i = 0; i < MW->slots[MW->player]; i++, e++) {
+                if (e->flags != 0) {
+                    n += (e->flags & 0x80) ? 2 : 1;
+                }
+            }
+            e = &MW->items[MW->player][k];
+            n++;
+            if (e->flags != 0) {
+                n--;
+            }
+            if (e->flags & 0x80) {
+                n--;
+            }
+            MW->room = !(MW->slots[MW->player] < n);
+            if (func_00583880(e->slot, o->unkC7A) == 4) {
+                m->combine = 1;
+            }
+        }
+        if (D_0048BF60.unkB4[0] != m->combine) {
+            D_0048BF60.unkB4[0] = m->combine;
+        }
+        break;
+    }
+}
+
+/* The extra slots (D_00720BE0.unk0[1] 2). */
+static void extraInput(DrawObjFull *o) {
+    MapScreen *m = &SCR;
+    s32 k;
+    s32 i;
+    s32 f;
+    s32 id;
+
+    switch (m->unk0[2]) {
+    case 0:
+        if (m->pad & 0x400) {
+            m->unk33C0 = 1;
+            return;
+        }
+        if (m->pad & 0x800) {
+            m->unk33C0 = 2;
+            return;
+        }
+        IM.where = 1;
+        func_006AEA40(m->extraCursor, &m->extraCursor, MW->player, 1, 0);
+        IM.item = &MW->extra[IM.cur.idx];
+        MW->extraSlot = IM.cur.idx;
+        if (m->pad & 0x8010) {
+            func_006AE930();
+            return;
+        }
+        if (m->pad & 0x20) {
+            k = func_006AEE70(m->extraCursor, 1);
+            if (k != 0) {
+                if (o->unkB98 >= 4) {
+                    openExtra(o);
+                } else {
+                    openList(o, k);
+                    m->unk0[2] = 1;
+                }
+                func_001B6EE0();
+            } else if (MW->extra[0].flags != 0 && o->unkB98 >= 4) {
+                MW->onExtra = 1;
+                openExtra(o);
+                func_001B6EE0();
+            } else {
+                func_001B6ED0();
+            }
+            return;
+        }
+        if (m->pad & 1) {
+            m->unk0[1] = 1;
+            m->unk0[2] = 0;
+            func_001B6EC0();
+            return;
+        }
+        func_006B9930(o, m->pad, m->repeat);
+        break;
+    case 1:
+        IM.where = 1;
+        if (func_006B0A40(IM.item) == 0) {
+            m->unk0[2] = 0;
+            IM.listShown = 0;
+        }
+        break;
+    case 2:
+        if (m->pad & 0x400) {
+            m->unk33C0 = 1;
+            return;
+        }
+        if (m->pad & 0x800) {
+            m->unk33C0 = 2;
+            return;
+        }
+        IM.where = 2;
+        IM.extras = D_0023B228[o->unkB98];
+        func_006AF180(m, IM.extras, &m->extraCursor);
+        func_006AEA40(m->extraCursor, &m->extraCursor, MW->player, 2, 0);
+        MW->extraSlot = IM.cur.idx + 1;
+        if (o->unkB98 == 7) {
+            IM.item = &MW->extra[IM.cur.idx * 9 + 1];
+        } else {
+            IM.item = &MW->extra[IM.cur.idx + 1];
+        }
+        SCR.unk33B4 = o->unkB98 >= 6 && IM.item != NULL;
+        if (m->pad & 0x10) {
+            m->unk0[2] = 0;
+            m->extraCursor = 0;
+            SCR.unk33B4 = 0;
+            func_006AF4C0();
+            MW->onExtra = 0;
+            func_001B6EB0();
+            return;
+        }
+        if (m->pad & 0x20) {
+            switch (o->unkB98) {
+            case 7:
+                if (IM.item->flags != 0) {
+                    k = 0xB;
+                } else {
+                    k = 0;
+                    func_001B6ED0();
+                }
+                break;
+            case 6:
+                k = 0xA;
+                break;
+            default:
+                k = func_006AEE70(m->extraCursor + 1, 1);
+                break;
+            }
+            if (k != 0) {
+                openList(o, k);
+                m->unk0[2] = 3;
+                func_001B6EE0();
+            }
+        }
+        break;
+    case 3:
+        SCR.unk33B4 = o->unkB98 >= 6 && IM.item != NULL;
+        IM.where = 2;
+        id = IM.item->id;
+        i = IM.item->index;
+        f = IM.item->flags;
+        if (func_006B0A40(IM.item) == 0) {
+            m->unk0[2] = 2;
+            IM.listShown = 0;
+            return;
+        }
+        if (SCR.unk5[0] == 0xA || SCR.unk5[0] == 0xE || func_006B1CB0(f, i, id) == 0) {
+            return;
+        }
+        m->unk0[2] = 2;
+        func_006AEA40(m->extraCursor, &m->extraCursor, MW->player, 2, 0);
+        IM.item = &MW->extra[IM.cur.idx + 1];
+        func_006AF4A0();
+        IM.other = NULL;
+        actionsOver();
+        IM.listShown = 0;
+        break;
+    }
+}
+#endif
+
+/* The item page's input (D_00720BE0.unk0[1]: 0 set up, 1 the four slots, 2 the extra ones). */
+void func_006B1D00(void);
+#ifdef NON_MATCHING   /* first draft (one function in the original) */
+void func_006B1D00(void) {
+    MapScreen *m = &SCR;
+    DrawObjFull *o;
+    ItemInfo *info;
+    s32 k;
+    s32 old;
+
+    switch (m->unk0[1]) {
+    case 0:
+        memset(&IM, 0, sizeof(ItemMenu));
+        memset(MW, 0, sizeof(MenuWork));
+        MW->player = ME;
+        for (k = 0; k < 4; k++) {
+            MW->slots[k] = 4;
+        }
+        ACT[0] = 0;
+        m->cursor = 0;
+        o = &D_00476DD0[MW->player];
+        m->unk0[1] = 1;
+        if (o->unk54F == 9) {
+            /* picking an item up */
+            m->unk0[2] = 2;
+            D_0048BF60.unkB4[0] = 0;
+            D_0048BF60.unkB4[1] = 0;
+            m->combine = 0;
+            m->combineSel = 0;
+            MW->pickup.flags = 0;
+            MW->pickup.id = o->unkC7A;
+            info = func_00583E30(MW->pickup.id);
+            MW->pickup.iflags = info->flags;
+            MW->pickup.unk4F = info->unkC;
+            func_006ADE30(&D_003967D0[MW->pickup.id], &MW->pickup);
+            for (k = 0; k < MW->slots[MW->player]; k++) {
+                if (o->unkC84[k] == 0) {
+                    break;
+                }
+            }
+            ACT[0] = k == MW->slots[MW->player] ? 0 : k;
+            m->cursor = ACT[0];
+        } else {
+            m->unk0[2] = 0;
+        }
+        IM.unk0 = 1;
+        for (k = 0; k < 4; k++) {
+            MW->shown[k] = 0xFF;
+        }
+        func_006AF4C0();
+        break;
+    case 1:
+        IM.where = 0;
+        func_006B95C0();
+        old = MW->player;
+        func_006AD910();
+        if (MW->player != old) {
+            func_006B1C60();
+            return;
+        }
+        IM.curShown = 1;
+        o = &D_00476DD0[MW->player];
+        func_006AE0F0(MW->player);
+        if (m->unk0[2] != 2) {
+            IM.item = &MW->items[MW->player][IM.cur.idx];
+        } else {
+            MW->pickup.flags = 1;
+        }
+        slotsInput(o);
+        break;
+    case 2:
+        SCR.unk33B4 = 0;
+        IM.curShown = 1;
+        func_006AE0F0(MW->player);
+        extraInput(&D_00476DD0[MW->player]);
+        break;
+    }
+}
+#endif

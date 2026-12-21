@@ -4,6 +4,7 @@
 #include "object.h"
 #include "system.h"
 #include "item.h"
+#include "mapmenu.h"
 
 /* The map: the rooms seen (per room, its parts {count, count parts of 8 bytes}). */
 
@@ -1617,17 +1618,6 @@ void func_006A8C90(void) {
     st->unk48 = 0;
 }
 
-/* A sprite of the map screen's (func_006B9650 draws them). */
-typedef struct {
-    s16 id;             /* 0x0 */
-    s8 unk2;
-    s8 unk3;
-    s16 x;              /* 0x4 */
-    s16 y;              /* 0x6 */
-    s16 w;              /* 0x8 */
-    s16 h;              /* 0xA */
-} MapSprite;
-
 extern MapSprite D_006FEDEC;    /* the virus gauge's frame */
 extern char D_0070DE08[];       /* the percentage's format */
 extern u8 D_00723F95[];
@@ -1640,58 +1630,6 @@ void func_001AE430(s32 a, s32 b);
 s32 func_001D04D0(s32 id);
 double func_001115F8(f32 x);
 f32 func_00636540(void);
-typedef struct {
-    u8 unk0[4];
-    u8 open;            /* 0x04: 0 closed, 1 the menu, 2 ..., 4, 5 */
-    u8 unk5[0x10 - 5];
-    u8 unk10[0x3048 - 0x10]; /* 0x10: (func_006AD960) */
-    u8 unk3048[3];      /* 0x3048 */
-    u8 pad304B[0x3054 - 0x304B];
-    s16 unk3054[3];     /* 0x3054 */
-    u8 pad305A[0x32BC - 0x305A];
-    f32 scale;          /* 0x32BC: 1, or D_00239D4C on the narrower screen */
-    u16 pad;            /* 0x32C0: buttons pressed */
-    u16 held;           /* 0x32C2: (swapped as the button setting says) */
-    u16 repeat;         /* 0x32C4 */
-    s16 rx;             /* 0x32C6 */
-    s16 lx;             /* 0x32C8 */
-    s16 ry;             /* 0x32CA */
-    s16 ly;             /* 0x32CC */
-    s16 rmag;           /* 0x32CE */
-    s16 lmag;           /* 0x32D0 */
-    u8 unk32D2[0x32D4 - 0x32D2];
-    s32 tex[4];         /* 0x32D4: the map screen's textures (D_00723EB4) */
-    u8 unk32E4[0x33B4 - 0x32E4];
-    u8 unk33B4;         /* 0x33B4 */
-    u8 unk33B5[0x33BE - 0x33B5];
-    u8 tab;             /* 0x33BE: the menu's page (D_00723F9E: 0 items, 1, 2) */
-    u8 prevTab;         /* 0x33BF */
-    u8 unk33C0;         /* 0x33C0: 1 next page, 2 the one before */
-} MapScreen;
-
-extern MapScreen D_00720BE0;
-
-/* A texture tile of the map screen's (8 bytes): which of its textures (D_00723EB4), where. */
-typedef struct {
-    s32 tex;            /* 0x0 */
-    u8 u;               /* 0x4 */
-    u8 v;               /* 0x5 */
-    u8 w;               /* 0x6 */
-    u8 h;               /* 0x7 */
-} MapTile;
-
-typedef struct {
-    s16 x, y, w, h;
-    u32 color;
-    s16 u0, v0, u1, v1;
-} MapSprite2D;
-
-typedef struct {
-    s16 x0, y0;
-    s16 x1, y1;
-    u32 color;
-} MapRect2D;
-
 extern MapTile D_006FE570[];
 void func_0019CD60(s32 n, s32 *h);
 s32 func_001AAB10(MapSprite2D *s);
@@ -1845,7 +1783,6 @@ void func_006AC8A0(void) {
 
 
 extern s8 D_00723F94;
-extern u8 *D_0023BFBC;
 void *memset(void *p, s32 c, u32 n);
 void func_0064E360(void *p, s32 a, u8 b);
 void func_006B9910(void);
@@ -4416,27 +4353,6 @@ char *func_006ACBC0(u16 id) {
 }
 #endif
 
-/* An item on the item menu (0x98 bytes; per player 12 from D_00720BE0.unk10 + 0x20, and our
-   0x20 extra slots at D_0023BFBC + 0x1D38). */
-typedef struct {
-    u8 flags;           /* 0x00: bit 0 shown, bit 7 its message's flag */
-    u8 index;           /* 0x01: the slot's index */
-    u16 id;             /* 0x02: the item id */
-    s16 count;          /* 0x04 */
-    s16 unk6;           /* 0x06 */
-    char name[0x40];    /* 0x08 */
-    u32 iflags;         /* 0x48: its type's flags */
-    u8 slot;            /* 0x4C */
-    u8 room;            /* 0x4D: 1 a room item (id 10000 on) */
-    s8 unk4E;           /* 0x4E: its type's byte 0x10 */
-    s8 unk4F;           /* 0x4F: its type's unkC */
-    s8 unk50;           /* 0x50: the slot's unk2C */
-    u8 entry;           /* 0x51: its message entry in its range */
-    u16 first;          /* 0x52: its range's first id */
-    char desc[0x40];    /* 0x54 */
-    u8 *msg;            /* 0x94: its message entry */
-} MenuItem;
-
 extern u16 D_00358F00[][6];     /* the characters' models (0x3E7 ends) */
 extern char *D_0023B1A8[];      /* an item with no name: common, room */
 ItemInfo *func_00583E30(u8 i);
@@ -4847,4 +4763,194 @@ void func_006B9300(void) {
     func_006B5A20();
     func_001AE9C0(0x6C, 1);
     func_001AE430(4, 5);
+}
+
+extern char D_00720770[];       /* a special item's name, its text */
+extern char D_00720680[];
+
+/* Special item id's name (its block of 0x108 bytes at D_0023BFD0), and its text; NULL when they
+   aren't loaded. */
+char *func_006AB9D0(s32 id) {
+    if (D_0023BFD0 == NULL) {
+        return NULL;
+    }
+    func_006AB960((char *)D_0023BFD0 + id * 0x108 + 4, D_00720770);
+    return D_00720770;
+}
+
+char *func_006ABA20(s32 id) {
+    if (D_0023BFD0 == NULL) {
+        return NULL;
+    }
+    func_006AB960((char *)D_0023BFD0 + id * 0x108 + 0x18, D_00720680);
+    return D_00720680;
+}
+
+/* Picture n of the image; of the second one (a file's). */
+u8 *func_006A71B0(MapState *st, s32 n) {
+    return st->unk18 + st->unk10 * n;
+}
+
+u8 *func_006A72D0(MapState *st, s32 n) {
+    return st->pic2.unk18 + st->pic2.unk10 * n;
+}
+
+/* A small picture (src, square, 8 bit; its palette unk64) into p: uploads it, then the sprite at
+   unk58, unk5C, unk50 square. shr: its width halved. */
+u8 *func_006A8FA0(MapState *st, u8 *p, u8 *src, s32 shr);
+#ifdef NON_MATCHING   /* first draft */
+u8 *func_006A8FA0(MapState *st, u8 *p, u8 *src, s32 shr) {
+    f32 sx = D_00281DB0.width / 640.0f;
+    s32 dy = st->unk5C << 4;
+    u32 h = (u32)st->unk50 << 4;
+    u32 w = (u32)(((u32)(st->unk50 << 4) >> shr) * sx);
+    s32 x0 = ((0x1000 - D_00281DB0.width) / 2 << 4) + (s32)((st->unk58 << 4) * sx);
+    s32 y0 = (0x1000 - D_00281DB0.dispHeight) / 2 << 4;
+    s32 x1 = x0 + w;
+    s32 y1;
+    u32 tw = st->width << 4;
+    u64 *q;
+
+    q = (u64 *)func_001B56E0((u32 *)p, (u32)src, st->tbp, 1, 0x13, 0, 0, st->width, st->width);
+    if (D_00281DB0.field == 0) {
+        dy >>= 1;
+        h >>= 1;
+    }
+    y0 += dy;
+    y1 = y0 + h;
+    ((u32 *)q)[0] = 0x10000008;
+    ((u32 *)q)[1] = 0;
+    ((u32 *)q)[2] = 0;
+    ((u32 *)q)[3] = 0x51000008;
+    q[2] = 0x1000000000000003;
+    q[3] = 0xE;
+    q[4] = 0;
+    q[5] = 0x3F;
+    q[6] = (u64)(u32)st->tbp | 0x599304000 | ((u64)(u32)(st->tbp2 + st->unk64 * 4) << 37) |
+           ((u64)0x20000000 << 32);
+    q[7] = 6;
+    q[8] = 0x60;
+    q[9] = 0x14;
+    q[10] = 0x6400000000008001;
+    q[11] = 0x535310;
+    q[12] = 0x156;
+    q[13] = st->rgba;
+    q[14] = 0;
+    q[15] = ((u64)(u32)st->unk60 << 32) | (u32)(x0 | (y0 << 16));
+    q[16] = (u64)((tw >> shr) - 8) | ((u64)(tw - 8) << 16);
+    q[17] = ((u64)(u32)st->unk60 << 32) | (u32)(x1 | (y1 << 16));
+    return (u8 *)(q + 18);
+}
+#endif
+
+/* A file's picture (src, 128 square, 8 bit; palette clut) into p, at its place on the screen. */
+u8 *func_006A92A0(MapState *st, u8 *p, u8 *src, s32 clut);
+#ifdef NON_MATCHING   /* first draft */
+u8 *func_006A92A0(MapState *st, u8 *p, u8 *src, s32 clut) {
+    f32 sx = D_00281DB0.width / 640.0f;
+    s32 x0 = ((0x1000 - D_00281DB0.width) / 2 << 4) + (s32)(16.0f * (256.0f * sx));
+    s32 x1 = x0 + (u32)(16.0f * (128.0f * sx));
+    s32 dy = 0xB80;
+    u32 h = 0x800;
+    s32 y0;
+    s32 y1;
+    u64 *q;
+
+    q = (u64 *)func_001B56E0((u32 *)p, (u32)src, st->pic2.tbp, 2, 0x13, 0, 0, 0x80, 0x80);
+    if (D_00281DB0.field == 0) {
+        dy >>= 1;
+        h >>= 1;
+    }
+    y0 = ((0x1000 - D_00281DB0.dispHeight) / 2 << 4) + dy;
+    y1 = y0 + h;
+    ((u32 *)q)[0] = 0x10000008;
+    ((u32 *)q)[1] = 0;
+    ((u32 *)q)[2] = 0;
+    ((u32 *)q)[3] = 0x51000008;
+    q[2] = 0x1000000000000003;
+    q[3] = 0xE;
+    q[4] = 0;
+    q[5] = 0x3F;
+    q[6] = (u64)(u32)st->pic2.tbp | 0x5DD308000 | ((u64)(u32)(st->pic2.tbp2 + clut * 4) << 37) |
+           ((u64)0x20000000 << 32);
+    q[7] = 6;
+    q[8] = 0x60;
+    q[9] = 0x14;
+    q[10] = 0x6400000000008001;
+    q[11] = 0x535310;
+    q[12] = 0x156;
+    q[13] = 0x80404040;
+    q[14] = 0;
+    q[15] = 0xFFFFFFF000000000 | (u32)(x0 | (y0 << 16));
+    q[16] = 0x07F807F8;
+    q[17] = 0xFFFFFFF000000000 | (u32)(x1 | (y1 << 16));
+    return (u8 *)(q + 18);
+}
+#endif
+
+/* An item's icon (n pictures from i, side by side; palette clut) at (x, y), dim unless bright. */
+void func_006A71D0(s32 i, s32 clut, s32 n, s32 x, s32 y, s32 bright);
+#ifdef NON_MATCHING   /* the original keeps its arguments in a/t registers across the leaf calls */
+void func_006A71D0(s32 i, s32 clut, s32 n, s32 x, s32 y, s32 bright) {
+    MapState *st = &D_00720AA0;
+    s32 k;
+
+    if (D_00720AA0.unk18 != NULL && D_00306590.unk45 == 1) {
+        func_006A7190(clut);
+        func_006A7170(x, y);
+        if (bright == 1) {
+            func_006A71A0(0x80808080);
+        } else {
+            func_006A71A0(0x40808080);
+        }
+        for (k = 0; k < n; k++) {
+            u8 *p = st->unk34;
+
+            st->unk34 = func_006A8FA0(st, p, func_006A71B0(st, i), 0);
+            st->unk48++;
+            i++;
+            st->unk58 += st->unk50;
+        }
+    }
+}
+#endif
+
+/* Queues file picture n. */
+void func_006A72F0(s32 n);
+#ifdef NON_MATCHING   /* the original keeps its arguments in a/t registers across the leaf calls */
+void func_006A72F0(s32 n) {
+    MapState *st = &D_00720AA0;
+
+    if (D_00720AA0.pic2.unk18 != NULL && D_00306590.unk45 == 1) {
+        u8 *p = st->pic2.unk34;
+
+        st->pic2.unk34 = func_006A92A0(st, p, func_006A72D0(st, n), n);
+        st->pic2.unk44 = 1;
+    }
+}
+#endif
+
+/* Sends the second picture's packet (func_006A8C90's for the first). */
+void func_006A8D90(void) {
+    MapState *st = &D_00720AA0;
+    u32 *p;
+
+    if (D_00306590.unk45 != 1) {
+        D_00720AA0.unk0 = 0;
+    } else if (st->pic2.unk44 != 0) {
+        func_001AE9C0(0x63, 0x10000);
+        func_001AE9C0(0x5F, 5);
+        func_001AE9C0(0x60, 0);
+        func_001AE9C0(0x6C, 0);
+        p = (u32 *)st->pic2.unk34;
+        p[0] = 0xF0000000;
+        p[1] = 0;
+        p[2] = 0;
+        p[3] = 0;
+        func_0018C9A0((u32)st->pic2.pkt[st->pic2.unk30] & 0x0FFFFFFF, &D_00281AF0);
+        func_001AE9C0(0x6C, 1);
+    }
+    st->pic2.unk44 = 0;
+    st->pic2.unk30 ^= 1;
+    st->pic2.unk34 = st->pic2.pktEnd[st->pic2.unk30];
 }

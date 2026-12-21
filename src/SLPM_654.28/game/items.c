@@ -278,3 +278,74 @@ s8 func_00584870(u8 i) {
     }
     return (s8)D_00716980[e->type].unkA[0];
 }
+
+/* How an item's model shows on the menu, in hundredths and 0x10000ths of a turn. */
+typedef struct {
+    u16 scale;
+    u16 rx;
+    u16 rz;
+    s16 y;
+} ItemView;
+
+extern ItemView D_00716100[];
+
+/* Item id's model on the menu: its scale, angles about x and z, height. */
+f32 func_005849B0(u16 id) {
+    f32 r = 0.5f;
+    s16 k;
+
+    if (id >= 10000) {
+        k = id % 100 + 500;
+    } else {
+        k = id;
+    }
+    if (k >= 0 && k < 600) {
+        r = D_00716100[(s16)(u8)D_00716510[k]].scale / 100.0f;
+    }
+    return r;
+}
+
+u16 func_00584A80(u16 id) {
+    u16 r = 0;
+    s16 k;
+
+    if (id >= 10000) {
+        k = id % 100 + 500;
+    } else {
+        k = id;
+    }
+    if (k >= 0 && k < 600) {
+        r = D_00716100[(s16)(u8)D_00716510[k]].rx;
+    }
+    return r;
+}
+
+u16 func_00584B10(u16 id) {
+    u16 r = 0;
+    s16 k;
+
+    if (id >= 10000) {
+        k = id % 100 + 500;
+    } else {
+        k = id;
+    }
+    if (k >= 0 && k < 600) {
+        r = D_00716100[(s16)(u8)D_00716510[k]].rz;
+    }
+    return r;
+}
+
+f32 func_00584BA0(u16 id) {
+    f32 r = 0.0f;
+    s16 k;
+
+    if (id >= 10000) {
+        k = id % 100 + 500;
+    } else {
+        k = id;
+    }
+    if (k >= 0 && k < 600) {
+        r = D_00716100[(s16)(u8)D_00716510[k]].y / 100.0f;
+    }
+    return r;
+}
