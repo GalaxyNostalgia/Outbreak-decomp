@@ -138,29 +138,6 @@ Obj250L *func_00620B70(s16 id) {
 }
 #endif
 
-typedef struct {
-    u8 unk0[4];
-    u8 unk4;            /* 0x4 */
-    u8 unk5;            /* 0x5 */
-    u8 unk6;            /* 0x6 */
-    u8 unk7;
-} EffectPartDef;        /* 0x8 */
-
-typedef struct {
-    u8 unk0[0xC];
-    u16 nparts;         /* 0xC */
-    u8 unkE[4];
-    s16 unk12;          /* 0x12 */
-} EffectDef;
-
-typedef struct {
-    u8 unk0;
-    u8 unk1;            /* 0x1 */
-    s16 unk2;           /* 0x2 */
-    s32 unk4;           /* 0x4 */
-    void *owner;        /* 0x8 */
-} EffectPart;
-
 extern u8 D_00363950[];
 EffectPart *func_00620610(u8 a);
 

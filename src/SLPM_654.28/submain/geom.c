@@ -521,3 +521,23 @@ void func_00346E40(DrawObjFull *from, u16 bone, DrawObjFull *to, u16 toBone, Rot
     func_00346CD0(&r, p, q);
     *out = r;
 }
+
+/* The point at t on the (flat) curve from a to c by b. */
+void func_00341740(const f32 *a, const f32 *b, const f32 *c, f32 *out, f32 t);
+#ifdef NON_MATCHING   /* first draft */
+void func_00341740(const f32 *a, const f32 *b, const f32 *c, f32 *out, f32 t) {
+    f32 p[2];
+    f32 q[2];
+    f32 d[2];
+
+    func_00340480(d, b, a);
+    p[0] = a[0] + d[0] * t;
+    p[1] = a[1] + d[1] * t;
+    func_00340480(d, c, b);
+    q[0] = b[0] + d[0] * t;
+    q[1] = b[1] + d[1] * t;
+    func_00340480(d, q, p);
+    out[0] = p[0] + d[0] * t;
+    out[1] = p[1] + d[1] * t;
+}
+#endif

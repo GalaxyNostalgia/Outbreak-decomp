@@ -2039,43 +2039,39 @@ void func_00637B40(DrawObjFull *o) {
     func_00637C60(o);
 }
 
-s32 func_0062CDE0(u8 item);
+s32 func_0062CDE0(DrawObjFull *o, u8 item);
 void func_0062CF10(DrawObjFull *o, u8 item);
 s8 func_00582220(u8 item, DrawObjFull *o);
 void func_001B7310(DrawObjFull *o, s32 a);
 
 /* The item in hand's per-frame work (bit 31 of unkBA0 asked for it). */
-void func_0062D2C0(DrawObjFull *o);
-#ifdef NON_MATCHING   /* first draft */
 void func_0062D2C0(DrawObjFull *o) {
     u8 item = o->unkC7C;
 
     o->unkBA0 &= 0x7FFFFFFF;
-    if (item == 0) {
-        return;
-    }
-    if (o->type == 0 && o->kind == D_0048BF60.unk1D) {
-        if (func_0062CDE0(item) != 0) {
-            func_0062CF10(o, item);
-        }
-        return;
-    }
-    if (o->type == 1) {
-        switch (func_00582220(item, o)) {
-        case 0:
-            func_001B7310(o, 1);
-            return;
-        case 1:
-            if (func_0062CDE0(item) != 0) {
+    if (item != 0) {
+        if (o->type == 0 && o->kind == D_0048BF7D[0]) {
+            if (func_0062CDE0(o, item) != 0) {
                 func_0062CF10(o, item);
             }
-            break;
+            goto end;
         }
-        return;
+        if (o->type == 1) {
+            switch (func_00582220(item, o)) {
+            case 0:
+                func_001B7310(o, 1);
+                goto end;
+            case 1:
+                if (func_0062CDE0(o, item) == 0) {
+                    goto end;
+                }
+                break;
+            }
+        }
+        func_0062CF10(o, item);
     }
-    func_0062CF10(o, item);
+end:;
 }
-#endif
 
 /* Requests for this frame (32 at most): a character and what to do for it. */
 typedef struct {

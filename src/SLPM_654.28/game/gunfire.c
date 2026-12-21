@@ -1,0 +1,936 @@
+#include "common.h"
+#include "options.h"
+#include "game.h"
+#include "object.h"
+#include "item.h"
+#include "weapon.h"
+#include "effect.h"
+#include "shot.h"
+
+/* Firing the weapon in hand: its rounds, the shot, the muzzle's flash, smoke and light; and the
+   items an NPC carries. */
+
+extern DrawObjFull D_00476DD0[8];
+extern u8 D_00363950[];
+extern u8 D_00343030[];
+extern u8 D_00341EB0[];
+
+void *memcpy(void *d, const void *s, u32 n);
+void *memset(void *p, s32 c, u32 n);
+s32 func_001AF4D0(void);
+s32 func_001AF540(DrawObjFull *o);
+void func_001B7310(DrawObjFull *o, s32 se);
+void func_001D6C30(DrawObjFull *o);
+void func_001913A0(f32 *out, const f32 *v, const f32 *m);
+void func_00191410(f32 *v, const f32 *m);
+f32 func_00191B50(f32 y, f32 x);
+u32 func_001918C0(f32 rad);
+void func_0018F7C0(f32 *m);
+void func_0018FA30(f32 x, f32 y, f32 z, f32 *m);
+void func_0018FAB0(f32 *out, const f32 *m);
+void func_0018FAD0(f32 a, f32 *m);
+void func_0018FB70(f32 a, f32 *m);
+void func_00190DB0(f32 *a, const f32 *b);
+void func_00190ED0(f32 *dst, const f32 *src);
+void func_00190F00(f32 *dst, const f32 *src);
+void func_00340210(s32 rx, s32 ry, s32 rz, f32 *m);
+void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
+s16 func_003426E0(s16 id);
+void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+Obj250L *func_00620B70(s32 id);
+void func_00621600(Obj250L *p, u16 id, s16 variant);
+void func_00560400(s32 unused, void **out, s32 n);
+void func_00620C50(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask);
+Obj250L *func_00620DB0(f32 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
+void *func_00543800(void *owner, void *fn);
+void *func_00680D00(void *def, u8 group, u8 kind);
+void func_005A9960(void *o, s32 id, u8 kind);
+void func_005815C0(u8 i);
+ItemInfo *func_00583DD0(ItemSlot *e);
+ItemInfo *func_00583E30(u8 i);
+s32 func_00583EA0(u8 i, s32 mask);
+void func_00584740(ItemSlot *e, s16 id);
+s8 func_00584800(u8 i);
+s16 func_00584910(u8 i);
+s32 func_005C13D0(DrawObjFull *o, u8 slot);
+s16 func_005C1240(DrawObjFull *o);
+void func_005C15E0(DrawObjFull *p);
+void func_00634260(DrawObjFull *o, u8 a);
+void func_00682090(DrawObjFull *o, s32 a);
+
+void func_006217F0(Obj250L *p);
+void func_00542030(Obj250L *p);
+void func_0055E580(Obj250L *p);
+void func_0055F870(Obj250L *p);
+void func_00552940(Shot *t);
+void func_005A7B30(void *t);
+
+/* A free part for an effect. */
+EffectPart *func_00620610(void) {
+    extern s16 D_0023BDBC;          /* free */
+    EffectPart *p;
+    s32 i;
+
+    if (D_0023BDBC == 0) {
+        return NULL;
+    }
+    p = (EffectPart *)D_00306590.unk84;
+    for (i = 0; i < 0x100; i++, p++) {
+        if (p->active == 0) {
+            p->active = 1;
+            D_0023BDBC--;
+            return p;
+        }
+    }
+    return NULL;
+}
+
+/* func_00620DB0 with the usual update. */
+Obj250L *func_00620DA0(f32 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags) {
+    return func_00620DB0(m, ofs, mask, id, variant, flags, func_006217F0);
+}
+
+/* The heading (0x10000 a turn) m's y axis leans to. */
+s32 func_0055EA60(f32 *m) {
+    f32 out[4];
+    f32 v[3];
+
+    v[1] = 1.0f;
+    v[0] = 0.0f;
+    v[2] = 0.0f;
+    func_001913A0(out, v, m);
+    return (u16)func_001918C0(func_00191B50(out[2], out[0]));
+}
+
+/* Effect a of o's weapon's (D_006D4D00; b its step, bit 31 ...), at pos, turned as m. */
+void func_00541EC0(DrawObjFull *o, f32 *m, f32 *pos, s32 a, u32 b);
+#ifdef NON_MATCHING   /* register allocation (two of the locals swap s0/s1) */
+void func_00541EC0(DrawObjFull *o, f32 *m, f32 *pos, s32 a, u32 b) {
+    extern u8 D_006D4D00[][2];      /* effect, variant */
+    extern u8 D_006DE480[];         /* by effect: the parts that show */
+    void *def[2];
+    EffectPartDef *parts;
+    Obj250L *p;
+    s32 id;
+    u32 step;
+    EffectDef *d;
+
+    step = b & 0x7FFFFFFF;
+    id = D_006D4D00[a + step][0];
+    if ((p = func_00620B70(id)) != NULL) {
+        p->kind = 9;
+        p->unk5 = (b & 0x80000000) != 0;
+        func_00621600(p, id, D_006D4D00[a + step][1]);
+        func_00560400((s32)p, def, (u16)p->unk206);
+        d = def[0];
+        parts = def[1];
+        p->update = func_00542030;
+        p->unk4 = a;
+        p->draw = D_00343030;
+        p->unkC = step;
+        p->ofs[0] = pos[0];
+        p->ofs[1] = pos[1];
+        p->ofs[2] = pos[2];
+        p->mtx = NULL;
+        if (m != NULL) {
+            func_00190ED0((f32 *)&p->unk50, m);
+            p->mtx = &p->unk50;
+        }
+        p->target = o;
+        p->flags = 0x1A193;
+        func_00620C50(p, d, parts, D_006DE480[id]);
+    }
+}
+#endif
+
+/* Effect id on item thing o (k: where, D_006D7DB0). */
+void func_005AE980(ItemObj *o, s32 k, s32 id) {
+    extern f32 D_006D7DB0[][3];
+    f32 v[3];
+    Obj250L *p;
+
+    if ((p = func_00620B70((s16)id)) != NULL) {
+        func_00621600(p, id, 0);
+        p->unk0 = 1;
+        p->unk1 = 0;
+        p->update = func_0055F870;
+        p->draw = D_00341EB0;
+        p->kind = 0x1B;
+        p->unk4 = k;
+        p->unk30 = 0;
+        func_0018F7C0((f32 *)&p->unk50);
+        func_00190F00((f32 *)&p->unk50, o->mat);
+        func_0018FAB0((f32 *)&p->unkC0[0xD8 - 0xC0], o->mat);
+        func_001913A0(v, D_006D7DB0[k], o->mat);
+        func_003404F0((f32 *)&p->unkC0[0xD8 - 0xC0], (f32 *)&p->unkC0[0xD8 - 0xC0], v);
+        p->mtx = &p->unk50;
+        p->flags = 0x8193;
+        p->unk1F4 = D_00363950;
+    }
+}
+
+/* What comes off weapon o when it is empty and thrown away. */
+void func_005AE8E0(ItemObj *o) {
+    switch (o->id) {
+    case 0x6E:
+        func_005AE980(o, 0, 0xBF);
+        break;
+    case 0x6F:
+    case 0x6A:
+        func_005AE980(o, 1, 0xC0);
+        break;
+    case 0x74:
+        func_005AE980(o, 2, 0x5A);
+        func_005AE980(o, 3, 0x5B);
+        break;
+    }
+}
+
+/* The empty weapon in slot item turns into what it is without rounds (ItemInfo.unkA), when it
+   has that; 1 if so. */
+s32 func_00584580(u8 item, DrawObjFull *o);
+#ifdef NON_MATCHING   /* matches with func_00583DD0 static (a1 kept across it), once all its callers are in C */
+s32 func_00584580(u8 item, DrawObjFull *o) {
+    ItemSlot *e = &D_003967D0[item];
+    s32 r = 0;
+    u32 fl;
+    s16 id;
+
+    if (e->active == 0) {
+        return 0;
+    }
+    if ((u16)e->owner != 0) {
+        fl = func_00583DD0(e)->flags;
+        if ((fl & 1) && (fl & 0x80000)) {
+            id = *(s16 *)func_00583DD0(e)->unkA;
+            if (e->unk24 <= 0 && id >= 0) {
+                if (e->obj != NULL) {
+                    if ((s8)((ItemObj *)e->obj)->unk1 == 1) {
+                        func_005AE8E0(e->obj);
+                        func_001B7310(o, 5);
+                    }
+                }
+                func_00584740(e, id);
+                e->unk24 = func_00584910(item);
+                func_001D6C30(o);
+                r = 1;
+            }
+        }
+    }
+    return r;
+}
+#endif
+
+/* What a shot (or swing) of weapon e does to it: 1 a round off, 2 nothing, 3 it turned into its
+   empty kind. The ones that wear out (0x2000000) lose 4 a time, 6 or 2 with characters 1 and 4. */
+s8 func_00582040(ItemSlot *e, DrawObjFull *o);
+#ifdef NON_MATCHING   /* the last test's branches (ours uses movz) */
+s8 func_00582040(ItemSlot *e, DrawObjFull *o) {
+    u32 fl = func_00583DD0(e)->flags;
+
+    if (func_001AF4D0() == 1) {
+        if (D_0048BF60.unkC6 & 1) {
+            return 2;
+        }
+    }
+    if (fl & 0x2000000) {
+        switch (o->unkB98) {
+        case 1:
+            e->unk24 -= 6;
+            break;
+        case 4:
+            e->unk24 -= 2;
+            break;
+        default:
+            e->unk24 -= 4;
+            break;
+        }
+        if (e->unk24 <= 0) {
+            e->unk24 = 1;
+        }
+    }
+    if (e->unk24 < 2) {
+        if (fl & 0x80000) {
+            e->unk24 = 0;
+            func_00584580(e->index, o);
+            return 3;
+        }
+    }
+    if (fl & 0x1000000) {
+        return 1;
+    } else if (fl & 0x700000) {
+        return 1;
+    } else {
+        return 2;
+    }
+}
+#endif
+
+/* The weapon in slot i is fired by o: 0 it can't be, 1 done, 2 done and used up, 3 (as
+   func_00582040). */
+s8 func_00581A00(u8 i, DrawObjFull *o) {
+    u32 fl;
+    s32 r = 0;
+    s8 ret = 0;
+    ItemSlot *e = &D_003967D0[i];
+
+    if (e->active == 0 || e->unk24 <= 0) {
+        return 0;
+    }
+    if ((u16)e->owner != 0) {
+        fl = func_00583DD0(e)->flags;
+        if (fl & 1) {
+            r = (s8)func_00582040(e, o);
+        }
+        if (e->unk24 > 0) {
+            if (r != 0) {
+                if ((s8)r == 1) {
+                    e->unk24--;
+                }
+                ret = 1;
+                if (e->unk24 <= 0 && (fl & 0x40000)) {
+                    func_005815C0(i);
+                    ret = 2;
+                }
+            }
+        }
+        if ((s8)r == 3) {
+            ret = 3;
+        }
+    }
+    return ret;
+}
+
+/* o fires item, in hand: its rounds, our notes; 0 it clicks. */
+s8 func_0062CDE0(DrawObjFull *o, u8 item) {
+    extern u8 D_00389695[];         /* (our notes) we fired */
+    extern s32 D_0038965C[];        /* shots with a gun */
+    s8 r;
+    u8 *slot = &o->unkC7C;
+
+    if (item == 0) {
+        return 0;
+    }
+    r = func_00581A00(item, o);
+    if (func_001AF540(o) == 1 && r) {
+        D_00389695[0] = 1;
+        if (D_006E5940[(u16)o->unkCA8].flags & 0x10) {
+            D_0038965C[0]++;
+        }
+    }
+    switch (r) {
+    case 0:
+        func_001B7310(o, 1);
+        break;
+    case 1:
+        break;
+    case 2:
+        func_005C13D0(o, *slot);
+        *slot = 0;
+        o->unkCA8 = func_005C1240(o);
+        func_005C15E0(o);
+        break;
+    case 3:
+        break;
+    }
+    return r;
+}
+
+/* A free second light (0x38 bytes: scene.c's RoomLight). */
+u8 *func_00680880(void) {
+    extern u8 D_007131A0[0x40][0x38];
+    extern s8 D_0023BF64;           /* in use */
+    u8 *r = NULL;
+    s32 i;
+    u8 *l;
+
+    if (D_0023BF64 >= 0x40) {
+        return NULL;
+    }
+    for (i = 0; i < 0x40; i++) {
+        l = D_007131A0[i];
+        if (l[0] == 0) {
+            l[0] = 1;
+            r = l;
+            D_0023BF64++;
+            break;
+        }
+    }
+    return r;
+}
+
+/* Adds one from def (0x34 bytes). */
+u8 *func_00680950(void *def, u8 group) {
+    u8 *l;
+
+    if ((l = func_00680880()) != NULL) {
+        if (def != NULL) {
+            memcpy(l + 4, def, 0x34);
+        }
+        l[1] = group;
+    }
+    return l;
+}
+
+/* Second light l goes. */
+s32 func_006808F0(u8 *l);
+#ifdef NON_MATCHING   /* a branch to return 0 filled from its target */
+s32 func_006808F0(u8 *l) {
+    extern s8 D_0023BF64;
+
+    if (D_0023BF64 <= 0) {
+        return 0;
+    }
+    if (l != NULL) {
+        if (l[0] != 0) {
+            memset(l, 0, 0x38);
+            D_0023BF64--;
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+#endif
+
+s32 func_00680CA0(void *l);
+s32 func_005436F0(void *t);
+void func_00341740(const f32 *a, const f32 *b, const f32 *c, f32 *out, f32 t);
+
+/* The flash's two lights: they fade over 3 frames along a curve, then go, and the task with
+   them. */
+void func_005A7B30(void *task);
+#ifdef NON_MATCHING   /* first draft */
+void func_005A7B30(void *task) {
+    extern f32 D_0023A8F8[2];       /* the curve's middle */
+    extern f32 D_0023A900[2];       /* and end */
+    extern f32 D_00239CA8;          /* (the least range) */
+    u8 *t = task;
+    u8 *l = *(u8 **)(t + 0x28);
+    u8 *l2 = *(u8 **)(t + 0x24);
+    f32 a[2] = {0.0f, 0.0f};
+    f32 b[2];
+    f32 c[2];
+    f32 at[2];
+
+    b[0] = D_0023A8F8[0];
+    b[1] = D_0023A8F8[1];
+    c[0] = D_0023A900[0];
+    c[1] = D_0023A900[1];
+    switch (t[8]) {
+    case 0:
+        *(s16 *)(t + 0xC) = 3;
+        *(s16 *)(t + 0xE) = 3;
+        t[8]++;
+    case 1:
+        if (l != NULL) {
+            if (--*(s16 *)(t + 0xC) > 0) {
+                func_00341740(a, b, c, at, (f32)(3 - *(s16 *)(t + 0xC)) / 3.0f);
+                *(f32 *)(l + 0x30) = D_00239CA8 + at[1];
+            } else {
+                func_00680CA0(l);
+                *(u8 **)(t + 0x28) = NULL;
+                l = NULL;
+            }
+        }
+        if (l2 != NULL) {
+            if (--*(s16 *)(t + 0xE) > 0) {
+                func_00341740(a, b, c, at, (f32)(3 - *(s16 *)(t + 0xE)) / 3.0f);
+                *(f32 *)(l2 + 0x30) = D_00239CA8 + at[1];
+            } else {
+                func_006808F0(l2);
+                *(u8 **)(t + 0x24) = NULL;
+                l2 = NULL;
+            }
+        }
+        if (l == NULL && l2 == NULL) {
+            t[8]++;
+        }
+        break;
+    case 2:
+        func_005436F0(t);
+        break;
+    }
+}
+#endif
+
+/* The flash's light at pos (its muzzle). */
+void func_006801A0(DrawObjFull *o, f32 *pos) {
+    typedef struct {
+        u8 unk0[0x20];
+        Vec3 pos;           /* 0x20 */
+        u8 unk2C[8];
+    } LightDef;
+    extern LightDef D_006EC0F0;
+    LightDef l = D_006EC0F0;
+    u8 *t;
+
+    l.pos = *(Vec3 *)pos;
+    if ((t = func_00543800(NULL, func_005A7B30)) != NULL) {
+        *(void **)(t + 0x28) = func_00680D00(&l, o->unk175, 0);
+        *(void **)(t + 0x24) = func_00680950(&l, o->unk175);
+    }
+}
+
+typedef struct {
+    s16 ids[16];
+    void *parts[16];
+} PartList;
+
+/* The muzzle's flash or smoke, by the weapon's kind (WeaponInfo.unk6[1]). */
+void func_005AC8D0(DrawObjFull *o, f32 *m, f32 *pos, u32 kind) {
+    extern Vec3 D_006D7B18;
+    Vec3 ofs = D_006D7B18;
+    void *def[2];
+    f32 mt[16];
+    Obj250L *p;
+    PartList *l;
+    EffectDef *d;
+    EffectPartDef *parts;
+    s32 id;
+    EffectPart *e;
+    s32 i;
+
+    switch (kind) {
+    case 5:
+        if (o->unkC != 0) {
+            id = 0x13;
+            break;
+        }
+    case 0:
+        id = 0xA;
+        break;
+    case 1:
+        id = 0xC;
+        break;
+    case 2:
+        id = 0xB;
+        break;
+    case 3:
+        func_00541EC0(o, m, pos, 0, 0);
+        return;
+    case 7:
+        func_00541EC0(o, m, pos, 4, 0);
+        return;
+    case 6:
+        func_0018F7C0(mt);
+        func_00340310(0, 0x8000, 0, mt);
+        func_00190DB0(mt, m);
+        func_00191410(&ofs.x, m);
+        ofs.x += pos[0];
+        ofs.y += pos[1];
+        ofs.z += pos[2];
+        func_00620DA0(mt, &ofs.x, 1, 0xE, -1, 0x1A193);
+    case 4:
+        id = 0xE;
+        break;
+    case 8:
+        id = 0x11;
+        break;
+    default:
+        return;
+    }
+    if ((p = func_00620B70(id)) != NULL) {
+        func_00621600(p, id, -1);
+        func_00560400((s32)p, def, (u16)p->unk206);
+        d = def[0];
+        parts = def[1];
+        p->unk0 = 1;
+        p->update = func_006217F0;
+        p->unk4 = 0;
+        p->draw = D_00343030;
+        p->unk1FF = 1;
+        *(Vec3 *)p->ofs = *(Vec3 *)pos;
+        p->mtx = NULL;
+        if (m != NULL) {
+            func_00190ED0((f32 *)&p->unk50, m);
+            p->mtx = &p->unk50;
+        }
+        p->unkC = 0;
+        p->unkE = d->unk12;
+        p->unk10 = 0;
+        p->unk12 = 0;
+        p->nparts = 0;
+        p->unk1F4 = D_00363950;
+        p->unk1F8 = *(s32 *)((u8 *)p->unk1F4 + 0x18);
+        p->flags = 0x1A193;
+        l = (PartList *)p->partIds;
+        for (i = 0; i < d->nparts; i++, parts++) {
+            if ((e = func_00620610()) != NULL) {
+                e->owner = p;
+                e->unk2 = func_003426E0(parts->unk4);
+                e->unk1 = parts->unk5;
+                l->ids[i] = parts->unk6;
+                l->parts[i] = e;
+                p->nparts++;
+                if (i == 0) {
+                    e->unk4 = 0x1A193;
+                } else {
+                    e->unk4 = 0x1A993;
+                }
+            } else {
+                l->ids[i] = -1;
+                l->parts[i] = NULL;
+            }
+        }
+    }
+}
+
+/* The shell thrown out of weapon w (D_006D5B20; m the item's matrix). */
+void func_0055E400(DrawObjFull *o, f32 *m, s32 w);
+#ifdef NON_MATCHING   /* the shell's index masked again; its two vectors swap on the stack */
+void func_0055E400(DrawObjFull *o, f32 *m, s32 w) {
+    extern u8 D_006D5B20[];         /* by weapon: its shell (0xFF: none) */
+    extern u8 D_006D5A98[];         /* the shells' effects */
+    extern f32 D_006D5AB0[][3];     /* where they come out */
+    f32 v[3];
+    f32 at[4];
+    Obj250L *p;
+    u8 k = D_006D5B20[w];
+
+    if (k == 0xFF) {
+        return;
+    }
+    if ((p = func_00620B70(D_006D5A98[k])) != NULL) {
+        p->unk0 = 1;
+        p->unk2 = 6;
+        p->unkC = 0;
+        p->unkE = 0;
+        p->unk10 = 0;
+        p->unk30 = 0;
+        p->id = D_006D5A98[k];
+        p->unk23A = func_003426E0(p->id);
+        p->unk1F4 = D_00363950;
+        p->kind = 7;
+        p->update = func_0055E580;
+        p->unk4 = k;
+        p->draw = D_00341EB0;
+        p->target = o;
+        func_0018F7C0((f32 *)&p->unk50);
+        func_0018FAB0(at, m);
+        func_001913A0(v, D_006D5AB0[k], m);
+        func_003404F0(at, at, v);
+        func_00340210(0, 0x10000 - func_0055EA60(m), 0, (f32 *)&p->unk50);
+        func_0018FA30(at[0], at[1], at[2], (f32 *)&p->unk50);
+        p->mtx = &p->unk50;
+        p->flags = 0x8193;
+        p->unk5 = 0;
+    }
+}
+#endif
+
+extern Shot D_003BD5B0[0x40];
+
+/* A free shot, put first (where 0) or last in the list. */
+Shot *func_00551E30(s32 where) {
+    extern Shot *D_00386850[0x40];  /* the free ones */
+    extern s16 D_0023BDA4;          /* free */
+    extern Shot *D_0023BDA8;        /* last */
+    extern Shot *D_0023BDAC;        /* first */
+    Shot *p;
+
+    if (D_0023BDA4 == 0) {
+        return NULL;
+    }
+    D_0023BDA4--;
+    p = D_00386850[D_0023BDA4];
+    memset(p, 0, sizeof(Shot));
+    p->index = (u32)((u8 *)p - (u8 *)D_003BD5B0) / sizeof(Shot);
+    if (D_0023BDAC == NULL) {
+        D_0023BDA8 = p;
+        D_0023BDAC = p;
+        p->prev = NULL;
+        p->next = NULL;
+    } else if (where == 0) {
+        p->next = D_0023BDAC;
+        p->prev = NULL;
+        D_0023BDAC->prev = p;
+        D_0023BDAC = p;
+    } else {
+        p->next = NULL;
+        p->prev = D_0023BDA8;
+        D_0023BDA8->next = p;
+        D_0023BDA8 = p;
+    }
+    return p;
+}
+
+typedef struct {
+    s16 v[4];
+} Rot4;
+
+/* The shot itself, of o's item in hand: from pos along m (the ones that stay in the hand, and the
+   thrown ones, from the item's own place), with the weapon's attack. */
+void func_005521B0(DrawObjFull *o, f32 *m, f32 *pos, u8 item);
+#ifdef NON_MATCHING   /* the slot's obj address (+0x1C) folds into the symbol in the original */
+void func_005521B0(DrawObjFull *o, f32 *m, f32 *pos, u8 item) {
+    extern s16 D_0023BDA4;
+    s8 w = func_00584800(item);
+    Shot *t;
+    ItemObj **obj;
+    u32 fl;
+
+    if (o->unk1E2 == D_00306590.unk1C && item != 0 && *(obj = (ItemObj **)&D_003967D0[item].obj) != NULL &&
+        (t = func_00551E30(1)) != NULL) {
+        t->active = 1;
+        t->type = 9;
+        t->item = item;
+        t->kind = 0;
+        t->unk30 = 0xFF;
+        t->update = func_00552940;
+        t->draw = D_00341EB0;
+        t->owner = o;
+        t->unk31 = 0x40 - D_0023BDA4;
+        t->unk12 = 1;
+        t->vel[1] = 0.0f;
+        t->vel[0] = 0.0f;
+        t->vel[2] = 0.0f;
+        o->unkF4[0x115 - 0xF4] &= 0xFE;
+        if (func_00583E30(item)->flags & 0x1000000) {
+            t->kind = 9;
+            t->unk12 = -1;
+            *(Vec3 *)t->pos = *(Vec3 *)(*obj)->pos;
+            t->mtx = *(Mat44 *)(*obj)->mat;
+            *(Rot4 *)t->rot = *(Rot4 *)&o->unk90;
+            func_005A9960(t, D_006E5940[w].unk6[0], 0);
+            return;
+        }
+        fl = D_006E5940[w].flags;
+        if (fl & 0x10400) {
+            t->kind = 2;
+            t->unk12 = -1;
+            *(Vec3 *)t->pos = *(Vec3 *)(*obj)->pos;
+            t->mtx = *(Mat44 *)(*obj)->mat;
+            func_005A9960(t, D_006E5940[w].unk6[0], 0);
+            return;
+        }
+        if (fl & 0x10) {
+            t->kind = 1;
+            t->unk12 = 3;
+        }
+        *(Vec3 *)t->pos = *(Vec3 *)pos;
+        t->mtx = *(Mat44 *)m;
+        if (fl & 0x100000) {
+            t->kind = 0xF;
+            t->weapon = w;
+            t->unk12 = -1;
+        }
+        func_005A9960(t, D_006E5940[w].unk6[0], 0);
+    }
+}
+#endif
+
+static inline void clear(u8 *p, s32 n) {
+    if (p != NULL) {
+        do {
+            *p++ = 0;
+        } while (--n != 0);
+    }
+}
+
+/* A gun fires: the shake, the flash, its light, the shell and the shot. */
+void func_0062CF10(DrawObjFull *o, u8 item);
+#ifdef NON_MATCHING   /* addresses of the vectors' parts kept in registers in ours */
+void func_0062CF10(DrawObjFull *o, u8 item) {
+    extern f32 D_006E6D30[][8];     /* how far the muzzle is, by hold and character */
+    extern f32 D_00239E94;
+    extern f32 D_00239CDC;          /* pi / 2 */
+    Vec3 pos;
+    Vec3 at;
+    Vec3 dir;
+    f32 flat[16];
+    f32 m[16];
+    ItemObj *it;
+
+    clear((u8 *)&dir, 0xC);
+    if (D_006E5940[(u16)o->unkCA8].flags & 0x10) {
+        it = D_003967D0[item].obj;
+        if (it != NULL) {
+            func_00634260(o, 5);
+            func_001913A0(&at.x, (f32 *)D_006E5940[(u16)o->unkCA8].unk38, it->mat);
+            at.x += it->pos[0];
+            at.y += it->pos[1];
+            at.z += it->pos[2];
+            func_0018F7C0(m);
+            func_0018FB70(D_00239E94, m);
+            func_0018FAD0(D_00239CDC, m);
+            func_00190DB0(m, it->mat);
+            func_0018F7C0(flat);
+            func_00190ED0(flat, m);
+            pos.x = at.x;
+            pos.y = at.y;
+            pos.z = at.z;
+            if (o->act[0] == 5) {
+                if ((u16)o->unkCA8 != 0 && (D_006E5940[(u16)o->unkCA8].flags & 0x800)) {
+                    func_001B7310(o, 0);
+                    if (!(D_006E5940[(u16)o->unkCA8].flags & 0x20000)) {
+                        func_006801A0(o, it->pos);
+                        func_005AC8D0(o, m, &at.x, D_006E5940[(u16)o->unkCA8].unk6[1]);
+                        func_0055E400(o, it->mat, (u16)o->unkCA8 - 1);
+                    }
+                    func_00682090(o, 0);
+                }
+            } else {
+                dir.z = D_006E6D30[D_006E5940[(u16)o->unkCA8].hold][o->unkB98];
+                func_00191410(&dir.x, flat);
+                pos.x += dir.x;
+                pos.y += dir.y;
+                pos.z += dir.z;
+                func_005521B0(o, flat, &pos.x, item);
+                func_001B7310(o, 0);
+                if (!(D_006E5940[(u16)o->unkCA8].flags & 0x20000)) {
+                    func_006801A0(o, it->pos);
+                    if ((u16)o->unkCA8 != 0xC) {
+                        func_0055E400(o, it->mat, (u16)o->unkCA8 - 1);
+                    }
+                    if (o->act[0] == 2) {
+                        if (o->act[1] == 2 || o->act[1] == 0xC) {
+                            if (o->act[3] == 0) {
+                                func_005AC8D0(o, m, &at.x, D_006E5940[(u16)o->unkCA8].unk6[1]);
+                            }
+                        }
+                    }
+                }
+                func_00682090(o, 0);
+            }
+        }
+    }
+}
+#endif
+
+/* The item in o's hand moves with it: motion a (0 firing (empty: 4), 1, 2, 3) of its own ones
+   (by kind of motions, shared or not), for players. */
+void func_00682090(DrawObjFull *o, s32 a) {
+    extern u8 D_00713FC0[][0x800];  /* the items' motions, per player */
+    ItemObj *it;
+    s32 *t;
+
+    if (o->unkC7C == 0) {
+        return;
+    }
+    it = D_003967D0[o->unkC7C].obj;
+    if (it == NULL) {
+        return;
+    }
+    if (o->type == 0) {
+        it->anim = 1;
+        t = (s32 *)D_00713FC0[o->kind];
+        it->animData = (u8 *)t;
+    } else {
+        it->anim = 0;
+        return;
+    }
+    if (a == 0) {
+        if (D_003967D0[o->unkC7C].unk24 != 0) {
+            if (*(u8 *)&o->unkB99 == 0) {
+                it->animTbl = (s32 *)t[0];
+            } else {
+                it->animTbl = (s32 *)t[1];
+            }
+        } else {
+            if (*(u8 *)&o->unkB99 == 0) {
+                it->animTbl = (s32 *)t[8];
+            } else {
+                it->animTbl = (s32 *)t[9];
+            }
+        }
+    } else if (a == 1) {
+        if (*(u8 *)&o->unkB99 == 0) {
+            it->animTbl = (s32 *)t[2];
+        } else {
+            it->animTbl = (s32 *)t[3];
+        }
+    } else if (a == 2) {
+        if (*(u8 *)&o->unkB99 == 0) {
+            it->animTbl = (s32 *)t[4];
+        } else {
+            it->animTbl = (s32 *)t[5];
+        }
+    } else {
+        if (*(u8 *)&o->unkB99 == 0) {
+            it->animTbl = (s32 *)t[6];
+        } else {
+            it->animTbl = (s32 *)t[7];
+        }
+    }
+    if (it->animTbl == NULL) {
+        it->anim = 0;
+        return;
+    }
+    it->frame = 0;
+    it->done[0] = 0;
+    it->done[1] = 0;
+    it->done[2] = 0;
+    it->done[3] = 0;
+    it->done[4] = 0;
+    it->done[5] = 0;
+    it->unk3E[0] = 0;
+    it->animTbl = (s32 *)((s32)it->animTbl + (s32)it->animData);
+}
+
+typedef struct {
+    u8 unk0[0x11D2];
+    u8 items[4][8];     /* 0x11D2: (D_0048BDE2) the NPCs' items, by player */
+} NpcItems;
+
+/* Gives NPC who's n more items (list; the carried ones that are its own): sorted by kind, up to 8
+   of each; how many it took. */
+s8 func_005859B0(s8 who, u8 *list, s32 n);
+#ifdef NON_MATCHING   /* matches with func_00583DD0 static */
+s8 func_005859B0(s8 who, u8 *list, s32 n) {
+    extern NpcItems D_0048AC10;
+    u8 kinds[4][8];
+    s32 num[4];
+    s8 got = 0;
+    ItemSlot *e;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 m;
+    u8 s;
+
+    clear((u8 *)num, sizeof(num));
+    for (i = 0; i < 8; i++) {
+        s = D_0048AC10.items[who][i];
+        if (s == 0) {
+            continue;
+        }
+        if (D_003967D0[s].active == 0) {
+            continue;
+        }
+        k = func_00583DD0(&D_003967D0[s])->unk15[0];
+        kinds[k][num[k]] = s;
+        num[k]++;
+    }
+    for (i = 0; i < n; i++) {
+        s = list[i];
+        if (s == 0) {
+            continue;
+        }
+        e = &D_003967D0[s];
+        if (e->active == 0 || func_00583EA0(s, 0x40) != 0 || (u16)e->owner != who + 1) {
+            continue;
+        }
+        k = func_00583DD0(e)->unk15[0];
+        if (num[k] < 8) {
+            e->unk2A = 0;
+            got++;
+            kinds[k][num[k]] = list[i];
+            num[k]++;
+        }
+    }
+    if (got <= 0) {
+        return 0;
+    }
+    memset(D_0048AC10.items[who], 0, 8);
+    for (k = 3, m = 0; k >= 0; k--) {
+        for (j = 0; j < num[k]; j++) {
+            if (m >= 8) {
+                break;
+            }
+            D_0048AC10.items[who][m++] = kinds[k][j];
+        }
+    }
+    return got;
+}
+#endif

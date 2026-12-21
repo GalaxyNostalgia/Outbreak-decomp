@@ -62,4 +62,30 @@ typedef struct Obj250L {
     u8 unk242[0x250 - 0x242];
 } Obj250L;
 
+/* An effect's definition and its parts'. */
+typedef struct {
+    u8 unk0[4];
+    u8 unk4;            /* 0x4 */
+    u8 unk5;            /* 0x5 */
+    u8 unk6;            /* 0x6 */
+    u8 unk7;
+} EffectPartDef;        /* 0x8 */
+
+typedef struct {
+    u8 unk0[0xC];
+    u16 nparts;         /* 0xC */
+    u8 unkE[4];
+    s16 unk12;          /* 0x12 */
+} EffectDef;
+
+/* A part of an effect (0x70 bytes, 0x100 of them at Options.unk84). */
+typedef struct {
+    s8 active;          /* 0x0 */
+    u8 unk1;            /* 0x1 */
+    s16 unk2;           /* 0x2 */
+    s32 unk4;           /* 0x4 */
+    void *owner;        /* 0x8 */
+    u8 unkC[0x70 - 0xC];
+} EffectPart;
+
 #endif
