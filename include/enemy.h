@@ -102,7 +102,9 @@ typedef struct {
     u8 unk20;
     s8 unk21;
     u8 room;            /* 0x22 */
-    u8 unk23[3];
+    u8 unk23;
+    u8 door;            /* 0x24: the one it came in by */
+    u8 unk25;
     u8 always;          /* 0x26: placed whatever the scenario */
     u8 unk27[2];
     u8 unk29;
@@ -114,7 +116,10 @@ typedef struct {
     u8 unk2F[10];       /* 0x2F: (unk2F[0] 0xFF: not for types 0xA, 0x13, 0x1D, 0x29) */
     u8 unk39;
     u8 unk3A;
-    u8 unk3B[0x41 - 0x3B];
+    u8 unk3B;
+    s16 wait;           /* 0x3C: (seconds) between its moves */
+    s16 unk3E;          /* 0x3E */
+    u8 leg;             /* 0x40: its room's number on its route (0xFF: off it) */
     u8 unk41;           /* 0x41: (seconds) */
     u8 unk42;           /* 0x42: D_006FB4E0 row */
     u8 unk43[2];

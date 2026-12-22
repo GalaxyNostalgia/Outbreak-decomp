@@ -1684,3 +1684,68 @@ s32 func_005A1260(EnemySetRoom *e, Mark *m) {
     }
     return 0;
 }
+
+/* A mark's state set: 1 waits for unk9 half seconds (kind 1), 2 the first move, 3 its first step. */
+#define ENTER(o) \
+    switch (m->state) { \
+    case 0: \
+        break; \
+    case 1: \
+        switch (m->unk7) { \
+        case 1: \
+            m->unk12 = m->unk9[0] * 30; \
+            break; \
+        } \
+        break; \
+    case 2: \
+        m->unk10 = 0; \
+        m->unk12 = 0x96; \
+        break; \
+    case 3: \
+        m->unk10 = 0; \
+        m->unk12 = 0; \
+        func_0055D5F0((EnemySetRoom *)(o), m, m->unk7, 0); \
+        break; \
+    }
+
+void func_0055D1B0(Mark *m) {
+    ThingRec *t = &D_3614F0[m->id];
+
+    ENTER(t);
+}
+
+void func_0055D270(Mark *m) {
+    EnemySetRoom *e = &D_0071A030[m->id];
+
+    ENTER(e);
+}
+
+void func_005F4B30(u8 slot);
+
+/* Thing t is now in room a, by its place b; the others hear of it (9: 8, 0x1C). */
+#ifdef NON_MATCHING   /* registers */
+void func_006530F0(ThingRec *t, u8 a, u8 b) {
+    s32 i;
+    u8 msg[0x30];
+
+    msg[3] = 0;
+    msg[2] = 0;
+    msg[0] = 8;
+    msg[1] = 0x1C;
+    *(f32 *)(msg + 0xC) = t->pos.x;
+    *(f32 *)(msg + 0x10) = t->pos.y;
+    *(f32 *)(msg + 0x14) = t->pos.z;
+    *(u16 *)(msg + 4) = t->model;
+    t->unk21 = b;
+    msg[7] = b;
+    t->room = a;
+    msg[6] = a;
+    func_001AF000(9, (void *)msg, 0, 4);
+    for (i = 0; i < 0x40; i++) {
+        if (t->model == D_3614F0[i].model) {
+            func_005F4B30(i);
+            return;
+        }
+    }
+}
+#endif
