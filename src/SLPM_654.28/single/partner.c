@@ -3781,7 +3781,7 @@ void func_0082C150(DrawObjFull *obj) {
     }
 }
 
-s32 func_008333F0(DrawObjFull *obj, u8 kind, void *out);
+ret_s8 func_008333F0(DrawObjFull *obj, u8 kind, u8 *out);
 
 /* An item lying within 50 of the place it waits at, no more than 20 above or 180 below: 0x1090
    its kind, 0x1095 what func_008333F0 makes of it. */
