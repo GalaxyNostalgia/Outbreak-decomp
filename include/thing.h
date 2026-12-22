@@ -138,10 +138,14 @@ typedef struct Thing {
     u8 unkAD0; /* 0xAD0: a route point */
     u8 padAD1[0xAEC - 0xAD1];
     u8 unkAEC[4]; /* 0xAEC */
-    u8 padAF0[0xB1E - 0xAF0];
+    u8 padAF0[0xB1C - 0xAF0];
+    u8 unkB1C; /* 0xB1C: it holds someone */
+    u8 unkB1D; /* 0xB1D: which player */
     u8 unkB1E; /* 0xB1E: what it is told by the one it holds, or its holder */
     u8 unkB1F; /* 0xB1F */
-    u8 padB20[0xB28 - 0xB20];
+    u8 unkB20; /* 0xB20: how it holds them */
+    u8 padB21[0xB24 - 0xB21];
+    void *unkB24; /* 0xB24: who it holds */
     f32 unkB28[3]; /* 0xB28: carried along (0x54A bit 5) */
     u8 padB34[0xB98 - 0xB34];
     u8 set; /* 0xB98: its D_0071A030 entry */

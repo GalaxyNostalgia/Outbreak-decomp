@@ -1,0 +1,802 @@
+#include "common.h"
+#include "options.h"
+#include "game.h"
+#include "object.h"
+#include "item.h"
+#include "actions.h"
+#include "thing.h"
+#include "enemy.h"
+
+/* GAME.BIN: what comes after a held one's step (grabbed.c): the shaking off counted (func_00631060), the
+   next step once it breaks loose, and the way out when the stick asks for it. By the kind of hold; each
+   returns 1 when the action is over. */
+
+u16 func_001ADEF0(s32 n);
+void func_00581560(u8 i);
+s8 func_00583720(u8 slot);
+s8 func_00631060(DrawObjFull *o);
+void func_00639D30(DrawObjFull *o);
+void func_0064C620(DrawObjFull *o, u8 kind);
+s8 func_005C5D10(DrawObjFull *o, u8 how, u8 slot);
+
+extern s8 D_006E7840[];
+extern s8 D_006E7858[];
+extern s8 D_006E7860[];
+extern s8 D_006E7868[];
+extern s8 D_006E7870[];
+extern s8 D_006E7878[];
+extern s8 D_006E7880[];
+extern s8 D_006E7888[];
+extern s8 D_006E7890[];
+extern s8 D_006E7898[];
+extern s8 D_006E78A0[];
+extern s8 D_006E78A8[];
+extern s8 D_006E78B0[];
+extern s8 D_006E78B8[];
+extern s8 D_006E78C0[];
+extern s8 D_006E78C8[];
+extern s8 D_006E78D0[];
+extern s8 D_006E78D8[];
+extern s8 D_006E78E0[];
+
+/* Action a, step b. */
+#define NEW_ACT(o, a, b, c, d) \
+    (o)->act[0] = a; \
+    (o)->act[1] = b; \
+    (o)->act[2] = c; \
+    (o)->act[3] = d; \
+    func_00635920(o)
+
+s32 func_00563870(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 2:
+        if ((o->unkCE2 & 0x80) && (o->unkCE2 & 0x40)) {
+            o->unk31[1] = FRAMES(120);
+            o->unkCE2 |= 0x20;
+            GO_ON(o, 0);
+            func_00639D30(o);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+s32 func_00563910(DrawObjFull *o) {
+    return 0;
+}
+
+s32 func_00563920(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        func_005C5D10(o, 0, o->unkC7C);
+        break;
+    }
+    return 0;
+}
+
+s32 func_00563960(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->unkBA4 &= ~0x800000;
+        o->unkCDD = D_006E7840[o->unkB98];
+        if (o->unk544 == 1) {
+            o->unkBA4 |= 0x200;
+        } else {
+            o->unkBA4 &= ~0x200;
+        }
+        break;
+    case 2:
+    case 3:
+        func_00631060(o);
+        break;
+    case 4:
+        if (!(o->unkBA4 & 0x200) && (func_00631060(o) <= 0) && (o->unk544 > 1)) {
+            o->act[2] = 5;
+            func_0064C620(o, 1);
+            return 1;
+        }
+        break;
+    case 7:
+        if ((o->unkCE2 & 0x80) && (o->unkCE2 & 0x40)) {
+            o->unk31[1] = FRAMES(60);
+            o->unkCE2 |= 0x20;
+            GO_ON(o, 0);
+            func_00639D30(o);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+s32 func_00563AE0(DrawObjFull *o);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00563AE0(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->unkCDD = (u8) D_006E7840[((o->act[1] != 1) ? 2 : 1) * 8 + o->unkB98];
+        if (o->unk544 == 1) {
+            o->unkBA4 |= 0x200;
+        } else {
+            o->unkBA4 &= ~0x200;
+        }
+        break;
+    case 2:
+        func_00631060(o);
+        break;
+    case 3:
+        if (o->unkF4[0x4F] & 1) {
+            o->act[2] = 0xA;
+            func_0064C620(o, 1);
+        } else {
+        case 4:
+        case 5:
+        case 6:
+            if (func_00631060(o) <= 0) {
+                switch (o->act[1]) {
+                case 1:
+                    if ((s8)o->unkCDD & 0x80) {
+                        o->act[2] = 0x14;
+                        func_0064C620(o, 1);
+                    } else {
+                        if ((o->act[2] != 6) && (o->act[2] != 5)) {
+                        } else if (o->unk544 > 1) {
+                            o->act[2] = 0xA;
+                            func_0064C620(o, 1);
+                        }
+                    }
+                    break;
+                case 2:
+                    if (o->act[2] == 5) {
+                        o->act[2] = 0xA;
+                        func_0064C620(o, 1);
+                    }
+                    break;
+                }
+            }
+        }
+        break;
+    case 0x1E:
+        o->unkCDD = (u8) D_006E7840[((o->act[1] != 1) ? 2 : 1) * 8 + o->unkB98];
+        break;
+    case 0x1F:
+    case 0x20:
+        func_00631060(o);
+        break;
+    case 0x21:
+    case 0x22:
+        if (!(o->unkBA4 & 0x200) && (func_00631060(o) <= 0) && (o->act[2] >= 0x20)) {
+            if ((s8)o->unkCDD & 0x80) {
+                o->act[2] = 0x25;
+                func_0064C620(o, 1);
+            } else if (o->unk544 > 0) {
+                o->act[2] = 0x23;
+                func_0064C620(o, 1);
+            }
+        }
+        break;
+    case 0x34:
+        o->unk544 = 0;
+        break;
+    case 0xB:
+    case 0x15:
+    case 0x24:
+    case 0x26:
+        if ((o->unkCE2 & 0x80) && (o->unkCE2 & 0x40)) {
+            o->unk31[1] = FRAMES(60);
+            o->unkCE2 |= 0x20;
+            GO_ON(o, 0);
+            func_00639D30(o);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+#endif
+
+s32 func_00563E70(DrawObjFull *o);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00563E70(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->unkBA4 &= ~0x800000;
+        o->unkCDD = D_006E7858[o->unkB98];
+        break;
+    case 2:
+        func_00631060(o);
+        break;
+    case 3:
+        if (func_00631060(o) <= 0) {
+            if (o->act[2] != 3) {
+            } else if (o->unk544 > 1) {
+                o->act[2] = 0xA;
+                func_0064C620(o, 1);
+            }
+        }
+        break;
+    }
+    return 0;
+}
+#endif
+
+s32 func_00563F60(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->unkCDD = D_006E7860[o->unkB98];
+        if (o->unk544 == 1) {
+            o->unkBA4 |= 0x200;
+        } else {
+            o->unkBA4 &= ~0x200;
+        }
+        break;
+    case 2:
+    case 3:
+        func_00631060(o);
+        break;
+    case 4:
+        if (!(o->unkBA4 & 0x200) && (func_00631060(o) <= 0)) {
+            if ((s8)o->unkCDD & 0x80) {
+                o->act[2] = 0xA;
+                func_0064C620(o, 1);
+                return 1;
+            }
+            if (o->unk544 > 1) {
+                o->act[2] = 5;
+                func_0064C620(o, 1);
+                return 1;
+            }
+            break;
+        }
+        break;
+    case 6:
+    case 0xA:
+        if ((o->unkCE2 & 0x80) && (o->unkCE2 & 0x40)) {
+            o->unk31[1] = FRAMES(60);
+            o->unkCE2 |= 0x20;
+            GO_ON(o, 0);
+            func_00639D30(o);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+s32 func_00564110(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->unkBA4 &= ~0x800000;
+        o->unkCDD = D_006E7868[o->unkB98];
+        if (o->unk544 == 1) {
+            o->unkBA4 |= 0x200;
+        } else {
+            o->unkBA4 &= ~0x200;
+        }
+        break;
+    case 2:
+    case 3:
+        func_00631060(o);
+        break;
+    case 4:
+        if (!(o->unkBA4 & 0x200) && (func_00631060(o) <= 0) && (o->unk544 > 1)) {
+            o->act[2] = 5;
+            func_0064C620(o, 1);
+            return 1;
+        }
+        break;
+    case 8:
+        if ((o->unkCE2 & 0x80) && (o->unkCE2 & 0x40)) {
+            o->unk31[1] = FRAMES(60);
+            o->unkCE2 |= 0x20;
+            GO_ON(o, 0);
+            func_00639D30(o);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+s32 func_00564290(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->unkBA4 &= ~0x800000;
+        o->unkCDD = D_006E7870[o->unkB98];
+        if (o->unk544 == 1) {
+            o->unkBA4 |= 0x200;
+        } else {
+            o->unkBA4 &= ~0x200;
+        }
+        break;
+    case 2:
+    case 3:
+        func_00631060(o);
+        break;
+    case 4:
+        if (!(o->unkBA4 & 0x200) && (func_00631060(o) <= 0) && (o->unk544 > 1)) {
+            o->act[2] = 5;
+            func_0064C620(o, 1);
+            return 1;
+        }
+        break;
+    case 7:
+        if ((o->unkCE2 & 0x80) && (o->unkCE2 & 0x40)) {
+            o->unk31[1] = FRAMES(60);
+            o->unkCE2 |= 0x20;
+            GO_ON(o, 0);
+            func_00639D30(o);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+s32 func_00564410(DrawObjFull *o);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00564410(DrawObjFull *o) {
+    s32 var_v0;
+    switch (o->act[2]) {
+    case 0:
+        o->unkBA4 &= ~0x800000;
+        o->unkCDD = D_006E7878[o->unkB98];
+        if (o->unk544 == 1) {
+            var_v0 = o->unkBA4 | 0x200;
+        } else {
+            var_v0 = o->unkBA4 & ~0x200;
+        }
+        o->unkBA4 = var_v0;
+        break;
+    }
+    return 0;
+}
+#endif
+
+s32 func_00564490(DrawObjFull *o);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00564490(DrawObjFull *o) {
+    s32 var_v0;
+    switch (o->act[2]) {
+    case 0:
+        o->unkBA4 &= ~0x800000;
+        o->unkCDD = D_006E7880[o->unkB98];
+        if (o->unk544 == 1) {
+            var_v0 = o->unkBA4 | 0x200;
+        } else {
+            var_v0 = o->unkBA4 & ~0x200;
+        }
+        o->unkBA4 = var_v0;
+        break;
+    }
+    return 0;
+}
+#endif
+
+s32 func_00564510(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->unkCDD = D_006E7888[o->unkB98];
+        if (o->unk544 == 1) {
+            o->unkBA4 |= 0x200;
+        } else {
+            o->unkBA4 &= ~0x200;
+        }
+        break;
+    case 3:
+        func_00631060(o);
+        break;
+    case 4:
+        if (!(o->unkBA4 & 0x200) && (func_00631060(o) <= 0)) {
+            if ((s8)o->unkCDD & 0x80) {
+                o->act[2] = 7;
+                func_0064C620(o, 1);
+            } else if (o->unk544 > 1) {
+                o->act[2] = 5;
+                func_0064C620(o, 1);
+            }
+        }
+        break;
+    case 6:
+    case 8:
+        if ((o->unkCE2 & 0x80) && (o->unkCE2 & 0x40)) {
+            o->unk31[1] = FRAMES(60);
+            o->unkCE2 |= 0x20;
+            GO_ON(o, 0);
+            func_00639D30(o);
+            return 1;
+        }
+        break;
+    case 9:
+        o->unk544 = 0;
+        break;
+    }
+    return 0;
+}
+
+s32 func_005646C0(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->unkCDD = D_006E7890[o->unkB98];
+        if (o->unk544 == 1) {
+            o->unkBA4 |= 0x200;
+        } else {
+            o->unkBA4 &= ~0x200;
+        }
+        break;
+    case 2:
+        func_00631060(o);
+        break;
+    case 3:
+        if (!(o->unkBA4 & 0x200) && (func_00631060(o) <= 0)) {
+            if ((s8)o->unkCDD & 0x80) {
+                o->act[2] = 6;
+                func_0064C620(o, 1);
+            } else if (o->unk544 > 1) {
+                o->act[2] = 4;
+                func_0064C620(o, 1);
+            }
+        }
+        break;
+    case 5:
+    case 7:
+        if ((o->unkCE2 & 0x80) && (o->unkCE2 & 0x40)) {
+            o->unk31[1] = FRAMES(60);
+            o->unkCE2 |= 0x20;
+            GO_ON(o, 0);
+            func_00639D30(o);
+            return 1;
+        }
+        break;
+    case 8:
+        o->unk544 = 0;
+        break;
+    }
+    return 0;
+}
+
+s32 func_00564850(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->unkCDD = D_006E7898[o->unkB98];
+        if (o->unk544 == 1) {
+            o->unkBA4 |= 0x200;
+        } else {
+            o->unkBA4 &= ~0x200;
+        }
+        break;
+    case 2:
+        if (!(o->unkBA4 & 0x200) && (func_00631060(o) <= 0)) {
+            if ((s8)o->unkCDD & 0x80) {
+                o->act[2] = 5;
+                func_0064C620(o, 1);
+            } else if (o->unk544 > 1) {
+                o->act[2] = 3;
+                func_0064C620(o, 1);
+            }
+        }
+        break;
+    case 4:
+    case 6:
+        if ((o->unkCE2 & 0x80) && (o->unkCE2 & 0x40)) {
+            o->unk31[1] = FRAMES(60);
+            o->unkCE2 |= 0x20;
+            GO_ON(o, 0);
+            func_00639D30(o);
+            return 1;
+        }
+        break;
+    case 7:
+        o->unk544 = 0;
+        break;
+    }
+    return 0;
+}
+
+s32 func_005649E0(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->unkBA4 &= ~0x800000;
+        o->unkCDD = D_006E78A0[o->unkB98];
+        if (o->unk544 == 1) {
+            o->unkBA4 |= 0x200;
+        } else {
+            o->unkBA4 &= ~0x200;
+        }
+        break;
+    case 2:
+    case 3:
+        func_00631060(o);
+        break;
+    case 4:
+        if (!(o->unkBA4 & 0x200) && (func_00631060(o) <= 0) && (o->unk544 > 1)) {
+            o->act[2] = 5;
+            func_0064C620(o, 1);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+s32 func_00564B00(DrawObjFull *o);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00564B00(DrawObjFull *o) {
+    s32 var_v0;
+    switch (o->act[2]) {
+    case 0:
+        o->unkBA4 &= ~0x800000;
+        o->unkCDD = D_006E78A8[o->unkB98];
+        if (o->unk544 == 1) {
+            var_v0 = o->unkBA4 | 0x200;
+        } else {
+            var_v0 = o->unkBA4 & ~0x200;
+        }
+        o->unkBA4 = var_v0;
+        break;
+    }
+    return 0;
+}
+#endif
+
+s32 func_00564B80(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->unkBA4 &= ~0x800000;
+        o->unkCDD = D_006E78B0[o->unkB98];
+        if (o->unk544 == 1) {
+            o->unkBA4 |= 0x200;
+        } else {
+            o->unkBA4 &= ~0x200;
+        }
+        break;
+    case 2:
+    case 3:
+        func_00631060(o);
+        break;
+    case 4:
+        if (!(o->unkBA4 & 0x200) && (func_00631060(o) <= 0) && (o->unk544 > 1)) {
+            o->act[2] = 5;
+            func_0064C620(o, 1);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+s32 func_00564CA0(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->unkBA4 &= ~0x800000;
+        o->unkCDD = D_006E78B8[o->unkB98];
+        if (o->unk544 == 1) {
+            o->unkBA4 |= 0x200;
+        } else {
+            o->unkBA4 &= ~0x200;
+        }
+        break;
+    case 2:
+    case 3:
+        func_00631060(o);
+        break;
+    case 4:
+        if (!(o->unkBA4 & 0x200) && (func_00631060(o) <= 0) && (o->unk544 > 1)) {
+            o->act[2] = 5;
+            func_0064C620(o, 1);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+s32 func_00564DC0(DrawObjFull *o) {
+    return 0;
+}
+
+s32 func_00564DD0(DrawObjFull *o);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00564DD0(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->unkBA4 &= ~0x800000;
+        o->unkCDD = D_006E78C0[o->unkB98];
+        if (o->unk544 == 1) {
+            o->unkBA4 |= 0x200;
+        } else {
+            o->unkBA4 &= ~0x200;
+        }
+        break;
+    case 2:
+        func_00631060(o);
+        break;
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        if (func_00631060(o) <= 0) {
+            if ((o->act[2] != 6) && (o->act[2] != 5)) {
+            } else if (o->unk544 > 1) {
+                o->act[2] = 0xA;
+                func_0064C620(o, 1);
+            }
+        }
+        break;
+    case 0xA:
+        if ((o->unk544 == 1) && (o->unkBA4 & 0x200)) {
+            o->unk544 = 0;
+        }
+        break;
+    case 0xB:
+        if ((o->unkCE2 & 0x80) && (o->unkCE2 & 0x40)) {
+            o->unk31[1] = FRAMES(60);
+            o->unkCE2 |= 0x20;
+            GO_ON(o, 0);
+            func_00639D30(o);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+#endif
+
+s32 func_00564F80(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->unkBA4 &= ~0x800000;
+        o->unkCDD = D_006E78C8[o->unkB98];
+        if (o->unk544 == 1) {
+            o->unkBA4 |= 0x200;
+        } else {
+            o->unkBA4 &= ~0x200;
+        }
+        break;
+    case 2:
+    case 3:
+        func_00631060(o);
+        break;
+    case 4:
+        if (!(o->unkBA4 & 0x200) && (func_00631060(o) <= 0) && (o->unk544 > 1)) {
+            o->act[2] = 5;
+            func_0064C620(o, 1);
+            return 1;
+        }
+        break;
+    case 6:
+        if ((o->unkCE2 & 0x80) && (o->unkCE2 & 0x40)) {
+            o->unk31[1] = FRAMES(60);
+            o->unkCE2 |= 0x20;
+            GO_ON(o, 0);
+            func_00639D30(o);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+s32 func_00565100(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->unkCDD = D_006E78D0[o->unkB98];
+        if (o->unk544 == 1) {
+            o->unkBA4 |= 0x200;
+        } else {
+            o->unkBA4 &= ~0x200;
+        }
+        break;
+    case 2:
+    case 3:
+        func_00631060(o);
+        break;
+    case 4:
+        if (!(o->unkBA4 & 0x200) && (func_00631060(o) <= 0)) {
+            if ((s8)o->unkCDD & 0x80) {
+                o->act[2] = 7;
+                func_0064C620(o, 1);
+            } else if (o->unk544 > 1) {
+                o->act[2] = 5;
+                func_0064C620(o, 1);
+            }
+        }
+        break;
+    case 6:
+        if ((o->unkCE2 & 0x80) && (o->unkCE2 & 0x40)) {
+            o->unk31[1] = FRAMES(60);
+            o->unkCE2 |= 0x20;
+            GO_ON(o, 0);
+            func_00639D30(o);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+s32 func_005652A0(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->unkBA4 &= ~0x800000;
+        o->unkCDD = D_006E78D8[o->unkB98];
+        if (o->unk544 == 1) {
+            o->unkBA4 |= 0x200;
+        } else {
+            o->unkBA4 &= ~0x200;
+        }
+        break;
+    case 2:
+    case 3:
+        func_00631060(o);
+        break;
+    case 4:
+        if (!(o->unkBA4 & 0x200) && (func_00631060(o) <= 0) && (o->unk544 > 1)) {
+            o->act[2] = 5;
+            func_0064C620(o, 1);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+s32 func_005653C0(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->unkBA4 &= ~0x800000;
+        o->unkCDD = D_006E78E0[o->unkB98];
+        break;
+    case 2:
+        if (func_00631060(o) <= 0) {
+            o->act[2] = 0xA;
+            func_0064C620(o, 1);
+        }
+        break;
+    case 0xB:
+        if ((o->unkCE2 & 0x80) && (o->unkCE2 & 0x40)) {
+            o->unk31[1] = FRAMES(60);
+            o->unkCE2 |= 0x20;
+            GO_ON(o, 0);
+            func_00639D30(o);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+/* Item slot of o goes (func_00583720), out of its hand too; how 0 by us, 1 told by another console. */
+#ifdef NON_MATCHING   /* first draft */
+s8 func_005C5D10(DrawObjFull *o, u8 how, u8 slot) {
+    s8 r;
+
+    if (o->type != 1) {
+        switch (how) {
+        case 0:
+            if (o->kind != D_0048BF60.unk1D) {
+                return -1;
+            }
+            break;
+        case 1:
+            if (o->kind == D_0048BF60.unk1D) {
+                return -1;
+            }
+            break;
+        }
+    }
+    r = func_00583720(slot);
+    if (r == 1 && o->unkC7C == slot) {
+        func_00581560(o->unkC7C);
+        o->unkC7C = 0;
+        o->unkCA8 = 0;
+    }
+    if (how == 1) {
+        return r;
+    }
+    FIELD(o, u16, 0xD92) |= 0x8000;
+    FIELD(o, u8, 0xDA2) = slot;
+    return r;
+}
+#endif

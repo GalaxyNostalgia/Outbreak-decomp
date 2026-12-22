@@ -159,7 +159,15 @@ typedef struct {
     u16 unkAD6;         /* 0xAD6: a flag to set (func_005403E0) */ \
     u8 unkAD8[0xAEA - 0xAD8]; \
     s16 unkAEA;         /* 0xAEA: frames to wait first */ \
-    u8 unkAEC[0xB34 - 0xAEC]; \
+    u8 unkAEC[0xB1C - 0xAEC]; \
+    u8 unkB1C;          /* 0xB1C: (enemies) it holds someone */ \
+    u8 unkB1D;          /* 0xB1D: the set (D_0071A030) of the enemy that has hold of it */ \
+    u8 unkB1E;          /* 0xB1E: what that one tells it (zombieattack.c) */ \
+    u8 unkB1F; \
+    u8 unkB20[2]; \
+    s16 unkB22;         /* 0xB22 */ \
+    void *unkB24;       /* 0xB24: the enemy that has hold of it */ \
+    f32 unkB28[3];      /* 0xB28 */ \
     u8 unkB34;          /* 0xB34: (online) the server's answer to picking up (1 yes, 2 no) */ \
     u8 unkB35;          /* 0xB35: (online) for which request (cf. 0xDA7) */ \
     u8 unkB36[0xB40 - 0xB36]; \
