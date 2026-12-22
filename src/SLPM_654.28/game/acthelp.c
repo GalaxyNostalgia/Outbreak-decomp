@@ -659,3 +659,27 @@ void func_0067E850(DrawObjFull *o, u8 n) {
         break;
     }
 }
+
+/* Whether o has its back to the point at 0x534, within a (0: always). */
+s32 func_00635450(DrawObjFull *o, s32 a);
+#ifdef NON_MATCHING   /* one instruction at the end */
+s32 func_00635450(DrawObjFull *o, s32 a) {
+    extern s16 func_00346C50(const f32 *a, const f32 *b);
+    extern f32 func_00191A70(f32 x);
+    f32 at[3];
+    s16 dir;
+
+    at[0] = 0.0f;
+    at[1] = 0.0f;
+    at[2] = 0.0f;
+    dir = func_00346C50(at, o->unk534);
+    if ((s16)a != 0) {
+        if (func_00191A70((s16)(o->unk92 - (dir + 0x8000))) <= a) {
+            return 1;
+        } else {
+            return 0;
+        }
+    }
+    return 1;
+}
+#endif

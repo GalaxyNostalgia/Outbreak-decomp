@@ -979,8 +979,8 @@ void func_001AFBB0(void) {
 
 /* A sound at a place (an SE on bank 2, or music on stream 1): its volume and pan follow the
    listener (func_001B7B50), eased over 4 frames. */
-typedef struct {
-    s8 unk0;
+typedef struct PlacedSound {
+    s8 active;          /* 0x00 */
     s8 kind;            /* 0x01: 0 an SE, else music */
     s8 id;              /* 0x02 */
     s8 unk3;
@@ -994,7 +994,8 @@ typedef struct {
     s32 pan;            /* 0x18 */
     f32 stepVol;        /* 0x1C */
     f32 stepPan;        /* 0x20 */
-    u8 unk24[0x2C - 0x24];
+    void *thing;        /* 0x24: (kind 2's) */
+    void (*fn)(struct PlacedSound *s); /* 0x28 */
     f32 pos[3];         /* 0x2C */
     s16 unk38;          /* 0x38: D_00239F90 entry */
 } PlacedSound;
@@ -1124,6 +1125,147 @@ void func_001B8230(PlacedSound *s) {
                 func_001AD260(1, s->curVol);
             }
         }
+        break;
+    }
+}
+
+extern PlacedSound D_003938F0[4];
+s32 func_001B6F10(s32 sound);
+void func_001B7A70(s32 bank, s32 id, s32 unused, f32 *pos, s32 k, s32 once, s32 flag);
+
+/* A sound at pos from now on (stream: from the disc), in a free one of the room's four. */
+void func_001B7EA0(s32 id, s32 stream, s32 hear, f32 *pos) {
+    PlacedSound *s;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        s = &D_003938F0[i];
+        if (s->active == 0) {
+            s->active = 1;
+            s->kind = stream;
+            if ((s8)stream != 0) {
+                s->unk3 = 3;
+            } else {
+                s->unk3 = 0;
+            }
+            s->id = func_001B6F10(id);
+            s->fn = func_001B8230;
+            *(Vec3 *)s->pos = *(Vec3 *)pos;
+            s->unk38 = hear;
+            s->thing = NULL;
+            break;
+        }
+    }
+}
+
+/* Where thing d is, by its type (0: it has no place). */
+s32 func_001B8000(u8 *d, f32 *pos) {
+    s32 r = 1;
+
+    switch (d[2]) {
+    case 0:
+        *(Vec3 *)pos = *(Vec3 *)(d + 0x38);
+        break;
+    case 1:
+        *(Vec3 *)pos = *(Vec3 *)(d + 0x38);
+        break;
+    case 2:
+    case 3:
+        *(Vec3 *)pos = *(Vec3 *)(d + 0x38);
+        break;
+    case 5:
+        *(Vec3 *)pos = *(Vec3 *)(d + 0x70);
+        break;
+    case 9:
+        *(Vec3 *)pos = *(Vec3 *)(d + 0x38);
+        break;
+    case 4:
+    case 6:
+    case 7:
+    case 8:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    default:
+        pos[2] = 0.0f;
+        pos[1] = 0.0f;
+        pos[0] = 0.0f;
+        r = 0;
+        break;
+    }
+    return r;
+}
+
+void func_001B7FD0(PlacedSound *s) {
+    memset(s, 0, sizeof(*s));
+}
+
+/* Kind 1: one of three, now and then. */
+void func_001B8510(PlacedSound *s) {
+    s32 k = D_00239F90[s->unk38];
+    s32 vol;
+    s32 pan;
+
+    switch (s->state) {
+    case 0:
+        s->state++;
+        if (s->kind == 0) {
+            func_001B7A70(2, s->id, 0, s->pos, 1, 0, 0);
+            s->tVol = 4;
+            s->tPan = 60;
+        } else {
+            func_001B7FD0(s);
+        }
+        /* fallthrough */
+    case 1:
+        if (--s->tPan < 0) {
+            s->tPan = 60;
+            func_001B7A70(2, s->id + func_001ADEF0(1) % 3, 0, s->pos, 1, 0, 0);
+        }
+        if (--s->tVol < 0) {
+            s->tVol = 4;
+            if (s->kind == 0) {
+                if (func_001B7B50(s->pos, D_00217080[k], &vol, &pan) != 0) {
+                    func_001ABE10(2, s->id, 0, vol, pan, 0x2000);
+                }
+            } else if (func_001B7B50(s->pos, D_00217080[k], &vol, &pan) != 0) {
+                func_001AD260(1, vol);
+            }
+        }
+        break;
+    }
+}
+
+/* Kind 2: with a thing. */
+void func_001B86D0(PlacedSound *s) {
+    s32 k = D_00239F90[1];
+    f32 pos[3];
+    s32 vol;
+    s32 pan;
+    s32 r = func_001B8000(s->thing, pos);
+
+    switch (s->state) {
+    case 0:
+        s->state++;
+        if (r != 0) {
+            func_001B7A70(2, s->id, 0, pos, 1, 0, 0);
+        } else {
+            func_001B7A70(2, s->id, 0, NULL, 1, 0, 0);
+            s->state = 2;
+        }
+        s->tVol = 4;
+        /* fallthrough */
+    case 1:
+        if (--s->tVol < 0) {
+            s->tVol = 4;
+            if (func_001B7B50(pos, D_00217080[k], &vol, &pan) != 0) {
+                func_001ABE10(2, s->id, 0, vol, pan, 0x2000);
+            }
+        }
+        break;
+    case 2:
         break;
     }
 }

@@ -1,0 +1,315 @@
+#include "common.h"
+#include "options.h"
+#include "game.h"
+#include "object.h"
+#include "effect.h"
+
+/* GAME.BIN: what steps leave behind: prints in scenario 0x23's snow, splashes in water. */
+
+extern u8 D_006DE480[];         /* the draw list of each effect */
+extern u8 D_00343030[];         /* (their usual drawing) */
+extern u32 D_0048ADD0[];
+extern f32 D_0070E4C0[];        /* a character's height when it last stood */
+
+f32 func_00191950(u32 a);
+void func_0018F7C0(f32 *m);
+void func_0018FB70(f32 a, f32 *m);
+void func_00191410(f32 *v, const f32 *m);
+void func_001913A0(f32 *out, const f32 *v, const f32 *m);
+void func_001B6FD0(f32 *pos, s32 id);
+void func_00340210(s32 rx, s32 ry, s32 rz, Mat44 *m);
+void func_00560400(s32 unused, void **out, s32 n);
+void func_005BA250(Obj250L *p);
+f32 func_005E5B40(const f32 *p, u8 *kind, s32 want);
+s32 func_00620530(Obj250L *p);
+Obj250L *func_00620B70(s16 id);
+void func_00620C50(Obj250L *p, void *def, void *parts, s32 mask);
+Obj250L *func_00620DB0(f32 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
+s32 func_00621060(Obj250L *p, void *e, s32 n, s32 flags);
+void func_00621540(Obj250L *p);
+void func_00621600(Obj250L *p, u16 id, s16 variant);
+
+/* v turned by heading a. */
+void func_006215A0(f32 *v, s32 a) {
+    f32 m[16];
+
+    func_0018F7C0(m);
+    func_0018FB70(func_00191950(a & 0xFFFF), m);
+    func_00191410(v, m);
+}
+
+/* ---- prints in the snow ---- */
+
+extern s8 D_006D8190[];         /* by room: how deep it is (0: none) */
+
+void func_005B9110(Obj250L *p);
+void func_005B9250(Obj250L *p);
+
+#define DEPTH ((f32)D_006D8190[D_00306590.unk1C])
+
+/* A foot (b & 0x80 walking, else running; 1 left, 2 right) comes down. */
+void func_005B8FB0(DrawObjFull *o, s32 b);
+#ifdef NON_MATCHING   /* first draft */
+void func_005B8FB0(DrawObjFull *o, s32 b) {
+    Obj250L *p;
+    void *def[2];
+    u8 part;
+
+    if ((b & 0x40) || (D_0048ADD0[0] & 0x40000) || DEPTH == 0.0f || o == NULL) {
+        return;
+    }
+    p = func_00620B70(0x23);
+    if (p == NULL) {
+        return;
+    }
+    if (b & 0x80) {
+        p->unk5 = 0;
+        part = b == 0x81 ? 5 : 8;
+    } else {
+        p->unk5 = 1;
+        part = b == 0x41 ? 5 : 8;
+    }
+    p->kind = 0x10;
+    p->unk1 = 0;
+    p->update = func_005B9110;
+    p->draw = D_00343030;
+    p->unk4 = part;
+    p->mtx = &p->unk50;
+    p->flags = 0x1A593;
+    p->target = o;
+    func_00621600(p, 0x23, 0);
+    func_00560400((s32)p, def, (u16)p->unk206);
+    func_00620C50(p, def[0], def[1], -1);
+}
+#endif
+
+extern void (*D_006D81B8[])(Obj250L *p);
+
+void func_005B9110(Obj250L *p) {
+    D_006D81B8[p->unk8[0]](p);
+}
+
+/* Shown while there is snow in the room (step 1), else done (2); how deep it is. */
+f32 func_005B9320(Obj250L *p) {
+    f32 depth = D_006D8190[D_00306590.unk1C];
+
+    if (D_00306590.unk1A != 0x23 || (D_0048ADD0[0] & 0x40000) || depth == 0.0f) {
+        p->unk1 = 0;
+        p->unk8[0] = 2;
+    } else {
+        p->unk1 = 1;
+        p->unk8[0] = 1;
+    }
+    return depth;
+}
+
+extern Vec3 D_006D81C8;         /* the print's place from the foot */
+
+void func_005B9130(Obj250L *p) {
+    Vec3 v = D_006D81C8;
+    f32 depth;
+    DrawObjFull *o;
+    f32 **parts;
+
+    depth = func_005B9320(p);
+    if (p->unk5 == 1) {
+        p->unk23E = 2;
+        p->rot[1] = -0x8000;
+        v.z = -10.0f;
+    }
+    o = p->target;
+    parts = (f32 **)(FIELD(o, u8 *, 0x34) + 0x820);
+    func_0018F7C0((f32 *)&p->unk50);
+    func_00340210(0, o->unk92, 0, &p->unk50);
+    func_006215A0(&v.x, o->unk92);
+    FIELD(p, f32, 0x80) = v.x + parts[p->unk4][12];
+    FIELD(p, f32, 0x84) = o->unk38[1] + depth;
+    FIELD(p, f32, 0x88) = v.z + parts[p->unk4][14];
+    p->mtx = &p->unk50;
+    p->draw = D_00343030;
+    func_005B9250(p);
+}
+
+typedef struct {
+    s16 id[16];
+    void *part[16];
+} PartIds;
+
+void func_005B9250(Obj250L *p) {
+    s16 *ids = p->partIds;
+    s32 i;
+
+    for (i = 0; i < p->nparts; i++) {
+        p->unkF4[i] = func_00621060(p, ((PartIds *)ids)->part[i], ids[i], p->unk23E);
+    }
+    p->unk10 += 2;
+    p->unkE -= 2;
+    if (p->unkE < 0) {
+        p->unk8[0] = 2;
+    }
+}
+
+void func_005B92F0(Obj250L *p) {
+    func_00621540(p);
+    func_00620530(p);
+}
+
+/* ---- splashes ---- */
+
+typedef struct {
+    s32 id;
+    void *update;
+} SplashKind;
+extern SplashKind D_006D81E0[];
+
+Obj250L *func_005B97D0(DrawObjFull *o, s32 kind, f32 *at);
+void func_005B9890(f32 *at, DrawObjFull *o, u8 part, f32 dx, f32 dz);
+
+#define SPLASH_SIZE(p, s)       \
+    (p)->unk23E |= 4;           \
+    (p)->unkB4[2] = (s);        \
+    (p)->unkB4[1] = (s);        \
+    (p)->unkB4[0] = (s);
+
+/* o in the water (at height 0x184): b 1 fell in (bigger from higher up), 0x12 wades. */
+void func_005B93D0(DrawObjFull *o, s32 b) {
+    f32 at[4];
+    f32 y;
+    f32 size;
+    Obj250L *p;
+
+    if (o == NULL || o->active == 0 || o->visible == 0) {
+        return;
+    }
+    switch (b) {
+    case 1:
+        at[0] = o->unk38[0];
+        y = FIELD(o, f32, 0x184);
+        at[1] = y;
+        at[2] = o->unk38[2];
+        func_005B9890(at, o, 0xFF, 0.0f, 0.0f);
+        func_001B6FD0(at, 0x23);
+        size = (D_0070E4C0[o->kind] - y) / 100.0f;
+        if (size < 1.0f) {
+            size = 1.0f;
+        } else if (size > 2.0f) {
+            size = 2.0f;
+        }
+        p = func_005B97D0(o, b, at);
+        if (p != NULL) {
+            SPLASH_SIZE(p, size)
+        }
+        p = func_005B97D0(o, 4, at);
+        if (p != NULL) {
+            SPLASH_SIZE(p, size)
+        }
+        break;
+    case 0x12:
+        if (FIELD(o, u8, 0x188) == 1) {
+            at[0] = o->unk38[0];
+            at[1] = FIELD(o, f32, 0x184);
+            at[2] = o->unk38[2];
+            func_005B9890(at, o, 0xFF, 0.0f, 110.0f);
+            func_005B97D0(o, 3, at);
+            func_005B97D0(o, 1, at);
+        }
+        break;
+    }
+}
+
+/* At pos if there is water; size: its scale (or NULL). */
+void func_005B95C0(f32 *pos, f32 *size, s32 kind) {
+    u8 ground;
+    f32 at[3];
+    Obj250L *p;
+
+    *(Vec3 *)at = *(Vec3 *)pos;
+    at[1] = func_005E5B40(at, &ground, 0x81);
+    if (ground == 0x81) {
+        p = func_005B97D0(NULL, kind, at);
+        if (size != NULL) {
+            *(Vec3 *)p->unkB4 = *(Vec3 *)size;
+            p->unk23E |= 4;
+        }
+    }
+}
+
+/* The same at o's part (and ofs from it); on dry ground too with dry 1. */
+void func_005B9670(DrawObjFull *o, s32 part, f32 *ofs, f32 *size, s32 kind, s32 dry);
+#ifdef NON_MATCHING   /* registers */
+void func_005B9670(DrawObjFull *o, s32 part, f32 *ofs, f32 *size, s32 kind, s32 dry) {
+    u8 ground;
+    f32 at[3];
+    f32 v[3];
+    f32 **m = (f32 **)(part * 4 + FIELD(o, s32, 0x34) + 0x820);
+    Obj250L *p;
+
+    at[0] = (*m)[12];
+    at[1] = (*m)[13];
+    at[2] = (*m)[14];
+    if (ofs != NULL) {
+        func_001913A0(v, *m, ofs);
+        at[0] += v[0];
+        at[1] += v[1];
+        at[2] += v[2];
+    }
+    if (dry == 0) {
+        at[1] = func_005E5B40(at, &ground, 0x81);
+    } else {
+        at[1] = func_005E5B40(at, &ground, 0xFF);
+    }
+    if (ground == 0x81 || (dry == 1 && ground != 0xFF)) {
+        p = func_005B97D0(NULL, kind, at);
+        if (size != NULL) {
+            *(Vec3 *)p->unkB4 = *(Vec3 *)size;
+            p->unk23E |= 4;
+        }
+    }
+}
+#endif
+
+/* Makes one (o's, or nobody's). */
+#ifdef NON_MATCHING   /* registers */
+Obj250L *func_005B97D0(DrawObjFull *o, s32 kind, f32 *at) {
+    s32 id = D_006D81E0[kind].id;
+    void *update = D_006D81E0[kind].update;
+    f32 *m = o != NULL ? (f32 *)((u8 *)o + 0x50) : NULL;
+    Obj250L *p = func_00620DB0(m, at, D_006DE480[id], id, 0, 0x1A193, update);
+
+    if (p != NULL) {
+        p->unk4 = kind;
+        FIELD(p, f32, 0x88) = 0.0f;
+        FIELD(p, f32, 0x84) = 0.0f;
+        FIELD(p, f32, 0x80) = 0.0f;
+        FIELD(p, f32, 0x8C) = 1.0f;
+        p->unk23E = 0;
+        p->owner = o;
+        func_005BA250(p);
+    }
+    return p;
+}
+#endif
+
+/* at goes under o (or its part, but 0xFF), dx, dz further as o faces, a bit above. */
+#ifdef NON_MATCHING   /* registers */
+void func_005B9890(f32 *at, DrawObjFull *o, u8 part, f32 dx, f32 dz) {
+    f32 v[3] = { 0 };
+    u8 *m;
+
+    if (dx != 0.0f || dz != 0.0f) {
+        v[0] = dx;
+        v[1] = 0.0f;
+        v[2] = dz;
+        func_006215A0(v, o->unk92);
+    }
+    if (part != 0xFF) {
+        m = (u8 *)(part * 4 + FIELD(o, s32, 0x34));
+        at[0] = v[0] + FIELD(m, f32 *, 0x820)[12];
+        at[2] = v[2] + FIELD(m, f32 *, 0x820)[14];
+    } else {
+        at[0] = o->unk38[0] + v[0];
+        at[2] = o->unk38[2] + v[2];
+    }
+    at[1] += 3.0f;
+}
+#endif
