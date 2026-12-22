@@ -24,7 +24,7 @@ void func_00191590(f32 *v, f32 angle);
 f32 func_00191A70(f32 x);
 s32 func_00191F90(f32 t0, f32 t1, f32 *out, void *b);
 void func_001AF240(s32 player);
-s32 func_001AF340(u8 player);
+s32 func_001AF340(s32 player);
 s32 func_001AF510(void);
 s32 func_001AF540(DrawObjFull *o);
 void func_001B7410(DrawObjFull *o, s8 kind);

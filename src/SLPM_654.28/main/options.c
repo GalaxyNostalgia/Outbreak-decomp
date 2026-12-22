@@ -1127,3 +1127,20 @@ void func_001B8230(PlacedSound *s) {
         break;
     }
 }
+
+s32 func_00821C30(s32 player);  /* SINGLE.BIN's */
+s32 func_008214A0(s32 player);  /* (online) */
+
+/* Whether player is the one who decides for its room (offline: by SINGLE.BIN's list). */
+s32 func_001AF340(s32 player) {
+    switch (func_001AF500()) {
+    case 0:
+        return func_00821C30(player);
+    case 1:
+        return func_008214A0(player);
+    case 2:
+    case 3:
+        break;
+    }
+    return 1;
+}

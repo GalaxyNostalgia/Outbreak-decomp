@@ -211,3 +211,8 @@ void func_00687DC0(s32 kind, s32 id) {
     }
 }
 #endif
+
+/* The usual line n: kind 2, at once, for 60 frames. */
+void func_00540080(u16 n) {
+    func_00540140(n, 2, 0, 0x3C, 1);
+}

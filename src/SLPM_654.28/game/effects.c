@@ -720,3 +720,42 @@ void func_006216E0(Obj250L *p, s16 kind) {
     p->colour[0] = p->colour[1] = p->colour[2] = p->colour[3] = 1.0f;
     *(f32 *)((u8 *)p + 0x220) = *(f32 *)((u8 *)p + 0x224) = 1.0f;
 }
+
+u16 func_005445D0(f32 *p);
+void func_006217F0(Obj250L *p);
+
+/* (Room 0x18) A step on its floors 0x43 and 0x44: effect 0x22 at pos. */
+void func_00556AE0(f32 *pos);
+#ifdef NON_MATCHING   /* the floor test's switch */
+void func_00556AE0(f32 *pos) {
+    void *def[2];
+    Obj250L *p;
+
+    if (D_00306590.unk1A != 0x18) {
+        return;
+    }
+    switch ((func_005445D0(pos) & 0xFFFF) >> 8) {
+    case 0x43:
+    case 0x44:
+        break;
+    default:
+        return;
+    }
+    p = func_00620B70(0x22);
+    if (p == NULL) {
+        return;
+    }
+    func_00621600(p, 0x22, 0);
+    func_00560400((s32)p, def, (u16)p->unk206);
+    p->update = func_006217F0;
+    p->kind = 0xC;
+    p->draw = D_00343030;
+    p->ofs[0] = pos[0];
+    p->ofs[1] = pos[1];
+    p->ofs[2] = pos[2];
+    p->mtx = NULL;
+    p->flags = 0x1A393;
+    func_00620C50(p, def[0], def[1], 0);
+    p->unk1FF = 1;
+}
+#endif

@@ -14,6 +14,7 @@
    a few one-off motions. act[2] is the step. */
 
 extern MotRef D_0023AC48;
+extern MotRef D_0023AC58;
 extern MotRef D_0023B3E8;
 extern MotRef D_006DC110[];
 extern MotRef D_006DC118[];
@@ -58,13 +59,13 @@ void func_00191590(f32 *v, f32 angle);
 f32 func_00191A70(f32 x);
 s32 func_00191F90(f32 t0, f32 t1, f32 *out, void *b);
 s32 func_001AF540(DrawObjFull *o);
-void func_001B70B0(void *p, s32 a);
+void func_001B70B0(f32 *pos, s32 id);
 void func_001B7250(DrawObjFull *o, s32 se);
 s16 func_00346C50(const f32 *a, const f32 *b);
 void func_0034B7D0(s32 kind, s32 a, s32 b);
 s32 func_00543460(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
 u16 func_0055D060(DrawObjFull *o, u16 m);
-void func_00565B30(DrawObjFull *o, s32 a);
+void func_00565B30(DrawObjFull *o, s32 how);
 void func_005A9960(u8 *o, s32 id, u8 kind);
 ret_s16 func_0062DBC0(DrawObjFull *o);
 s32 func_0062E0F0(DrawObjFull *obj);
@@ -1688,6 +1689,34 @@ void func_005FFB20(DrawObjFull *o) {
         func_005A4490(o, 0x2051, 0.0f, -18.0f);
         func_0055C4E0(o);
         GO_ON_AT(o, 0, 1, 0);
+        break;
+    }
+}
+
+/* Action 0x3C. */
+void func_00601130(DrawObjFull *o) {
+    if (func_00635970(o) != 0) {
+        TAKE_STOP(o);
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        o->unk54F = 0x42;
+        o->unkD10[0] = 1;
+        func_00635920(o);
+    case 1:
+        o->act[2]++;
+        o->unkBA8 = 1.0f;
+        func_005A4880(o, 0.0f, 10.0f, &D_0023AC58);
+        break;
+    case 2:
+        if (func_0055C030(o, 1.0f) == 1) {
+            o->act[2]++;
+        }
+        break;
+    case 3:
+        TAKE_STOP(o);
         break;
     }
 }

@@ -1334,3 +1334,20 @@ void func_001B71C0(DrawObjFull *o, s32 se) {
         func_001B7A70(0xD, se, 9 - o->kind, o->unk38, 1, 0, 0);
     }
 }
+
+/* Sound id of bank 1 from pos (NULL: from nowhere), heard as far as kind 1 / 2 says. */
+void func_001B70B0(f32 *pos, s32 id) {
+    if (pos == NULL) {
+        func_001B7A50(1, id, 0);
+        return;
+    }
+    func_001B7A70(1, id, 0, pos, 1, 0, 0);
+}
+
+void func_001B7A00(f32 *pos, s32 id) {
+    if (pos == NULL) {
+        func_001B7A50(1, id, 0);
+        return;
+    }
+    func_001B7A70(1, id, 0, pos, 2, 0, 0);
+}

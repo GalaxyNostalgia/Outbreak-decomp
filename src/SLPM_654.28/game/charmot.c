@@ -5534,3 +5534,92 @@ void func_005A50F0(DrawObjFull *o, s32 a) {
     FIELD(o, s8, 0x1F1) |= (s8)((s8)a & 0xF);
     FIELD(o, s8, 0x211) |= (s8)(((s8)a & 0xF0) >> 4);
 }
+
+extern u8 D_00472F10[];         /* per room model, the kind of door it is */
+void func_001B70B0(f32 *pos, s32 id);
+
+/* The sound of o trying (how 0) or knocking on (1) the door it's at, by the door's kind; from its hand. */
+void func_00565B30(DrawObjFull *o, s32 how) {
+    s32 se = 0;
+
+    switch (how & 0xFFFF) {
+    case 0:
+        se = 0xB;
+        break;
+    case 1:
+        se = 0xD;
+        break;
+    }
+    switch (D_00472F10[(u8)o->unkABB]) {
+    case 0:
+        break;
+    case 1:
+        se += 8;
+        break;
+    }
+    if (se != 0) {
+        func_001B70B0((f32 *)(FIELD(o->model, u8 *, 0x85C) + 0x30), se);
+    }
+}
+
+void func_00543410(DrawObjFull *o, f32 speed);
+s8 func_0055CE10(DrawObjFull *o, u16 layer, f32 speed, s32 which);
+
+/* Two motions at once: id, and over it other with weight w (func_005A4F70 plays them). */
+void func_005A4D20(DrawObjFull *o, s32 id, s32 other, f32 w) {
+    MotInfo info;
+    MotRef m;
+    void *set;
+
+    o->unkB9C = o->unkB9B;
+    if (o->unkBA0 & 8) {
+        o->unkB9B = 3;
+        o->unkB9C = 3;
+    }
+    func_005A4490(o, id, 0.0f, 0.0f);
+    o->unk4E4[0] = 0.0f;
+    o->unk4E4[1] = 0.0f;
+    o->unk4E4[2] = 0.0f;
+    m = *func_005A3E60(o, other);
+    func_005A3D10(o, &info, &m);
+    o->unk520 = other;
+    set = func_005A3FB0(o, info.set);
+    if (set != NULL) {
+        func_0055CB90(o, set, info.frame1, 1, 0.0f, 1);
+        func_0055CB90(o, set, info.frame0, 0, 0.0f, 1);
+        FIELD(o, f32, 0x1F8) = w;
+        FIELD(o, f32, 0x218) = w;
+        func_0055CB30(o, 1, w, 1.0f - w);
+        func_0055CB30(o, 0, w, 1.0f - w);
+    }
+}
+
+/* A frame of the two motions, the second with weight w from now on; 1 at its end. Our own player can
+   break it off from frame unkCE3 on (unkCE2 bit 7), with any button (bit 6). */
+u8 func_005A4F70(DrawObjFull *o, f32 speed, f32 w);
+#ifdef NON_MATCHING   /* the weight's address kept in a register */
+u8 func_005A4F70(DrawObjFull *o, f32 speed, f32 w) {
+    u8 r;
+
+    func_00543410(o, speed);
+    func_0055CE10(o, 1, speed, 1);
+    func_0055CE10(o, 0, speed, 1);
+    func_0055CE10(o, 1, speed, 0);
+    r = func_0055CE10(o, 0, speed, 0);
+    FIELD(o, f32, 0x1F8) = w;
+    FIELD(o, f32, 0x218) = w;
+    func_0055CB30(o, 1, w, 1.0f - w);
+    func_0055CB30(o, 0, FIELD(o, f32, 0x1F8), 1.0f - FIELD(o, f32, 0x1F8));
+    if (o->type == 0) {
+        if (o->unkCE3 != 0) {
+            o->unkCE2 = !(o->unk1E4 < (f32)(u32)o->unkCE3) ? 0x80 : 0;
+            if (o->kind == D_0048BF60.unk1D) {
+                o->unkCE2 |= (o->ctrl.cur & 0xF3F) ? 0x40 : 0;
+            }
+        } else {
+            o->unkCE2 = 0;
+        }
+    }
+    return r;
+}
+#endif

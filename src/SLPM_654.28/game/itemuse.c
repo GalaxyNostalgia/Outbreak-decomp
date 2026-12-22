@@ -30,8 +30,8 @@ typedef struct {
 extern ItemUse D_003AEF50;
 extern DrawObjFull D_00476DD0[];
 void *func_00543800(void *owner, void *fn);
-void func_005A9080(void);
-void func_005A8EB0(void);
+void func_005A9080();
+void func_005A8EB0();
 void func_005A94E0(void);
 void func_00345740(void);
 void func_0058E7B0(void);
@@ -161,5 +161,179 @@ void func_0058E420(void) {
         break;
     }
     func_0058E7B0();
+}
+#endif
+
+#include "camera.h"
+#include "model.h"
+#include "vu0.h"
+
+/* The two tasks of a close-up (func_0058E420): the camera and a light. */
+typedef struct {
+    u8 unk0[4];
+    u8 how;             /* 0x04: 1 over the shoulder of whoever uses the item, 2 on the door's lock */
+    u8 unk5[3];
+    u8 step;            /* 0x08 */
+    u8 unk9[0x28 - 9];
+    void *light;        /* 0x28 */
+    u8 unk2C[4];
+    Mat44 inv;          /* 0x30: from the room to how the player stood */
+    Vec3 pos;           /* 0x70: its place then; the light's */
+} CloseUp;
+
+/* A light as the scene has them (func_00680D00). */
+typedef struct {
+    u8 unk0[0x20];
+    Vec3 pos;           /* 0x20 */
+    u8 unk2C[8];
+} LightDef;
+
+extern u16 D_0023A918;          /* the camera's opening, in degrees */
+extern Vec3 D_006D7AC0;         /* what it looks at, from the player's bone 3 */
+extern Vec3 D_006D7ACC;         /* where it is, from there (crouched down: 7AD8) */
+extern Vec3 D_006D7AD8;
+extern Vec3 D_006D7A60[];       /* the same on a door, by its type: where it is */
+extern Vec3 D_006D7A90[];       /* and what it looks at */
+extern Vec3 D_006D79F0[];       /* the light, by the door's type */
+extern LightDef D_006D7A20;
+extern Mat44 D_00470BB0[];      /* the room models' matrices */
+extern u8 D_0048AEA0;           /* what isn't drawn meanwhile */
+extern u8 D_0048AEA1;
+extern u8 D_0048AEA2[];
+extern u8 D_0048AEA3[];
+s32 func_005436F0(void *p);
+void func_0018FAB0(f32 *out, const Mat44 *m);
+void func_003404F0(Vec3 *out, Vec3 *a, Vec3 *b);
+void func_00340560(Vec3 *out, Vec3 *a, Vec3 *b);
+void func_00340310(s16 rx, s16 ry, s16 rz, Mat44 *m);
+void func_001913A0(f32 *out, const f32 *v, const f32 *m);
+void *func_00551820(u8 id);
+void *func_005518B0(u8 id, u8 sub);
+s32 func_00551600(u8 model);
+f32 func_005E5B80(const f32 *p, u8 *sub, s32 want);
+void *func_00680D00(void *def, u8 group, u8 kind);
+s32 func_00680CA0(void *l);
+
+/* The close-up's camera. */
+#ifdef NON_MATCHING   /* close */
+void func_005A9080(CloseUp *t) {
+    DrawObjFull *p = &D_00476DD0[D_003AEF50.player];
+    u8 *z;
+    Vec3 v;
+    Vec3 d;
+    Mat44 m;
+
+    if (D_003AEF50.mode == 0 || D_003AEF50.mode == 4) {
+        func_005436F0(t);
+        return;
+    }
+    switch (t->how) {
+    case 1:
+        switch (t->step) {
+        case 0:
+            t->step++;
+            func_0018FAB0(&D_00306320.target.x, (Mat44 *)p->model->unk82C);
+            func_003404F0(&D_00306320.target, &D_00306320.target, &D_006D7AC0);
+            if (p->unkB9B == 2) {
+                d = D_006D7AD8;
+            } else {
+                d = D_006D7ACC;
+            }
+            func_00340310(0, p->unk92, 0, &m);
+            func_001913A0(&v.x, &d.x, m.m[0]);
+            func_003404F0(&D_00306320.pos, &v, &D_00306320.target);
+            D_00306320.fov = (f32)(u32)D_0023A918;
+            D_00306320.roll = 0;
+            func_00190E00(t->inv.m[0], m.m[0]);
+            t->pos = D_00306320.target;
+            break;
+        case 1:
+            /* it follows, but not to the sides or up and down */
+            func_0018FAB0(&v.x, (Mat44 *)p->model->unk82C);
+            func_00340560(&v, &v, &t->pos);
+            func_001913A0(&d.x, &v.x, t->inv.m[0]);
+            d.y = 0.0f;
+            d.x = 0.0f;
+            func_00340310(0, p->unk92, 0, &m);
+            func_001913A0(&v.x, &d.x, m.m[0]);
+            func_003404F0(&D_00306320.target, &t->pos, &v);
+            if (p->unkB9B == 2) {
+                d = D_006D7AD8;
+            } else {
+                d = D_006D7ACC;
+            }
+            func_001913A0(&v.x, &d.x, m.m[0]);
+            func_003404F0(&D_00306320.pos, &v, &D_00306320.target);
+            break;
+        }
+        break;
+    case 2:
+        switch (t->step) {
+        case 0:
+            t->step++;
+            z = func_00551820(func_00551600((u8)p->unkABB));
+            func_0018FAB0(&v.x, &D_00470BB0[(u8)p->unkABB]);
+            v.y += 95.0f * p->unkB4[1];
+            func_001913A0(&d.x, &D_006D7A60[FIELD(z, s32, 0x54)].x, D_00470BB0[(u8)p->unkABB].m[0]);
+            func_003404F0(&D_00306320.pos, &v, &d);
+            func_001913A0(&d.x, &D_006D7A90[FIELD(z, s32, 0x54)].x, D_00470BB0[(u8)p->unkABB].m[0]);
+            func_003404F0(&D_00306320.target, &v, &d);
+            D_00306320.fov = (f32)(u32)D_0023A918;
+            D_00306320.roll = 0;
+            break;
+        case 1:
+            break;
+        }
+        break;
+    }
+    D_0048AEA0 = 0;
+    D_0048AEA1 = 1;
+    D_0048AEA2[0] = 1;
+    D_0048AEA3[0] = 1;
+}
+#endif
+
+/* The close-up's light, by the door. */
+#ifdef NON_MATCHING   /* close */
+void func_005A8EB0(CloseUp *t) {
+    LightDef def = D_006D7A20;
+    DrawObjFull *p = &D_00476DD0[D_003AEF50.player];
+    Mat44 *m;
+    Vec3 d;
+    u8 *z;
+    u8 side;
+    u8 id;
+    u8 type;
+    u8 sub;
+
+    if (D_003AEF50.mode == 0) {
+        func_00680CA0(t->light);
+        func_005436F0(t);
+        return;
+    }
+    switch (t->step) {
+    case 0:
+        side = p->unkAD1;
+        id = func_00551600((u8)p->unkABB);
+        if (side == 0xFF) {
+            z = func_00551820(id);
+            type = FIELD(z, s32, 0x54);
+            m = &D_00470BB0[FIELD(z, s32, 0x4C)];
+        } else {
+            z = func_005518B0(id, side);
+            type = FIELD(z, s32, 0x48);
+            m = &D_00470BB0[FIELD(z, s32, 0x44)];
+        }
+        func_0018FAB0(&t->pos.x, m);
+        func_001913A0(&d.x, &D_006D79F0[type].x, m->m[0]);
+        func_003404F0(&t->pos, &t->pos, &d);
+        def.pos = t->pos;
+        func_005E5B80(&t->pos.x, &sub, 0);
+        t->light = func_00680D00(&def, sub, 4);
+        t->step++;
+        break;
+    case 1:
+        break;
+    }
 }
 #endif

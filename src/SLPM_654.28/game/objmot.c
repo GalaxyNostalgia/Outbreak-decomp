@@ -1889,3 +1889,156 @@ s8 func_0055CE10(DrawObjFull *o, u16 layer, f32 speed, s32 which) {
     func_00192BD0(l->start, anim, layer);
     return r;
 }
+
+void func_00565790(s32 frame, DrawObjFull *o, s32 se, f32 speed);
+void func_001B6FD0(f32 *pos, s32 sound);
+
+/* The motions of set 10 are the rooms' own (unk212 their number there): what each room does along
+   them, by its number; most do nothing. */
+void func_00570540(DrawObjFull *o, f32 speed) {
+}
+
+void func_00570550(DrawObjFull *o, f32 speed) {
+    switch (o->unk212) {
+    case 0x640:
+        if (func_00543460(o, 1, 60.0f, speed) != 0) {
+            func_001B6FD0(o->unk38, 0x34);
+        }
+        break;
+    }
+}
+
+void func_005705B0(DrawObjFull *o, f32 speed) {
+}
+
+void func_005705C0(DrawObjFull *o, f32 speed) {
+}
+
+void func_005705D0(DrawObjFull *o, f32 speed) {
+}
+
+void func_005705E0(DrawObjFull *o, f32 speed) {
+}
+
+void func_005705F0(DrawObjFull *o, f32 speed) {
+}
+
+void func_00570600(DrawObjFull *o, f32 speed) {
+}
+
+void func_00570610(DrawObjFull *o, f32 speed) {
+}
+
+void func_00570620(DrawObjFull *o, f32 speed) {
+}
+
+void func_00570630(DrawObjFull *o, f32 speed) {
+}
+
+void func_00570640(DrawObjFull *o, f32 speed) {
+}
+
+void func_00570650(DrawObjFull *o, f32 speed) {
+    switch (o->unk212) {
+    case 0:
+        break;
+    case 0x64A:
+        func_00565790(0x16, o, 0, speed);
+        func_00565790(0x27, o, 0, speed);
+        func_00565790(0x46, o, 0, speed);
+        break;
+    case 0x64B:
+        func_00565790(0x5D, o, 0, speed);
+        func_00565790(0x7F, o, 0, speed);
+        func_00565790(0xAC, o, 0, speed);
+        func_00565790(0xC5, o, 0, speed);
+        func_00565790(0xDC, o, 0, speed);
+        break;
+    }
+}
+
+void func_00570750(DrawObjFull *o, f32 speed) {
+}
+
+void func_00570760(DrawObjFull *o, f32 speed) {
+}
+
+void func_00570770(DrawObjFull *o, f32 speed) {
+}
+
+void func_00570780(DrawObjFull *o, f32 speed) {
+}
+
+void func_00570790(DrawObjFull *o, f32 speed) {
+}
+
+void func_005707A0(DrawObjFull *o, f32 speed) {
+}
+
+void func_005707B0(DrawObjFull *o, f32 speed) {
+}
+
+void func_00570310(DrawObjFull *o, f32 speed) {
+    switch (D_00306590.unk1A) {
+    case 0:
+        func_00570540(o, speed);
+        break;
+    case 1:
+        func_00570550(o, speed);
+        break;
+    case 2:
+        func_005705B0(o, speed);
+        break;
+    case 4:
+        func_005705C0(o, speed);
+        break;
+    case 6:
+        func_005705D0(o, speed);
+        break;
+    case 0xA:
+        func_005705E0(o, speed);
+        break;
+    case 0xF:
+        func_005705F0(o, speed);
+        break;
+    case 0x10:
+        func_00570600(o, speed);
+        break;
+    case 0x12:
+        func_00570610(o, speed);
+        break;
+    case 0x13:
+        func_00570620(o, speed);
+        break;
+    case 0x18:
+        func_00570630(o, speed);
+        break;
+    case 0x1A:
+        func_00570640(o, speed);
+        break;
+    case 0x1C:
+        func_00570650(o, speed);
+        break;
+    case 0x20:
+        func_00570750(o, speed);
+        break;
+    case 0x22:
+        func_00570760(o, speed);
+        break;
+    case 0x23:
+        func_00570770(o, speed);
+        break;
+    case 0x25:
+        func_00570780(o, speed);
+        break;
+    case 0x27:
+        func_00570790(o, speed);
+        break;
+    case 0x28:
+        func_005707A0(o, speed);
+        break;
+    case 0x29:
+        func_005707B0(o, speed);
+        break;
+    }
+}
