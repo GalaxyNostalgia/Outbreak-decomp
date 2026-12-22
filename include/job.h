@@ -17,7 +17,9 @@ typedef struct Job {
     s8 shown;           /* 0x08 */
     u8 unk9[3];
     s16 wait;           /* 0x0C */
-    u8 unkE[0x1C - 0xE];
+    s16 unkE;
+    s16 timer;          /* 0x10 */
+    u8 unk12[0x1C - 0x12];
     void (*fn)(struct Job *j); /* 0x1C */
     u8 unk20[0x60 - 0x20];
     s32 args[5];        /* 0x60: the script op's (func_0065F070) */

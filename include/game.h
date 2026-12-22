@@ -74,7 +74,7 @@ typedef struct {
     u8 unkBD;
     u8 unkBE;           /* 0xBE: enemy set entries (D_0071A030) */
     s8 unkBF;           /* 0xBF: characters in the game */
-    u8 unkC0[0xC4 - 0xC0];
+    s32 unkC0;          /* 0xC0: the pad's answers this frame (0x20 confirm, 0x10 cancel) */
     u8 unkC4;           /* 0xC4: the offline overlay's per-frame work is paused */
     u8 unkC5;
     u8 unkC6;           /* 0xC6: (game start byte 1) */

@@ -1,0 +1,279 @@
+#include "common.h"
+#include "options.h"
+#include "game.h"
+#include "object.h"
+#include "pad.h"
+#include "job.h"
+#include "actions.h"
+
+/* GAME.BIN: the jobs that ask us something about what we're looking at, with two answers side by side
+   (the text of kind 4 and 5 below; D_006D67A0 lists the jobs by kind). */
+
+extern char *D_0070E280[];     /* the two answers' texts: colour (byte 2), then the words */
+extern DrawObjFull D_00476DD0[8];
+extern Ctrl D_003063E0;         /* player 1's pad with repeat */
+extern u8 D_0048AEA9[];         /* how many special items we have */
+extern u16 D_0048BE02[];        /* which */
+extern char D_00709CB0[];
+
+/* The answers' frame, drawn once a frame while its flag is set (scriptops.c func_0058A880). */
+typedef struct {
+    s32 unk0;
+    Job *j;
+    void (*fn)(Job *j);
+} JobHook;
+extern JobHook D_00387650[];
+
+int sprintf(char *buf, const char *fmt, ...);
+void func_001B3720(s32 rank, s32 x, s32 y, s32 timer, s32 size, char *text);
+void func_001B6E80(s32 id, s32 bank);
+char *func_001C0020(s32 id);
+s32 *func_001C0040(s32 id);
+void func_00540140(s32 id, s32 kind, s32 wait, s32 timer, s32 rank);
+void func_00540970(u32 n);
+void func_00540CC0(DrawObjFull *o, u8 how);
+void func_00588E30(Job *j);
+void func_0058A880(s32 a, Job *j, void (*fn)(Job *j));
+void func_0058E7B0(void);
+void func_0058EB70(u8 a, u16 b);
+char *func_006AB9D0(s32 id);
+void func_006AE420(s32 what, u8 player);
+
+/* An outline (corners x0, y0, x1, y1, then the colour) (mapdata.c MapRect2D). */
+typedef struct {
+    s16 x0;
+    s16 y0;
+    s16 x1;
+    s16 y1;
+    u32 color;
+} Outline;
+s32 func_001AAE10(Outline *r);
+
+/* Message id for timer frames. */
+void func_005400C0(s32 id, s32 timer, s32 rank) {
+    func_00540140(id, 2, 0, timer, rank);
+}
+
+/* A frame round w by h letters (24 dots each) at x, y. */
+void func_005750B0(s16 x, s16 y, s16 w, s16 h, u32 color) {
+    Outline r;
+
+    r.x0 = x - 3;
+    r.y0 = y - 1;
+    r.x1 = x + w * 24 + 5;
+    r.y1 = y + h * 24 + 3;
+    r.color = color;
+    func_001AAE10(&r);
+}
+
+/* The frame round the answer picked. */
+void func_00575030(Job *j) {
+    if (D_00387650[0].j != NULL && D_00387650[0].unk0 != 0) {
+        if (D_00387650[0].j->wait == 0) {
+            func_005750B0(0x188, 0x198, 2, 1, 0xC0C00000);
+        } else {
+            func_005750B0(0x1D0, 0x198, 3, 1, 0xC0C00000);
+        }
+        D_00387650[0].unk0 = 0;
+    }
+}
+
+/* The two answers, for timer frames. */
+void func_00574E70(s32 timer) {
+    func_001B3720(0, 0x188, 0x198, (u16)timer, 0x18, D_0070E280[0]);
+    func_001B3720(0, 0x1D0, 0x198, (u16)timer, 0x18, D_0070E280[1]);
+}
+
+/* Starts asking, with answer first picked. */
+void func_00574ED0(Job *j, s8 first) {
+    j->wait = first;
+    j->timer = 0xF;
+    D_0070E280[first][2] = 0x37;
+    D_0070E280[first ^ 1][2] = 0x37;
+    func_0058A880(0, j, func_00575030);
+}
+
+/* The pad on the answers: the job goes on at step yes or no once one is confirmed. */
+s8 func_00574F30(Job *j, s8 yes, s8 no) {
+    u8 was;
+
+    if (j->timer != 0) {
+        j->timer--;
+        return j->step;
+    }
+    was = j->wait;
+    if (D_0048BF60.unkC0 & 0x20) {
+        if (j->wait == 0) {
+            j->step = yes;
+        } else {
+            j->step = no;
+        }
+        func_001B6E80(0xC, 0);
+    } else {
+        if (D_0048BF60.unkC0 & 0x10) {
+            j->wait = 1;
+        } else if (D_003063E0.pressed & 8) {
+            j->wait = 1;
+        } else if (D_003063E0.pressed & 4) {
+            j->wait = 0;
+        }
+        if (j->wait != was) {
+            func_001B6E80(0xB, 0);
+        }
+    }
+    D_00387650[0].unk0 = 1;
+    func_0058A880(0, j, func_00575030);
+    return j->step;
+}
+
+/* Whether we can't be asked: a menu is up, or we're hurt. */
+s32 func_00589C90(void) {
+    if (D_0048BF60.unk1E[0] != 0 || (D_00476DD0[D_0048BF60.unk1D].unkBA0 & 0x80000)) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Then job j goes to step last (and, with letgo 1, we can move again). */
+s32 func_00589B70(Job *j, s8 last, s32 letgo) {
+    DrawObjFull *o = &D_00476DD0[D_0048BF60.unk1D];
+
+    if ((o->unkBA0 & 0x20000) || func_00589C90()) {
+        j->step = last;
+        if (letgo == 1) {
+            func_00540CC0(o, 0);
+        }
+        return 1;
+    }
+    return 0;
+}
+
+/* Our item n is used (inventory.c). */
+void func_006AE910(u32 n) {
+    func_006AE420((n << 16) | 3, D_0048BF60.unk1D);
+}
+
+/* (kind 4) Room text args[1] and "...?": yes sets off args[0]. */
+void func_0058A430(Job *j) {
+    s32 *args = j->args;
+    DrawObjFull *o;
+
+    func_00589B70(j, 4, 1);
+    if (D_0048BF60.unkBD != 0) {
+        j->step = 4;
+    }
+    j->unk3 = 4;
+    o = &D_00476DD0[D_0048BF60.unk1D];
+    switch (j->step) {
+    case 0:
+        j->step = 1;
+        func_00574ED0(j, 1);
+        break;
+    case 1:
+        func_00574F30(j, 2, 3);
+        func_00574E70(1);
+        func_001C0040(args[1]);
+        func_001B3720(0, 0x50, 0x198, 1, 0x18, func_001C0020(0x1A));
+        func_00540CC0(&D_00476DD0[D_0048BF60.unk1D], 5);
+        D_00476DD0[D_0048BF60.unk1D].unkAD4 = 2;
+        break;
+    case 2:
+        j->step = 4;
+        func_006AE910(args[0]);
+        func_00540970(args[0]);
+        break;
+    case 3:
+        j->step = 4;
+        func_005400C0(0x18, 0x3C, 2);
+        break;
+    case 4:
+        func_00540CC0(o, 0);
+        func_00588E30(j);
+        break;
+    }
+}
+
+/* (kind 5) A special item, args[0], lies at the thing args[1]: take it? */
+void func_0058A5E0(Job *j) {
+    s32 *args = j->args;
+    DrawObjFull *o;
+    char buf[0x100];
+    char *name;
+
+    func_00589B70(j, 3, 1);
+    if (D_0048BF60.unkBD != 0) {
+        j->step = 3;
+    }
+    j->unk3 = 3;
+    o = &D_00476DD0[D_0048BF60.unk1D];
+    switch (j->step) {
+    case 0:
+        j->step = 1;
+        func_00574ED0(j, 1);
+        break;
+    case 1:
+        func_00574F30(j, 2, 3);
+        func_00574E70(1);
+        name = func_006AB9D0(args[0]);
+        if (name != NULL) {
+            sprintf(buf, D_00709CB0, name, func_001C0020(0x1D));
+        }
+        func_001B3720(0, 0x50, 0x17C, 1, 0x18, buf);
+        func_001B3720(0, 0x50, 0x198, 1, 0x18, func_001C0020(0x1E));
+        func_00540CC0(&D_00476DD0[D_0048BF60.unk1D], 5);
+        D_00476DD0[D_0048BF60.unk1D].unkAD4 = 2;
+        break;
+    case 2:
+        D_0048BE02[D_0048AEA9[0]] = args[0];
+        D_0048AEA9[0]++;
+        ((u8 *)args[1])[0x3C] = 0;
+        j->step = 3;
+        func_005400C0(0x1F, 0x3C, 2);
+        break;
+    case 3:
+        func_00540CC0(o, 0);
+        func_00588E30(j);
+        break;
+    }
+}
+
+/* Back from the camera set func_0058EB70 chose. */
+void func_0058EBC0(void) {
+    typedef struct {
+        u8 unk0;
+        u8 unk1[0x198 - 1];
+    } CamSet;
+    extern s16 D_003AEF56[];
+    extern u8 D_003AEF55[];
+    extern u8 D_003AEF75[];
+    extern CamSet D_003AEF84[];
+
+    if (D_003AEF55[0] != 0xFF) {
+        D_003AEF75[0] = 0;
+        D_003AEF84[D_003AEF55[0]].unk0 = 0;
+        D_003AEF55[0] = 0xFF;
+        D_003AEF56[0] = 0;
+        func_0058E7B0();
+    }
+}
+
+/* (kind 9) A look through the camera set args[0], until its flag goes. */
+void func_0058A7F0(Job *j) {
+    s32 *args = j->args;
+
+    switch (j->step) {
+    case 0:
+        func_0058EB70(args[0], 0xFFFF);
+        j->step = 1;
+        break;
+    case 1:
+        D_0048BF60.unkC7[0] = 1;
+        j->step = 2;
+    case 2:
+        if (D_0048BF60.unkC7[0] == 0) {
+            func_0058EBC0();
+            func_00588E30(j);
+        }
+        break;
+    }
+}

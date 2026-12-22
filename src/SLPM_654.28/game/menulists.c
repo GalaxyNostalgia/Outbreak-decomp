@@ -341,7 +341,7 @@ void func_006BA610(void) {
 
     c = &D_003063E0;
     m = &SCR;
-    pressed = *(u16 *)&D_0048BF60.unkC0[0];
+    pressed = *(u16 *)&D_0048BF60.unkC0;
 
     switch (SCR.unk0[0]) {
     case 0:

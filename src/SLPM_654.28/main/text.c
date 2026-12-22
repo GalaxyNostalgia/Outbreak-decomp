@@ -50,6 +50,35 @@ char *func_001C0020(s32 id) {
     return D_002176F0[id];
 }
 
+/* The room's own texts (its message file): how many, then where each one's list of lines starts and how
+   many it has. */
+typedef struct {
+    s32 lines;
+    s32 n;
+} RoomText;
+extern u8 *D_0030660C[];
+
+void func_001B3720(s32 rank, s32 x, s32 y, s32 timer, s32 size, u8 *text);
+
+/* Room text id, this frame. */
+s32 *func_001C0040(s32 id) {
+    u8 *p = D_0030660C[0];
+    RoomText *t = (RoomText *)(p + 4);
+    s32 *lines;
+    s32 i;
+    s32 n;
+
+    t += id;
+    n = t->n;
+    lines = (s32 *)(p + t->lines);
+    i = 0;
+    while (i < n) {
+        func_001B3720(0, 0x50, 0x17C + i * 0x1C, 1, 0x18, p + lines[i]);
+        i++;
+    }
+    return lines;
+}
+
 /* The item menu's own texts, five small tables: the use messages, ... */
 extern char *D_00239FF0[2];
 extern char *D_00217780[];
