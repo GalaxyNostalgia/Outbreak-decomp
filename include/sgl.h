@@ -56,7 +56,8 @@ typedef struct {
     s8 place2;          /* 0x6: the place there */
     u8 unk7;
     s8 way;             /* 0x8: the number of the door, ladder or hole there */
-    u8 unk9[0xC - 9];
+    u8 unk9;
+    s16 back;           /* 0xA: the link that leads from there back here */
 } SglLink;
 
 /* The links (and a byte per link per player in the buffers). */
