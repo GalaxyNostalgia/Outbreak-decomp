@@ -22,7 +22,7 @@ extern void (*D_0023B254[1])(Thing *t);  /* 4: dead */
 extern void (*D_0023B258[2])(Thing *t);  /* 5: not in this room */
 extern void (*D_0023B270[2])(Thing *t);  /* (1, 0)'s steps */
 extern void (*D_0023B278[2])(Thing *t);  /* (1, 1)'s */
-extern void (*jtbl_006FFFB8[])(Thing *t);  /* (2, 0)'s */
+extern void (*D_006FFFB8[])(Thing *t);  /* (2, 0)'s */
 extern void (*D_006FFFD0[])(Thing *t);  /* (2, 1)'s */
 extern void (*D_006F74F0[])(Thing *t, s32 a);   /* the wounds, by unk141 */
 extern u8 D_006FFEE8[];
@@ -228,7 +228,7 @@ void func_006BB3C0(Thing *t) {
 }
 
 void func_006BB400(Thing *t) {
-    jtbl_006FFFB8[t->act[2]](t);
+    D_006FFFB8[t->act[2]](t);
 }
 
 void func_006BB420(Thing *t) {
