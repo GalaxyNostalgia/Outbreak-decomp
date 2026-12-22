@@ -293,7 +293,7 @@ s32 func_00833530(DrawObjFull *obj, u8 item, u8 *at) {
     return 0;
 }
 #endif
-s32 func_00833740(DrawObjFull *obj, u8 item, u8 *at);
+ret_s8 func_00833740(DrawObjFull *obj, u8 item, u8 *at);
 
 /* An item the partner can take among the zones (kind 0x80 item spots) in our room: found gets
    its zone, the result func_00833530's (2: and then func_00833740's). */
