@@ -284,7 +284,7 @@ typedef struct {
     u8 unk6[2];
     s32 unk8;
     s32 unkC;
-    f32 pos[3];         /* 0x10 */
+    s32 pos[3];         /* 0x10 */
     s16 hp;             /* 0x1C */
     s16 hpMax;          /* 0x1E */
     u8 unk20;
@@ -398,9 +398,9 @@ void func_00688640(void) {
         s->index = count;
         s->unk27 = count;
         s->type = r->type;
-        s->pos[0] = r->pos[0];
-        s->pos[1] = r->pos[1];
-        s->pos[2] = r->pos[2];
+        s->pos[0] = (f32)r->pos[0];
+        s->pos[1] = (f32)r->pos[1];
+        s->pos[2] = (f32)r->pos[2];
         s->unk8 = r->unk8;
         s->unkC = r->unkC;
         s->unk3 = r->unk3;

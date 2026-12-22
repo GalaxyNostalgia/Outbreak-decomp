@@ -387,7 +387,7 @@ void func_006383E0(void) {
 
 /* The play record: distance moved and frames spent in each condition. */
 typedef struct {
-    f32 dist;           /* 0x00 */
+    s32 dist;           /* 0x00 */
     u8 unk4[0x18 - 4];
     s32 fine;           /* 0x18 */
     s32 caution;        /* 0x1C: (and 0.25-0.5 of health) */
