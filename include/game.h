@@ -36,7 +36,7 @@ typedef struct {
     u8 unk37;           /* 0x37 */
     u8 unk38;
     s8 unk39;           /* 0x39: a message is up */
-    s8 unk3A;           /* 0x3A */
+    u8 unk3A;           /* 0x3A: a line of text is up (msgline.c) */
     u8 unk3B;           /* 0x3B: messages in msgs */
     s8 unk3C;           /* 0x3C: a movie is playing */
     u8 unk3D[2];
