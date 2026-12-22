@@ -1201,3 +1201,112 @@ s32 func_005C3610(DrawObjFull *o, u8 *slot) {
     }
     return 0;
 }
+
+s32 func_00584150(DrawObjFull *o, u16 slot);
+void func_005843B0(DrawObjFull *o, u16 slot);
+void func_005C1430(DrawObjFull *o, u8 slot);
+void func_00585370(u8 slot, s32 player, s32 a);
+s16 func_00584910(u8 i);
+
+/* o uses one of item id (its first; the others are told). */
+void func_00584090(DrawObjFull *o, u16 id);
+#ifdef NON_MATCHING   /* func_00585370's slot parameter (a register, an order) */
+void func_00584090(DrawObjFull *o, u16 id) {
+    u16 k;
+    s32 i;
+
+    if (o == NULL) {
+        return;
+    }
+    for (i = 0; i < 4; i++) {
+        if (o->unkC84[i] != 0 && D_003967D0[o->unkC84[i]].unk6 == id) {
+            k = o->unkC84[i];
+            if ((s8)func_00584150(o, k) != 0) {
+                func_00585370(k, o->kind, 1);
+                return;
+            }
+        }
+    }
+}
+#endif
+
+/* One use of the item in slot: it's gone with the last, or turns into another. 1 when it did. */
+s32 func_00584150(DrawObjFull *o, u16 slot) {
+    s32 r = 0;
+    ItemSlot *e;
+
+    if (o == NULL) {
+        return 0;
+    }
+    e = &D_003967D0[slot];
+    if (e->active == 0) {
+        return 0;
+    }
+    if (func_001AF540(o) == 1) {
+        func_0034B330(e->unk6);
+    }
+    if (func_00583DD0(e)->flags & 0x40000) {
+        e->unk24--;
+        if (e->unk24 <= 0) {
+            func_005C1430(o, slot);
+            func_005C15E0(o);
+            func_005815C0(slot);
+        }
+        r = 1;
+    } else if (func_00583DD0(e)->flags & 0x80000) {
+        func_00584740(e, *(s16 *)func_00583DD0(e)->unkA);
+        if (e->unk6 == 0x3717) {
+            e->unk24 = func_00584910(slot);
+        }
+        r = 1;
+    }
+    return r;
+}
+
+/* Item id is taken from o (character 6: her bag's too). */
+void func_005842A0(DrawObjFull *o, u16 id);
+#ifdef NON_MATCHING   /* func_00585370's slot parameter (a register, an order) */
+void func_005842A0(DrawObjFull *o, u16 id) {
+    s32 i;
+    ItemSlot *e;
+
+    if (o == NULL) {
+        return;
+    }
+    for (i = 0; i < 4; i++) {
+        if (o->unkC84[i] != 0) {
+            e = &D_003967D0[o->unkC84[i]];
+            if (e->unk6 == id) {
+                func_00585370(e->index, o->kind, 2);
+                func_005843B0(o, e->index);
+                return;
+            }
+        }
+    }
+    if (o->unkB98 == 6) {
+        for (i = 1; i < 0x20; i++) {
+            if (o->unkC88[i] != 0) {
+                e = &D_003967D0[o->unkC88[i]];
+                if (e->unk6 == id) {
+                    func_00585370(e->index, o->kind, 2);
+                    func_005843B0(o, e->index);
+                    return;
+                }
+            }
+        }
+    }
+}
+#endif
+
+/* The item in slot is gone. */
+void func_005843B0(DrawObjFull *o, u16 slot) {
+    if (o == NULL) {
+        return;
+    }
+    if (func_001AF540(o) == 1) {
+        func_0034B330(D_003967D0[slot].unk6);
+    }
+    func_005C1430(o, slot);
+    func_005C15E0(o);
+    func_005815C0(slot);
+}

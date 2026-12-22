@@ -4815,3 +4815,641 @@ void func_0082BEC0(DrawObjFull *obj) {
     }
 }
 #endif
+
+/* --- The thinking steps (D_00839240, by unkFF4); 1: think again at once. --- */
+
+extern u16 D_00838D80[8];           /* per character: how long it stays about */
+s32 func_00823C70(DrawObjFull *obj, DrawObjFull *player);
+s32 func_008267D0(DrawObjFull *obj, s32 room, s32 variant, s32 place);
+s32 func_0082C8C0(DrawObjFull *obj);
+
+/* The partner gives up what it's at. */
+#define GIVE_UP(obj) \
+    do { \
+        func_0082A690(obj, 0); \
+        func_00823340(obj, 0); \
+    } while (0)
+
+/* 0: nothing. */
+s32 func_00823DA0(DrawObjFull *obj) {
+    return 0;
+}
+
+/* 1: stands a while, wanders to a place, and again until its time is up. */
+s32 func_00823DB0(DrawObjFull *obj) {
+    f32 pos[4];
+    s8 place;
+
+    switch (obj->unkFFC[0]) {
+    case 0:
+        obj->unkFFC[0]++;
+        obj->unk1000[0] = 0x1C2;
+        obj->unk1000[1] = D_00838D80[obj->unkB98];
+        obj->unk1070 = 0x96;
+        func_0082A690(obj, 1);
+        break;
+    case 1:
+        if (obj->unk1000[0] != 0) {
+            obj->unk1000[0]--;
+            break;
+        }
+        obj->unkFFC[0]++;
+        /* fall through */
+    case 2:
+        place = func_008264F0(obj, obj->unk100C, obj->unk1E2, 1);
+        if (place == -1) {
+            func_00823340(obj, 0);
+            return 0;
+        }
+        func_00827130(pos, obj->unk1E2, place);
+        if (func_00826850(obj, pos, obj->unk1E2) == -1) {
+            func_00823340(obj, 0);
+            return 0;
+        }
+        func_0082A690(obj, 2);
+        obj->unk1070 = 0x5A;
+        obj->unkFFC[0]++;
+        break;
+    case 3:
+        obj->unk105A = func_00826BD0(obj);
+        if (obj->unk105A < 0) {
+            GIVE_UP(obj);
+            return 0;
+        }
+        if (obj->unkFF8 == 0) {
+            if (obj->unk105A == 1) {
+                if (obj->unk1000[1] != 0) {
+                    obj->unkFFC[0] = 1;
+                    obj->unk1000[0] = func_00825CA0(1, 4);
+                    func_0082A690(obj, 1);
+                } else {
+                    func_00823340(obj, 0);
+                }
+            } else {
+                obj->unk1000[0] = func_00825CA0(1, 4);
+                func_0082A690(obj, 1);
+            }
+        }
+        break;
+    }
+    if (obj->unk1000[1] != 0) {
+        obj->unk1000[1]--;
+    }
+    if (!(obj->unk1034 & 1)) {
+        obj->unkFF2[0] = 0;
+    }
+    if (func_00823980(obj, 0xFFF) != 0) {
+        GIVE_UP(obj);
+    }
+    return 0;
+}
+
+/* Whether one gets on from place through a crawl space (kind 12) only. */
+#ifdef NON_MATCHING   /* a few registers */
+s32 func_008267D0(DrawObjFull *obj, s32 room, s32 variant, s32 place) {
+    SglPlace *p = &D_0084E2B0[room].places[place];
+    s32 i;
+
+    if (p->n > 0) {
+        for (i = 0; i < p->n; i++) {
+            if (*(u8 *)&p->kind[i] == 0xC) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+#endif
+
+/* A point next to our player (z 100 to one side by the partner's number), its own when there's a wall. */
+#define BESIDE(obj, me, pos, hit) \
+    do { \
+        *(Vec3 *)pos = *(Vec3 *)(me)->unk38; \
+        if ((obj)->kind & 1) { \
+            pos[2] -= 100.0f; \
+        } else { \
+            pos[2] += 100.0f; \
+        } \
+        if (func_0082A2F0((me)->unk38, pos, hit) != 0) { \
+            *(Vec3 *)pos = *(Vec3 *)(me)->unk38; \
+        } \
+    } while (0)
+
+/* 3: goes to our player: (unkFFD 0) from afar, for 300 frames at most, until it's near, (1) when it is
+   near already, to a place beside it. */
+s32 func_00824230(DrawObjFull *obj);
+#ifdef NON_MATCHING   /* a few registers */
+s32 func_00824230(DrawObjFull *obj) {
+    DrawObjFull *me = &D_00476DD0[0];
+    f32 dist = D_00386110[obj->kind][me->kind].dist;
+    f32 pos[3];
+    u16 hit;
+    s32 mask;
+    s8 place;
+
+    switch (obj->unkFFC[0]) {
+    case 0:
+        if (!(dist <= 300.0f) || obj->unk1E2 != me->unk1E2) {
+            obj->unkFFC[1] = 0;
+            BESIDE(obj, me, pos, &hit);
+            place = func_00825B80(me, pos, 2);
+            if (func_008267D0(obj, me->unk1E2, D_0048AEB0[me->unk1E2], place) != 0) {
+                func_00823340(obj, 0);
+                return 0;
+            }
+            if (func_00829350(me->unk1E2, D_0048AEB0[me->unk1E2], place) != 0) {
+                func_00823340(obj, 0);
+                return 0;
+            }
+            if (obj->unk1E2 == me->unk1E2 && obj->unk100C == place) {
+                func_00823340(obj, 0);
+                return 0;
+            }
+            func_00827130(pos, me->unk1E2, place);
+            if (func_00826850(obj, pos, me->unk1E2) == -1) {
+                func_00823340(obj, 2);
+                return 0;
+            }
+            func_0082A690(obj, 2);
+            obj->unk1070 = 0x3C;
+            obj->unk1000[0] = 0x12C;
+        } else {
+            obj->unkFFC[1] = 1;
+            BESIDE(obj, me, pos, &hit);
+            place = func_00825B80(me, pos, 2);
+            if (place == -1) {
+                func_00823340(obj, 0);
+                return 0;
+            }
+            if (func_008267D0(obj, me->unk1E2, D_0048AEB0[me->unk1E2], place) != 0) {
+                func_00823340(obj, 0);
+                return 0;
+            }
+            if (func_00829350(me->unk1E2, D_0048AEB0[me->unk1E2], place) != 0) {
+                func_00823340(obj, 0);
+                return 0;
+            }
+            if (obj->unk100C == place) {
+                func_00823340(obj, 0);
+                return 0;
+            }
+            func_00827130(pos, me->unk1E2, place);
+            if (func_00826850(obj, pos, me->unk1E2) == -1) {
+                func_00823340(obj, 2);
+                return 0;
+            }
+            func_0082A690(obj, 2);
+            if (!(obj->unk1034 & 1)) {
+                obj->unkFF2[0] = 0;
+            }
+            obj->unk1070 = 0x3C;
+        }
+        obj->unkFFC[0]++;
+        break;
+    case 1:
+        if (obj->unkFFC[1] == 0 && obj->unk103A == 0 && dist <= 300.0f && func_00823B90(obj) == 0) {
+            GIVE_UP(obj);
+            return 1;
+        }
+        obj->unk105A = func_00826BD0(obj);
+        if (obj->unk105A < 0) {
+            GIVE_UP(obj);
+            return 0;
+        }
+        if (obj->unkFF8 == 0) {
+            if (obj->unk105A == 1) {
+                obj->unk1096 = 0xF;
+                if (func_00823780(obj) != 0) {
+                    return 1;
+                }
+                func_00823340(obj, 0);
+            } else {
+                func_00823340(obj, 0);
+            }
+        }
+        break;
+    }
+    if (obj->unkFFC[1] == 0) {
+        mask = 0xFF9;
+        if (obj->unk1000[0] == 0) {
+            GIVE_UP(obj);
+        } else if (obj->unk1E2 == D_00306590.unk1C) {
+            obj->unk1000[0]--;
+        }
+    } else {
+        mask = 0xFFF;
+    }
+    if (func_00823980(obj, mask) != 0) {
+        GIVE_UP(obj);
+    }
+    return 0;
+}
+#endif
+
+/* 4: moves about in our player's room, or comes to it from another. */
+s32 func_008247B0(DrawObjFull *obj) {
+    DrawObjFull *me = &D_00476DD0[0];
+    f32 pos[4];
+    s8 place;
+    s32 changed;
+    s32 room;
+
+    switch (obj->unkFFC[0]) {
+    case 0:
+        if (obj->unk1E2 == me->unk1E2) {
+            obj->unkFFC[1] = 0;
+            place = func_008264F0(obj, obj->unk100C, obj->unk1E2, 1);
+            if (place == -1) {
+                func_00823340(obj, 0);
+                return 0;
+            }
+            func_00827130(pos, obj->unk1E2, place);
+            room = obj->unk1E2;
+        } else {
+            obj->unkFFC[1] = 1;
+            *(Vec3 *)pos = *(Vec3 *)me->unk38;
+            place = func_00825B80(me, pos, 1);
+            if (func_008267D0(obj, me->unk1E2, D_0048AEB0[me->unk1E2], place) != 0) {
+                func_00823340(obj, 0);
+                return 0;
+            }
+            if (func_00829350(me->unk1E2, D_0048AEB0[me->unk1E2], place) != 0) {
+                func_00823340(obj, 0);
+                return 0;
+            }
+            room = me->unk1E2;
+        }
+        if (func_00826850(obj, pos, room) == -1) {
+            func_00823340(obj, 2);
+            return 0;
+        }
+        func_0082A690(obj, 2);
+        obj->unk1070 = 0x3C;
+        obj->unkFFC[0]++;
+        break;
+    case 1:
+        changed = 0;
+        if (obj->unk1E2 == me->unk1E2) {
+            if (obj->unkFFC[1] == 1) {
+                changed = 1;
+            }
+        } else if (obj->unkFFC[1] == 0) {
+            changed = 1;
+        }
+        if (changed != 0) {
+            GIVE_UP(obj);
+            return 1;
+        }
+        obj->unk105A = func_00826BD0(obj);
+        if (obj->unk105A < 0) {
+            GIVE_UP(obj);
+            return 0;
+        }
+        if (!(obj->unk1034 & 1) && func_008270C0(400.0f, obj->unk38, obj->unk1010) == 0) {
+            obj->unkFF2[0] = 0;
+        }
+        if (obj->unkFF8 == 0) {
+            if (obj->unk105A == 1) {
+                obj->unk1096 = 0xF;
+                if (func_00823780(obj) != 0) {
+                    return 1;
+                }
+                obj->unkFFC[0]++;
+                obj->unk1000[0] = func_00825CA0(1, 4);
+                func_0082A690(obj, 1);
+            } else {
+                func_00823340(obj, 0);
+            }
+        }
+        break;
+    case 2:
+        if (obj->unk1000[0] == 0) {
+            func_00823340(obj, 0);
+        } else {
+            obj->unk1000[0]--;
+        }
+        break;
+    }
+    if (func_00823980(obj, 0xFFF) != 0) {
+        GIVE_UP(obj);
+    }
+    return 0;
+}
+
+/* 5: fights. */
+s32 func_00824AE0(DrawObjFull *obj) {
+    return func_0082C8C0(obj);
+}
+
+/* 6: ends at once. */
+s32 func_00824AF0(DrawObjFull *obj) {
+    func_00823340(obj, 0);
+    return 0;
+}
+
+/* Whether player is at something one doesn't disturb: an action of its own (doors, ladders, holds), or a
+   state (unkBA4 0x4030000, unkBA0 0x200). */
+s32 func_00823C70(DrawObjFull *obj, DrawObjFull *player) {
+    switch (player->unk54F) {
+    case 6:
+    case 7:
+    case 0xA:
+    case 0xB:
+    case 0xC:
+    case 0xD:
+    case 0x10:
+    case 0x1A:
+    case 0x25:
+    case 0x26:
+    case 0x27:
+    case 0x28:
+    case 0x29:
+    case 0x2A:
+    case 0x2B:
+    case 0x2C:
+    case 0x2D:
+    case 0x2E:
+    case 0x2F:
+    case 0x30:
+    case 0x31:
+    case 0x32:
+    case 0x39:
+    case 0x3A:
+        return 1;
+    }
+    if (player->unkBA4 & 0x4030000) {
+        return 1;
+    }
+    return (player->unkBA0 & 0x200) != 0;
+}
+
+/* 12: brings our player what it asked for (unk108C). */
+s32 func_00825290(DrawObjFull *obj) {
+    s32 no = 0;
+    DrawObjFull *me = &D_00476DD0[0];
+    f32 dist = D_00386110[obj->kind][me->kind].dist;
+    f32 pos[4];
+
+    obj->unk108A = 0;
+    if (func_00823980(obj, 0x986) != 0) {
+        no = 1;
+    }
+    if (func_00823C70(obj, me) != 0) {
+        no = 1;
+    }
+    if (me->unk1E2 != obj->unk1E2) {
+        no = 1;
+    }
+    if (func_005C1570(obj, *(u8 *)&obj->unk108C) == 0xFF) {
+        no = 1;
+    }
+    if (no != 0) {
+        if (obj->unk54F == 0x15) {
+            obj->unkFFC[0] = 4;
+            if (obj->unkFF8 == 9) {
+                obj->unk1008[0] = 2;
+            }
+        } else {
+            GIVE_UP(obj);
+            return 0;
+        }
+    }
+    switch (obj->unkFFC[0]) {
+    case 0:
+        obj->unk1000[0] = 0x96;
+        if (dist <= 80.0f) {
+            obj->unkFFC[0] = 2;
+            func_0082A690(obj, 9);
+            break;
+        }
+        obj->unkFFC[0]++;
+        *(Vec3 *)pos = *(Vec3 *)me->unk38;
+        if (func_00826850(obj, pos, me->unk1E2) == -1) {
+            func_00823340(obj, 0);
+            return 0;
+        }
+        func_0082A690(obj, 2);
+        break;
+    case 1:
+        obj->unk105A = func_00826BD0(obj);
+        if (obj->unk105A < 0) {
+            GIVE_UP(obj);
+            return 0;
+        }
+        if (dist <= 80.0f) {
+            if (func_00823B90(obj) == 0) {
+                obj->unkFFC[0]++;
+                func_0082A690(obj, 9);
+            }
+        } else if (obj->unk105A == 1 && obj->unkFF8 == 0) {
+            func_00823340(obj, 0);
+        }
+        break;
+    case 2:
+        if (obj->unk54F != 0x15) {
+            break;
+        }
+        obj->unkFFC[0]++;
+        /* fall through */
+    case 3:
+        if (obj->unk1000[0] == 0) {
+            obj->unkFFC[0]++;
+            obj->unk1008[0] = 2;
+        } else {
+            obj->unk1000[0]--;
+        }
+        /* fall through */
+    case 4:
+        if (obj->unk54F != 0x15 && obj->unkFF8 == 0) {
+            obj->unk1096 = 0xF;
+            if (func_00823780(obj) != 0) {
+                return 1;
+            }
+            func_00823340(obj, 0);
+        }
+        break;
+    }
+    return 0;
+}
+
+/* 13: down: calls out now and then and drags itself to our player. */
+s32 func_008255A0(DrawObjFull *obj);
+#ifdef NON_MATCHING   /* a few registers */
+s32 func_008255A0(DrawObjFull *obj) {
+    DrawObjFull *me = &D_00476DD0[0];
+    f32 pos[4];
+    s32 place;
+
+    if (obj->unk54F == 0x3B) {
+        func_00823340(obj, 0xE);
+        func_0082A690(obj, 0);
+        return 0;
+    }
+    if (!(obj->unkBA0 & 8)) {
+        func_00823340(obj, 0);
+        func_0082A690(obj, 0);
+        return 0;
+    }
+    if (obj->unk1000[0] != 0) {
+        obj->unk1000[0]--;
+    } else {
+        obj->unk1000[0] = 0x5A;
+        if (obj->unkFFC[1] != 0) {
+            func_00823090(obj, 4);
+        } else {
+            obj->unkFFC[1]++;
+        }
+    }
+    switch (obj->unkFFC[0]) {
+    case 0:
+        obj->unkFFC[0]++;
+        obj->unk1096 = 2;
+        if (func_00823780(obj) != 0) {
+            return 1;
+        }
+        /* fall through */
+    case 1:
+        if (obj->unk1E2 != me->unk1E2) {
+            break;
+        }
+        *(Vec3 *)pos = *(Vec3 *)me->unk38;
+        place = func_00825B80(obj, pos, 1);
+        if (func_008267D0(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], place) != 0) {
+            return 0;
+        }
+        if (func_00829350(obj->unk1E2, D_0048AEB0[obj->unk1E2], place) != 0) {
+            return 0;
+        }
+        if (obj->unk100C == place) {
+            return 0;
+        }
+        func_00827130(pos, obj->unk1E2, place);
+        if (func_00826850(obj, pos, obj->unk1E2) == -1) {
+            return 0;
+        }
+        func_0082A690(obj, 2);
+        obj->unkFFC[0]++;
+        /* fall through */
+    case 2:
+        obj->unk105A = func_00826BD0(obj);
+        if (obj->unk105A < 0) {
+            return 0;
+        }
+        if (obj->unk105A == 1 && obj->unkFF8 == 0) {
+            obj->unkFFC[0] = 1;
+        }
+        break;
+    }
+    return 0;
+}
+#endif
+
+/* 14: dying: calls for help every 180 frames. */
+s32 func_008257E0(DrawObjFull *obj) {
+    if (obj->unk54F != 0x3B) {
+        func_00823340(obj, 0);
+        func_0082A690(obj, 0);
+        return 0;
+    }
+    if (obj->unkFFC[0] == 0) {
+        obj->unkFFC[0]++;
+        obj->unk1000[0] = 0xA;
+        obj->unk1000[1] = 0xB4;
+    }
+    if (obj->unk1000[0] != 0) {
+        obj->unk1000[0]--;
+    } else {
+        obj->unk1000[0] = obj->unk1000[1];
+        if (obj->unkFFC[1] == 0) {
+            obj->unkFFC[1]++;
+            func_00823090(obj, 2);
+        } else {
+            func_00823090(obj, 3);
+        }
+    }
+    return 0;
+}
+
+/* 15: the medic comes and heals our player. */
+s32 func_008258A0(DrawObjFull *obj);
+#ifdef NON_MATCHING   /* a few registers */
+s32 func_008258A0(DrawObjFull *obj) {
+    s32 no = 0;
+    DrawObjFull *me = &D_00476DD0[0];
+    f32 dist = D_00386110[obj->kind][me->kind].dist;
+    f32 pos[3];
+    u8 item;
+
+    if (func_00823980(obj, 0xF86) != 0) {
+        no = 1;
+    }
+    if (func_00823C70(obj, me) != 0) {
+        no = 1;
+    }
+    if (me->unk1E2 != obj->unk1E2) {
+        no = 1;
+    }
+    if (no != 0) {
+        GIVE_UP(obj);
+        return 0;
+    }
+    no = 0;
+    switch (obj->unkFFC[0]) {
+    case 0:
+        obj->unk1000[0] = 0x12C;
+        if (dist <= 80.0f) {
+            obj->unkFFC[0] = 2;
+            func_0082A690(obj, 0xA);
+            break;
+        }
+        obj->unkFFC[0]++;
+        *(Vec3 *)pos = *(Vec3 *)me->unk38;
+        if (func_00826850(obj, pos, me->unk1E2) == -1) {
+            func_00823340(obj, 0);
+            return 0;
+        }
+        func_0082A690(obj, 2);
+        break;
+    case 1:
+        if (func_00835C50(obj, me, &item, me->unk1E2) == 0) {
+            no = 1;
+            break;
+        }
+        obj->unk105A = func_00826BD0(obj);
+        if (obj->unk105A < 0) {
+            GIVE_UP(obj);
+            return 0;
+        }
+        if (dist <= 80.0f) {
+            if (func_00823B90(obj) == 0) {
+                obj->unkFFC[0]++;
+                func_0082A690(obj, 0xA);
+            }
+        } else if (obj->unk105A == 1 && obj->unkFF8 == 0) {
+            func_00823340(obj, 0);
+        }
+        break;
+    case 2:
+        if (obj->unk1000[0] == 0) {
+            obj->unkFFC[0]++;
+            obj->unk1008[0]++;
+        } else {
+            obj->unk1000[0]--;
+        }
+        /* fall through */
+    case 3:
+        if (obj->unk54F != 0x12) {
+            obj->unk1096 = 0xF;
+            if (func_00823780(obj) != 0) {
+                return 1;
+            }
+            no = 1;
+        }
+        break;
+    }
+    if (no != 0) {
+        GIVE_UP(obj);
+    }
+    return 0;
+}
+#endif
