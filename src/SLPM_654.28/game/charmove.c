@@ -9817,3 +9817,87 @@ void func_005FA710(DrawObjFull *o) {
 s32 func_005F6040(DrawObjFull *o) {
     return 0;
 }
+
+/* (nothing) */
+void func_00683D40(DrawObjFull *o, u8 id) {
+}
+
+/* 0x26-0x29, 0x69, 0x6A: using or examining what's at the spot it was given: walks up to it, plays
+   the motion, and at the right moment 0x28 and 0x29 set off what it is (func_00540260). */
+void func_0063ECD0(DrawObjFull *o);
+#ifdef NON_MATCHING   /* first draft */
+void func_0063ECD0(DrawObjFull *o) {
+    o->unk54A |= 0xD;
+    o->unk31[1] = 0xFF;
+    if (func_00635970(o) != 0) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 0x38;
+        o->unkD10[0] = 1;
+        func_00635920(o);
+        o->unkBA8 = 1.0f;
+        o->unkC34[0] = o->unkABC[0];
+        o->unkC34[2] = o->unkABC[2];
+        o->unkC34[1] = o->unk38[1];
+        o->unkC4C = o->unkAC8;
+        func_0063C1B0(o, 1);
+        break;
+    default:
+        if (func_0063C1B0(o, 1) != 0) {
+            o->act[2] = 2;
+            switch (o->act[1]) {
+            case 0x69:
+            case 0x6A:
+                o->unk54F = 0x39;
+                break;
+            case 0x28:
+            case 0x29:
+                o->unk54F = 0x3A;
+                break;
+            default:
+                o->unk54F = 0xA;
+                break;
+            }
+        }
+        break;
+    case 2:
+        o->act[2]++;
+        o->unkBA8 = 1.0f;
+        if (o->unk520 == 0x201C || o->unk520 == 0x201B) {
+            func_005A4490(o, D_006E78F0[o->unkAB9].motion, 0.0f, -10.0f);
+        } else {
+            func_005A4490(o, D_006E78F0[o->unkAB9].motion, 0.0f, 2.0f);
+        }
+        break;
+    case 3:
+        switch (o->act[1]) {
+        case 0x26:
+        case 0x27:
+            if (func_00543460(o, 0, D_006E78F0[o->unkAB9].frame[(u8)o->unkB99], o->unkBA8) != 0) {
+                func_00683D40(o, o->unkABB);
+                o->act[2] = 4;
+            }
+            break;
+        case 0x28:
+        case 0x29:
+            if (func_00543460(o, 0, D_006E78F0[o->unkAB9].frame[(u8)o->unkB99], o->unkBA8) != 0) {
+                func_00540260(o, o->unkABB);
+                o->act[2] = 4;
+            }
+            break;
+        }
+        if (func_0055C030(o, o->unkBA8) > 0) {
+            TAKE_STOP(o);
+        }
+        break;
+    case 4:
+        o->unk31[1] = 0;
+        if (func_0055C030(o, o->unkBA8) > 0) {
+            TAKE_STOP(o);
+        }
+        break;
+    }
+}
+#endif
