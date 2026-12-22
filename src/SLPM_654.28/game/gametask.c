@@ -1056,13 +1056,13 @@ s32 func_005C0C60(void) {
     s32 n;
 
     if (func_001AF4D0() == 1) {
-        if (D_0048BF60.unk3D[1] == 0) {
+        if (D_0048BF60.skip == 0) {
             return 0;
         }
         return 1;
     }
     for (n = 0, i = 0; i < (u8)D_0048BF60.unk62; i++) {
-        if (D_0048BF60.unk3D[1] & (1 << i)) {
+        if (D_0048BF60.skip & (1 << i)) {
             n++;
         }
     }
@@ -1549,7 +1549,7 @@ void func_005BEE70(void) {
 void func_005BDD00(void) {
 }
 
-void func_0064C540(s16 *m);
+void func_0064C540(u16 *m);
 
 /* Each frame of a message: START (not in its first or last half second) asks to skip it. */
 void func_005BEFD0(void) {
@@ -1569,7 +1569,7 @@ void func_005BEFD0(void) {
         end >>= 1;
     }
     if (now >= 0x20 && end - now >= 0x20 && (D_003064D0[0] & 0x8000)) {
-        func_0064C540(m);
+        func_0064C540((u16 *)m);
     }
 }
 
@@ -1640,7 +1640,7 @@ void func_005BD690(void) {
             D_0023BE7C->step++;
             D_0023BE7C->sub = 0;
             D_0023BE7C->sub2 = 0;
-            D_0048BF60.unk3D[1] = 0;
+            D_0048BF60.skip = 0;
             func_001B3960();
             func_001AD420(1);
             func_001AD420(2);
@@ -1661,7 +1661,7 @@ void func_005BD690(void) {
             D_0023BE7C->step++;
             D_0023BE7C->sub = 0;
             D_0023BE7C->sub2 = 0;
-            D_0048BF60.unk3D[1] = 0;
+            D_0048BF60.skip = 0;
             func_001AD420(1);
             func_001AD420(2);
             func_001AC210();
@@ -1759,7 +1759,7 @@ void func_005BC140(void) {
 
     D_0048BF60.unk3A = 0;
     D_0048BF60.unk1E[0] = 0;
-    D_0048BF60.unk3D[1] = 0;
+    D_0048BF60.skip = 0;
     memset(&D_0035FFD0, 0, sizeof(D_0035FFD0));
     if (D_0023BD7C == D_0023BD78) {
         D_0048BF60.unk28 = 0;
@@ -2213,7 +2213,7 @@ void func_005BCBF0(void) {
 
     D_0048BF60.unk28 = 0;
     D_0048BF60.unkCA = 0;
-    D_0048BF60.unk3D[1] = 0;
+    D_0048BF60.skip = 0;
     func_005BC7D0();
     func_001BA0B0(1, 1);
     for (i = 0; i < 0x10; i++) {
@@ -2450,4 +2450,53 @@ void func_005BB250(void) {
         D_0070E4D0[1] = 0xFF;
         D_0070E4D0[0] = 0xFF;
     }
+}
+
+/* Our player has asked to skip the message already. */
+s32 func_005C0DF0(u8 player) {
+    return (D_0048BF60.skip & 1) != 0;
+}
+
+/* Player asks to skip message m, if it's the one up: ours is bit 0, the others take the next free
+   one. Offline ours is enough. */
+void func_005C0CF0(u8 player, u16 *m);
+#ifdef NON_MATCHING   /* first draft */
+void func_005C0CF0(u8 player, u16 *m) {
+    u32 i;
+
+    if (func_001AF4D0() == 1) {
+        D_0048BF60.skip = 1;
+        return;
+    }
+    if (D_0035FFD0.kind != m[0] || D_0035FFD0.a != m[1] || D_0035FFD0.b != m[2] || D_0035FFD0.who2 != m[4]) {
+        return;
+    }
+    if (player == D_0048BF60.unk1D) {
+        D_0048BF60.skip |= 1;
+        return;
+    }
+    for (i = 1; i < D_0023BE14; i++) {
+        if (!(D_0048BF60.skip & (1 << i))) {
+            D_0048BF60.skip |= 1 << i;
+            break;
+        }
+    }
+}
+#endif
+
+/* Our player wants to skip message m: the others are told (online), and it's counted. */
+void func_0064C540(u16 *m) {
+    u8 msg[0x10];
+
+    if (func_001AF510() == 1 && func_005C0DF0(D_0048BF60.unk1D) == 0) {
+        msg[0] = 0;
+        msg[1] = 0x10;
+        ((u16 *)msg)[2] = m[0];
+        ((u16 *)msg)[3] = m[1];
+        ((u16 *)msg)[4] = m[2];
+        ((u16 *)msg)[5] = m[3];
+        ((u16 *)msg)[6] = m[4];
+        func_001AF000(6, msg, 0, 4);
+    }
+    func_005C0CF0(D_0048BF60.unk1D, m);
 }

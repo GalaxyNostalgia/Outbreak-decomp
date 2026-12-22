@@ -1034,3 +1034,137 @@ void func_005A7A60(u8 k) {
     D_00472D00[k >> 5] &= ~(1 << (k & 0x1F));
     D_00472D10[k] = NULL;
 }
+
+/* The switch (door) that has room model id: its number, 0xFF for none. */
+s32 func_00551600(u8 id) {
+    u32 i;
+    u8 *models = ((u8 **)D_00306590.script)[0x2000];
+
+    for (i = 0; i < 0x10; i++) {
+        if (id == models[i]) {
+            return (u8)i;
+        }
+    }
+    return 0xFF;
+}
+
+/* Room model id (a door's) starts moving, worked by o: the animation by the kind of spot o is at
+   (unkAB9); a hurt player opens it slower. An enemy (type 2) has some of its own. */
+void func_00682FC0(DrawObjFull *o, u8 id);
+#ifdef NON_MATCHING   /* first draft */
+void func_00682FC0(DrawObjFull *o, u8 id) {
+    u8 i = (u8)func_00551600(id);
+    RoomSwitch *e;
+    u8 *a;
+
+    if (D_0048AFB4[D_00306590.unk1C][0] & (1 << i)) {
+        return;
+    }
+    e = (RoomSwitch *)(D_00470090 + i * 0x60 + 0x4730);
+    if (o->type != 0 || o->kind != D_0048BF60.unk1D) {
+        if (e->unk4 != 0) {
+            return;
+        }
+    }
+    func_005A79E0(id, &e->mtx);
+    e->model = id;
+    e->state = 1;
+    e->unk4 = 1;
+    switch (o->type) {
+    case 0:
+    case 1:
+        switch (o->unkAB9) {
+        case 0x2:
+            e->anim = 0x0;
+            break;
+        case 0x1:
+            e->anim = 0x1;
+            break;
+        case 0x6:
+            e->anim = 0x2;
+            break;
+        case 0x5:
+            e->anim = 0x3;
+            break;
+        case 0x1A:
+            e->anim = 0x4;
+            break;
+        case 0x29:
+            e->anim = 0x16;
+            break;
+        case 0x1D:
+            e->anim = 0x5;
+            break;
+        case 0x1E:
+            e->anim = 0x6;
+            break;
+        case 0x20:
+            e->anim = 0x7;
+            break;
+        case 0x1F:
+            e->anim = 0x8;
+            break;
+        case 0x2E:
+            e->anim = 0x23;
+            break;
+        case 0x2F:
+            e->anim = 0x9;
+            break;
+        case 0x30:
+            e->anim = 0x17;
+            break;
+        }
+        a = D_006ED840[e->anim];
+        e->step = 0;
+        e->unkA = a[e->step];
+        e->step++;
+        e->unk1 = D_006ED780[a[e->step]][0];
+        if (o->unkB9B != 2) {
+            e->unk9 = o->unkB99 + a[e->step] * 4;
+        } else {
+            e->unk9 = o->unkB99 + (a[e->step] * 4 + 2);
+        }
+        break;
+    case 2:
+        switch (o->unkAB9) {
+        case 0x2:
+            e->anim = 0xA;
+            break;
+        case 0x1:
+            e->anim = 0xB;
+            break;
+        case 0x6:
+            e->anim = 0x2;
+            break;
+        case 0x5:
+            e->anim = 0x3;
+            break;
+        case 0x1A:
+            e->anim = 0x4;
+            break;
+        case 0x29:
+            e->anim = 0x16;
+            break;
+        case 0x1D:
+            e->anim = 0x5;
+            break;
+        case 0x1E:
+            e->anim = 0x6;
+            break;
+        case 0x20:
+            e->anim = 0x7;
+            break;
+        case 0x1F:
+            e->anim = 0x8;
+            break;
+        }
+        a = D_006ED840[e->anim];
+        e->step = 0;
+        e->unkA = a[e->step];
+        e->step++;
+        e->unk1 = D_006ED780[a[e->step]][0];
+        e->unk9 = a[e->step] * 4;
+        break;
+    }
+}
+#endif

@@ -39,7 +39,8 @@ typedef struct {
     u8 unk3A;           /* 0x3A: a line of text is up (msgline.c) */
     u8 unk3B;           /* 0x3B: messages in msgs */
     s8 unk3C;           /* 0x3C: a movie is playing */
-    u8 unk3D[2];
+    u8 unk3D;
+    u8 skip;            /* 0x3E: who asked to skip the message (bits) */
     u8 unk3F;           /* 0x3F: the player motions are loaded */
     u8 unk40[0x54 - 0x40];
     s32 bgm[3];         /* 0x54: the music on each ADX stream (main's options.c) */
