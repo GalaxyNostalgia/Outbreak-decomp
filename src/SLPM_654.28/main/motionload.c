@@ -234,7 +234,7 @@ void func_001B01A0(s32 handle);
 s32 func_001929B0(s32 h);
 u8 *func_001B0330(void);
 s32 func_00192F20(FlBone **bones, s32 skel);
-void func_001D5DE0(Slot1468 *m, void *motion, Mat44 *world, Mat44 *pose);
+void func_001D5DE0(Slot1468 *m, void *motion, Mat44 *world, Mat44 *saved);
 void func_001D6110(Slot1468 *m, void *motion);
 void func_001D6230(Slot1468 *m, void *motion);
 void func_001D6480(Slot1468 *m, void *motion, s32 kind);
@@ -411,14 +411,15 @@ void func_001D6480(Slot1468 *m, void *motion, s32 kind) {
 }
 #endif
 
-/* The room's door models (textures 0x1800-0x1FFF): for each skeleton root (door), its first
-   bone, a number from the first unnumbered bone's scale, its position, and the world and pose
-   matrices of its numbered bones (unk174) into world/pose. */
+/* The room's object models (textures 0x1800-0x1FFF): for each skeleton root (a group of parts), its first
+   bone, a number from the first unnumbered bone's scale, its position, and the world
+   matrices of its numbered bones (unk174) into world, with a copy into saved (func_005A74C0 puts
+   those back). */
 extern u8 D_00470090[];
 void func_0018FAB0(f32 *out, FlBone *b);
 
 #ifdef NON_MATCHING   /* first draft */
-void func_001D5DE0(Slot1468 *m, void *motion, Mat44 *world, Mat44 *pose) {
+void func_001D5DE0(Slot1468 *m, void *motion, Mat44 *world, Mat44 *saved) {
     f32 ident[4][4];
     u32 hdr[4];
     u16 first[0x20];
@@ -455,7 +456,7 @@ void func_001D5DE0(Slot1468 *m, void *motion, Mat44 *world, Mat44 *pose) {
             }
             if (b->unk174 >= 0) {
                 world[b->unk174] = *(Mat44 *)b->world;
-                pose[b->unk174] = *(Mat44 *)b->pose;
+                saved[b->unk174] = *(Mat44 *)b->world;
                 D_00470090[4 + r]++;
             }
         }
