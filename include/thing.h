@@ -64,7 +64,8 @@ typedef struct Thing {
     u8 pad0C0[0x0CC - 0x0C0];
     f32 unkCC; /* 0x0CC: (a speed) */
     f32 unkD0; /* 0x0D0 */
-    u8 pad0D4[0x0F0 - 0x0D4];
+    f32 unkD4; /* 0x0D4 */
+    u8 pad0D8[0x0F0 - 0x0D8];
     f32 unkF0; /* 0x0F0 */
     u8 parts[0x28]; /* 0x0F4: per model part, drawn */
     struct DrawObjFull *unk11C; /* 0x11C: the one it grabs (func_00605D80) */

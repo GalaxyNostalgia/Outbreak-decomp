@@ -647,3 +647,234 @@ void func_00622A30(Obj250L *p) {
     p->unkE -= 2;
     p->unk10 += 2;
 }
+
+/* The matrix of p's own turn and place. */
+void func_00621710(Obj250L *p) {
+    extern void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
+
+    func_00340310(p->rot[0], p->rot[1], p->rot[2], (f32 *)&p->unk50);
+    FIELD(p, f32, 0x80) = p->pos.x;
+    FIELD(p, f32, 0x84) = p->pos.y;
+    FIELD(p, f32, 0x88) = p->pos.z;
+    FIELD(p, f32, 0x8C) = 1.0f;
+}
+
+/* A piece of a head: by its step. */
+void func_00547F30(Obj250L *p) {
+    extern void (*D_006D53C8[])(Obj250L *p);
+
+    D_006D53C8[STATE(p, 0)](p);
+}
+
+/* After its wait it flies off, any way round. */
+void func_00547F50(Obj250L *p);
+#ifdef NON_MATCHING   /* registers */
+void func_00547F50(Obj250L *p) {
+    extern f32 D_00239D20;
+    extern f32 D_00239D24;
+
+    if (--p->unkC <= 0) {
+        p->unk1 = 1;
+        STATE(p, 0) = 1;
+        p->pos.x = p->ofs[0] + (rnd() & 0xF) - 7.0f;
+        p->pos.y = p->ofs[1] + (rnd() & 0xF) - 7.0f;
+        p->pos.z = p->ofs[2] + (rnd() & 0xF) - 7.0f;
+        *(Vec3 *)p->ofs = p->pos;
+        p->rot[0] = FIELD(p, s16, 0x9A) = func_001ADEF0(1);
+        p->rot[1] = FIELD(p, s16, 0x9C) = func_001ADEF0(1);
+        p->rot[2] = FIELD(p, s16, 0x98) = func_001ADEF0(1);
+        func_00621710(p);
+        p->vel[0] = 0;
+        p->vel[1] = 5.0f + (rnd() & 0xF);
+        p->vel[2] = (rnd() & 0x7F) / 10.0f;
+        p->unk234 = rnd();
+        p->acc[0] = 0;
+        p->acc[1] = D_00239D20;
+        p->acc[2] = 0;
+        p->unkC = 3;
+        p->unkF0 = D_00239D24;
+    }
+}
+#endif
+
+/* It flies and turns; after 3 frames it fades. */
+void func_00548110(Obj250L *p) {
+    extern void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
+    f32 m[16];
+    Vec3 v;
+
+    p->rot[0] += FIELD(p, s16, 0x98);
+    p->rot[1] += FIELD(p, s16, 0x9A);
+    p->rot[2] += FIELD(p, s16, 0x9C);
+    func_0018F7C0(m);
+    func_00340310(0, p->unk234, 0, m);
+    func_001913A0(&v.x, p->unkD8, m);
+    p->pos.x = p->ofs[0] + v.x;
+    p->pos.y = p->ofs[1] + v.y;
+    p->pos.z = p->ofs[2] + v.z;
+    p->unkD8[0] += p->vel[0];
+    p->unkD8[1] += p->vel[1];
+    p->unkD8[2] += p->vel[2];
+    p->vel[0] += p->acc[0];
+    p->vel[1] += p->acc[1];
+    p->vel[2] += p->acc[2];
+    func_00621710(p);
+    if (--p->unkC < 0) {
+        p->colour[3] -= p->unkF0;
+        if (p->colour[3] < 0.0f) {
+            p->colour[3] = 0.0f;
+            STATE(p, 0) = 2;
+            p->unk1 = 0;
+        }
+    }
+}
+
+void func_00548270(Obj250L *p) {
+    func_00621540(p);
+    func_00620530(p);
+}
+
+/* As func_006217F0, played once, turned and sized at random and nearer the camera. */
+void func_00621BA0(Obj250L *p) {
+    extern f32 func_003400C0(s16 a);
+    PartList *l;
+    EffectPart *e;
+    s32 i;
+
+    switch (STATE(p, 0)) {
+    case 0:
+        STATE(p, 0)++;
+        p->unk1 = 0;
+        p->flags |= 0x8000;
+        p->unk1F8 = *(s32 *)((u8 *)p->unk1F4 + 0x18);
+    case 1:
+        switch (STATE(p, 1)) {
+        case 0:
+            if (--p->unkC >= 0) {
+                break;
+            }
+            p->unk1 = 1;
+            STATE(p, 1)++;
+            p->pos.x = p->ofs[0];
+            p->pos.y = p->ofs[1];
+            p->pos.z = p->ofs[2];
+            FIELD(p, s16, 0x9C) = (rnd() & 0xF) << 12;
+            p->acc[0] = func_003400C0((rnd() & 0xF) << 12) / 2.0f;
+        case 1:
+            p->unkE -= 2;
+            if (p->unkE < 0) {
+                if (p->flags & 0x2000) {
+                    func_00621540(p);
+                }
+                func_00620530(p);
+                break;
+            }
+            l = (PartList *)p->partIds;
+            for (i = 0; i < p->nparts; i++) {
+                e = l->parts[i];
+                if (func_00620ED0(p, e, l->ids[i]) != 0) {
+                    e->scale[0] = e->scale[1] = e->scale[2] = p->acc[0];
+                    func_006214C0(p, e, 45.0f);
+                    p->unkF4[i] = 1;
+                } else {
+                    p->unkF4[i] = 0;
+                }
+            }
+            p->unk10 += 2;
+            break;
+        case 2:
+            break;
+        }
+        break;
+    }
+}
+
+/* Adds f to how much each piece of p's parts shows (0 to 1). */
+void func_00622960(Obj250L *p, f32 f);
+#ifdef NON_MATCHING   /* registers */
+void func_00622960(Obj250L *p, f32 f) {
+    PartList *l = (PartList *)p->partIds;
+    EffectPart *e;
+    u8 *a;
+    f32 *v;
+    s32 k;
+    s32 i;
+    u32 j;
+
+    for (i = 0; i < p->nparts; i++) {
+        e = l->parts[i];
+        a = *(u8 **)((u8 *)p->unk1F4 + 0x18);
+        k = *(s16 *)(a + (u16)e->unk2 * 0x20 + e->unk1 * 2 + 0x1024);
+        for (j = 0; j < *(u32 *)(*(u8 **)(a + 0x808) + k * 0x98 + 4); j++) {
+            v = (f32 *)((u8 *)e + 0x50) + j;
+            *v += f;
+            if (*v < 0.0f) {
+                *v = 0.0f;
+            } else if (*v > 1.0f) {
+                *v = 1.0f;
+            }
+        }
+    }
+}
+#endif
+
+/* As func_00622660, but it stays: after unk12 more frames it fades by unkF0 a frame. */
+void func_00622780(Obj250L *p) {
+    PartList *l;
+    s32 i;
+
+    switch (STATE(p, 0)) {
+    case 0:
+        if (--p->unkC >= 0) {
+            break;
+        }
+        STATE(p, 0)++;
+        p->unk1 = 1;
+        p->flags |= 0x8000;
+        p->unk1F8 = *(s32 *)((u8 *)p->unk1F4 + 0x18);
+        p->pos.x = p->ofs[0];
+        p->pos.y = p->ofs[1];
+        p->pos.z = p->ofs[2];
+        if (p->unk23E & 0x80) {
+            p->unk92 = func_001ADEF0(1);
+            p->unk23E |= FX_TURN;
+        }
+    case 1:
+        if (p->unkE < 0) {
+            STATE(p, 0) = 2;
+            break;
+        }
+        l = (PartList *)p->partIds;
+        for (i = 0; i < p->nparts; i++) {
+            p->unkF4[i] = func_00621060(p, l->parts[i], l->ids[i], p->unk23E);
+        }
+        p->unkE -= 2;
+        p->unk10 += 2;
+        break;
+    case 2:
+        if (--p->unk12 < 0) {
+            STATE(p, 0) = 3;
+        }
+        break;
+    case 3:
+        p->colour[3] -= p->unkF0;
+        if (p->colour[3] < 0.0f) {
+            if (p->flags & 0x2000) {
+                func_00621540(p);
+            }
+            func_00620530(p);
+            break;
+        }
+        func_00622960(p, -p->unkF0);
+        break;
+    }
+}
+
+/* It waits, then plays as func_00622660. */
+void func_00622D80(Obj250L *p) {
+    if (--p->unkC < 0) {
+        p->unkC = 0;
+        p->update = func_00622660;
+        func_00622660(p);
+    }
+}
