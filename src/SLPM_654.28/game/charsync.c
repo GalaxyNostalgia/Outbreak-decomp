@@ -1388,6 +1388,24 @@ s16 func_005C9210(TalkCond *c, DrawObjFull *p) {
     return (s8)k != c->val;
 }
 
+/* What a condition compares by (its byte 1). */
+#define COMPARE(c, x, T) \
+    switch ((c)[1]) { \
+    case 0: \
+        return (x) == *(T *)((c) + 4); \
+    case 1: \
+        return (x) != *(T *)((c) + 4); \
+    case 2: \
+        return (x) < *(T *)((c) + 4); \
+    case 3: \
+        return (x) > *(T *)((c) + 4); \
+    case 4: \
+        return (x) <= *(T *)((c) + 4); \
+    case 5: \
+        return (x) >= *(T *)((c) + 4); \
+    } \
+    return 0
+
 s16 func_005C6CF0(u8 *c, DrawObjFull *p);
 s16 func_005C6DA0(u8 *c, DrawObjFull *p);
 s16 func_005C6E50(u8 *c, DrawObjFull *p);
@@ -1670,4 +1688,439 @@ s16 func_005C9270(u8 *c, DrawObjFull *p) {
         return on == *(s32 *)(c + 4);
     }
     return on != *(s32 *)(c + 4);
+}
+
+/* Conditions on p's counts: its health's drain, ... */
+s16 func_005C6CF0(u8 *c, DrawObjFull *p) {
+    COMPARE(c, FIELD(p, u16, 0xD14), s32);
+}
+
+s16 func_005C6DA0(u8 *c, DrawObjFull *p) {
+    COMPARE(c, FIELD(p, u16, 0xD16), s32);
+}
+
+#ifdef NON_MATCHING   /* the equality tests' operands the other way round */
+s16 func_005C6E50(u8 *c, DrawObjFull *p) {
+    COMPARE(c, ((u16 *)((u8 *)p + 0xD18))[*(u16 *)(c + 2)], s32);
+}
+#endif
+
+/* The others there where we are. */
+#ifdef NON_MATCHING   /* two registers */
+s16 func_005C6F40(u8 *c, DrawObjFull *p) {
+    u8 me = D_0048BF60.unk1D;
+    u16 *room = &D_00476DD0[me].unk1E2;
+    u8 n = 0;
+    u8 i;
+
+    for (i = 0; i < 8; i++) {
+        if (D_00476DD0[i].active != 0 && D_00476DD0[i].visible != 0 && me != D_00476DD0[i].kind
+            && D_00476DD0[i].unk1E2 == *room) {
+            n++;
+        }
+    }
+    COMPARE(c, n, s32);
+}
+#endif
+
+/* The others anywhere. */
+s16 func_005C7090(u8 *c, DrawObjFull *p) {
+    u8 me = D_0048BF60.unk1D;
+    u8 n = 0;
+    u8 i;
+
+    for (i = 0; i < 8; i++) {
+        if (D_00476DD0[i].active != 0 && me != D_00476DD0[i].kind) {
+            n++;
+        }
+    }
+    COMPARE(c, n, s32);
+}
+
+/* Whether the NPC it talks to is c[4]. */
+#ifdef NON_MATCHING   /* a branch's target */
+s16 func_005C7420(u8 *c, DrawObjFull *p) {
+    extern DrawObjFull *D_0023BE04;
+    DrawObjFull *o;
+    s32 id;
+
+    if (FIELD(p, s8, 0xDC7) < 0) {
+        return 0;
+    }
+    id = FIELD(p, s16, 0xDC2);
+    if (id < 0) {
+        return 0;
+    }
+    for (o = D_0023BE04; o != NULL; o = o->next) {
+        if (o->active != 0 && FIELD(o, u16, 0xBB4) == id) {
+            break;
+        }
+    }
+    if (o == NULL) {
+        return 0;
+    }
+    if (c[1] == 0) {
+        return *(s32 *)(c + 4) == FIELD(o, u16, 0xBB4);
+    }
+    if (c[1] == 1) {
+        return *(s32 *)(c + 4) != FIELD(o, u16, 0xBB4);
+    }
+    return 0;
+}
+#endif
+
+/* How many play. */
+s16 func_005C8040(u8 *c, DrawObjFull *p) {
+    extern u8 D_0023BE14;
+    u8 n = D_0023BE14;
+
+    COMPARE(c, n, s32);
+}
+
+s16 func_005C8130(u8 *c, DrawObjFull *p) {
+    COMPARE(c, p->unkD30, s32);
+}
+
+#define NEAR(c, d) \
+    switch ((c)[1]) { \
+    case 0: \
+        if (r <= d) { \
+            found = 1; \
+        } \
+        break; \
+    case 1: \
+        if (!(r <= d)) { \
+            found = 1; \
+        } \
+        break; \
+    case 2: \
+        if (r < d) { \
+            found = 1; \
+        } \
+        break; \
+    case 3: \
+        if (!(r <= d)) { \
+            found = 1; \
+        } \
+        break; \
+    case 4: \
+        if (r <= d) { \
+            found = 1; \
+        } \
+        break; \
+    case 5: \
+        if (!(r < d)) { \
+            found = 1; \
+        } \
+        break; \
+    }
+
+/* Whether another player is within 800 of it (c[4]: 0 none is). */
+#ifdef NON_MATCHING   /* nops */
+s16 func_005C81E0(u8 *c, DrawObjFull *p) {
+    DrawObjFull *o;
+    s32 i;
+    s32 found;
+    f32 x;
+    f32 z;
+    f32 r;
+
+    o = D_00476DD0;
+    found = 0;
+    for (i = 0; i < 8; i++, o++) {
+        if ((o->active & o->visible) && o != p && p->unk1E2 == o->unk1E2) {
+            x = o->unk38[0] - p->unk38[0];
+            z = o->unk38[2] - p->unk38[2];
+            r = func_00341860(x * x + z * z);
+            NEAR(c, 800.0f);
+        }
+    }
+    if (*(s32 *)(c + 4) == 0) {
+        return !(found != 0);
+    }
+    return found != 0;
+}
+#endif
+
+/* Within 200. */
+#ifdef NON_MATCHING   /* nops */
+s16 func_005C8390(u8 *c, DrawObjFull *p) {
+    DrawObjFull *o;
+    s32 i;
+    s32 found;
+    f32 x;
+    f32 z;
+    f32 r;
+
+    o = D_00476DD0;
+    found = 0;
+    for (i = 0; i < 8; i++, o++) {
+        if ((o->active & o->visible) && o != p && p->unk1E2 == o->unk1E2) {
+            x = o->unk38[0] - p->unk38[0];
+            z = o->unk38[2] - p->unk38[2];
+            r = func_00341860(x * x + z * z);
+            NEAR(c, 200.0f);
+        }
+    }
+    if (*(s32 *)(c + 4) == 0) {
+        return !(found != 0);
+    }
+    return found != 0;
+}
+#endif
+
+/* The enemies about (standing); 1, unequal, asks for more. */
+s16 func_005C8540(u8 *c, DrawObjFull *p) {
+    extern DrawObjFull *D_0023BDF4;
+    DrawObjFull *o;
+    s32 n = 0;
+
+    for (o = D_0023BDF4; o != NULL; o = o->next) {
+        if (o->active != 0 && o->visible != 0 && !(o->unk548 & 1)) {
+            n++;
+        }
+    }
+    switch (c[1]) {
+    case 0:
+        if (n == *(s32 *)(c + 4)) {
+            return 1;
+        }
+        break;
+    case 1:
+        if (n > *(s32 *)(c + 4)) {
+            return 1;
+        }
+        break;
+    case 2:
+        if (n < *(s32 *)(c + 4)) {
+            return 1;
+        }
+        break;
+    case 3:
+        if (n > *(s32 *)(c + 4)) {
+            return 1;
+        }
+        break;
+    case 4:
+        if (n <= *(s32 *)(c + 4)) {
+            return 1;
+        }
+        break;
+    case 5:
+        if (n >= *(s32 *)(c + 4)) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+#ifdef NON_MATCHING   /* the equality tests' operands the other way round */
+s16 func_005C8650(u8 *c, DrawObjFull *p) {
+    COMPARE(c, *(u8 *)(*(u16 *)(c + 2) + (s32)p + 0xFB0), s32);
+}
+#endif
+
+#ifdef NON_MATCHING   /* the equality tests' operands the other way round */
+s16 func_005C8730(u8 *c, DrawObjFull *p) {
+    COMPARE(c, ((u32 *)((u8 *)p + 0xD34))[*(u16 *)(c + 2)], u32);
+}
+#endif
+
+#ifdef NON_MATCHING   /* the equality tests' operands the other way round */
+s16 func_005C8820(u8 *c, DrawObjFull *p) {
+    COMPARE(c, ((u32 *)((u8 *)p + 0xD54))[*(u16 *)(c + 2)], u32);
+}
+#endif
+
+/* The frames between its last two talks. */
+s16 func_005C8FB0(u8 *c, DrawObjFull *p) {
+    COMPARE(c, p->unkDCC, s32);
+}
+
+typedef struct {
+    u8 unk0[0xA];
+    s16 unkA;           /* 0xA */
+} ItemKind;
+
+s32 func_00583EA0(u8 i, s32 mask);
+ItemKind *func_00583E30(u8 i);
+
+/* An item of p's (what character 6 keeps too) that ok takes. */
+#define ANY_ITEM(ok) \
+    for (i = 0; i < 4; i++) { \
+        if ((s = p->unkC84[i]) != 0 && ok) { \
+            r = 1; \
+            break; \
+        } \
+    } \
+    if (p->unkB98 == 6) { \
+        for (i = 0; i < 0x20; i++) { \
+            if ((s = p->unkC88[i]) != 0 && ok) { \
+                r = 1; \
+                break; \
+            } \
+        } \
+    }
+
+/* Whether p has an item of that kind: 0 a weapon, 1 flags 0xC02, 2 to 4 one that heals (a wound,
+   bleeding, neither), 5 anything kept, 6 flags 0x208, 7 flag 0x10. */
+s32 func_00584E00(DrawObjFull *p, s32 kind) {
+    s32 r = 0;
+    s32 i;
+    u8 s;
+
+    switch ((s8)kind) {
+    case 0:
+        ANY_ITEM(func_00583EA0(s, 1));
+        break;
+    case 1:
+        ANY_ITEM(func_00583EA0(s, 0xC02));
+        break;
+    case 2:
+        for (i = 0; i < 4; i++) {
+            if ((s = p->unkC84[i]) != 0 && func_00583EA0(s, 4) && (func_00583E30(s)->unkA & 0xF)) {
+                r = 1;
+                break;
+            }
+        }
+        if (p->unkB98 == 6 && p->unkB98 == 7) {     /* (never) */
+            for (i = 0; i < 0x20; i++) {
+                if ((s = p->unkC88[i]) != 0 && func_00583EA0(s, 4) && (func_00583E30(s)->unkA & 0xF)) {
+                    r = 1;
+                    break;
+                }
+            }
+        }
+        break;
+    case 3:
+        ANY_ITEM(func_00583EA0(s, 4) && (func_00583E30(s)->unkA & 0x10));
+        break;
+    case 4:
+        ANY_ITEM(func_00583EA0(s, 4) && !(func_00583E30(s)->unkA & 0x1F));
+        break;
+    case 5:
+        if (p->unkC88[0] != 0) {
+            r = 1;
+        }
+        break;
+    case 6:
+        ANY_ITEM(func_00583EA0(s, 0x208));
+        break;
+    case 7:
+        ANY_ITEM(func_00583EA0(s, 0x10));
+        break;
+    }
+    return r;
+}
+
+/* Whether p has such an item. */
+#ifdef NON_MATCHING   /* a delay slot */
+s16 func_005C8910(u8 *c, DrawObjFull *p) {
+    s32 r;
+
+    if (*(s32 *)(c + 4) == 0) {
+        if (func_00584E00(p, ((s8 *)c)[2]) == 0) {
+            r = c[1] == 0;
+        } else {
+            r = c[1] == 1;
+        }
+    } else {
+        if (func_00584E00(p, ((s8 *)c)[2]) != 0) {
+            r = c[1] == 0;
+        } else {
+            r = c[1] == 1;
+        }
+    }
+    return r;
+}
+#endif
+
+/* How p is, for its talk: the virus (0 to 2 by its gauge), the health (3 a step), poisoned or
+   bleeding (0x10, 0x20). By who it is: set and the gauge's steps. */
+#define STATE_OF(base, a, b) \
+    s32 hp = (s32)(100.0f * ((f32)FIELD(p, s16, 0x544) / (f32)FIELD(p, s16, 0x546))); \
+    s32 r = FIELD(p, u16, 0xD14); \
+\
+    if (r < a) { \
+        r = base; \
+    } else if (r < b) { \
+        r = base + 1; \
+    } else { \
+        r = base + 2; \
+    } \
+    if (hp < 2) { \
+    } else if (hp < 20) { \
+        r += 3; \
+    } else if (hp < 50) { \
+        r += 6; \
+    } else { \
+        r += 9; \
+    } \
+    if (p->unkBA0 & 1) { \
+        r |= 0x10; \
+    } else if (p->unkBA0 & 2) { \
+        r |= 0x20; \
+    } \
+    return r
+
+s32 func_005C89F0(DrawObjFull *p);
+#ifdef NON_MATCHING   /* the empty first case */
+s32 func_005C89F0(DrawObjFull *p) {
+    STATE_OF(0, 300, 700);
+}
+#endif
+
+s32 func_005C8AB0(DrawObjFull *p);
+#ifdef NON_MATCHING   /* the empty first case */
+s32 func_005C8AB0(DrawObjFull *p) {
+    STATE_OF(0x100, 400, 600);
+}
+#endif
+
+s32 func_005C8B70(DrawObjFull *p);
+#ifdef NON_MATCHING   /* the empty first case */
+s32 func_005C8B70(DrawObjFull *p) {
+    STATE_OF(0x200, 200, 800);
+}
+#endif
+
+s32 func_005C8C30(DrawObjFull *p);
+#ifdef NON_MATCHING   /* the empty first case */
+s32 func_005C8C30(DrawObjFull *p) {
+    STATE_OF(0x300, 400, 800);
+}
+#endif
+
+/* Whether p is just as c[4] says (0x40: with something that heals). */
+#define IS_STATE(f) \
+    s32 r; \
+    s32 heal; \
+\
+    heal = (s8)func_00584E00(p, 2); \
+    heal |= (s8)func_00584E00(p, 3); \
+    heal |= (s8)func_00584E00(p, 4); \
+    r = f(p); \
+    if (heal) { \
+        r |= 0x40; \
+    } \
+    if (*(s32 *)(c + 4) == r) { \
+        return 1; \
+    } \
+    return 0
+
+s16 func_005C8CF0(u8 *c, DrawObjFull *p) {
+    IS_STATE(func_005C89F0);
+}
+
+s16 func_005C8DA0(u8 *c, DrawObjFull *p) {
+    IS_STATE(func_005C8AB0);
+}
+
+s16 func_005C8E50(u8 *c, DrawObjFull *p) {
+    IS_STATE(func_005C8B70);
+}
+
+s16 func_005C8F00(u8 *c, DrawObjFull *p) {
+    IS_STATE(func_005C8C30);
 }
