@@ -9774,3 +9774,46 @@ s32 func_005F5FF0(DrawObjFull *o) {
     }
     return 0;
 }
+
+void func_00540750(DrawObjFull *o);
+
+/* 0x8A: opening it and going through (from the start again when func_00635970 says so). */
+void func_005FA710(DrawObjFull *o);
+#ifdef NON_MATCHING   /* the motion list's index, as func_005FA590 */
+void func_005FA710(DrawObjFull *o) {
+    u8 k = o->unkAB9 == 0x18 ? 0 : 5;
+
+    o->unk54A |= 0x1F;
+    if (func_00635970(o) != 0) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 0x32;
+        o->unkD10[0] = 1;
+        func_00635920(o);
+        o->act[2]++;
+        NO_STEP(o);
+        func_00540750(o);
+    case 1:
+        o->act[2]++;
+        func_0055C520(o);
+        func_005A4880(o, D_006DC220[k + 2], 0.0f, 20.0f);
+        func_0055C4E0(o);
+        break;
+    case 2:
+        if (func_0055C030(o, 1.0f) == 1) {
+            o->act[2] = 0xFF;
+        }
+        break;
+    case 0xFF:
+        TAKE_STOP(o);
+        break;
+    }
+}
+#endif
+
+/* What comes after 0x8A (nothing by itself). */
+s32 func_005F6040(DrawObjFull *o) {
+    return 0;
+}
