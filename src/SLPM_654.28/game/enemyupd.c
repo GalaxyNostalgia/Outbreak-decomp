@@ -1192,7 +1192,77 @@ void func_00604750(Thing *t, f32 a, f32 b, s32 c, u8 d) {
 u8 func_005797A0(Thing *t, s8 i);
 s32 func_00636F60(DrawObjFull *o);
 s16 func_00602F10(Thing *t, f32 x, f32 z);
+extern s32 D_006FB4A0[];        /* how fast its interest falls off with the distance, by unkC89 */
+extern u8 D_0023AC78[8];        /* the characters each bit of unkC22 is for */
+extern f32 D_00239CD0;
+
+/* Whether character ch is one of those in mask. */
+s32 func_00605490(u8 ch, u8 mask) {
+    return (D_0023AC78[ch] & mask) != 0;
+}
+
+/* The enemy's interest in o (npc 0 a player, 1 an NPC; the i-th), d away: more the nearer it is (up to
+   400), by whom it likes (unkC20-22), and half again or the other way for the healthy and the hurt
+   (unkC23); added to what it has, 0 to 0x1FFF. */
 void func_00605140(Thing *t, DrawObjFull *o, u32 d, u8 c, u8 npc, u8 i, f32 k);
+#ifdef NON_MATCHING   /* first draft */
+void func_00605140(Thing *t, DrawObjFull *o, u32 d, u8 c, u8 npc, u8 i, f32 k) {
+    s32 base = 400 - (s32)(d * 2) / D_006FB4A0[c];
+    s32 v;
+    f32 like, whose;
+    u8 f;
+    s16 *sum = (s16 *)((u8 *)t + 0xBF8) + npc * 5 + i;
+
+    if (base < 0) {
+        base = 1;
+    }
+    if (o->type == 0) {
+        if (o->unkB98 == 2) {
+            whose = D_00239CD0;
+        } else if (func_00605490(o->unkB98, FIELD(t, u8, 0xC22))) {
+            whose = 1.5f;
+        } else {
+            whose = 1.0f;
+        }
+        like = FIELD(t, u8, 0xC20) / 10.0f;
+        if (whose == 0.0f || like == 0.0f) {
+            return;
+        }
+        v = base * ((whose + like) / 2.0f);
+    } else {
+        like = FIELD(t, u8, 0xC21) / 10.0f;
+        if (like == 0.0f) {
+            return;
+        }
+        v = base * ((1.0f + like) / 2.0f);
+    }
+    f = FIELD(t, u8, 0xC23);
+    if (f & 1) {
+        if (FIELD(o, u8, 0xB99) == 0) {
+            v = v * 1.5;
+        } else if (f & 4) {
+            v = -v;
+        }
+    }
+    if (f & 2) {
+        if (FIELD(o, u8, 0xB99) == 1) {
+            v = v * 1.5;
+        } else if (f & 4) {
+            v = -v;
+        }
+    }
+    v = v * k;
+    D_0070F540[0][npc * 5 + i] = v;
+    *sum += (s16)v;
+    if (v >= 0) {
+        if (*sum >= 0x2000) {
+            *sum = 0x1FFF;
+        }
+    } else if (*sum < 0) {
+        *sum = 0;
+    }
+}
+#endif
 extern s16 D_006DC770[];            /* by the character's unkD10[0]: how loud */
 extern s8 D_0023BEF4;
 extern s8 D_0023BEF8;

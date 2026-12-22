@@ -475,3 +475,69 @@ s8 func_00836B00(DrawObjFull *obj, u8 *items, s32 n) {
     }
     return r;
 }
+
+/* A weapon's worth in a fight by how full it is (tables by class: item flags 0xF000), 0xFFFF ends. */
+typedef struct {
+    u16 id;
+    u8 min;             /* 0x2: from ... */
+    u8 max;             /* 0x3: ... to so many shots left */
+    s8 unk4;
+    s8 worth;           /* 0x5 */
+} WeaponWorth;
+
+extern WeaponWorth D_00839D50[];
+extern WeaponWorth D_00839DF0[];
+extern WeaponWorth D_00839ED0[];
+extern WeaponWorth D_00839FD0[];
+
+/* How brave having item in its hand makes a partner (5: bare hands). */
+s8 func_00835EF0(u8 item) {
+    s8 r = 0;
+    ItemSlot *e;
+    s32 i;
+    WeaponWorth *t;
+
+    if (item == 0) {
+        return 5;
+    }
+    e = &D_003967D0[item];
+    if (e == NULL || e->active == 0) {
+        return 0;
+    }
+    switch (func_00583EA0(item, 0xF000)) {
+    case 0x1000:
+        t = D_00839D50;
+        break;
+    case 0x2000:
+        t = D_00839DF0;
+        break;
+    case 0x4000:
+        t = D_00839ED0;
+        break;
+    case 0x8000:
+        t = D_00839FD0;
+        break;
+    default:
+        return 0;
+    }
+    for (i = 0; t[i].id != 0xFFFF; i++) {
+        if (e->unk6 == t[i].id && e->unk24 >= (s16)t[i].min && e->unk24 <= (s16)t[i].max) {
+            r = t[i].worth;
+            break;
+        }
+    }
+    return r;
+}
+
+/* The place of the weapon item among our player's (func_00836150), 0xFF if it isn't a weapon. */
+u8 func_00836050(u8 item) {
+    u8 r = 0xFF;
+
+    if (item == 0) {
+        return 0xFF;
+    }
+    if (func_00583EA0(item, 1)) {
+        r = func_00836150(NULL, item);
+    }
+    return r;
+}
