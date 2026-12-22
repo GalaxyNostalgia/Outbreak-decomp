@@ -2609,8 +2609,6 @@ void func_00349E20(void);
 void func_0034A480(s32 second);
 void func_0034A600(void);
 void func_0034A6F0(void);
-s32 func_0034A290(void);
-s32 func_0034A2F0(void);
 extern u8 D_002F88B3[];         /* the scenario's number (Options.unk1A at its end) */
 extern u8 D_002F88D1[];
 extern u8 D_0048BF9B[];
