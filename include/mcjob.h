@@ -51,7 +51,8 @@ s32 sceMc2CreateSocket(sceMc2SocketParam *param, void *buffer);
 typedef struct {
     s32 step;           /* 0x00 */
     s32 sub;            /* 0x04 */
-    u8 unk8[8];
+    s32 file;           /* 0x08: (saving) which of the save's files */
+    s32 count;          /* 0x0C: directory entries */
     s32 ports;          /* 0x10: memory card ports in use */
     s32 port;           /* 0x14 */
     s32 mcCmd;          /* 0x18: from sceMc2CheckAsync */
@@ -61,11 +62,12 @@ typedef struct {
     s32 card[3];        /* 0x28: per port: 0 none, 1 ok, 2 new card, 3 unformatted */
     s32 free[3];        /* 0x34: free clusters */
     s32 newCards;       /* 0x40: bit per port, cleared by func_001BF5E0 */
-    char path[0x44];    /* 0x44: "<dir>/<file>" */
+    char path[0x40];    /* 0x44: "<dir>/<file>" */
+    s32 used;           /* 0x84: (saving) the file's SaveFile.used */
     s32 size;           /* 0x88 */
-    s32 unk8C;
+    s32 isDir;          /* 0x8C: (deleting) its files first */
     s32 flags;          /* 0x90 */
-    s32 unk94;
+    s32 protect;        /* 0x94: (saving) change the directory's mode */
     s32 job;            /* 0x98: index into D_00217570 */
     s32 buf;            /* 0x9C */
     s32 layout;         /* 0xA0: index into D_00217560 */
@@ -86,7 +88,7 @@ typedef struct {
 typedef struct {
     char *title;
     char *unk4;
-    s32 unk8;
+    s32 protect;        /* 0x08 */
     SaveFile files[5];  /* 0x0C: [0] the directory and its main file, then the icons */
     s32 blocks;         /* 0x5C: 1 KB clusters the save takes */
 } SaveDesc;

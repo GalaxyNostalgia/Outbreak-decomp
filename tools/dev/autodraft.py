@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Drafts of many functions at once, with the types and signatures the repo already knows.
 
-    python3 -I tools/dev/autodraft.py f1.game out.c [--proto "void @(DrawObjFull *o)"] func...
+    python3 -I tools/dev/autodraft.py f1.game out.c [--proto "void @(DrawObjFull *o)"] [--include x.h] func...
 
 m2c (cloned next to the repo) gets a context made from include/object.h, game.h and options.h, the
 signatures of the functions called (from src/) and the variables' declarations; addresses the asm
@@ -137,8 +137,9 @@ def symbolize(body):
     return body
 
 
-def context(sigs, vars_, own):
+def context(sigs, vars_, own, headers=()):
     pre = "#define PLATFORM_CTX\n#include \"object.h\"\n#include \"game.h\"\n#include \"options.h\"\n#include \"item.h\"\n#include \"motion.h\"\n#include \"thing.h\"\n"
+    pre += "".join(f"#include \"{h}\"\n" for h in headers)
     r = subprocess.run(["cpp", "-P", "-I", str(ROOT / "include"), "-D__int128=long"], input=pre, capture_output=True, text=True)
     out = r.stdout
     have = set(re.findall(r"\b(D_[0-9A-F]{8}|func_[0-9A-F]{8})\b", out))
@@ -489,6 +490,7 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--proto", default="void @(DrawObjFull *o)")
     ap.add_argument("--sig", action="append", default=[], help="a prototype for one of the functions or a callee")
+    ap.add_argument("--include", action="append", default=[], help="another header of include/")
     ap.add_argument("func", nargs="+")
     a = ap.parse_args()
     t = a.target.split(".")[1]
@@ -513,7 +515,7 @@ def main():
             own[f] = x.rstrip(";") + ";"
         else:
             sigs[f] = (x[:x.index(f)].strip(), x[x.index("(") + 1:x.rindex(")")])
-    ctx = context(sigs, vars_, own)
+    ctx = context(sigs, vars_, own, a.include)
     out, missing = [], sorted(c for c in calls if c not in sigs and c not in own)
     with tempfile.TemporaryDirectory() as d:
         cp = Path(d) / "ctx.c"

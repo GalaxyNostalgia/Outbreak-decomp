@@ -1152,3 +1152,22 @@ s32 func_001AD1E0(s32 n) {
     ADXT_Pause(D_0029B0B8[n], 0);
     return 0;
 }
+
+/* Stream n plays file `name` of the current partition. */
+s32 func_001ACDD0(s32 n, const char *name) {
+    s32 fid = func_001AA5C0(name);
+
+    if (fid < 0) {
+        return 0;
+    }
+    if (func_001B6980(0xE) != 0) {
+        return 0;
+    }
+    if (func_001B6980(0xA) != 0 && n == 0) {
+        return 0;
+    }
+    func_001AD260(n, D_0029B060[n].target);
+    ADXT_StartAfs(D_0029B0B8[n], 3, fid);
+    ADXT_Pause(D_0029B0B8[n], 0);
+    return 0;
+}
