@@ -353,7 +353,19 @@ typedef struct DrawObjFull {
     s32 unk1034;        /* 0x1034 */
     u16 unk1038;        /* 0x1038: (partners) the heading it wants */
     u8 unk103A;         /* 0x103A: (partners) the moving step's state */
-    u8 unk103B[0x1054 - 0x103B];
+    u8 aim;             /* 0x103B: (partners fighting) how it aims (0 not, 2 lets go) */
+    u8 foe;             /* 0x103C: its enemy's class (D_00839AB0) */
+    u8 arms;            /* 0x103D: what it fights with */
+    u8 plan;            /* 0x103E: its D_00839BA0 entry */
+    u8 unk103F;         /* 0x103F */
+    u16 unk1040;        /* 0x1040: a timer */
+    u16 unk1042;        /* 0x1042 */
+    u16 unk1044;        /* 0x1044: a timer */
+    u16 unk1046;        /* 0x1046 */
+    s32 fight;          /* 0x1048: flags (8: over) */
+    s32 unk104C;        /* 0x104C */
+    u8 unk1050;         /* 0x1050 */
+    u8 unk1051[3];      /* 0x1051 */
     u16 unk1054;        /* 0x1054: (partners) how it moves (1, 2, 8, 9: climbing...) */
     u16 unk1056;        /* 0x1056 */
     u16 unk1058;        /* 0x1058: (partners) the room it heads for */
