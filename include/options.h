@@ -57,7 +57,8 @@ typedef struct {
     u8 adxBusy;         /* 0x3F: an ADX stream is reading */
     u8 unk40[5];
     u8 unk45;           /* 0x45: 1 draws the screen effects (func_003479E0) */
-    u8 unk46[0x4C - 0x46];
+    u8 unk46[2];
+    u8 *unk48;          /* 0x48: work memory (+0x214000: the titles, their glyphs, their font) */
     s32 unk4C;          /* 0x4C: a big work area (in game: +0x2CF000 is the frame's scratch) */
     u8 unk50[0x54 - 0x50];
     u16 fontTbp;        /* 0x54: GS page for the font's glyphs */

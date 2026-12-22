@@ -45,13 +45,18 @@ typedef struct {
     u8 *ids;            /* 0xA0: per id, set by func_006CE9A0 */
 } SglRoom;              /* 0xA4 */
 
-/* A link between rooms: a place of one room (and variant) leading on (0xC bytes). */
+/* A link between rooms: a place of one room (and variant) leading on to another (0xC bytes). */
 typedef struct {
     s8 room;            /* 0x0 */
     s8 variant;         /* 0x1 */
     s8 place;           /* 0x2 */
     s8 unk3;            /* 0x3 */
-    u8 unk4[0xC - 4];
+    s8 room2;           /* 0x4: the room it leads to */
+    s8 unk5;
+    s8 place2;          /* 0x6: the place there */
+    u8 unk7;
+    s8 way;             /* 0x8: the number of the door, ladder or hole there */
+    u8 unk9[0xC - 9];
 } SglLink;
 
 /* The links (and a byte per link per player in the buffers). */

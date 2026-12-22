@@ -219,6 +219,93 @@ void func_005CD660(void) {
     func_001AEF80();
 }
 
+void func_001B3960(void);
+void func_00685470(void);
+void func_001AD680(s32 n, s32 limit, s32 frames);
+void func_001AD190(s32 n);
+void func_001AC210(void);
+void func_001B80D0(void);
+void func_001B7100(s32 arrive);
+void func_005BAD50(void);
+void func_006ABD70(u8 a, u8 b, s32 c, s32 kind);
+void func_005BAB70(void);
+void func_005BAC20(void);
+void func_00345480(void);
+s32 func_001B9BA0(s16 frames, u32 color);
+s32 func_001B9C30(s16 frames, u32 color);
+s32 func_001B9EB0(void);
+void func_00341AB0(void);
+void func_006ABBA0(void);
+void func_001B2C90(void);
+extern u8 D_0048AEB0[];         /* per room: its area */
+
+/* State 3: into the next room (Options.unk20, unk22): the picture fades, the old room's things go, the
+   new one's are loaded behind its title. */
+#ifdef NON_MATCHING   /* one filled delay slot */
+void func_005CE080(void) {
+    GameState *g = &D_0048BF60;
+
+    switch (D_0048BF60.step) {
+    case 0:
+        func_001B3960();
+        func_00685470();
+        func_001B9BA0(0x20, 0xFF000000);
+        g->step++;
+        func_001AD680(0, 0, 0xA);
+        func_001AD680(1, 0, 0xA);
+        /* fall through */
+    case 1:
+        if (func_001B9EB0() != 0) {
+            func_001AE8E0(0);
+            g->step++;
+            D_00306590.unk10[2] = 1;
+            break;
+        }
+        break;
+    case 2:
+        func_001AD190(0);
+        func_001AD190(1);
+        func_001AC210();
+        func_001B80D0();
+        func_001B7100(0);
+        func_005BAD50();
+        D_00306590.unk1A = D_00306590.unk20;
+        D_00306590.unk1C = D_00306590.unk22;
+        D_00306590.unk1E = D_0048AEB0[D_00306590.unk22];
+        g->step++;
+        break;
+    case 3:
+        func_006ABD70(D_00306590.unk1C, 0, 0, 1);
+        func_005A74C0();
+        func_005BAB70();
+        g->step++;
+        break;
+    case 4:
+        func_005BAC20();
+        func_00345480();
+        func_0018D730();
+        g->step++;
+        D_00306590.unk10[2] = 0;
+        break;
+    case 5:
+        g->step++;
+        /* fall through */
+    case 6:
+        g->step++;
+        break;
+    case 7:
+        func_001B7100(1);
+        func_001B9C30(0x78, 0xFF000000);
+        func_005CE710(2);
+        D_00306590.unk18 = 0;
+        func_00341AB0();
+        func_006ABBA0();
+        func_001B2C90();
+        break;
+    }
+}
+#endif
+
 void func_005CD580(Task *t) {
     switch (t->step) {
     case 0:

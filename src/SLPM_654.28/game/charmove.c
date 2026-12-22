@@ -6822,7 +6822,6 @@ void func_0063CAD0(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
         o->unk54F = 0x38;
         o->unkD10[0] = 1;
         func_00635920(o);

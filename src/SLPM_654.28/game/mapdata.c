@@ -3983,18 +3983,33 @@ void func_006AC510(void) {
 }
 #endif
 
-extern s32 D_0023BFC8;
-extern s32 D_0023BFCC;
-extern u8 D_007209B0[0xE8];     /* the text window's state (func_006ABD70 shows a text) */
+extern s32 *D_0023BFC8;         /* the texts */
+extern u8 *D_0023BFCC;          /* the font's place (NULL: none) */
+/* The title window's state (func_006ABD70 shows one): a line below, one down the right side. */
+typedef struct {
+    s32 on;
+    s32 n;              /* 0x04: how many titles */
+    s32 timer;          /* 0x08 */
+    s32 index;          /* 0x0C: this one */
+    u8 *a;              /* 0x10: their numbers */
+    u8 *b;              /* 0x14 */
+    char (*low)[0x40];  /* 0x18: their lines below */
+    char (*side)[0x80]; /* 0x1C: and down the side */
+    u8 *glyphs;         /* 0x20: the glyphs of the line below */
+    u8 *glyphs2;        /* 0x24: of the one down the side */
+    char text[0x40];    /* 0x28 */
+    char text2[0x80];   /* 0x68 */
+} TitleWin;             /* 0xE8 */
+extern TitleWin D_007209B0;
 /* (empty) */
 void func_006A5A00(void) {
 }
 
 /* Clears the text window. */
 void func_006ABBA0(void) {
-    D_0023BFCC = 0;
-    D_0023BFC8 = 0;
-    memset(D_007209B0, 0, sizeof(D_007209B0));
+    D_0023BFCC = NULL;
+    D_0023BFC8 = NULL;
+    memset(&D_007209B0, 0, sizeof(D_007209B0));
     D_00306590.unk2A = 0;
     func_006A5A00();
     D_00306590.unk3E = 0;
@@ -4062,6 +4077,252 @@ char *func_006A4E40(char *key) {
     }
     return NULL;
 }
+
+/* The titles: a room's file of them (a room's own is in its map file), shown when we come into a room or a
+   message plays. */
+extern s16 D_0023BB98;
+extern char D_0070DB70[];
+extern char D_0070DB98[];
+extern char D_0070DBA8[];
+extern char D_0070DBB8[];
+extern char D_0070DBC8[];
+extern u8 D_0048BBE0[];         /* per event flag: who set it + 1 */
+s32 func_001CFBB0(const char *name, void *buf, s32 flags, s32 byNumber);
+s32 func_001A96E0(const char *name, void *buf);
+s32 func_006A6620(void *buf);
+char *strcpy(char *d, const char *s);
+char *func_0010AA28(const char *s, s32 c);
+void func_006AB960(const char *s, char *d);
+u8 *func_001B4290(s32 mode, u8 *font);
+u8 *func_001B4600(char *s, u8 *dst);
+u8 *func_001B5C40(char *s, u8 *glyphs, s32 down);
+void func_001B4300(s32 size);
+void func_001B4340(s32 z);
+void func_001B4370(s32 clut);
+void func_001B4380(u32 color);
+void func_001B9140(s32 frames);
+
+/* Finds the texts: kind 0 the message's titles (loaded, 0x2000 bytes at most), else the room's. */
+void func_006ABA70(s32 kind) {
+    char name[0x100];
+    s32 *buf;
+    u32 n;
+
+    if (D_0023BB98 == 1) {
+        return;
+    }
+    memset(&D_007209B0, 0, sizeof(D_007209B0));
+    D_0023BFCC = (u8 *)(0x236000 + (u32)D_00306590.unk48);
+    if (kind == 0) {
+        buf = (s32 *)(0x214000 + (u32)D_00306590.unk48);
+        if (D_00306590.unk17 == 0) {
+            sprintf(name, D_0070DB70, D_00306590.unk1A);
+            n = func_001CFBB0(name, buf, 1, 0);
+            if (n != 0 && n <= 0x2000) {
+                D_0023BFC8 = buf;
+            } else {
+                D_0023BFC8 = NULL;
+            }
+        } else {
+            sprintf(name, D_0070DB98, D_00306590.unk1A);
+            n = func_001A96E0(name, buf);
+            if (n != 0 && n <= 0x2000) {
+                D_0023BFC8 = buf;
+            } else {
+                D_0023BFC8 = NULL;
+            }
+        }
+    } else {
+        D_0023BFC8 = (s32 *)D_00306590.unk4C;
+        if (func_006A6620(D_0023BFC8) == 0) {
+            D_0023BFC8 = NULL;
+        }
+    }
+}
+
+/* The line below; when we have the message's item its first line may be a mark to leave out. */
+void func_006ABBF0(TitleWin *w, char *s) {
+    char text[0x40];
+    char first[0x40];
+    char *e;
+
+    func_006AB960(s, text);
+    if (D_0048BBE0[D_0035FFD0.item] == D_0048BF60.unk1D + 1) {
+        strcpy(first, text);
+        e = func_0010AA28(first, '\n');
+        if (e != NULL) {
+            *e = 0;
+            if (strcmp(first, D_0070DBA8) == 0) {
+                strcpy(w->text, func_0010AA28(text, '\n') + 1);
+                return;
+            }
+        }
+    }
+    strcpy(w->text, text);
+}
+
+/* The line down the side, likewise. */
+void func_006ABCB0(TitleWin *w, char *s);
+#ifdef NON_MATCHING   /* the order of sprintf's arguments */
+void func_006ABCB0(TitleWin *w, char *s) {
+    char text[0x80];
+    char first[0x80];
+    char *e;
+
+    func_006AB960(s, text);
+    if (D_0048BBE0[D_0035FFD0.item] == D_0048BF60.unk1D + 1) {
+        strcpy(first, text);
+        e = func_0010AA28(first, '\n');
+        if (e != NULL) {
+            *e = 0;
+            if (strcmp(first, D_0070DBB8) == 0) {
+                sprintf(w->text2, D_0070DBC8, func_0010AA28(text, '\n') + 1);
+                return;
+            }
+        }
+    }
+    strcpy(w->text2, text);
+}
+#endif
+
+/* A room's title in the room's own file (0x58 bytes each). */
+typedef struct {
+    u8 unk0;
+    u8 room;            /* 0x01 */
+    u8 unk2[6];
+    char side[0x20];    /* 0x08 */
+    char low[0x30];     /* 0x28 */
+} RoomTitle;
+
+/* Shows the title of message a, b (kind 0; 2 with what's already loaded) or of room a (kind 1). */
+void func_006ABD70(u8 a, u8 b, s32 c, s32 kind);
+#ifdef NON_MATCHING   /* register choice (166 vs 165) */
+void func_006ABD70(u8 a, u8 b, s32 c, s32 kind) {
+    TitleWin *w;
+    RoomTitle *r;
+    s32 i;
+    u8 *pa;
+    u8 *pb;
+    u8 *p;
+
+    if (kind != 2) {
+        D_0023BFCC = NULL;
+        D_0023BFC8 = NULL;
+    }
+    if (kind == 1 && D_0048BF60.unk28 != 0) {
+        return;
+    }
+    func_006ABA70(kind);
+    if (D_0023BFCC == NULL || D_0023BFC8 == NULL) {
+        return;
+    }
+    w = &D_007209B0;
+    w->on = 1;
+    w->timer = 0x17;
+    w->glyphs = func_001B4290(6, (u8 *)(0x216000 + (u32)D_00306590.unk48));
+    if (kind == 0) {
+        p = (u8 *)D_0023BFC8;
+        w->n = ((s32 *)p)[1];
+        p += 8;
+        w->a = p;
+        p += w->n;
+        w->b = p;
+        p += w->n;
+        w->low = (char (*)[0x40])p;
+        p += w->n * 0x40;
+        w->side = (char (*)[0x80])p;
+        pa = w->a;
+        pb = w->b;
+        for (i = 0; i < w->n; i++, pa++, pb++) {
+            if (*pa == a && *pb == b) {
+                break;
+            }
+        }
+        if (i >= w->n) {
+            return;
+        }
+        w->index = i;
+        func_006ABBF0(w, w->low[w->index]);
+        w->glyphs2 = func_001B4600(w->text, w->glyphs);
+        func_006ABCB0(w, w->side[w->index]);
+        func_001B4600(w->text2, w->glyphs2);
+    } else {
+        p = (u8 *)D_0023BFC8;
+        i = 0;
+        r = (RoomTitle *)(p + ((s32 *)p)[2]);
+        for (; r->room != a; r++) {
+            if (++i >= 0x7F) {
+                return;
+            }
+        }
+        for (i = 0; i < 0x40; i++) {
+            w->text[i] = 0;
+        }
+        for (i = 0; i < 0x80; i++) {
+            w->text2[i] = 0;
+        }
+        func_006AB960(r->low, w->text);
+        w->glyphs2 = func_001B4600(w->text, w->glyphs);
+        func_006AB960(r->side, w->text2);
+        func_001B4600(w->text2, w->glyphs2);
+        w->timer = 0x80;
+    }
+    func_001B9140(1);
+    D_00306590.unk3E = 1;
+}
+#endif
+
+#define TITLE_X(s) ((0x280 - strlen(s) * 12) / 2)
+
+/* Draws the title (the last 20 frames fading), into the second list. */
+void func_006AC010(void);
+#ifdef NON_MATCHING   /* two registers swapped in the centring */
+void func_006AC010(void) {
+    TitleWin *w = &D_007209B0;
+    char line[0x100];
+    char *e;
+    u8 *g;
+
+    if (w->on == 0) {
+        return;
+    }
+    if (w->timer == 0) {
+        func_006A5A00();
+        D_00306590.unk2A = 0;
+        D_00306590.unk3E = 0;
+        return;
+    }
+    w->timer--;
+    if (D_00306590.unk2A == 0) {
+        w->timer = 0;
+        return;
+    }
+    func_001B4340(-2);
+    func_001B4300(0x18);
+    func_001B4370(0);
+    if (w->timer >= 0x15) {
+        func_001B4380(0x80808080);
+    } else {
+        func_001B4380((((w->timer * 6) & 0xFF) << 24) | 0x808080);
+    }
+    func_001B4320(0x40, 0x154);
+    strcpy(line, w->text);
+    e = func_0010AA28(line, '\n');
+    if (e != NULL) {
+        *e = 0;
+        func_001B4320(TITLE_X(line), 0x150);
+        g = func_001B5C40(line, w->glyphs, 0);
+        strcpy(line, func_0010AA28(w->text, '\n') + 1);
+        func_001B4320(TITLE_X(line), 0x168);
+        func_001B5C40(line, g, 0);
+    } else {
+        func_001B4320(TITLE_X(w->text), 0x150);
+        func_001B5C40(w->text, w->glyphs, 0);
+    }
+    func_001B4320(0x228, 0x40);
+    func_001B5C40(w->text2, w->glyphs2, 1);
+}
+#endif
 
 /* The map screen's pictures (func_006B72D0). */
 typedef struct {

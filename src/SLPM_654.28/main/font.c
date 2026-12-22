@@ -201,6 +201,204 @@ void func_001B3B20(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) {
 }
 #endif
 
+/* The second list's (D_0029CCD0) start: a tag, then the GS set to draw on the shown page's top. */
+extern u32 D_00281DE4[];
+extern u32 D_00281DF0[];
+
+u32 *func_001B5620(u32 *p, s32 size);
+#ifdef NON_MATCHING   /* the order of the loads */
+u32 *func_001B5620(u32 *p, s32 size) {
+    s64 m = size - 1;
+
+    p[0] = 0x10000004;
+    p[1] = 0;
+    p[2] = 0;
+    p[3] = 0x51000004;
+    ((u64 *)p)[2] = 3 | ((u64)0x10000000 << 32);
+    ((u64 *)p)[3] = 0xE;
+    ((u64 *)p)[4] = 0x44;
+    ((u64 *)p)[5] = 0x42;
+    ((u64 *)p)[6] = (m << 14) | 0xA | (m << 34);
+    ((u64 *)p)[7] = 8;
+    ((u64 *)p)[8] = (u64)(D_00281DF0[0] >> 5) | ((u64)D_00281DE4[0] << 24) | ((u64)1 << 32);
+    ((u64 *)p)[9] = 0x4E;
+    return p + 20;
+}
+#endif
+
+extern u32 D_00239F70[2];       /* DMA addresses of the second list's two packet buffers */
+extern u8 D_002EE2C0[0x9180];
+extern u8 D_002E5140[0x9180];
+
+u8 *func_001B4030(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp);
+#ifdef NON_MATCHING   /* as func_001B3B20 */
+/* Set up the second list for font mode loaded at font; its first free glyph. */
+u8 *func_001B4030(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) {
+    FontInfo *f;
+    u32 next;
+    u32 *c;
+    u8 *src;
+    u32 i;
+    s32 j;
+    s32 b;
+
+    memset(&D_0029CCD0, 0, sizeof(DrawList) - 8);
+    memset(D_002EE2C0, 0, sizeof(D_002EE2C0));
+    memset(D_002E5140, 0, sizeof(D_002E5140));
+    D_0029CCD0.mode = mode;
+    D_0029CCD0.unk9C = 0x9180;
+    f = &D_00216A80[D_0029CCD0.mode];
+    D_0029CCD0.encoding = f->encoding;
+    D_0029CCD0.glyphSize = f->glyphSize;
+    D_0029CCD0.packed = f->packed;
+    D_0029CCD0.unk14 = f->unk14;
+    D_0029CCD0.uploadBytes = f->uploadBytes;
+    D_0029CCD0.glyphs = f->glyphs;
+    D_0029CCD0.glyphBytes = f->glyphBytes;
+    D_0029CCD0.cluts = f->cluts;
+    D_0029CCD0.maxGlyphs = maxGlyphs;
+    D_0029CCD0.font = font;
+    next = ((u32)font + 0x27000 + 0x3F) & ~0x3F;
+    D_0029CCD0.clut = (u32 *)next;
+    src = f->clutData;
+    c = D_0029CCD0.clut;
+    for (i = 0; i < (u32)D_0029CCD0.cluts; i++) {
+        for (j = 0; j < 16; j++) {
+            ((u8 *)c)[3] = src[0];
+            ((u8 *)c)[2] = src[1];
+            ((u8 *)c)[1] = src[1];
+            ((u8 *)c)[0] = src[1];
+            src += 2;
+            c++;
+        }
+    }
+    D_0029CCD0.tbp = tbp;
+    D_0029CCD0.cbp = tbp + 2;
+    next += D_0029CCD0.cluts << 6;
+    for (b = 0; b < 2; b++) {
+        D_0029CCD0.head[b] = D_00239F70[b];
+        D_0029CCD0.buf[b] = func_001B5860(&D_0029CCD0, func_001B5620((u32 *)D_0029CCD0.head[b], D_0029CCD0.glyphSize));
+    }
+    D_0029CCD0.cur = 0;
+    D_0029CCD0.ptr = D_0029CCD0.buf[0];
+    D_0029CCD0.unk5C = next - (u32)D_0029CCD0.font;
+    D_00306590.unk2A = 1;
+    D_0029CCD0.size = D_0029CCD0.glyphSize;
+    D_0029CCD0.x = 0;
+    D_0029CCD0.y = 0;
+    D_0029CCD0.z = 0xA;
+    D_0029CCD0.clutIndex = 0;
+    D_0029CCD0.color = 0x80808080;
+    D_0029CD80.unk88 = -1;
+    return D_0029CCD0.font;
+}
+#endif
+
+/* The same, for 0x80 glyphs where the main font's are (NULL: no font loaded). */
+u8 *func_001B4290(s32 mode, u8 *font) {
+    if (D_00306590.fontTbp == 0) {
+        D_00306590.unk2A = 0;
+        return NULL;
+    }
+    return func_001B4030(mode, font, 0x80, D_00306590.fontTbp);
+}
+
+s32 func_001B5160(u32 c, s32 encoding);
+u32 func_001B50D0(u32 c, s32 encoding);
+u16 *func_001B4A60(DrawList *dl, s32 glyph, u16 *dst);
+
+#ifdef NON_MATCHING   /* first draft */
+/* Glyph n of the main font, 4 bits a dot, to dst (with unk84 turned a quarter: a dash in a line that
+   runs down); where the next one goes. */
+u16 *func_001B4A60(DrawList *dl, s32 glyph, u16 *dst) {
+    u8 in[20][20];
+    u8 out[20][20];
+    u8 *src = D_0029CD80.font + D_0029CD80.glyphBytes * glyph;
+    s32 size = D_0029CD80.glyphSize;
+    u32 n = (u32)(size * ((size + 3) & ~3)) >> 2;
+    u16 *next = dst;
+    s32 i;
+    s32 j;
+
+    if (dl->unk84 == 0) {
+        for (i = 0; i < (s32)n; i++) {
+            u8 c = *src++;
+
+            *dst++ = ((c & 0xC0) >> 6) | (c & 0x30) | ((c & 0xC) << 6) | ((c & 3) << 12);
+        }
+    } else {
+        for (i = 0; i < 20; i++) {
+            for (j = 0; j < 20; j += 4) {
+                u8 c = *src++;
+
+                in[i][j] = (c & 0xC0) >> 6;
+                in[i][j + 1] = (c & 0x30) >> 4;
+                in[i][j + 2] = (c & 0xC) >> 2;
+                in[i][j + 3] = c & 3;
+            }
+        }
+        for (i = 0; i < 20; i++) {
+            for (j = 19; j >= 0; j--) {
+                out[j][19 - i] = in[i][j];
+            }
+        }
+        for (i = 0; i < 20; i++) {
+            for (j = 0; j < 20; j += 4) {
+                *dst++ = out[i][j] | (out[i][j + 1] << 4) | (out[i][j + 2] << 8) | (out[i][j + 3] << 12);
+            }
+        }
+    }
+    return (u16 *)((u8 *)next + D_0029CD80.uploadBytes);
+}
+#endif
+
+u16 *func_001B4600(u8 *s, u16 *dst);
+#ifdef NON_MATCHING   /* first draft */
+/* The glyphs of s one after the other to dst; where they end. */
+u16 *func_001B4600(u8 *s, u16 *dst) {
+    DrawList *dl = &D_0029CCD0;
+    u32 c;
+    u32 g;
+
+    if (D_00306590.unk2B == 0) {
+        return dst;
+    }
+    for (;;) {
+        dl->unk84 = 0;
+        c = *s++;
+        if (c == 0) {
+            break;
+        }
+        if (c == '\n') {
+            continue;
+        }
+        if ((c >= 0x80 && c < 0xA0) || (c >= 0xE0 && c < 0x100)) {
+            u8 d = *s++;
+
+            if (d == 0) {
+                break;
+            }
+            c = (c << 8) | d;
+            if (c == 0x815B || c == 0x815C || c == 0x8160 || c == 0x8175 || c == 0x8176) {
+                dl->unk84 = 1;
+            }
+        } else {
+            c = func_001B5160(c & 0xFF, dl->encoding);
+        }
+        g = func_001B50D0(c, dl->encoding);
+        if (g < (u32)dl->glyphs) {
+            dst = func_001B4A60(dl, g, dst);
+        }
+    }
+    return dst;
+}
+#endif
+
+/* No shadow under the text (or one again). */
+void func_001B4360(s32 off) {
+    D_00239F80->unkA4 = off;
+}
+
 s32 func_001CFBB0(const char *name, void *buf, s32 flags, s32 unused);
 extern char *D_00216C20[];      /* font file names */
 
@@ -913,6 +1111,93 @@ u32 *func_001B58E0(DrawList *dl, u32 *p, u8 *glyph, s32 half) {
     ((u64 *)p)[16] = (u32)((tw >> half) + 8) | ((u64)(u32)(tw + 8) << 16);
     ((u64 *)p)[17] = ((u64)(u32)dl->z << 32) | ((s64)(x + w) | ((s64)(y + h) << 16));
     return p + 36;
+}
+#endif
+
+u8 *func_001B5C40(u8 *s, u8 *glyphs, s32 down);
+#ifdef NON_MATCHING   /* first draft */
+/* s with its shadow on the second list, from glyphs func_001B4600 made (down: from top to bottom, the
+   lines right to left); where the glyphs after them are. */
+u8 *func_001B5C40(u8 *s, u8 *glyphs, s32 down) {
+    DrawList *dl = &D_0029CCD0;
+    s32 left;
+    s32 top;
+    u32 *p;
+    s32 half;
+    s32 x;
+    s32 y;
+    s32 sx;
+    s32 sy;
+    s32 sz;
+    u32 color;
+    u8 *g;
+    u32 c;
+
+    if (glyphs == NULL) {
+        return glyphs;
+    }
+    left = dl->x;
+    top = dl->y;
+    p = dl->ptr;
+    while ((c = *s++) != 0) {
+        if (c == '\n') {
+            if (down == 0) {
+                dl->x = left;
+                dl->y += dl->size;
+            } else {
+                dl->x -= dl->size + 4;
+                dl->y = top;
+            }
+            continue;
+        }
+        x = dl->x;
+        y = dl->y;
+        if ((c >= 0x80 && c < 0xA0) || (c >= 0xE0 && c < 0x100)) {
+            u8 d = *s++;
+
+            if (d == 0) {
+                break;
+            }
+            half = 0;
+            if (((c << 8) | d) == 0x8141) {
+                dl->x += dl->size >> 1;
+                dl->y -= dl->size >> 1;
+            }
+        } else {
+            func_001B5160(c & 0xFF, dl->encoding);
+            half = 1;
+        }
+        g = glyphs;
+        glyphs += dl->uploadBytes;
+        color = dl->color;
+        sx = dl->x;
+        sy = dl->y;
+        sz = dl->z;
+        dl->color = color & 0x80000000;
+        dl->x += 2;
+        dl->y += 2;
+        dl->z--;
+        p = func_001B58E0(dl, p, g, half);
+        dl->color = color;
+        dl->x = sx;
+        dl->y = sy;
+        dl->z = sz;
+        dl->count++;
+        if (dl->count >= dl->maxGlyphs) {
+            break;
+        }
+        p = func_001B58E0(dl, p, g, half);
+        dl->count++;
+        dl->x = x;
+        dl->y = y;
+        if (down == 0) {
+            dl->x += dl->size >> half;
+        } else {
+            dl->y += dl->size;
+        }
+    }
+    dl->ptr = p;
+    return glyphs;
 }
 #endif
 

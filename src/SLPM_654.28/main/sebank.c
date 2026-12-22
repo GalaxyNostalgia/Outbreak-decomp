@@ -1335,6 +1335,30 @@ void func_001B71C0(DrawObjFull *o, s32 se) {
     }
 }
 
+void func_001B70B0(f32 *pos, s32 id);
+
+#include "game.h"
+
+extern DrawObjFull D_00476DD0[8];
+
+/* The door's sound as we leave a room (0, 2 when we're nearly dead) and as we arrive (1, 3). */
+void func_001B7100(s32 arrive);
+#ifdef NON_MATCHING   /* the order the constants are loaded in */
+void func_001B7100(s32 arrive) {
+    f32 hp = 100.0f * ((f32)D_00476DD0[D_0048BF60.unk1D].unk544 / (f32)D_00476DD0[D_0048BF60.unk1D].unk546);
+    s32 id = 0;
+
+    if (hp < 40.0f) {
+        id = 2;
+    }
+    if (arrive == 0) {
+        func_001B70B0(NULL, id);
+    } else {
+        func_001B70B0(NULL, id + 1);
+    }
+}
+#endif
+
 /* Sound id of bank 1 from pos (NULL: from nowhere), heard as far as kind 1 / 2 says. */
 void func_001B70B0(f32 *pos, s32 id) {
     if (pos == NULL) {

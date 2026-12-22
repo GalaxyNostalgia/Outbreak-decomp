@@ -2572,8 +2572,8 @@ s8 func_00827D60(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32
 
 /* The room link at place `place` of room/variant, or NULL. */
 SglLink *func_00829350(s32 room, s32 variant, s32 place) {
-    SglLink *l = D_0084E2A0.links;
     s32 i;
+    SglLink *l = D_0084E2A0.links;
 
     for (i = 0; i < D_0084E2A0.size; i++, l++) {
         if (l->room == room && l->variant == variant && l->place == place) {
@@ -4167,5 +4167,651 @@ s32 func_00824C90(DrawObjFull *obj) {
         func_00823340(obj, 0);
     }
     return 0;
+}
+#endif
+
+/* --- A partner in another room (unk105B): it goes from place to place at its usual pace, takes, uses
+   and combines things, and is hurt now and then, but nothing of it is seen. --- */
+
+extern u8 D_0048AEB0[];             /* per room: its variant */
+extern f32 D_00839280[15][8];       /* by the way it moves and the character: its speed */
+extern s8 D_0023B978[];             /* by unk10A8: how much it gets hurt */
+
+/* The rooms' dangers, by scenario (id -1 ends it), then by room and variant (room 0xFF ends it). */
+typedef struct {
+    u8 room;
+    u8 variant;
+    u8 level[4];        /* by difficulty (the first is the easiest) */
+} RoomDanger;
+typedef struct {
+    s32 id;
+    RoomDanger *rooms;
+} ScenarioDanger;
+extern ScenarioDanger D_008391A0[];
+
+s16 func_005C1240(DrawObjFull *obj);
+s8 func_00581A00(u8 i, DrawObjFull *obj);
+s8 func_00583140(u8 a, u8 b, s16 n);
+void *func_005813A0(u8 i);
+s8 func_0062E5B0(DrawObjFull *obj, s32 n, s8 how);
+void func_006391E0(DrawObjFull *p);
+void func_006C6170(DrawObjFull *obj, u16 room, u8 id, u8 how);
+s32 func_00829310(DrawObjFull *obj, SglLink *l);
+s32 func_00829830(DrawObjFull *obj, s32 go);
+
+/* Nothing to do: thinks again. */
+void func_0082BEB0(DrawObjFull *obj) {
+    func_0082A690(obj, 0);
+}
+
+/* Takes the item it wants (unk1090) to unk1094. */
+void func_0082C210(DrawObjFull *obj);
+#ifdef NON_MATCHING   /* first draft */
+void func_0082C210(DrawObjFull *obj) {
+    switch (obj->unk1008[0]) {
+    case 0:
+        obj->unk1008[0]++;
+        func_008340C0(obj, *(u8 *)&obj->unk1090, obj->unk1094, obj->unk1095);
+        break;
+    case 1:
+        func_0082A690(obj, 0);
+        break;
+    }
+}
+#endif
+
+void func_008358D0(DrawObjFull *obj, u8 item);
+void func_0082C270(DrawObjFull *obj) {
+    switch (obj->unk1008[0]) {
+    case 0:
+        obj->unk1008[0]++;
+        func_008358D0(obj, *(u8 *)&obj->unk1090);
+        break;
+    case 1:
+        func_0082A690(obj, 0);
+        break;
+    }
+}
+
+s32 func_00835BD0(DrawObjFull *obj, u8 item);
+void func_0082C2D0(DrawObjFull *obj) {
+    switch (obj->unk1008[0]) {
+    case 0:
+        obj->unk1008[0]++;
+        func_00835BD0(obj, *(u8 *)&obj->unk1090);
+        break;
+    case 1:
+        func_0082A690(obj, 0);
+        break;
+    }
+}
+
+/* How dangerous room (as variant) of the scenario is. */
+u8 func_00825D10(s32 scenario, u8 room, u8 variant, u8 level);
+#ifdef NON_MATCHING   /* first draft */
+u8 func_00825D10(s32 scenario, u8 room, u8 variant, u8 level) {
+    RoomDanger *r = NULL;
+    ScenarioDanger *s;
+
+    for (s = D_008391A0; s->id != -1; s++) {
+        if (s->id == scenario) {
+            r = s->rooms;
+            break;
+        }
+    }
+    if (r == NULL) {
+        return 0;
+    }
+    for (; r->room != 0xFF; r++) {
+        if (r->room == room && r->variant == variant) {
+            return ((u8 *)r + level)[2];
+        }
+    }
+    return 0;
+}
+#endif
+
+/* Fires what it holds n times (or until it can't): 1 if it did. */
+s8 func_00835DE0(DrawObjFull *obj, s32 n) {
+    s8 r = 0;
+    s32 k;
+    s32 i;
+
+    if (obj->unkC7C == 0) {
+        return 0;
+    }
+    for (i = 0; i < n; i++) {
+        k = (s8)func_00581A00(obj->unkC7C, obj);
+        switch (k) {
+        case 0:
+            break;
+        case 1:
+            r = 1;
+            break;
+        case 2:
+            r = 1;
+            func_005C13D0(obj, obj->unkC7C);
+            obj->unkC7C = 0;
+            obj->unkCA8 = func_005C1240(obj);
+            func_005C15E0(obj);
+            break;
+        case 3:
+            r = 1;
+            break;
+        }
+        if ((s8)k != 1) {
+            break;
+        }
+    }
+    return r;
+}
+
+/* Puts away what it holds and takes item (0: nothing) in hand. */
+void func_008358D0(DrawObjFull *obj, u8 item) {
+    u8 old = obj->unkC7C;
+    s32 who;
+
+    obj->unkC7F = item;
+    if (obj->unkC7C != 0) {
+        func_00581560(obj->unkC7C);
+        obj->unkC7C = 0;
+        obj->unkCA8 = 0;
+    }
+    if (item != 0 && old != item) {
+        obj->unkC7C = obj->unkC7F;
+        if (obj->type == 0) {
+            who = obj->kind + 1;
+        } else {
+            who = obj->unkBB4 + 5;
+        }
+        D_003967F8[obj->unkC7C][0] = who;
+        func_005813A0(obj->unkC7C);
+        obj->unkCA8 = func_005C1240(obj);
+    }
+}
+
+/* Loads what it holds with item: whether it could. */
+s32 func_00835BD0(DrawObjFull *obj, u8 item) {
+    s8 r;
+
+    if (obj->unkC7C == 0 || item == 0) {
+        return 0;
+    }
+    r = func_00583140(obj->unkC7C, item, 0xFF);
+    if (r == 3) {
+        func_005C1430(obj, item);
+    }
+    return r != 0;
+}
+
+/* The link that leads on from place of room (as variant) for this partner. */
+SglLink *func_008293C0(DrawObjFull *obj, s32 room, s32 variant, s32 place) {
+    s32 i;
+    SglLink *l = D_0084E2A0.links;
+
+    for (i = 0; i < D_0084E2A0.size; i++, l++) {
+        if (l->room == room && l->variant == variant && l->place == place && func_00829310(obj, l) == 1) {
+            return l;
+        }
+    }
+    return NULL;
+}
+
+/* Past the crawl space (kind 12) that place of room leads to: the place at its end (-1: none). */
+s32 func_00829550(DrawObjFull *obj, s32 room, s32 place);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00829550(DrawObjFull *obj, s32 room, s32 place) {
+    SglPlace *base = D_0084E2B0[room].places;
+    SglPlace *p = &base[place];
+    s32 r = -1;
+    s32 i;
+
+    if (p->n <= 0 || p->next[0] == -1) {
+        return -1;
+    }
+    p = &base[p->next[0]];
+    if (p->n <= 0) {
+        return r;
+    }
+    for (i = 0; i < p->n; i++) {
+        if (*(u8 *)&p->kind[i] == 0xC) {
+            r = p->next[i];
+        }
+    }
+    return r;
+}
+#endif
+
+/* The place it leaves this room from. */
+s32 func_00829600(DrawObjFull *obj);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00829600(DrawObjFull *obj) {
+    if (obj->unk1E2 == obj->unk1058) {
+        return obj->unk100D;
+    }
+    return D_0084E2A0.links[obj->unk10AA].place;
+}
+#endif
+
+/* How one leaves room from place: the kind of the way that leads there (4, 5, 8, 9; 0xB for a crawl
+   space), else by its switch: 4 a door, 5 a ladder, 8 / 9 a hole's ends. -1: one doesn't. */
+s32 func_00829690(s32 room, s32 place);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00829690(s32 room, s32 place) {
+    SglPlace *p = &D_0084E2B0[room].places[place];
+    SglPlace *q;
+    SglSwitch *w;
+    s32 r = -1;
+    s32 i;
+    s32 j;
+
+    if (p->n <= 0) {
+        return r;
+    }
+    for (i = 0; i < p->n; i++) {
+        if (r != -1) {
+            break;
+        }
+        q = &D_0084E2B0[room].places[p->next[i]];
+        for (j = 0; j < q->n; j++) {
+            if (q->next[j] == place) {
+                switch (*(u8 *)&q->kind[j]) {
+                case 4:
+                case 5:
+                case 8:
+                case 9:
+                    r = q->kind[j];
+                    break;
+                case 0xB:
+                case 0xC:
+                    return 0xB;
+                }
+            }
+        }
+    }
+    if (r == -1 && p->sw != -1) {
+        w = &D_0084E2B0[room].sw[p->sw];
+        switch (w->kind) {
+        case 0:
+            return 4;
+        case 1:
+            return 5;
+        case 6:
+            switch (w->id2) {
+            case 4:
+                return 8;
+            case 5:
+                return 9;
+            }
+            break;
+        }
+    }
+    return r;
+}
+#endif
+
+/* The room the partner's place leads to (-1: none, or it can't now); go 1: and it goes there. */
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00829830(DrawObjFull *obj, s32 go) {
+    SglLink *l;
+    s32 room;
+    s32 id;
+    s32 place;
+    s32 how = 1;
+
+    if (obj->unkBA0 & 8) {
+        return -1;
+    }
+    if (obj->unkBA0 & 0x80) {
+        return -1;
+    }
+    switch (func_00829690(obj->unk1E2, func_00827190(obj->unk38, obj->unk1E2)) & 0xFF) {
+    case 4:
+        l = func_008293C0(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], obj->unk100C);
+        if (l == NULL) {
+            return -1;
+        }
+        room = l->room2;
+        id = l->way;
+        place = l->place2;
+        if (room == D_00306590.unk1C) {
+            switch (func_00551C20((u16)id)) {
+            case 0:
+                break;
+            case 2:
+            case 3:
+            case 5:
+                return -1;
+            case 1:
+            case 4:
+                how = 1;
+                break;
+            case 6:
+                how = 5;
+                break;
+            }
+        }
+        break;
+    case 5:
+        l = func_008293C0(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], obj->unk100C);
+        if (l == NULL) {
+            return -1;
+        }
+        room = l->room2;
+        id = l->way;
+        place = l->place2;
+        how = 2;
+        break;
+    case 8:
+        l = func_008293C0(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], obj->unk100C);
+        if (l == NULL) {
+            return -1;
+        }
+        how = 4;
+        room = l->room2;
+        place = l->place2;
+        id = l->way | 0x80;
+        break;
+    case 9:
+        l = func_008293C0(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], obj->unk100C);
+        if (l == NULL) {
+            return -1;
+        }
+        room = l->room2;
+        id = l->way;
+        place = l->place2;
+        how = 4;
+        break;
+    case 0xB:
+        l = func_008293C0(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], func_00829600(obj));
+        if (l == NULL) {
+            return -1;
+        }
+        room = l->room2;
+        id = l->way;
+        place = func_00829550(obj, room, l->place2);
+        how = 6;
+        break;
+    default:
+        return -1;
+    }
+    switch (go) {
+    case 0:
+        break;
+    case 1:
+        obj->unk100C = place;
+        func_006C6170(obj, room, id, how);
+        if (how == 6 && obj->unk1E2 == obj->unk1058) {
+            obj->unk105A = 1;
+        }
+        if (obj->unk1E2 == D_00306590.unk1C) {
+            func_006391E0(obj);
+        } else {
+            func_00827130(obj->unk38, obj->unk1E2, obj->unk100C);
+        }
+        func_006CCDA0(obj);
+        obj->unk1054 = 0;
+        break;
+    }
+    return room;
+}
+#endif
+
+/* How many frames obj takes from a to b the way it moves (its action's kind). */
+u32 func_0082A420(DrawObjFull *obj, u8 way, const f32 *a, const f32 *b);
+#ifdef NON_MATCHING   /* first draft */
+u32 func_0082A420(DrawObjFull *obj, u8 way, const f32 *a, const f32 *b) {
+    f32 d = func_001916E0(a, b);
+    f32 v;
+    s32 k;
+
+    switch (way) {
+    case 1:
+        switch (obj->unkB9B) {
+        case 1:
+        default:
+            k = 0;
+            break;
+        case 2:
+            k = 1;
+            break;
+        case 3:
+            k = 2;
+            break;
+        }
+        break;
+    case 2:
+        switch (obj->unkB9B) {
+        case 1:
+        default:
+            k = 3;
+            break;
+        case 2:
+            k = 4;
+            break;
+        case 3:
+            k = 5;
+            break;
+        }
+        break;
+    case 3:
+        switch (obj->unkB9B) {
+        case 1:
+        default:
+            k = 6;
+            break;
+        case 2:
+            k = 1;
+            break;
+        case 3:
+            k = 2;
+            break;
+        }
+        break;
+    case 0x1A:
+        k = 7;
+        break;
+    case 0x22:
+        k = 8;
+        break;
+    case 0x23:
+        k = 9;
+        break;
+    case 0x24:
+        k = 0xA;
+        break;
+    case 0x27:
+        k = 0xB;
+        break;
+    case 0x31:
+        k = 0xC;
+        break;
+    case 0x2E:
+        k = 0xD;
+        break;
+    case 0x2F:
+        k = 0xE;
+        break;
+    default:
+        k = 0;
+        break;
+    }
+    v = D_00839280[k][obj->unkB98];
+    if (D_00306590.unkC != 0) {
+        v = d / v / 2.0f;
+    } else {
+        v = d / v;
+    }
+    return v;
+}
+#endif
+
+/* What leaving room for to costs the partner, by how dangerous it is: shots, health; and it looks after
+   itself, its weapon and its ammunition. */
+void func_0082C4B0(DrawObjFull *obj, u16 room, s32 to);
+#ifdef NON_MATCHING   /* first draft */
+void func_0082C4B0(DrawObjFull *obj, u16 room, s32 to) {
+    s32 n;
+    s32 k;
+    s8 hurt;
+
+    if (D_00306590.unk1C == to && obj->unk1060 != 0) {
+        return;
+    }
+    n = func_00825D10(D_00306590.unk1A, room, D_0048AEB0[room], D_0048BF60.unkBA) * 2 + 1;
+    k = n;
+    if (n != 0) {
+        k = func_001ADEF0(1);
+        k = k != 0 ? k % n : 0;
+    }
+    if (k >= 2) {
+        func_00835DE0(obj, k - 1);
+    }
+    hurt = D_0023B978[(u8)obj->unk10A8];
+    if (n != 0) {
+        k = func_001ADEF0(1);
+        n = k != 0 ? k % n : 0;
+    }
+    if (n >= 2) {
+        func_0062E5B0(obj, (u16)((n - 1) * hurt), 0);
+    }
+    func_00834780(obj);
+    if ((s8)func_00835300(obj, (u8 *)&obj->unk1090) != 0) {
+        func_008358D0(obj, *(u8 *)&obj->unk1090);
+    }
+    if ((s8)func_008359A0(obj, &obj->unkC7C, &obj->unk1094) != 0) {
+        func_00835BD0(obj, obj->unk1094);
+    }
+}
+#endif
+
+/* It stops at the nearest place of its room it can get to that's no way out (or stays, if its own is
+   none). */
+#ifdef NON_MATCHING   /* first draft */
+void func_0082C640(DrawObjFull *obj) {
+    s8 at[0x80];
+    f32 far[0x80];
+    SglPlace *p = &D_0084E2B0[obj->unk1E2].places[obj->unk100C];
+    s8 na[0x10];
+    s8 nb[0x10];
+    f32 pa[4];
+    f32 pb[4];
+    f32 d;
+    s16 link;
+    s8 t;
+    s32 n;
+    s32 i;
+    s32 j;
+
+    if (p->sw == -1) {
+        switch (*(s32 *)p->unk3C) {
+        case 0:
+        case 1:
+        case 2:
+        case 0x80:
+            return;
+        case 3:
+        case 4:
+        case 0x81:
+            break;
+        }
+    }
+    n = 0;
+    for (i = 0; i < D_0084E2B0[obj->unk1E2].nplaces; i++) {
+        if (i == obj->unk100C || D_0084E2B0[obj->unk1E2].places[i].sw != -1) {
+            continue;
+        }
+        if (func_00827D60(obj, obj->unk1E2, obj->unk100C, i, na, nb, pa, pb, &d, &link, 1) != -1) {
+            at[n] = i;
+            far[n] = d;
+            n++;
+        }
+    }
+    if (n == 0) {
+        return;
+    }
+    for (i = 0; i < n - 1; i++) {
+        for (j = i + 1; j < n; j++) {
+            if (!(far[i] <= far[j])) {
+                t = at[i];
+                d = far[i];
+                at[i] = at[j];
+                far[i] = far[j];
+                at[j] = t;
+                far[j] = d;
+            }
+        }
+    }
+    obj->unk100C = at[0];
+    func_00827130(obj->unk38, obj->unk1E2, obj->unk100C);
+    func_00823340(obj, 0);
+    func_0082A690(obj, 0);
+    obj->unk54F = 0;
+}
+#endif
+
+/* On its way to unk100E: there after unk105C frames; out of the room if that's a way out, and at its
+   end (unk105A) it thinks again. */
+void func_0082BEC0(DrawObjFull *obj);
+#ifdef NON_MATCHING   /* first draft */
+void func_0082BEC0(DrawObjFull *obj) {
+    s32 stuck = 0;
+    s32 to;
+    u16 room;
+    SglPlace *p;
+    s32 i;
+
+    if (obj->unk1008[0] == 0) {
+        FIELD(obj, s32, 0x105C) = func_0082A420(obj, obj->unk54F, obj->unk38, obj->unk101C);
+        obj->unk1008[0]++;
+    }
+    if (FIELD(obj, s32, 0x105C) <= 0) {
+        obj->unk1008[0] = 0;
+        *(F3 *)obj->unk38 = *(F3 *)obj->unk101C;
+        obj->unk100C = obj->unk100E;
+        if (obj->unk1E2 == obj->unk1058 && obj->unk100C == obj->unk100D) {
+            obj->unk105A = 1;
+        }
+        room = obj->unk1E2;
+        switch (*(u8 *)&obj->unk1054) {
+        case 4:
+        case 5:
+        case 8:
+        case 9:
+        case 0xB:
+        case 0xC:
+            stuck = 1;
+            to = func_00829830(obj, 0);
+            if (to != -1) {
+                stuck = 0;
+                func_0082C4B0(obj, room, to);
+                if (obj->unk544 != 0) {
+                    func_00829830(obj, 1);
+                    if (obj->unk105A == 0 && obj->unk1E2 == obj->unk1058) {
+                        obj->unk105A = 1;
+                        obj->unk1054 = 0;
+                    }
+                } else {
+                    func_0082C640(obj);
+                    obj->unk105A = 1;
+                }
+            }
+            break;
+        }
+        if (obj->unk105A != 1) {
+            p = &D_0084E2B0[obj->unk1E2].places[obj->unk100C];
+            for (i = 0; i < p->n; i++) {
+                if (p->next[i] == obj->unk100F) {
+                    obj->unk1054 = p->kind[i];
+                    break;
+                }
+            }
+        }
+    } else {
+        FIELD(obj, s32, 0x105C)--;
+    }
+    if (obj->unk105A == 1 && stuck == 0) {
+        func_0082A690(obj, 0);
+    }
 }
 #endif
