@@ -4637,3 +4637,20 @@ s32 func_0067A830(Thing *t) {
     }
     return D_0071A074[t->set][0] == 1;
 }
+
+/* The one thing t's arms hold (unkB24), if a player or a partner, becomes its target; else nobody (0). */
+s32 func_00579C10(Thing *t) {
+    u8 *o = FIELD(t, u8 *, 0xB24);
+    s32 r = 0;
+
+    if (o != NULL && (o[2] == 0 || o[2] == 1)) {
+        r = 1;
+    }
+    if (r) {
+        t->unkC26 = FIELD(t, u8, 0xB1D);
+        t->target = o;
+    } else {
+        FIELD(t, u8, 0xB1E) = 0;
+    }
+    return r;
+}

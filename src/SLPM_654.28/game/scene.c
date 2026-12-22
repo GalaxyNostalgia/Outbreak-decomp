@@ -308,7 +308,7 @@ void func_0067F290(s32 mode) {
 extern f32 D_00239CA8;          /* the strength of a light right at its source */
 f32 func_001916E0(const f32 *a, const f32 *b);
 
-void func_00347830(DrawObjFull *o);
+s32 func_00347830(DrawObjFull *o);
 extern s8 D_0048BF88[];
 extern u8 D_00343340[];         /* (SUBMAIN.BIN) the blob shadow's draw callback */
 f32 func_00341860(f32 x);

@@ -4,6 +4,7 @@
 #include "room.h"
 #include "object.h"
 #include "system.h"
+#include "ps2mem.h"
 
 /* SUBMAIN.BIN: setting up the in-game screen. */
 
@@ -645,7 +646,7 @@ void func_00341EB0(void *obj) {
         func_003445C0(o);
         break;
     case 8:
-        func_00680EF0(o->unk200, o->unk241);
+        func_00680EF0((f32 *)o->unk200, o->unk241);
         func_003424B0(o);
         break;
     case 13:
@@ -797,7 +798,8 @@ void func_00345170(void *obj) {
     }
 }
 
-/* Screen effects: a GS packet built in the frame's scratch area and sent straight to the GS. */
+/* The frame's shadows (func_00347830 queues them): a GS packet built in the frame's scratch area and
+   sent straight to the GS. */
 
 typedef struct {
     s32 obj;
@@ -817,12 +819,377 @@ extern EffectReq D_0035C8D0[];
 extern f32 D_0035C8C0[4];
 extern u32 D_0023BA8C;
 
-void func_00348680(void);
-void func_00347BB0(s32 obj);
-void func_00348880(u16 a);
 s32 func_0018C9A0(u32 entry, DmaQueue *q);
 s32 func_00197330(s32 flags, s32 ctx);
 extern u16 D_003062CC;          /* (Scene) */
+
+/* The characters' shadows: each of their limbs is a box (13 vectors: its two ends' corners, its four
+   sides' normals, its first end's normal), whose outline as the light sees it is thrown to a plane below
+   the character. The walls between the two are drawn into the map's texture page (a 16-bit buffer),
+   adding when they face us and subtracting when they don't, against the frame's depth buffer; what
+   is left there is then taken off the picture. */
+
+typedef struct {
+    u16 bone;
+    u16 count;          /* boxes */
+    u16 first;          /* its first vector */
+} ShadowPart;
+
+typedef struct {
+    u32 n;              /* corners in the outline (each wall's two) */
+    s8 *front;          /* them, the first end lit */
+    s8 *back;
+    s8 *faces;          /* a count, then the lit sides' triangles (corners of the outline) */
+} ShadowOutline;
+
+typedef struct {
+    f32 x, y, z, w;
+} Vec4;
+
+typedef struct {
+    s32 x, y, z, w;
+} IVec4;
+
+extern Vec4 D_0035D2D0;
+extern Vec4 D_0035D2E0;
+extern Vec4 D_0035D2F0;
+extern Vec4 D_0035D150[];
+extern Mat44 D_0035D310;        /* the limb's matrix */
+extern Mat44 D_0035C880;        /* throws a point to the shadow's plane */
+extern Vec4 D_0035C840[4];      /* the sides' normals */
+extern Vec4 D_0035C9D0[];
+extern Vec4 D_0035CB50[];
+extern Vec4 D_0035CE50[];
+extern IVec4 D_0035CCD0[];
+extern IVec4 D_0035CFD0[];
+extern f32 D_003062C0[4];         /* the scene's light */
+extern ShadowOutline D_00358D80[16];    /* by which sides are lit */
+extern u8 D_0023BCD8;           /* the walls being drawn face us */
+extern f32 D_0023BCDC;
+extern Mat44 *D_0023BD00;       /* view to screen */
+extern Mat44 *D_0023BD10;       /* world to view */
+extern f32 D_00239E0C;          /* -0.01 */
+extern Mat44 D_002771A0;
+
+void func_00190ED0(Mat44 *dst, const Mat44 *src);
+
+/* sceVu0ApplyMatrix, MulMatrix, OuterProduct, InnerProduct, Normalize, RotTransPers, DropShadowMatrix */
+void func_0017E7E8(void *out, void *m, void *v);
+void func_0017E868(void *out, void *a, void *b);
+void func_0017E8F8(void *out, void *a, void *b);
+f32 func_0017E968(void *a, void *b);
+void func_0017E9D8(void *out, void *v);
+void func_0017FAD0(void *out, void *m, void *v, s32 mode);
+void func_0017F878(void *m, void *light, f32 a, f32 b, f32 c, s32 mode);
+
+#define GSREG(reg, data) \
+    do { \
+        ((u64 *)D_0023BCF8)[0] = (data); \
+        ((u64 *)D_0023BCF8)[1] = (reg); \
+        D_0023BCF8 += 0x10; \
+    } while (0)
+#define FIX80 ((u64)0x80 << 32)
+#define FOG80 ((u64)0x80000000 << 32)
+
+/* The normals of o's boxes' sides. */
+void func_003475C0(DrawObjFull *o);
+#ifdef NON_MATCHING   /* first draft */
+void func_003475C0(DrawObjFull *o) {
+    ShadowPart *part = FIELD(o->model, ShadowPart *, 0x1460);
+    Vec3 *v = FIELD(o->model, Vec3 *, 0x1464);
+    s32 i, j, k, next, n;
+
+    for (i = 0; i < 19; i++) {
+        if (part[i].count == 0) {
+            continue;
+        }
+        n = part[i].first;
+        for (j = 0; j < part[i].count; j++) {
+            next = 0;
+            for (k = 0; k < 4; k++) {
+                Vec3 *a = &v[n + k];
+                Vec3 *c;
+
+                if (++next == 4) {
+                    next = 0;
+                }
+                c = &v[n + next];
+                D_0035D2D0.x = a->x;
+                D_0035D2D0.y = a->y;
+                D_0035D2D0.z = a->z;
+                D_0035D2E0.x = a[4].x;
+                D_0035D2E0.y = a[4].y;
+                D_0035D2E0.z = a[4].z;
+                D_0035D2F0.x = c->x;
+                D_0035D2F0.y = c->y;
+                D_0035D2F0.z = c->z;
+                D_0035D150[1].x = D_0035D2E0.x - D_0035D2D0.x;
+                D_0035D150[1].y = D_0035D2E0.y - D_0035D2D0.y;
+                D_0035D150[1].z = D_0035D2E0.z - D_0035D2D0.z;
+                D_0035D150[1].w = 1.0f;
+                D_0035D150[2].x = D_0035D2F0.x - D_0035D2E0.x;
+                D_0035D150[2].y = D_0035D2F0.y - D_0035D2E0.y;
+                D_0035D150[2].z = D_0035D2F0.z - D_0035D2E0.z;
+                D_0035D150[2].w = 1.0f;
+                func_0017E8F8(D_0035D150, &D_0035D150[1], &D_0035D150[2]);
+                func_0017E9D8(D_0035D150, D_0035D150);
+                a[8].x = D_0035D150[0].x;
+                a[8].y = D_0035D150[0].y;
+                a[8].z = D_0035D150[0].z;
+            }
+            n += 13;
+        }
+    }
+}
+#endif
+
+/* Queues o's shadow, with the light's direction. */
+s32 func_00347830(DrawObjFull *o) {
+    u32 n;
+
+    func_003475C0(o);
+    n = D_0023BCD4;
+    if (n < 16) {
+        D_0035C8D0[n].obj = (s32)o;
+        D_0035C8D0[n].x = D_003062C0[0];
+        D_0035C8D0[n].y = D_003062C0[1];
+        D_0035C8D0[n].z = D_003062C0[2];
+        D_0023BCD4++;
+        return 1;
+    }
+    return 0;
+}
+
+/* Which way a, b, c turn on the screen; the blending for it when it changes. */
+#define SHADOW_SIDE(p) \
+    do { \
+        u8 side = ((p)[0].x - (p)[1].x) * ((p)[0].y - (p)[2].y) - \
+                      ((p)[0].y - (p)[1].y) * ((p)[0].x - (p)[2].x) < 0; \
+        if (D_0023BCD8 != side) { \
+            D_0023BCD8 = side; \
+            if (D_0023BCD8 != 0) { \
+                GSREG(0x42, FIX80 | 0x68); \
+                GSREG(1, 0x383838); \
+            } else { \
+                GSREG(0x42, FIX80 | 0xA1); \
+                GSREG(1, 0x383838); \
+            } \
+        } \
+    } while (0)
+#define SHADOW_XYZF(p) \
+    GSREG(4, (s64)(p).x | ((s64)(p).y << 16) | ((s64)(p).z << 32) | FOG80)
+#define ON_SCREEN(c) ((c) >= 0 && (c) < 0x10000)
+
+/* One box's shadow. */
+s32 func_00347D60(Vec3 *v);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00347D60(Vec3 *v) {
+    s32 near = -2;
+    u32 lit;
+    s32 i;
+    u32 k, n, tris;
+    s8 *list, *faces;
+    IVec4 p[4];
+
+    for (i = 0; i < 4; i++) {
+        D_0035C840[i].x = v[8 + i].x;
+        D_0035C840[i].y = v[8 + i].y;
+        D_0035C840[i].z = v[8 + i].z;
+        D_0035C840[i].w = 0.0f;
+    }
+    D_0035D2D0.x = v[12].x;
+    D_0035D2D0.y = v[12].y;
+    D_0035D2D0.z = v[12].z;
+    D_0035D2D0.w = 0.0f;
+    func_0017E868(D_0035C840, &D_0035D310, D_0035C840);
+    func_0017E7E8(&D_0035D2D0, &D_0035D310, &D_0035D2D0);
+    lit = 0;
+    for (i = 0; i < 4; i++) {
+        lit <<= 1;
+        if (func_0017E968(&D_0035C840[3 - i], D_0035C8C0) > 0.0f) {
+            lit++;
+        }
+    }
+    if (func_0017E968(&D_0035D2D0, D_0035C8C0) > 0.0f) {
+        list = D_00358D80[lit].front;
+    } else {
+        list = D_00358D80[lit].back;
+    }
+    faces = D_00358D80[lit].faces;
+    n = D_00358D80[lit].n;
+    for (k = 0; k < n; k++) {
+        D_0035D2E0.x = v[*list].x;
+        D_0035D2E0.y = v[*list].y;
+        D_0035D2E0.z = v[*list++].z;
+        D_0035D2E0.w = 1.0f;
+        func_0017E7E8(&D_0035CB50[k], &D_0035D310, &D_0035D2E0);
+        func_0017E7E8(&D_0035C9D0[k], &D_0035C880, &D_0035CB50[k]);
+        func_0017E7E8(&D_0035D150[k], D_0023BD10, &D_0035CB50[k]);
+        func_0017E7E8(&D_0035CE50[k], D_0023BD10, &D_0035C9D0[k]);
+        if (near < D_0035D150[k].z) {
+            near = D_0035D150[k].z;
+        }
+        if (near < D_0035CE50[k].z) {
+            near = D_0035CE50[k].z;
+        }
+    }
+    if (near > -2.0f) {
+        return 0;
+    }
+    for (k = 0; k < n; k++) {
+        func_0017FAD0(&D_0035CFD0[k], D_0023BD00, &D_0035D150[k], 1);
+        func_0017FAD0(&D_0035CCD0[k], D_0023BD00, &D_0035CE50[k], 1);
+        if (!ON_SCREEN(D_0035CFD0[k].x)) {
+            return 0;
+        }
+        if (!ON_SCREEN(D_0035CFD0[k].y)) {
+            return 0;
+        }
+        if (!ON_SCREEN(D_0035CCD0[k].x)) {
+            return 0;
+        }
+        if (!ON_SCREEN(D_0035CCD0[k].y)) {
+            return 0;
+        }
+    }
+    for (k = 0; k < n; k += 2) {
+        p[0] = D_0035CFD0[k];
+        p[1] = D_0035CCD0[k];
+        p[2] = D_0035CFD0[k + 1];
+        p[3] = D_0035CCD0[k + 1];
+        GSREG(0, 0x44);
+        SHADOW_SIDE(p);
+        SHADOW_XYZF(p[0]);
+        SHADOW_XYZF(p[1]);
+        SHADOW_XYZF(p[2]);
+        SHADOW_XYZF(p[3]);
+    }
+    GSREG(0, 0x43);
+    tris = *faces++;
+    for (k = 0; k < tris; k++) {
+        for (i = 0; i < 3; i++) {
+            p[i].x = D_0035CFD0[*faces].x;
+            p[i].y = D_0035CFD0[*faces].y;
+            p[i].z = D_0035CFD0[*faces++].z;
+        }
+        SHADOW_SIDE(p);
+        for (i = 0; i < 3; i++) {
+            SHADOW_XYZF(p[i]);
+        }
+    }
+    return 1;
+}
+#endif
+
+/* o's shadow, with the light in D_0035C8C0. */
+s32 func_00347BB0(DrawObjFull *o);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00347BB0(DrawObjFull *o) {
+    ShadowPart *part = FIELD(o->model, ShadowPart *, 0x1460);
+    Vec3 *v = FIELD(o->model, Vec3 *, 0x1464);
+    f32 h;
+    s32 i, j, n;
+
+    D_0023BD10 = PS2_SPR(0x70003F40);
+    D_0023BD00 = &D_002771A0;
+    D_0023BCD8 = 1;
+    GSREG(0x42, FIX80 | 0x68);
+    GSREG(1, 0x383838);
+    h = (*(f32 **)((u8 *)o->model + 0x820))[13] - 200.0f;
+    if (h == 0.0f) {
+        h = D_00239E0C;
+    }
+    D_0023BCDC = 1.0f / h;
+    func_0017F878(&D_0035C880, D_0035C8C0, 0.0f, D_0023BCDC, 0.0f, 0);
+    for (i = 0; i < 19; i++) {
+        if (part[i].count != 0) {
+            n = part[i].first;
+            func_00190ED0(&D_0035D310, *(Mat44 **)((u8 *)o->model + 0x820 + part[i].bone * 4));
+            for (j = 0; j < part[i].count; j++) {
+                func_00347D60(&v[n]);
+                n += 13;
+            }
+        }
+    }
+    return 1;
+}
+#endif
+
+/* Starts the shadows' packet: the buffer cleared to 0x80. */
+void func_00348680(void) {
+    s32 w = D_00281DB0.width;
+
+    D_0023BCF8 += 0x20;
+    GSREG(0x45, 0);
+    GSREG(0x46, 1);
+    GSREG(0x4C, (u64)(u32)(D_00306590.mapTbp / 32) | ((s64)(w / 64) << 16) | 0x0A000000);
+    GSREG(0x4E, (u64)(D_00281DB0.zbp >> 5) | 0x30000000 | ((u64)1 << 32));
+    GSREG(0x47, 0x30000);
+    GSREG(0, 6);
+    GSREG(1, (u64)0x80808080 | FIX80);
+    GSREG(4, (s64)((0x800 - w / 2) << 4) | ((u64)0x7200 << 16) | FOG80);
+    GSREG(4, (s64)((w / 2 + 0x800) << 4) | ((u64)0x8E00 << 16) | FOG80);
+    GSREG(0x47, 0x70000);
+}
+
+/* Ends it: what is over 0xC0 in the buffer, a / 128 of it, comes off the picture. */
+void func_00348880(u16 a);
+#ifdef NON_MATCHING   /* first draft */
+void func_00348880(u16 a) {
+    s32 w = D_00281DB0.width;
+    s32 half = w / 2;
+    s32 tw, psm;
+    u64 p0, p1;
+    u32 fbp;
+
+    if (w == 0x200) {
+        tw = 9;
+        psm = 0;
+    } else {
+        tw = 10;
+        psm = 10;
+    }
+    GSREG(0x47, 0x30000);
+    GSREG(0, 0x46);
+    GSREG(0x46, 1);
+    GSREG(0x42, FIX80 | 0x68);
+    GSREG(1, 0x404040);
+    p0 = (s64)((0x800 - half + D_0023BCEC) << 4) | ((s64)((D_0023BCE8 + 0x720) << 4) << 16) | FOG80;
+    p1 = (s64)((0x800 - (half - 1) + D_0023BCE4) << 4) | ((s64)((D_0023BCE0 + 0x721) << 4) << 16) |
+         FOG80;
+    GSREG(4, p0);
+    GSREG(4, p1);
+    GSREG(0x42, FIX80 | 0xA1);
+    GSREG(1, 0xC0C0C0);
+    GSREG(4, p0);
+    GSREG(4, p1);
+    if (D_00281DB0.dispBuffer == 0) {
+        fbp = D_00281DB0.fbp[0];
+    } else {
+        fbp = D_00281DB0.fbp[1];
+    }
+    GSREG(0x4C, (u64)(fbp >> 5) | ((s64)(w / 64) << 16) | ((s64)psm << 24));
+    GSREG(0, 0x156);
+    GSREG(6, (u64)D_00306590.mapTbp | ((s64)(w / 64) << 14) | 0xA00000 | ((s64)tw << 26) | 0x40000000 |
+                 ((u64)0xE << 32));
+    GSREG(0x14, 0);
+    GSREG(0x3F, 0);
+    if (psm == 10) {
+        GSREG(0x45, 1);
+    }
+    GSREG(0x42, ((u64)a << 32) | 0x62);
+    GSREG(3, (s64)(D_0023BCEC * 16 + 8) | ((s64)(D_0023BCE8 * 16 + 8) << 16));
+    GSREG(4, p0);
+    GSREG(3, (s64)(D_0023BCE4 * 16 + 8) | ((s64)(D_0023BCE0 * 16 + 8) << 16));
+    GSREG(4, (s64)((0x800 - half + D_0023BCE4) * 16 + 8) |
+                 ((s64)((D_0023BCE0 + 0x720) * 16 + 8) << 16) | FOG80);
+    if (psm == 10) {
+        GSREG(0x45, 1);
+    }
+    GSREG(0x4E, (u64)(D_00281DB0.zbp >> 5) | 0x30000000);
+    GSREG(0x47, 0x7000F);
+}
+#endif
 
 #ifdef NON_MATCHING   /* first draft */
 void func_003479E0(void) {
@@ -855,7 +1222,7 @@ void func_003479E0(void) {
                 D_0035C8C0[1] = e->y;
                 D_0035C8C0[2] = e->z;
                 D_0035C8C0[3] = 1.0f;
-                func_00347BB0(obj);
+                func_00347BB0((DrawObjFull *)obj);
             }
         }
         D_0023BCD4 = 0;
