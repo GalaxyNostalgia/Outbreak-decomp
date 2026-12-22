@@ -937,3 +937,296 @@ void func_00623A10(Obj250L *p) {
     p->unk10 += 2;
 }
 #endif
+
+void func_006214C0(Obj250L *p, EffectPart *e, f32 k);
+
+/* An effect that waits hidden (unkC), then plays once; each part moves on by unkF0. */
+void func_00621DA0(Obj250L *p) {
+    PartList *l;
+    EffectPart *e;
+    s32 i;
+
+    if (STATE(p, 0) == 0) {
+        if (--p->unkC > 0) {
+            p->unk1 = 0;
+            return;
+        }
+        STATE(p, 0)++;
+        p->unk1 = 1;
+    }
+    p->unkE -= 2;
+    if (p->unkE < 0) {
+        func_00621540(p);
+        func_00620530(p);
+        return;
+    }
+    l = (PartList *)p->partIds;
+    for (i = 0; i < p->nparts; i++) {
+        e = l->parts[i];
+        if ((p->unkF4[i] = func_00620ED0(p, e, l->ids[i]))) {
+            func_006214C0(p, e, p->unkF0);
+        }
+    }
+    p->unk10 += 2;
+}
+
+extern f32 D_00239CCC;
+
+s32 func_0062E880(DrawObjFull *o);
+Obj250L *func_00620DB0(f32 *m, f32 *ofs, s32 mask, s32 id, s32 variant, s32 flags, void *update);
+void func_001B7250(DrawObjFull *o, s32 se);
+
+/* A poisoned player's (func_005AEDB0): now and then something on the floor, with its sound,
+   while the poison lasts. */
+void func_00622DD0(Obj250L *p) {
+    DrawObjFull *o = p->target;
+    Obj250L *q;
+    Vec3 v;
+
+    if (o != NULL && (o->unkBA0 & 2)) {
+        if ((u8)func_0062E880(o) && o->unk1E2 == D_00306590.unk1C) {
+            if (--p->unkC < 0) {
+                v.x = o->unk38[0];
+                v.z = o->unk38[2];
+                v.y = 5.0f + FIELD(o, f32, 0x170);
+                q = func_00620DB0(NULL, &v.x, 0xFFFF, 7, -1, 0x1A193, func_00622780);
+                if (q != NULL) {
+                    q->unk12 = 90;
+                    q->unkF0 = D_00239CCC;
+                }
+                p->unkC = (rnd() & 7) + 30;
+                func_001B7250(o, 0x16);
+            }
+        }
+    } else {
+        func_00621540(p);
+        func_00620530(p);
+    }
+}
+
+void func_0018FA40(f32 *m, f32 x, f32 y, f32 z);
+s32 func_001B1460(void *fn, void *arg, f32 *pos);
+
+/* Queues an effect's parts for drawing (its draw function), each at its place. */
+void func_00620770(Obj250L *p);
+#ifdef NON_MATCHING   /* the addresses of its vectors kept in registers */
+void func_00620770(Obj250L *p) {
+    EffectPart *e;
+    s32 i;
+    f32 v[3];
+    f32 m[16];
+    f32 at[4];
+
+    for (i = 0; i < p->nparts; i++) {
+        if (p->unkF4[i] != 0) {
+            e = p->parts[i];
+            *(Vec3 *)v = *(Vec3 *)e->pos;
+            if (p->mtx != NULL) {
+                func_00190ED0(m, (f32 *)p->mtx);
+                func_0018FA40(m, v[0], v[1], v[2]);
+                at[0] = m[12];
+                at[1] = m[13];
+                at[2] = m[14];
+            } else {
+                at[0] = v[0];
+                at[1] = v[1];
+                at[2] = v[2];
+            }
+            at[3] = 1.0f;
+            func_001B1460(p->draw, e, at);
+        }
+    }
+}
+#endif
+
+extern DrawObjFull D_00476DD0[];
+extern u8 D_003967F8[][0x3C];   /* whose each item is (1 to 4: a player's) */
+
+void func_0018F7C0(f32 *m);
+void func_00190F00(Mat44 *dst, const f32 *src);
+void func_001913A0(f32 *out, const f32 *v, const f32 *m);
+void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+void func_00680330(DrawObjFull *o, f32 *pos);
+void func_001B7310(DrawObjFull *o, s32 se);
+
+/* unk23C of an item's effect: what it goes by. */
+#define ITEMFX_LEVEL    1       /* not turned with the item */
+#define ITEMFX_STAYS    2       /* placed once */
+#define ITEMFX_OWNED    4       /* only while someone has it */
+#define ITEMFX_USED     8       /* only while they use it (action 2, 0xB) */
+#define ITEMFX_IDLE     0x10    /* only while they don't */
+
+#define USES_IT(o) ((o)->act[0] == 2 && (o)->act[1] == 0xB)
+
+/* An item's effect (func_005AEA90): goes where the item is; when it has played it starts again, or
+   as unk1FF says: 1 it goes, 2 keeps its last frame, 3 waits for the next use, 5 for a while,
+   6 fades once the item is gone. */
+void func_00622F00(Obj250L *p);
+#ifdef NON_MATCHING   /* registers */
+void func_00622F00(Obj250L *p) {
+    ItemObj *it = p->target;
+    u8 n = it->index;
+    u16 id = p->unk234;
+    u16 own = *(u16 *)D_003967F8[n];
+    DrawObjFull *o = NULL;
+    PartList *l;
+    s32 i;
+
+    if (own > 0 && own < 5) {
+        o = &D_00476DD0[own - 1];
+    }
+    switch (STATE(p, 0)) {
+    case 0:
+        p->pos = *(Vec3 *)p->ofs;
+        p->unk5 = it->index;
+        STATE(p, 1) = 0;
+        STATE(p, 2) = 0;
+        STATE(p, 3) = 0;
+        if (p->unk23C & ITEMFX_USED) {
+            p->unk1 = 0;
+            STATE(p, 0) = 4;
+            break;
+        }
+        STATE(p, 0) = 1;
+        p->unk23E = (p->unk23C & 0x20) | 6;
+        if (p->unk23C & ITEMFX_OWNED) {
+            p->owner = o;
+        }
+    case 1:
+        if (it->active == 0 || it->id != id || p->unk5 != it->index) {
+            func_00621540(p);
+            func_00620530(p);
+            break;
+        }
+        p->unk1 = it->unk1;
+        *(Vec3 *)p->unkB4 = *(Vec3 *)it->scale;
+        if (p->unk23C & ITEMFX_OWNED) {
+            if (o == NULL) {
+                STATE(p, 0) = 2;
+                break;
+            }
+            if ((p->unk23C & ITEMFX_IDLE) && USES_IT(o)) {
+                p->unk1 = 0;
+                STATE(p, 0) = 4;
+                break;
+            }
+            if ((p->unk23C & ITEMFX_USED) && !USES_IT(o)) {
+                p->unkE = 0;
+                p->unk12 = 1;
+            }
+        }
+        if (STATE(p, 2) == 0) {
+            func_0018F7C0((f32 *)&p->unk50);
+            if (!(p->unk23C & ITEMFX_LEVEL)) {
+                func_00190F00(&p->unk50, it->mat);
+            }
+            func_001913A0(p->ofs, &p->pos.x, it->mat);
+            func_003404F0(p->ofs, p->ofs, it->pos);
+            if (p->unk23C & ITEMFX_STAYS) {
+                STATE(p, 2) = 1;
+            }
+        }
+        if ((p->unk23C & 0x44) == 0x44 && STATE(p, 3) == 0) {
+            STATE(p, 3) = 1;
+            func_00680330(o, p->ofs);
+        }
+        if ((p->unkE -= 2) < 0) {
+            p->unkE = p->unk240;
+            p->unk10 = 0;
+            switch (p->unk1FF) {
+            case 0:
+                break;
+            case 1:
+            default:
+                p->unk1 = 0;
+                STATE(p, 0) = 2;
+                return;
+            case 2:
+                STATE(p, 0) = 3;
+                return;
+            case 3:
+                p->unk1 = 0;
+                STATE(p, 0) = 4;
+                STATE(p, 1) = 1;
+                return;
+            case 4:
+                STATE(p, 1) = 1;
+                break;
+            case 5:
+                p->unk1 = 0;
+                STATE(p, 0) = 5;
+                p->unkC = rnd() & 0x3F;
+                if (p->unk23C & 0x80) {
+                    p->rot[2] = func_001ADEF0(1);
+                }
+                return;
+            case 6:
+                STATE(p, 0) = 6;
+                STATE(p, 1) = 0;
+                STATE(p, 2) = 0;
+                return;
+            }
+        }
+        if (it->flags & 0x100) {
+            p->unk23E |= 0x100;
+            p->unkA8 = (f32)it->unk238 / 255.0f;
+        } else {
+            p->unk23E &= ~0x100;
+        }
+        l = (PartList *)p->partIds;
+        for (i = 0; i < p->nparts; i++) {
+            p->unkF4[i] = func_00621060(p, l->parts[i], l->ids[i], p->unk23E);
+        }
+        p->unk10 += 2;
+        break;
+    case 2:
+        func_00621540(p);
+        func_00620530(p);
+        break;
+    case 4:
+        if (o == NULL) {
+            STATE(p, 0) = 2;
+            break;
+        }
+        if (USES_IT(o)) {
+            if (STATE(p, 1) == 0 && (p->unk23C & ITEMFX_USED)) {
+                STATE(p, 0) = 5;
+                p->unkC = 8;
+            }
+        } else {
+            STATE(p, 1) = 0;
+            if (p->unk23C & ITEMFX_IDLE) {
+                STATE(p, 0) = 1;
+            }
+        }
+        break;
+    case 5:
+        if (--p->unkC < 0) {
+            STATE(p, 0) = 1;
+            STATE(p, 2) = 0;
+            STATE(p, 3) = 0;
+            p->unkC = 0;
+            if (id == 0x75 && o != NULL) {
+                func_001B7310(o, (rnd() & 1) ? 0x14 : 0x15);
+            }
+        }
+        break;
+    case 6:
+        if (STATE(p, 1) == 0) {
+            if (it->active == 0 || it->id != id || p->unk5 != n || p->unk1 == 0) {
+                STATE(p, 1) = 1;
+                p->unkF0 = p->colour[3] / 30.0f;
+            }
+        } else {
+            p->colour[3] -= p->unkF0;
+            if (p->colour[3] < 0.0f) {
+                func_00621540(p);
+                func_00620530(p);
+            } else {
+                func_00622960(p, -p->unkF0);
+            }
+        }
+        break;
+    }
+}
+#endif

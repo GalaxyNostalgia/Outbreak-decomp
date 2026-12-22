@@ -286,7 +286,7 @@ void func_0062F9B0(DrawObjFull *o, u8 mode);
 #ifdef NON_MATCHING   /* register allocation; ang[1] through a pointer in the original */
 void func_0062F9B0(DrawObjFull *o, u8 mode) {
     f32 m[4][4];
-    s16 ang[3];
+    s16 ang[4];
     Vec3 from;
     Vec3 tgt;
     Vec3 tmp;

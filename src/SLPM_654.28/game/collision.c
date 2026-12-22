@@ -2056,3 +2056,23 @@ void func_0067E290(u8 slot) {
         g->side = 0;
     }
 }
+
+/* As func_0067E570 for cell c: 1 what can be climbed on, unless (2) the object there is not floor
+   and is full. */
+#ifdef NON_MATCHING   /* delay slots */
+s8 func_0067E790(GridCell *c, const f32 *p, s8 floor) {
+    extern s8 D_00716001[][8];      /* by kind: how many can stand on it */
+    s8 r = func_0067E570(c, p);
+    s8 n;
+
+    if (r == 1) {
+        n = func_0067D8B0(c->x, c->z);
+        if (floor != n) {
+            if (FIELD(&D_00395720[n], s8, 0x1B) >= D_00716001[FIELD(&D_00395720[n], u16, 4)][0]) {
+                r = 2;
+            }
+        }
+    }
+    return r;
+}
+#endif

@@ -1034,3 +1034,14 @@ void func_00563670(DrawObjFull *o) {
         break;
     }
 }
+
+/* (D_003AEF75: 0 none, else what is asked) back to none from 1, else 3. */
+void func_0058EB40(void) {
+    extern u8 D_003AEF75[];
+
+    if (D_003AEF75[0] == 1) {
+        D_003AEF75[0] = 0;
+    } else {
+        D_003AEF75[0] = 3;
+    }
+}

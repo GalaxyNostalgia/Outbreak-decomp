@@ -3756,7 +3756,7 @@ void func_00346CD0(s16 *ang, const f32 *from, const f32 *to);
 s32 func_006055F0(Thing *t, f32 *pos, u32 a);
 #ifdef NON_MATCHING   /* the two headings swap registers (a0/v1) */
 s32 func_006055F0(Thing *t, f32 *pos, u32 a) {
-    s16 ang[3];
+    s16 ang[4];
     u32 d;
     u32 g, r;
 
@@ -4724,3 +4724,46 @@ s32 func_00579C10(Thing *t) {
     }
     return r;
 }
+
+extern u16 D_00389692;          /* enemies we have beaten */
+extern u32 D_0023BE14;          /* players */
+
+void func_0034B7D0(s32 kind, s32 a, s32 b);
+
+/* t is beaten: who did it (unk14A/B, or 148/9) counts it, and it is noted for the results when
+   that is us or it was one of us who had turned. */
+#ifdef NON_MATCHING   /* register swap */
+void func_00635610(Thing *t) {
+    DrawObjFull *v = FIELD(t, DrawObjFull *, 0xB24);
+    DrawObjFull *o;
+
+    if (FIELD(t, u8, 0x148) != 0) {
+        if (FIELD(t, u8, 0x14A) != 0 || FIELD(t, u8, 0x14B) >= D_0023BE14) {
+            return;
+        }
+        o = &D_00476DD0[FIELD(t, u8, 0x14B)];
+    } else {
+        if (FIELD(t, u8, 0x149) >= D_0023BE14) {
+            return;
+        }
+        o = &D_00476DD0[FIELD(t, u8, 0x149)];
+    }
+    if (v == NULL || v->active == 0) {
+        return;
+    }
+    if (v->visible == 0) {
+        return;
+    }
+    if (v->type != 0 || o->unkB98 != v->unkB98) {
+        if (func_001AF540(o) == 1) {
+            D_00389692++;
+            if (v->type == 0) {
+                func_0034B7D0(7, v->unkB98, 0);
+            }
+        }
+        if (func_001AF540(v) == 1 && v->type == 0) {
+            func_0034B7D0(8, o->unkB98, 0);
+        }
+    }
+}
+#endif

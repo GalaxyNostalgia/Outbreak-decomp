@@ -1153,3 +1153,100 @@ void func_0067AF70(RoomExtraSlot *s);
 void func_0067E460(u8 item) {
     func_0067AF70(&D_00395720[item & 0x1F]);
 }
+
+/* The room object of area kind n (NULL: none). */
+RoomExtraSlot *func_0067BFA0(s8 n) {
+    s32 i;
+    RoomExtraSlot *s;
+
+    if (n < 0) {
+        return NULL;
+    }
+    for (i = 0, s = D_00395720; i < 32; i++, s++) {
+        if (FIELD(s, u8, 2) == n) {
+            return s;
+        }
+    }
+    return NULL;
+}
+
+void func_005609F0(ItemObj *o);
+void func_00590CC0(s32 aot);
+u8 func_00551690(u8 part);
+void func_005A7A60(u8 model);
+void func_0067CA80(void);
+void func_0067AF70(RoomExtraSlot *s);
+
+extern Mat44 D_00470BB0[];      /* the room's parts, as drawn */
+
+/* The room object of kind n gets its place on the grid (and its thing, in this room). */
+void func_0067C000(s8 n);
+#ifdef NON_MATCHING   /* a nop in a delay slot */
+void func_0067C000(s8 n) {
+    RoomExtraSlot *s = func_0067BFA0(n);
+
+    if (s != NULL) {
+        if (s->used == 0) {
+            return;
+        }
+        s->flags |= 1;
+        if (s->room == D_00306590.unk1C && s->obj == NULL) {
+            func_0067B7A0(s);
+        }
+        func_0067CA80();
+    }
+}
+#endif
+
+/* It is taken away: its areas and its thing go (the matrix of the room's part it is kept). */
+void func_0067C080(s8 n);
+#ifdef NON_MATCHING   /* a nop in a delay slot */
+void func_0067C080(s8 n) {
+    RoomExtraSlot *s = func_0067BFA0(n);
+    ItemObj *o;
+    u8 part;
+
+    if (s != NULL) {
+        if (s->used == 0) {
+            return;
+        }
+        s->flags &= ~1;
+        o = s->obj;
+        if (o != NULL) {
+            if (o->flags & 8) {
+                part = func_00551690(*(u8 *)&o->model);
+                func_005A7A60(part);
+                D_00470BB0[part] = *(Mat44 *)o->mat;
+            }
+            if (s->unk2C != 0) {
+                func_00590CC0(s->unk2C);
+            }
+            if (s->unk30 != 0) {
+                func_00590CC0(s->unk30);
+            }
+            if (s->unk34 != 0) {
+                func_00590CC0(s->unk34);
+            }
+            func_005609F0(s->obj);
+            s->obj = NULL;
+        }
+        func_0067CA80();
+    }
+}
+#endif
+
+/* Room object n is let go of. */
+void func_0067ECE0(u8 n) {
+    RoomExtraSlot *s = &D_00395720[n];
+
+    if (s->used != 0) {
+        s->flags &= ~2;
+        s->push = 0;
+        s->move = 0;
+        s->unk1E = 0;
+        if ((s->flags & 1) && s->room == D_00306590.unk1C) {
+            func_0067AF70(s);
+        }
+        func_0067CA80();
+    }
+}

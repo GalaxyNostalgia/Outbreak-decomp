@@ -1030,3 +1030,121 @@ s8 func_005859B0(s8 who, u8 *list, s32 n) {
     return got;
 }
 #endif
+
+f32 func_003400C0(s16 a);
+s32 func_005494C0(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, u32 *kind);
+s32 func_0054D420(const f32 *from, const f32 *to, f32 *hit, f32 *n, s32 a, s32 b, u8 *what);
+
+/* A shell in the air: 45 frames; it comes off walls and the floor, and sinks into water. */
+#ifdef NON_MATCHING   /* registers */
+void func_0055E580(Obj250L *p) {
+    extern f32 D_006D5AB0[][3];
+    DrawObjFull *o;
+    Vec3 to;
+    Vec3 from;
+    f32 n[4];
+    Vec3 hit;
+    u32 kind;
+    u8 what;
+    s32 bounced;
+
+    switch (STATE(p, 0)) {
+    case 0:
+        STATE(p, 0)++;
+        p->unk1 = 1;
+        p->unk1F8 = *(s32 *)((u8 *)p->unk1F4 + 0x18);
+        p->unkC = 45;
+        p->unkE = 0;
+        p->unk33[0] = 0;
+        p->pos.x = D_006D5AB0[p->unk4][0];
+        p->pos.y = D_006D5AB0[p->unk4][1];
+        p->pos.z = D_006D5AB0[p->unk4][2];
+        p->ofs[0] = p->ofs[1] = p->ofs[2] = 0.0f;
+        p->unkD8[0] = p->unkD8[1] = p->unkD8[2] = 0.0f;
+        p->unkB4[0] = p->unkB4[1] = p->unkB4[2] = 1.0f;
+        p->rot[0] = p->rot[1] = p->rot[2] = 0;
+        p->colour[0] = p->colour[1] = p->colour[2] = 1.0f;
+        p->colour[3] = 1.0f;
+        p->vel[0] = 2.0f;
+        p->acc[0] = 0.0f;
+        p->vel[1] = 3.0f;
+        p->acc[1] = -0.5f;
+        p->vel[2] = 0.0f;
+        p->acc[2] = 0.0f;
+        if ((u16)p->id == 0x14) {
+            p->vel[0] *= 3.0f;
+        }
+        if ((u16)p->id == 0x16) {
+            p->vel[0] *= 2.0f;
+        }
+    case 1:
+        if (--p->unkC < 0) {
+            STATE(p, 0)++;
+            break;
+        }
+        if (p->unkE != 0) {
+            if (--p->unkE < 0) {
+                p->unkE = 0;
+            }
+        }
+        p->unkD8[0] += p->vel[0];
+        p->vel[0] += p->acc[0];
+        p->unkD8[1] += p->vel[1];
+        p->vel[1] += p->acc[1];
+        *(Vec3 *)p->ofs = p->pos;
+        func_001913A0(&p->pos.x, p->unkD8, (f32 *)&p->unk50);
+        bounced = 0;
+        p->rot[0] += 0x2000;
+        func_0018FAB0(&hit.x, (f32 *)&p->unk50);
+        to.x = p->pos.x + hit.x;
+        to.y = p->pos.y + hit.y;
+        to.z = p->pos.z + hit.z;
+        from.x = p->ofs[0] + hit.x;
+        from.y = p->ofs[1] + hit.y;
+        from.z = p->ofs[2] + hit.z;
+        if (func_005494C0(&from.x, &to.x, &hit.x, n, 0x2FFFF, 0, &kind) != 0) {
+            bounced = 1;
+            p->pos.x = hit.x - p->pos.x;
+            p->pos.y = hit.y - p->pos.y;
+            p->pos.z = hit.z - p->pos.z;
+            p->vel[0] = -p->vel[0];
+        }
+        func_0018FAB0(&hit.x, (f32 *)&p->unk50);
+        to.x = p->pos.x + hit.x;
+        to.y = p->pos.y + hit.y;
+        to.z = p->pos.z + hit.z;
+        from.x = p->ofs[0] + hit.x;
+        from.y = p->ofs[1] + hit.y;
+        from.z = p->ofs[2] + hit.z;
+        if (func_0054D420(&from.x, &to.x, &hit.x, n, 0, 0, &what) != 0) {
+            if (what != 0x81) {
+                p->pos.x += to.x - hit.x;
+                p->pos.y += to.y - hit.y;
+                p->pos.z += to.z - hit.z;
+                p->vel[0] = func_003400C0(func_001ADEF0(1));
+                p->acc[0] = 0.0f;
+                p->vel[1] = 3.0f;
+                p->acc[1] = -0.5f;
+                bounced = 1;
+            } else {
+                p->unk33[0] = 1;
+            }
+        }
+        if (bounced && p->unkE == 0) {
+            p->unkE = 4;
+            if (p->unk33[0] == 0) {
+                o = p->target;
+                if (o->type == 0) {
+                    func_001B7A70(o->kind + 8, 4, o->kind, &hit.x, 1, 0, 0);
+                } else {
+                    func_001B71C0(o, 7);
+                }
+            }
+        }
+        break;
+    case 2:
+        func_00620530(p);
+        break;
+    }
+}
+#endif

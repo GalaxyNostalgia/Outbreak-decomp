@@ -2465,7 +2465,7 @@ void func_0082A6A0(DrawObjFull *obj, u16 v) {
     obj->unk103A = 0;
 }
 
-s32 func_0082A2F0(f32 *from, f32 *to, u16 *hit);
+s32 func_0082A2F0(f32 *from, f32 *to, s32 *hit);
 
 /* 0 when pos is within r of to. */
 s32 func_008270C0(f32 r, f32 *pos, f32 *to) {
@@ -3245,7 +3245,7 @@ s8 func_008271A0(f32 *pos, s8 who, s32 room, s32 flags) {
     if (flags & 1) {
         pl = &D_0084E2B0[room].places;
         for (i = 0; i < cnt; i++) {
-            if (func_0082A2F0(pos, (*pl)[idx[i]].pos, (u16 *)&out) == 0) {
+            if (func_0082A2F0(pos, (*pl)[idx[i]].pos, &out) == 0) {
                 best = idx[i];
                 break;
             }
@@ -3267,7 +3267,7 @@ s8 func_00827190(f32 *pos, s32 id) {
 
 /* Whether the way from `from` to `to` (10 up, `to` 20 up) is blocked by something other than
    the kinds a partner can pass (hit gets what it hit). */
-s32 func_0082A2F0(f32 *from, f32 *to, u16 *hit) {
+s32 func_0082A2F0(f32 *from, f32 *to, s32 *hit) {
     f32 a[4];
     f32 b[4];
 
@@ -3276,8 +3276,8 @@ s32 func_0082A2F0(f32 *from, f32 *to, u16 *hit) {
     a[1] += 10.0f;
     b[1] = a[1];
     b[1] += 10.0f;
-    if (func_00549860(a, b, 0x1FFFF, 0, (s32 *)hit) != 0) {
-        switch (*hit) {
+    if (func_00549860(a, b, 0x1FFFF, 0, hit) != 0) {
+        switch ((u16)*hit) {
         case 0x4:
         case 0x10:
         case 0x8:
@@ -4900,7 +4900,7 @@ s32 func_00824230(DrawObjFull *obj) {
     DrawObjFull *me = &D_00476DD0[0];
     f32 dist = D_00386110[obj->kind][me->kind].dist;
     f32 pos[3];
-    u16 hit;
+    s32 hit;
     s32 mask;
     s8 place;
 
