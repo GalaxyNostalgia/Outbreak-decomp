@@ -25,7 +25,7 @@ GP = 0x241C70
 # structs whose fields the asm addresses one by one: start, size
 STRUCTS = {"D_00306590": 0x100, "D_0048BF60": 0xD0, "D_00476DD0": 0x10E0, "D_00395720": 0x3C, "D_0035FFD0": 0xB10}
 KNOWN = {"void", "s8", "u8", "s16", "u16", "s32", "u32", "s64", "u64", "f32", "char", "int", "DrawObjFull", "ItemSlot", "ItemInfo", "ItemObj", "MotionSet", "Vec3",
-         "Mat44", "GameState", "Options", "const", "unsigned", "signed", "ret_s8", "ret_u8", "ret_s16", "ret_u16", "struct"}
+         "Mat44", "GameState", "Options", "const", "unsigned", "signed", "ret_s8", "ret_u8", "ret_s16", "ret_u16", "struct", "Thing", "EnemySet"}
 
 
 def sources():
@@ -138,7 +138,7 @@ def symbolize(body):
 
 
 def context(sigs, vars_, own):
-    pre = "#define PLATFORM_CTX\n#include \"object.h\"\n#include \"game.h\"\n#include \"options.h\"\n#include \"item.h\"\n#include \"motion.h\"\n"
+    pre = "#define PLATFORM_CTX\n#include \"object.h\"\n#include \"game.h\"\n#include \"options.h\"\n#include \"item.h\"\n#include \"motion.h\"\n#include \"thing.h\"\n"
     r = subprocess.run(["cpp", "-P", "-I", str(ROOT / "include"), "-D__int128=long"], input=pre, capture_output=True, text=True)
     out = r.stdout
     have = set(re.findall(r"\b(D_[0-9A-F]{8}|func_[0-9A-F]{8})\b", out))

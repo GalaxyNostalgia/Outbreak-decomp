@@ -16,6 +16,19 @@ typedef struct {
     u8 arg; /* 0x11 */
 } ThingPush;
 
+/* It is moved to where another console has it, over some frames (0x28 bytes). */
+typedef struct {
+    f32 pos[3]; /* 0x00: there */
+    f32 step[3]; /* 0x0C */
+    s16 time; /* 0x18 */
+    s16 rot; /* 0x1A */
+    s16 turn; /* 0x1C */
+    u8 act[4]; /* 0x1E: its action after */
+    s16 unkC; /* 0x22 */
+    s16 unkE; /* 0x24 */
+    u8 walk; /* 0x26 */
+} ThingPull;
+
 /* A motion layer of a thing. */
 typedef struct {
     f32 unk0; /* 0x00: the frame it started on */
@@ -114,7 +127,12 @@ typedef struct Thing {
     u8 unk554; /* 0x554 */
     u8 pad555[0xAA8 - 0x555];
     f32 unkAA8; /* 0xAA8: gravity */
-    u8 padAAC[0xAC8 - 0xAAC];
+    u8 padAAC[0xAB8 - 0xAAC];
+    u8 unkAB8; /* 0xAB8: a door is there (func_00551590, func_005ABBE0) */
+    u8 unkAB9; /* 0xAB9: how it is shut */
+    u8 unkABA;
+    u8 unkABB; /* 0xABB: its model */
+    f32 unkABC[3]; /* 0xABC: where to stand at it */
     s32 unkAC8; /* 0xAC8: a heading (func_00551550) */
     u8 padACC[0xAD0 - 0xACC];
     u8 unkAD0; /* 0xAD0: a route point */
@@ -212,7 +230,8 @@ typedef struct Thing {
     u8 padC9E[0xCA0 - 0xC9E];
     s8 unkCA0; /* 0xCA0 */
     u8 unkCA1; /* 0xCA1 */
-    u8 padCA2[0xCCC - 0xCA2];
+    u8 padCA2[0xCA4 - 0xCA2];
+    ThingPull pull; /* 0xCA4 */
     u8 color[4]; /* 0xCCC */
     u8 padCD0[0xCF8 - 0xCD0];
     ThingPush pushA; /* 0xCF8 */
@@ -229,7 +248,8 @@ typedef struct Thing {
     u8 unkD55; /* 0xD55 */
     u8 padD56[0xD58 - 0xD56];
     s8 unkD58; /* 0xD58: route step (D_0023AD60) */
-    u8 padD59[0xD5C - 0xD59];
+    u8 padD59[0xD5B - 0xD59];
+    s8 unkD5B; /* 0xD5B: it is where its set guards (func_00665590) */
     s16 *unkD5C; /* 0xD5C: its route script */
     s16 unkD60[5]; /* 0xD60: the script's op and its arguments */
     s16 unkD6A; /* 0xD6A */
@@ -238,7 +258,7 @@ typedef struct Thing {
     s8 unkD79; /* 0xD79: a box (D_006E5040), -1 none */
     u8 unkD7A; /* 0xD7A */
     u8 unkD7B; /* 0xD7B */
-    u8 padD7C;
+    u8 unkD7C; /* 0xD7C: its walk turns: 0 no, 1 left, 2 right */
     u8 unkD7D; /* 0xD7D: standing on a kind-0x81 floor */
     u8 padD7E[0xD90 - 0xD7E];
 } Thing;                /* 0xD90 */
