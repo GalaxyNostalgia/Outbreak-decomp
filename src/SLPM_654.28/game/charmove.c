@@ -9197,3 +9197,355 @@ void func_0055BB70(DrawObjFull *o, s32 frame, s32 a, f32 start, f32 blend) {
     *(s16 *)((u16)a * 0x20 + (s32)o + 0x1F2) = frame;
 }
 #endif
+
+/* How many other players hold on to the same object slot as o (state 8, unkCB0). */
+#ifdef NON_MATCHING   /* registers */
+s32 func_00601980(DrawObjFull *o) {
+    u8 n = 0;
+    u8 i;
+    DrawObjFull *p;
+
+    for (i = 0; i < D_0023BE14; i++) {
+        if (o->kind == i) {
+            continue;
+        }
+        p = &D_00476DD0[i];
+        if (p->unk54F == 8 && p->unkCB0 == o->unkCB0) {
+            n++;
+        }
+    }
+    return n;
+}
+#endif
+
+/* ---- moving an object slot's thing (actions 1 / 0xB1, 0xB2, 0xB4) ---- */
+
+extern s16 D_006DC378[];
+extern s16 D_006DC380[];
+extern s16 D_006DC388[];
+void func_0067E1F0(u8 item, u16 ang);
+void func_0067E2D0(u8 item);
+void func_0067E460(u8 item);
+
+/* Lets go, standing again. */
+#define LET_GO(o, blend) \
+    do { \
+        (o)->unkBA0 &= ~0x04000000; \
+        (o)->unk54F = 0; \
+        (o)->unk548 &= ~1; \
+        (o)->act[0] = 1; \
+        (o)->act[1] = 0; \
+        (o)->act[2] = 1; \
+        (o)->act[3] = 0; \
+        func_00635920(o); \
+        func_005A4490(o, 0x2050, 0.0f, blend); \
+        func_0055C4E0(o); \
+    } while (0)
+
+#define NO_STEP(o) \
+    do { \
+        (o)->unk4E4[0] = 0; \
+        (o)->unk4E4[1] = 0; \
+        (o)->unk4E4[2] = 0; \
+    } while (0)
+
+/* 0xB1: taking hold (or being refused): motions D_006DC378, then standing again. */
+void func_005FD740(DrawObjFull *o) {
+    o->unk54A |= 0xD;
+    o->unk31[1] = 0xFF;
+    if (func_00635970(o) != 0) {
+        LET_GO(o, 10.0f);
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 8;
+        o->unkD10[0] = 1;
+        func_00635920(o);
+        o->act[2]++;
+        NO_STEP(o);
+    case 1:
+        o->act[2]++;
+        func_0064E360(o, 4, o->unkCB0);
+        func_0055C520(o);
+        func_005A4880(o, D_006DC378, 0.0f, 10.0f);
+        break;
+    case 2:
+        if (func_0055C030(o, 1.0f) > 0) {
+            o->act[2] = 0xFF;
+        }
+        break;
+    case 0xFF:
+        LET_GO(o, 10.0f);
+        break;
+    }
+}
+
+/* The thing in o's slot follows the step o takes (by the quarter o faces). */
+#define THING(o) ((f32 *)(D_00395720[(o)->unkCB0].unk28 + 0x200))
+#define STEP(o) FIELD(o, f32, 0x4EC)
+#define MOVE_THING(o) \
+    switch ((u16)(o)->unk92) { \
+    case 0: \
+        THING(o)[2] += STEP(o); \
+        break; \
+    case 0x4000: \
+        THING(o)[0] += STEP(o); \
+        break; \
+    case 0x8000: \
+        THING(o)[2] -= STEP(o); \
+        break; \
+    case 0xC000: \
+        THING(o)[0] -= STEP(o); \
+        break; \
+    }
+/* o keeps level with p, who leads. */
+#define KEEP_LEVEL(o, p) \
+    switch ((u16)(o)->unk92) { \
+    case 0: \
+        (o)->unk38[2] = (p)->unk38[2]; \
+        break; \
+    case 0x4000: \
+        (o)->unk38[0] = (p)->unk38[0]; \
+        break; \
+    case 0x8000: \
+        (o)->unk38[2] = (p)->unk38[2]; \
+        break; \
+    case 0xC000: \
+        (o)->unk38[0] = (p)->unk38[0]; \
+        break; \
+    }
+
+/* 0xB2: pushing. The one who leads (0x04000000) moves the thing with its steps, 50 units (a cell
+   of the room's grid) at most; the others follow it, and all push faster together. */
+void func_005FD920(DrawObjFull *o);
+#ifdef NON_MATCHING   /* first draft */
+void func_005FD920(DrawObjFull *o) {
+    u8 i;
+    u8 n;
+    DrawObjFull *p;
+
+    o->unk54A |= 0xD;
+    o->unk31[1] = 0xFF;
+    if (func_00635970(o) != 0) {
+        LET_GO(o, 10.0f);
+        return;
+    }
+    if (D_00395720[o->unkCB0].used == 0 || !(D_00395720[o->unkCB0].flags & 1) ||
+        D_00395720[o->unkCB0].unk28 == 0) {
+        LET_GO(o, 0.0f);
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 8;
+        o->unkD10[0] = 1;
+        func_00635950(o);
+        o->act[2]++;
+        NO_STEP(o);
+    case 1:
+        o->act[2]++;
+        if (o->unkBA0 & 0x04000000) {
+            func_0067E1F0(o->unkCB0, o->unk92);
+            func_0055C520(o);
+            func_005A4880(o, D_006DC380, 0.0f, 10.0f);
+            func_0055C4E0(o);
+            FIELD(o, f32, 0xC48) = STEP(o);
+            func_0064C620(o, 9);
+            func_001B7060(D_00395720[o->unkCB0].pos, 0x1B, (u8)func_0067EC90(o->unkCB0));
+            MOVE_THING(o);
+        } else {
+            for (i = 0; i < D_0023BE14; i++) {
+                p = &D_00476DD0[i];
+                if ((p->unkBA0 & 0x04000000) && o->unkCB0 == p->unkCB0) {
+                    func_0055C520(o);
+                    func_005A4880(o, D_006DC380, p->unk1E4, 10.0f);
+                    func_0055C4E0(o);
+                    FIELD(o, f32, 0xC48) = FIELD(p, f32, 0xC48);
+                    KEEP_LEVEL(o, p);
+                }
+            }
+            NO_STEP(o);
+        }
+        break;
+    case 2:
+        n = 0;
+        for (i = 0; i < D_0023BE14; i++) {
+            if (o->kind == i) {
+                continue;
+            }
+            p = &D_00476DD0[i];
+            if (o->unkCB0 == p->unkCB0 && o->act[0] == p->act[0] && o->act[1] == p->act[1]) {
+                n++;
+            }
+        }
+        func_0055C030(o, 1.0f + n);
+        if (o->unkBA0 & 0x04000000) {
+            FIELD(o, f32, 0xC48) += STEP(o);
+            if (!(FIELD(o, f32, 0xC48) < 50.0f)) {
+                STEP(o) = STEP(o) - (FIELD(o, f32, 0xC48) - 50.0f);
+                o->act[2]++;
+                func_0064C620(o, 9);
+            } else {
+                MOVE_THING(o);
+            }
+        } else {
+            for (i = 0; i < D_0023BE14; i++) {
+                p = &D_00476DD0[i];
+                if ((p->unkBA0 & 0x04000000) && o->unkCB0 == p->unkCB0) {
+                    KEEP_LEVEL(o, p);
+                    if (o->act[1] != p->act[1] || o->act[2] != p->act[2]) {
+                        o->act[2]++;
+                        NO_STEP(o);
+                        break;
+                    }
+                }
+            }
+            NO_STEP(o);
+        }
+        break;
+    case 3:
+        break;
+    }
+}
+#endif
+
+/* 0xB4: the thing is where it goes: squares up and lets go of it. */
+void func_005FE0F0(DrawObjFull *o) {
+    o->unk54A |= 0xD;
+    o->unk31[1] = 0xFF;
+    if (func_00635970(o) != 0) {
+        LET_GO(o, 10.0f);
+        return;
+    }
+    if (D_00395720[o->unkCB0].used == 0 || !(D_00395720[o->unkCB0].flags & 1) ||
+        D_00395720[o->unkCB0].unk28 == 0) {
+        LET_GO(o, 0.0f);
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 8;
+        o->unkD10[0] = 1;
+        func_00635950(o);
+        o->act[2]++;
+        NO_STEP(o);
+        if (o->unkBA0 & 0x04000000) {
+            func_0067E2D0(o->unkCB0);
+            func_0067E460(o->unkCB0);
+            func_0064C620(o, 9);
+        }
+    case 1:
+        o->act[2]++;
+        o->unk92 = (o->unk92 + 0x2000) & 0xC000;
+        func_0055C520(o);
+        func_005A4880(o, D_006DC388, 0.0f, 20.0f);
+        func_0055C4E0(o);
+        break;
+    case 2:
+        func_0055C030(o, 1.0f);
+        NO_STEP(o);
+        break;
+    }
+}
+
+/* Action 1 / k from its start. */
+#define GO_ON(o, k) \
+    do { \
+        (o)->act[0] = 1; \
+        (o)->act[1] = k; \
+        (o)->act[2] = 0; \
+        (o)->act[3] = 0; \
+        func_00635920(o); \
+    } while (0)
+
+/* What comes after 0xB1 (nothing by itself). */
+s32 func_005F7780(DrawObjFull *o) {
+    return 0;
+}
+
+/* After 0xB2, pushing: with two leaders the one with the lower number leads on; at its end, 0xB4. */
+s32 func_005F7790(DrawObjFull *o);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_005F7790(DrawObjFull *o) {
+    u8 i;
+    DrawObjFull *p;
+
+    if (o->unkCB0 == 0) {
+        TAKE_STOP(o);
+        return 1;
+    }
+    if (o->unkBA0 & 0x04000000) {
+        for (i = 0; i < D_0023BE14; i++) {
+            if (o->kind == i) {
+                continue;
+            }
+            p = &D_00476DD0[i];
+            if ((p->unkBA0 & 0x04000000) && o->unkCB0 == p->unkCB0 && p->kind < o->kind) {
+                o->unkBA0 &= ~0x04000000;
+            }
+        }
+    }
+    if (o->act[2] == 3) {
+        GO_ON(o, 0xB4);
+        return 1;
+    }
+    return 0;
+}
+#endif
+
+/* After 0xB4, a cell further: still pushing (0xF80 bit 0), it goes on (0xB2) with the one who
+   leads, or leads itself when the way is free; else lets go (0xB1), or 0xB0. */
+s32 func_005F78F0(DrawObjFull *o);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_005F78F0(DrawObjFull *o) {
+    u8 i;
+    DrawObjFull *p;
+
+    if (o->unkCB0 == 0) {
+        TAKE_STOP(o);
+        return 1;
+    }
+    if (!(FIELD(o, s32, 0xF80) & 1)) {
+        GO_ON(o, 0xB1);
+        return 1;
+    }
+    for (i = 0; i < D_0023BE14; i++) {
+        if (o->kind == i) {
+            continue;
+        }
+        p = &D_00476DD0[i];
+        if (!(p->unkBA0 & 0x04000000) || o->unkCB0 != p->unkCB0) {
+            continue;
+        }
+        if (p->act[1] == 0xB2) {
+            GO_ON(o, p->act[1]);
+            return 1;
+        }
+        if (p->unk54F != 8) {
+            GO_ON(o, 0xB1);
+            return 1;
+        }
+        return 0;
+    }
+    switch ((s8)func_0067E360(o->unkCB0, o)) {
+    case 0:
+        o->unkBA0 |= 0x04000000;
+        GO_ON(o, 0xB2);
+        return 1;
+    case 1:
+        GO_ON(o, 0xB0);
+        return 1;
+    case 2:
+        GO_ON(o, 0xB1);
+        return 1;
+    case 3:
+        GO_ON(o, 0xB1);
+        return 1;
+    case 4:
+        GO_ON(o, 0xB1);
+        return 1;
+    }
+    return 0;
+}
+#endif

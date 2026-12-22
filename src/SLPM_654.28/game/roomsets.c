@@ -191,7 +191,7 @@ typedef struct {
     s8 x;               /* 0x18 */
     s8 y;               /* 0x19 */
     u8 sides;           /* 0x1A: which sides it is reached from (by turn) */
-    u8 unk1B;
+    s8 on;              /* 0x1B: how many stand on it (at most its kind's unk1) */
     s8 push;            /* 0x1C: how long it has been pushed */
     u8 move;            /* 0x1D: the way it is pushed (1 +y, 2 +x, 4 -y, 8 -x) */
     u8 unk1E;
@@ -732,4 +732,424 @@ s32 func_0065EDA0(u8 *args) {
         }
     }
     return 0;
+}
+
+/* ---- pushing and climbing on placed things ---- */
+
+extern u32 D_00710C00[96][3];   /* the cells taken right now: the room's and everybody's */
+extern u8 D_00476DD0[][0x10E0];
+extern u8 D_003E8230[][0x1170];
+extern u8 D_003FFCA0[][0xD90];
+
+typedef struct {
+    f32 v[8][2];
+} CellRing;
+extern CellRing D_006E5880;     /* eight points around somebody (x, z) */
+
+/* Marks the cells around o when it stands on the room's lowest level. */
+#define TAKE_CELLS(o)                                                                               \
+    if (*(s8 *)(o) != 0 && ((s8 *)(o))[1] != 0                                                      \
+        && (s32)(1.0f + (*(f32 *)((o) + 0x3C) - D_00395EA0.pos[1])) / 50 == 0) {                    \
+        for (j = 0; j < 8; j++) {                                                                   \
+            p[0] = *(f32 *)((o) + 0x38) + ring.v[j][0];                                             \
+            p[2] = *(f32 *)((o) + 0x40) + ring.v[j][1];                                             \
+            if (func_0067E490(c, p) != 0) {                                                         \
+                D_00710C00[c[0]][c[1] >> 5] |= 1 << (c[1] & 0x1F);                                  \
+            }                                                                                       \
+        }                                                                                           \
+    }
+
+/* The cells taken right now: the room's own, and those around the players, NPCs and enemies. */
+void func_0067C2D0(void);
+#ifdef NON_MATCHING   /* first draft */
+void func_0067C2D0(void) {
+    CellRing ring = D_006E5880;
+    f32 p[3];
+    s32 c[2];
+    s32 i;
+    s32 j;
+    u8 *o;
+
+    p[1] = 0.0f;
+    memcpy(D_00710C00, D_00711080, 0x480);
+    for (i = 0; i < 8; i++) {
+        o = D_00476DD0[i];
+        TAKE_CELLS(o);
+    }
+    for (i = 0; i < 10; i++) {
+        o = D_003E8230[i];
+        TAKE_CELLS(o);
+    }
+    for (i = 0; i < 0x32; i++) {
+        o = D_003FFCA0[i];
+        TAKE_CELLS(o);
+    }
+}
+#endif
+
+/* Whether s has a free row of cells ahead: pushed towards +y (1), +x (2), -y (4), -x (8). */
+s32 func_0067DEE0(RoomExtraSlot *s);
+s32 func_0067DCD0(RoomExtraSlot *s);
+s32 func_0067DFF0(RoomExtraSlot *s);
+s32 func_0067DDE0(RoomExtraSlot *s);
+#ifdef NON_MATCHING   /* first drafts */
+s32 func_0067DEE0(RoomExtraSlot *s) {
+    s8 *r;
+    s32 x;
+    s32 last;
+    s32 y;
+
+    if (s->flags & 4) {
+        x = s->x;
+        last = x + s->w - 1;
+        y = s->y + s->h;
+    } else {
+        r = func_0067B020(s);
+        last = s->x + (r[2] - 1);
+        y = s->y + r[3];
+        x = s->x + r[0];
+    }
+    if (y >= D_00395EA0.unkE) {
+        return 0;
+    }
+    for (; x <= last; x++) {
+        if (x < 0 || x >= D_00395EA0.unkC) {
+            return 0;
+        }
+        if (D_00710C00[x][y >> 5] & (1 << (y & 0x1F))) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+s32 func_0067DCD0(RoomExtraSlot *s) {
+    s8 *r;
+    s32 y;
+    s32 last;
+    s32 x;
+
+    if (s->flags & 4) {
+        y = s->y;
+        last = y + (s->h - 1);
+        x = s->x + s->w;
+    } else {
+        r = func_0067B020(s);
+        last = s->y + (r[3] - 1);
+        x = s->x + r[2];
+        y = s->y + r[1];
+    }
+    if (x >= D_00395EA0.unkC) {
+        return 0;
+    }
+    for (; y <= last; y++) {
+        if (y < 0 || y >= D_00395EA0.unkE) {
+            return 0;
+        }
+        if (D_00710C00[x][y >> 5] & (1 << (y & 0x1F))) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+s32 func_0067DFF0(RoomExtraSlot *s) {
+    s8 *r;
+    s32 x;
+    s32 last;
+    s32 y;
+
+    if (s->flags & 4) {
+        x = s->x;
+        last = x + (s->w - 1);
+        y = s->y - 1;
+    } else {
+        r = func_0067B020(s);
+        last = s->x + (r[2] - 1);
+        y = s->y + r[1] - 1;
+        x = s->x + r[0];
+    }
+    if (y < 0) {
+        return 0;
+    }
+    for (; x <= last; x++) {
+        if (x < 0 || x >= D_00395EA0.unkC) {
+            return 0;
+        }
+        if (D_00710C00[x][y >> 5] & (1 << (y & 0x1F))) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+s32 func_0067DDE0(RoomExtraSlot *s) {
+    s8 *r;
+    s32 y;
+    s32 last;
+    s32 x;
+
+    if (s->flags & 4) {
+        x = s->x - 1;
+        y = s->y;
+        last = y + (s->h - 1);
+    } else {
+        r = func_0067B020(s);
+        x = s->x + r[0] - 1;
+        y = s->y + r[1];
+        last = s->y + (r[3] - 1);
+    }
+    if (x < 0) {
+        return 0;
+    }
+    for (; y <= last; y++) {
+        if (y < 0 || y >= D_00395EA0.unkE) {
+            return 0;
+        }
+        if (D_00710C00[x][y >> 5] & (1 << (y & 0x1F))) {
+            return 0;
+        }
+    }
+    return 1;
+}
+#endif
+
+/* Whether slot item's thing can be pushed from side: nobody on it, its kind can move, and the
+   way is free. */
+s32 func_0067DB70(u8 item, u8 side) {
+    s32 r = 0;
+    RoomExtraSlot *s = &D_00395720[item & 0x1F];
+
+    if (s->used == 0 || side == 0) {
+        return 0;
+    }
+    if (s->flags & 0x10) {
+        return 0;
+    }
+    if (s->on > 0) {
+        return 0;
+    }
+    if (D_00716000[s->kind].unk2 <= 0) {
+        return 0;
+    }
+    func_0067C2D0();
+    switch (s->sides & side) {
+    case 1:
+        r = (s8)func_0067DEE0(s);
+        break;
+    case 2:
+        r = (s8)func_0067DCD0(s);
+        break;
+    case 4:
+        r = (s8)func_0067DFF0(s);
+        break;
+    case 8:
+        r = (s8)func_0067DDE0(s);
+        break;
+    }
+    return r;
+}
+
+/* Somebody gets on slot item's thing. */
+void func_0067D060(u8 item) {
+    RoomExtraSlot *s = &D_00395720[item & 0x1F];
+
+    if (s->used != 0 && s->on < D_00716000[s->kind].unk1) {
+        s->on++;
+    }
+}
+
+/* Somebody gets off it. */
+void func_0067D0C0(u8 item) {
+    RoomExtraSlot *s = &D_00395720[item & 0x1F];
+
+    if (s->used != 0 && s->on > 0) {
+        s->on--;
+    }
+}
+
+/* Whether there is room for one more on it (and it isn't moving). */
+s32 func_0067D110(u8 item) {
+    RoomExtraSlot *s = &D_00395720[item & 0x1F];
+
+    if (s->used == 0) {
+        return 0;
+    }
+    if (s->flags & 2) {
+        return 0;
+    }
+    return s->on < D_00716000[s->kind].unk1;
+}
+
+/* The level (50 units each) o stands on. */
+#define LEVEL(o) (s8)((s32)(1.0f + (*(f32 *)((u8 *)(o) + 0x3C) - D_00395EA0.pos[1])) / 50)
+
+/* o climbs on slot item's thing (offline it counts as on it now): half the levels up, 0 when it
+   can't. */
+s32 func_0067D590(u8 item, DrawObjFull *o);
+s32 func_0067DA50(s8 *item, f32 *p);
+/* o climbs down from the thing under it: half the levels down, 0 when it isn't on one. */
+s32 func_0067D6C0(DrawObjFull *o);
+#ifdef NON_MATCHING   /* first drafts */
+s32 func_0067D590(u8 item, DrawObjFull *o) {
+    RoomExtraSlot *s = &D_00395720[item & 0x1F];
+
+    if (s == NULL || s->used == 0) {
+        return 0;
+    }
+    if (s->flags & 2) {
+        return 0;
+    }
+    if (s->on >= D_00716000[s->kind].unk1) {
+        return 0;
+    }
+    if (func_001AF510() == 0) {
+        func_0067D060(item);
+    }
+    return (s8)((s->d - LEVEL(o)) / 2);
+}
+
+s32 func_0067D6C0(DrawObjFull *o) {
+    u8 item = 0xFF;
+    s8 level = LEVEL(o);
+    RoomExtraSlot *s;
+
+    if (level <= 0) {
+        return 0;
+    }
+    func_0067DA50((s8 *)&item, (f32 *)((u8 *)o + 0x38));
+    s = &D_00395720[item & 0x1F];
+    if (s->used == 0 || s->on <= 0) {
+        return 0;
+    }
+    if (func_001AF510() == 0) {
+        func_0067D0C0(item);
+    }
+    return (s8)(level / 2);
+}
+#endif
+
+/* Each placed thing of this room, set up again. */
+void func_005E8600(void);
+void func_0067CB00(RoomExtraSlot *s);
+void func_0067CA80(void) {
+    s32 i;
+    RoomExtraSlot *s;
+
+    func_005E8600();
+    for (i = 0, s = D_00395720; i < 32; i++, s++) {
+        if (s->used != 0 && (s->flags & 1) && s->room == D_00306590.unk1C) {
+            func_0067CB00(s);
+        }
+    }
+}
+
+typedef struct {
+    f32 v[4][2];
+} Corners;
+typedef struct {
+    f32 v[4];
+} Four;
+extern Corners D_006E5820;
+extern Four D_006E5840;
+extern Four D_006E5850;
+extern Corners D_006E5860;
+#ifdef NON_MATCHING   /* first drafts */
+/* The corners of s's two side areas (a along y, b along x), around where it stands now. */
+void func_0067BA30(RoomExtraSlot *s, s32 (*a)[2], s32 (*b)[2]) {
+    Corners k = D_006E5820;
+    Four dz = D_006E5840;
+    Four dx = D_006E5850;
+    Mat44 m;
+    f32 pos[3];
+    f32 p[3];
+    f32 w;
+    f32 h;
+    s32 i;
+
+    if (s == NULL || s->used == 0) {
+        return;
+    }
+    w = 50.0f * s->w;
+    h = 50.0f * s->h;
+    func_0067B070(pos, s);
+    for (i = 0; i < 4; i++) {
+        func_00340310(0, s->dir << 14, 0, (f32 *)&m);
+        p[0] = w * k.v[i][0];
+        p[1] = 0.0f;
+        p[2] = h * k.v[i][1];
+        func_00191410(p, (f32 *)&m);
+        a[i][0] = pos[0] + p[0] + 10.0f * k.v[i][0];
+        a[i][1] = pos[2] + p[2] + dz.v[i];
+        b[i][0] = pos[0] + p[0] + dx.v[i];
+        b[i][1] = pos[2] + p[2] + 10.0f * k.v[i][1];
+    }
+}
+
+/* The corners of the area on top of it. */
+void func_0067BC50(RoomExtraSlot *s, s32 (*c)[2]) {
+    Corners k = D_006E5860;
+    Mat44 m;
+    f32 pos[3];
+    f32 p[3];
+    f32 w;
+    f32 h;
+    s32 i;
+
+    if (s == NULL || s->used == 0) {
+        return;
+    }
+    w = 50.0f * s->w;
+    h = 50.0f * s->h;
+    func_0067B070(pos, s);
+    for (i = 0; i < 4; i++) {
+        func_00340310(0, s->dir << 14, 0, (f32 *)&m);
+        p[0] = w * k.v[i][0];
+        p[1] = 0.0f;
+        p[2] = h * k.v[i][1];
+        func_00191410(p, (f32 *)&m);
+        c[i][0] = pos[0] + p[0];
+        c[i][1] = pos[2] + p[2];
+    }
+}
+#endif
+
+/* Slot item's thing is pushed once more by somebody facing ang, when it's a side it can be moved
+   from and nobody pushes it another way. */
+void func_0067E1F0(u8 item, u16 ang) {
+    RoomExtraSlot *s = &D_00395720[item & 0x1F];
+    u8 side;
+
+    if (s == NULL || s->used == 0) {
+        return;
+    }
+    side = (1 << (((s32)(ang + 0x2000) / 0x4000) & 3)) & s->sides;
+    if (s->move == 0) {
+        s->move = side;
+    }
+    if (s->move == side) {
+        s->push++;
+    }
+}
+
+/* One pusher less; with none left (or once it has moved) it can be pushed again, any way. */
+void func_0067E2D0(u8 item) {
+    RoomExtraSlot *s = &D_00395720[item & 0x1F];
+
+    if (s == NULL || s->used == 0) {
+        return;
+    }
+    if (s->push > 0) {
+        s->push--;
+    }
+    if ((s->flags & 2) || s->push == 0) {
+        s->flags &= ~2;
+        s->move = 0;
+    }
+}
+
+void func_0067AF70(RoomExtraSlot *s);
+/* Its cells in the grid, where it is now. */
+void func_0067E460(u8 item) {
+    func_0067AF70(&D_00395720[item & 0x1F]);
 }
