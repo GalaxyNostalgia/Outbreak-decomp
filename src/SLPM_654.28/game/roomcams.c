@@ -770,3 +770,32 @@ f32 func_00590AE0(f32 lens) {
     r *= D_00239EA8;
     return r;
 }
+
+void func_00345480(void);
+void func_0018F7C0(f32 *m);
+void func_00340210(s32 rx, s32 ry, s32 rz, f32 *m);
+void func_001913A0(f32 *out, const f32 *v, const f32 *m);
+
+/* Fixed camera c: its place, angles and lens; then what it looks at. */
+void func_0058EC70(RoomCam *c) {
+    f32 m[16];
+    f32 v[3];
+
+    func_00345480();
+    D_00306320.pos.x = c->pts[1][0][0];
+    D_00306320.pos.y = c->pts[1][0][1];
+    D_00306320.pos.z = c->pts[1][0][2];
+    D_00306320.unk64 = c->unk4[0];
+    D_00306320.unk68 = c->unk4[1];
+    D_00306320.roll = c->unk4[2];
+    D_00306320.fov = c->unk14;
+    func_0018F7C0(m);
+    func_00340210(D_00306320.unk64, D_00306320.unk68, 0, m);
+    v[1] = 0.0f;
+    v[0] = 0.0f;
+    v[2] = -D_00306320.unk54;
+    func_001913A0(&D_00306320.target.x, v, m);
+    D_00306320.target.x = c->pts[2][0][0];
+    D_00306320.target.y = c->pts[2][0][1];
+    D_00306320.target.z = c->pts[2][0][2];
+}

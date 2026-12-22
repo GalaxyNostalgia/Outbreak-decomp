@@ -2654,3 +2654,53 @@ void func_0058EB70(u8 a, u16 b) {
     D_003AEF75[0] = 4;
     D_003AEF84[a].unk0 = 1;
 }
+
+/* A start point for the players (players.c). */
+typedef struct {
+    s32 x;
+    s32 z;
+    s16 angle;
+    s16 unkA[5];
+    s32 y;              /* 0x14 */
+    s32 unk18[2];
+} OpStart;
+
+extern OpStart D_00489C10[];
+extern u8 D_0048AE90[][3];
+void func_005F5320(DrawObjFull *o);
+
+/* Script op: player args[0] (4: ours) goes to room args[4], start point args[8]; room 0xF0: a
+   start point of this room; 0xF1: where it was already told. */
+s32 func_0065D300(u8 *args);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_0065D300(u8 *args) {
+    u8 n = args[0];
+    u8 room = args[4];
+    u8 at = args[8];
+    DrawObjFull *p;
+
+    if (n == 4) {
+        n = D_0048BF60.unk1D;
+    }
+    p = &D_00476DD0[n];
+    switch (room) {
+    case 0xF0:
+        p->unkABC[0] = D_00489C10[at].x;
+        p->unkABC[1] = D_00489C10[at].y;
+        p->unkABC[2] = D_00489C10[at].z;
+        p->unkAC8 = D_00489C10[at].angle;
+    case 0xF1:
+        func_005F5320(p);
+        break;
+    default:
+        D_0048AE90[n][0] = 0;
+        D_0048AE90[n][1] = room;
+        D_0048AE90[n][2] = at;
+        break;
+    }
+    if (p->kind == D_0048BF60.unk1D) {
+        D_0048BF50[0] = 1;
+    }
+    return 0;
+}
+#endif

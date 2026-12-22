@@ -9549,3 +9549,228 @@ s32 func_005F78F0(DrawObjFull *o) {
     return 0;
 }
 #endif
+
+/* What comes after 0x88 (nothing by itself). */
+s32 func_005F5FE0(DrawObjFull *o) {
+    return 0;
+}
+
+extern s16 D_006DC220[][4];
+f32 func_001916E0(const f32 *a, const f32 *b);
+
+/* 0x88: walks to the spot it was given (unkABC, heading unkAC8) and squares up there over 10
+   frames (20 at half rate), then 0x89. */
+void func_005FA230(DrawObjFull *o);
+#ifdef NON_MATCHING   /* first draft */
+void func_005FA230(DrawObjFull *o) {
+    u8 k = o->unkAB9 == 0x18 ? 0 : 5;
+    f32 n;
+
+    o->unk54A |= 0x1F;
+    if (func_00635970(o) != 0) {
+        TAKE_STOP(o);
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 0x32;
+        o->unkD10[0] = 1;
+        func_00635920(o);
+        NO_STEP(o);
+        o->unkC34[0] = o->unkABC[0];
+        o->unkC34[2] = o->unkABC[2];
+        o->unkC34[1] = o->unk38[1];
+        o->unkC4C = o->unkAC8;
+        if (func_001916E0(o->unkC34, o->unk38) <= 40.0f) {
+            o->act[2] = 1;
+        } else {
+            func_0063C1B0(o, 0);
+        }
+        break;
+    default:
+        if (func_0063C1B0(o, 0) != 0) {
+            o->act[2] = 1;
+        }
+        break;
+    case 1:
+        o->act[2]++;
+        func_0055C520(o);
+        func_005A4880(o, D_006DC220[k], 0.0f, 20.0f);
+        FIELD(o, Vec3, 0xC40) = *(Vec3 *)o->unk38;
+        FIELD(o, s16, 0xC4E) = o->unk92;
+        FIELD(o, s16, 0x12) = D_00306590.unkC == 0 ? 20 : 10;
+        break;
+    case 2:
+        if (FIELD(o, s16, 0x12) != 0) {
+            n = D_00306590.unkC == 0 ? 20 : 10;
+            FIELD(o, s16, 0x12)--;
+            func_00634420(o->unk38, &FIELD(o, f32, 0xC40), o->unkC34, n - FIELD(o, s16, 0x12), n);
+            func_00634580(&o->unk92, &FIELD(o, s16, 0xC4E), &o->unkC4C, n - FIELD(o, s16, 0x12), n);
+            NO_STEP(o);
+            if (FIELD(o, s16, 0x12) == 0) {
+                *(Vec3 *)o->unk38 = *(Vec3 *)o->unkC34;
+                o->unk92 = o->unkC4C;
+            }
+        }
+        if (func_0055C030(o, 1.0f) == 1) {
+            o->act[2]++;
+        }
+        break;
+    case 3:
+        GO_ON(o, 0x89);
+        break;
+    case 4:
+        TAKE_STOP(o);
+        break;
+    }
+}
+#endif
+
+/* Walking backwards when the pad says so (0xF80 bit 1). */
+s32 func_0061EE90(DrawObjFull *o) {
+    if (FIELD(o, s32, 0xF80) & 2) {
+        o->act[0] = 1;
+        o->act[1] = 9;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    return 0;
+}
+
+/* What a character walking backwards can start: the first of these that does (a player all of
+   them, others only the second). */
+s32 func_0061A690(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D090(o) != 0) {
+        return 1;
+    }
+    if (func_0061DF00(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061D1F0(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061D9A0(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061CE50(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061CF40(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061EC50(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061C650(o, 0) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061EE90(o) != 0) {
+        return 1;
+    }
+    return 0;
+}
+
+typedef struct {
+    s16 v[4];
+} Short4;
+
+/* Puts o where unkABC / unkAC8 say, standing upright and still. */
+void func_005F5320(DrawObjFull *o) {
+    *(Vec3 *)o->unk38 = *(Vec3 *)o->unkABC;
+    *(Vec3 *)o->unk44 = *(Vec3 *)o->unk38;
+    o->unk90 = 0;
+    o->unk92 = o->unkAC8;
+    o->unk94 = 0;
+    FIELD(o, Short4, 0xA0) = FIELD(o, Short4, 0x90);
+    o->unk548 &= ~1;
+    FIELD(o, s32, 0xB90) = 0;
+    NO_STEP(o);
+}
+
+f32 func_001A42E0(f32 t, f32 v0, f32 t0, f32 out, f32 v1, f32 t1, f32 in);
+
+/* The way from one place to another, step t of n: eased at both ends. */
+#ifdef NON_MATCHING   /* saved addresses of the vectors' parts */
+void func_00634420(f32 *pos, const f32 *from, const f32 *to, f32 t, f32 n) {
+    f32 v[3];
+    f32 s;
+
+    if (0.0f == n) {
+        t = 1.0f;
+    } else {
+        t /= n;
+    }
+    s = func_001A42E0(t, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f);
+    v[0] = to[0] - from[0];
+    v[1] = to[1] - from[1];
+    v[2] = to[2] - from[2];
+    s *= func_00191A70(func_00191690(v));
+    func_00191750(v);
+    v[0] *= s;
+    v[1] *= s;
+    v[2] *= s;
+    pos[0] = from[0] + v[0];
+    pos[1] = from[1] + v[1];
+    pos[2] = from[2] + v[2];
+}
+#endif
+
+/* The same for a heading (the short way round). */
+void func_00634580(s16 *h, const s16 *from, const s16 *to, f32 t, f32 n) {
+    f32 s;
+    s16 d;
+
+    if (0.0f == n) {
+        t = 1.0f;
+    } else {
+        t /= n;
+    }
+    s = func_001A42E0(t, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f);
+    d = *to - *from;
+    *h = *from + (s16)(d * s);
+}
+
+void func_005408B0(DrawObjFull *o);
+
+/* 0x89: at the spot: its motion, once. */
+void func_005FA590(DrawObjFull *o);
+#ifdef NON_MATCHING   /* the motion list's index */
+void func_005FA590(DrawObjFull *o) {
+    u8 k = o->unkAB9 == 0x18 ? 0 : 5;
+
+    o->unk54A |= 0x1F;
+    if (func_00635970(o) != 0) {
+        TAKE_STOP(o);
+        return;
+    }
+    func_005408B0(o);
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 0x32;
+        o->unkD10[0] = 1;
+        func_00635920(o);
+        o->act[2]++;
+        NO_STEP(o);
+    case 1:
+        o->act[2]++;
+        func_0055C520(o);
+        func_005A4880(o, D_006DC220[k + 1], 0.0f, 20.0f);
+        func_0055C4E0(o);
+        break;
+    case 2:
+        func_0055C030(o, 1.0f);
+        break;
+    }
+}
+#endif
+
+/* After 0x89: 0x8A once the button (0xF80 bit 0) is let go. */
+s32 func_005F5FF0(DrawObjFull *o) {
+    if (!(FIELD(o, s32, 0xF80) & 1)) {
+        GO_ON(o, 0x8A);
+        return 1;
+    }
+    return 0;
+}

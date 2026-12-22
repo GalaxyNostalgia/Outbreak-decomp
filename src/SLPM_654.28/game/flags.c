@@ -243,3 +243,7 @@ void func_0064C130(u8 *m) {
     }
 }
 #endif
+
+void func_005408A0(u8 row, u8 bit) {
+    func_00540700(row, bit, 3);
+}

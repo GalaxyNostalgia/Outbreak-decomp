@@ -1224,3 +1224,58 @@ void func_0064F3F0(u8 room, u8 id, s32 v) {
         func_001AF000(5, msg, 0, 4);
     }
 }
+
+void func_005408A0(u8 row, u8 bit);
+u8 *func_00551820(u8 id);
+
+/* Player o went through the door it was at: noted for its switch, on both sides. */
+void func_00540750(DrawObjFull *o) {
+    u8 *d;
+
+    if (o->kind == D_0048BF60.unk1D) {
+        func_005408A0(D_00306590.unk1C, o->unkAD0);
+    }
+    D_00476DC5[D_0048BF60.unk1D] = 0;
+    d = func_00551820(o->unkAD0);
+    if (d != NULL && d[0x30] == 0 && o->kind == D_0048BF60.unk1D) {
+        func_005408A0(d[0x44], d[0x48]);
+    }
+}
+
+/* The door's switch (0x60 bytes each, inside the room at D_00470090). */
+typedef struct {
+    u8 unk0;
+    u8 state;           /* 0x01 */
+    u8 unk2[0x5E];
+} DoorSwitch;
+
+extern DoorSwitch D_004747C0[];
+void func_00540CC0(DrawObjFull *o, u8 how);
+
+/* As func_00540750, once the door is open; then it gives way (func_00540CC0 0x12). */
+void func_005407E0(DrawObjFull *o) {
+    u8 *d;
+
+    if (D_004747C0[(u8)o->unkAD0].state == 0) {
+        return;
+    }
+    if (o->kind == D_0048BF60.unk1D) {
+        func_005408A0(D_00306590.unk1C, o->unkAD0);
+    }
+    D_00476DC5[D_0048BF60.unk1D] = 0;
+    d = func_00551820(o->unkAD0);
+    if (d != NULL && d[0x30] == 0 && o->kind == D_0048BF60.unk1D) {
+        func_005408A0(d[0x44], d[0x48]);
+    }
+    func_00540CC0(o, 0x12);
+}
+
+void func_005408B0(DrawObjFull *o) {
+    func_005407E0(o);
+}
+
+/* Player o has gone through (how: 0x12 a door it opened). */
+void func_00540CC0(DrawObjFull *o, u8 how) {
+    FIELD(o, u8, 0xAD4) = 1;
+    FIELD(o, u8, 0xAD5) = how;
+}
