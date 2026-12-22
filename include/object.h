@@ -444,19 +444,21 @@ typedef struct Npc {
     u8 unkFB6;
     u8 unkFB7;          /* 0xFB7 */
     s8 unkFB8[4];       /* 0xFB8 */
-    u8 unkFBC[0xFCA - 0xFBC];
+    u8 unkFBC[8];
+    s16 unkFC4[3];      /* 0xFC4: its kind's own counters */
     s16 unkFCA;         /* 0xFCA: frames before it looks for a player again */
     u8 unkFCC;
     s8 unkFCD;          /* 0xFCD: how it looks for a player (func_005F3C90) */
     u8 unkFCE;
     s8 unkFCF;          /* 0xFCF: state */
-    s8 unkFD0[4];       /* 0xFD0 */
-    u8 unkFD4[2];
+    u8 unkFD0[4];       /* 0xFD0 */
+    s16 unkFD4;         /* 0xFD4: the motion in mode 8 */
     u8 unkFD6;          /* 0xFD6 */
     s8 unkFD7;          /* 0xFD7 */
     f32 unkFD8;         /* 0xFD8: how near it follows */
     f32 unkFDC[3];      /* 0xFDC: where it walks to */
-    u8 unkFE8[0xFF6 - 0xFE8];
+    u8 unkFE8[12];
+    u16 unkFF4;         /* 0xFF4: the heading in mode 3 or 0xD */
     u8 unkFF6;          /* 0xFF6: what it looks for (a player number, character, NPC model...) */
     u8 unkFF7[0x101F - 0xFF7];
     u8 unk101F;         /* 0x101F */
@@ -467,7 +469,10 @@ typedef struct Npc {
     s8 unk102C;         /* 0x102C */
     u8 unk102D[0x1040 - 0x102D];
     s32 unk1040[3];     /* 0x1040 */
-    u8 unk104C[0x1134 - 0x104C];
+    u8 unk104C[0x10A4 - 0x104C];
+    u8 unk10A4[0x1124 - 0x10A4]; /* 0x10A4: (NpcCycle) */
+    f32 goal[3];        /* 0x1124: where its kind sends it */
+    u8 unk1130[4];
     u8 unk1134[4];      /* 0x1134 */
     s8 unk1138;         /* 0x1138: a func_00652B50 request pending */
     u8 unk1139;         /* 0x1139: its argument */
@@ -476,7 +481,8 @@ typedef struct Npc {
     u8 unk113D[0x1150 - 0x113D];
     s32 unk1150;        /* 0x1150 */
     u8 unk1154;         /* 0x1154 */
-    u8 unk1155[0x1162 - 0x1155];
+    u8 unk1155;         /* 0x1155 */
+    u8 unk1156[0x1162 - 0x1156];
     s8 unk1162;         /* 0x1162 */
     u8 unk1163[0x1170 - 0x1163];
 } Npc;                  /* 0x1170 */

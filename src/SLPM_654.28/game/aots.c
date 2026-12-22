@@ -1163,6 +1163,11 @@ void func_00595410(ZoneTake *z) {
 
 void func_00540140(s32 kind, s32 id, s32 a, s32 b, s32 c);
 
+/* Message id at once. */
+void func_005400E0(s32 id, s32 timer) {
+    func_00540140(id, 0, 0, timer, 1);
+}
+
 void func_005400A0(s32 a, s32 b, s32 c) {
     func_00540140(a, 2, b, c, 1);
 }
