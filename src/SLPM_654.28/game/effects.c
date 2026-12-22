@@ -178,23 +178,26 @@ void func_00620C50(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask) {
 }
 #endif
 
-extern s16 D_003639B0[];
-extern s16 D_00363BB0[];
+extern u8 D_003639B0[];         /* by effect: its first definition */
+extern s8 D_00363BB0[];         /* and how many it has to choose from */
 u16 func_001ADEF0(s32 n);
 
 /* Sets an effect's kind and its variant (-1: a random one of the kind's). */
 void func_00621600(Obj250L *p, u16 id, s16 variant);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* the variant extended again before the division */
 void func_00621600(Obj250L *p, u16 id, s16 variant) {
+    s8 *num = D_00363BB0;
+    u8 *first = D_003639B0;
+
     p->id = id;
     p->unk23A = func_003426E0(id);
     if (variant == -1) {
-        variant = D_00363BB0[(u16)id];
+        variant = num[id];
         if (variant > 0) {
-            variant = (s16)((func_001ADEF0(1) & 0xFFFF) % variant);
+            variant = func_001ADEF0(1) % variant;
         }
     }
-    p->unk206 = variant + D_003639B0[(u16)id];
+    p->unk206 = variant + first[id];
 }
 #endif
 
