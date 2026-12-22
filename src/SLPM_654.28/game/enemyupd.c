@@ -24,7 +24,7 @@ void func_00579A40(Thing *t, void *target);
 s32 func_00678750(Thing *t, s32 n);
 void func_006782F0(Thing *t);
 void func_00576690(Thing *t, s8 n);
-void func_005E5B40(f32 *p, u8 *kind, s32 want);
+f32 func_005E5B40(f32 *p, u8 *kind, s32 want);
 void func_0067A960(Thing *t);
 void func_005516D0(Thing *t);
 void func_0062CA30(Thing *t);
