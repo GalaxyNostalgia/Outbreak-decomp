@@ -5435,3 +5435,8 @@ void func_006A8D90(void) {
     st->pic2.unk30 ^= 1;
     st->pic2.unk34 = st->pic2.pktEnd[st->pic2.unk30];
 }
+
+void func_006B9420(void) {
+    func_006B9390();
+    func_006B5A20();
+}

@@ -799,3 +799,190 @@ void func_001B0FB0(void) {
         D_0048C030[i] = 0xFF;
     }
 }
+
+void func_001B0C60(u8 *set);
+void func_001B19F0(void);
+s32 func_0018BF70(u32 n);
+s32 func_00191F50(s32 handle);
+s32 func_00191F70(s32 handle);
+
+/* The end of a game: every packet group, drawing buffer and material is let go. */
+void func_001B0990(void) {
+    s32 *p = D_0053AA10;
+    s32 i;
+
+    for (i = 0; i < 0x2BC; i++) {
+        if (*p != -1 && *p != 0) {
+            func_0018BF70(*p);
+            *p = -1;
+        }
+        p++;
+    }
+    func_001B02B0();
+    func_001B0230();
+    func_001B19F0();
+}
+
+/* And every motion handle. */
+void func_001B0A10(void) {
+    s32 *p = D_0053A910;
+    s32 i;
+
+    for (i = 0; i < 0x40; i++) {
+        if (*p != -1) {
+            func_00191F50(*p);
+            *p = -1;
+        }
+        p++;
+    }
+}
+
+extern u8 D_004BBA40[];
+extern u8 D_004948D0[0xA][0x1F44];
+
+/* The players' common motions let go, */
+void func_001B0E00(void) {
+    func_001B0C60(D_004BBA40);
+    func_001B0C60(D_004B9AF0);
+    func_001B0C60(D_004B7BA0);
+    D_0048BF60.unk3F = 0;
+}
+
+/* each character's, */
+void func_001B0E40(void) {
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        func_001B0C60(D_004A8180[i]);
+    }
+}
+
+/* the partners', */
+void func_001B0F60(void) {
+    s32 i;
+
+    for (i = 0; i < 0xA; i++) {
+        func_001B0C60(D_004948D0[i]);
+    }
+}
+
+extern u8 *D_00360104[];        /* [0]: 16 objects of 0x11A0 bytes */
+extern u8 D_0048D990[];         /* three motion buffers: two flags, then the motions */
+extern u8 D_0048CD00[];
+extern u8 D_0048C070[];
+
+/* and the room's. */
+void func_001B10C0(void) {
+    s32 i;
+    u8 *o;
+    u16 h;
+
+    if (D_0048BF60.unk28 != 0) {
+        o = D_00360104[0];
+        if (o != NULL) {
+            for (i = 0; i < 0x10; i++) {
+                if ((h = *(u16 *)(o + 0x1170)) != 0) {
+                    func_00191F70(h);
+                }
+                o += 0x11A0;
+            }
+        }
+        func_001B0C50((u16 *)(D_0048D990 + 4));
+        D_0048D990[0] = 0;
+        D_0048D990[1] = 0;
+        func_001B0C50((u16 *)(D_0048CD00 + 4));
+        D_0048CD00[0] = 0;
+        D_0048CD00[1] = 0;
+        func_001B0C50((u16 *)(D_0048C070 + 4));
+        D_0048C070[0] = 0;
+        D_0048C070[1] = 0;
+    }
+}
+
+void func_001B1180(void) {
+    func_001B0E00();
+    func_001B0E40();
+    func_001B0F60();
+    func_001B0FB0();
+    func_001B10C0();
+}
+
+extern u8 D_003065A3[];         /* (Options) the block D_0029B140 is in use */
+
+void func_001AEA90(u32 *mark);
+
+void func_001B19F0(void) {
+    if (D_003065A3[0] != 0) {
+        func_001AEA90((u32 *)&D_0029B140);
+        memset(&D_0029B140, 0, 0x33C);
+        D_003065A3[0] = 0;
+    }
+}
+
+s32 func_001A8AD0(s32 id, s32 slot);
+void func_001AC210(void);
+void func_001AD470(void);
+void func_001B2CC0(void);
+void func_001B9240(void);
+void func_001B9E90(void);
+void func_001BA870(void);
+void func_001CFC50(void);
+void func_001D29A0(void);
+void func_003419C0(void);
+void func_00347950(void);
+void func_00548CD0(void);
+void func_005BA2B0(void);
+void func_005BB110(s32 kind, s32 group);
+
+/* Everything a game loaded is let go (and what the overlays 2, the game, and 3, the network, hold). */
+#define LET_GO() \
+    if (func_001A8AD0(2, 0) != 0) { \
+        func_005BB110(2, -1); \
+        func_001D29A0(); \
+    } \
+    func_001CFC50(); \
+    func_001B0990(); \
+    func_001B1180(); \
+    func_001B0A10(); \
+    if (func_001A8AD0(2, 0) != 0) { \
+        func_005BA2B0(); \
+    } \
+    if (func_001A8AD0(3, 0) != 0) { \
+        func_00548CD0(); \
+    }
+
+/* The sound, the textures and the fades. */
+void func_001AE560(void) {
+    func_001AC210();
+    func_001AD470();
+    func_003419C0();
+    func_001CFC50();
+    func_001B9240();
+    func_001B9E90();
+    func_00347950();
+    func_001B2CC0();
+    func_001BA870();
+}
+
+/* Back to the title, offline. */
+void func_001AE4C0(void) {
+    LET_GO();
+    func_001AE560();
+}
+
+/* The same online (the options that func_001B9240 resets are kept). */
+void func_001AE600(void) {
+    LET_GO();
+    func_001AC210();
+    func_001AD470();
+    func_003419C0();
+    func_001CFC50();
+    func_001B9E90();
+    func_00347950();
+    func_001B2CC0();
+    func_001BA870();
+}
+
+void func_001AE7E0(void) {
+    D_00306590.unkD = 0;
+}

@@ -1164,7 +1164,7 @@ void func_001B3960(void);
 void func_001AC210(void);
 void func_00349DE0(void);
 void func_00349E20(void);
-void func_001AD1E0(s32 n);
+s32 func_001AD1E0(s32 n);
 void func_001ADD90(s32 n);
 
 /* The demo stream (1) resumes. */
@@ -2586,4 +2586,411 @@ void func_0064C540(u16 *m) {
         func_001AF000(6, msg, 0, 4);
     }
     func_005C0CF0(D_0048BF60.unk1D, m);
+}
+
+void func_001AC210(void);
+s32 func_001AD1E0(s32 n);
+s32 func_001ADBA0(s32 n);
+void func_001ADC30(s32 n);
+void func_001AE4C0(void);
+void func_001AE600(void);
+void func_001AE7E0(void);
+void func_001AE8E0(s32 i);
+void func_001AEE30(void);
+void func_001B6820(void);
+void func_001B6920(void);
+void func_001BA0B0(s32 a, s32 b);
+void func_001BA870(void);
+s32 func_001D3500(u32 addr);
+s32 func_001D3540(u32 addr);
+void func_006A6620(u32 addr);
+void func_005CF250(void);
+void func_00349E20(void);
+void func_0034A480(s32 second);
+void func_0034A600(void);
+void func_0034A6F0(void);
+s32 func_0034A290(void);
+s32 func_0034A2F0(void);
+extern u8 D_002F88B3[];         /* the scenario's number (Options.unk1A at its end) */
+extern u8 D_002F88D1[];
+extern u8 D_0048BF9B[];
+extern u32 D_003064D0[];        /* the pad's buttons pressed */
+extern u8 D_003065CC[];         /* a movie on the whole screen */
+extern char D_0070A7D0[];       /* the last scenario's ending: speech */
+extern char D_0070A7F0[];
+
+/* State 12: the end of the scenario: we died (a movie), "continue", or got out; then the results. */
+void func_005CECA0(void) {
+    GameState *g;
+
+    if (func_001AF500() == 1) {
+        func_005CF250();
+        return;
+    }
+    g = &D_0048BF60;
+    switch (D_0048BF60.step) {
+    case 0:
+        D_00306590.unk1A = D_002F88B3[0];
+        if (g->unkA6 != 0 && g->unkA7 != 0) {
+            func_001AEC00();
+            g->step = 3;
+            break;
+        }
+        if (D_002F88D1[0] == 0) {
+            D_00306659[0] = 3;
+        }
+        func_001AEC00();
+        switch (D_00306590.unk1A) {
+        case 0x29:
+            g->step = 10;
+            func_001AD470();
+            break;
+        case 0x23:
+            g->step = 6;
+            func_001AD470();
+            break;
+        default:
+            g->timer = 30;
+            g->step = 9;
+            break;
+        }
+        break;
+    case 1:
+        if (func_001B9EB0() != 0) {
+            func_001AE8E0(0);
+            g->step++;
+        }
+        break;
+    case 2:
+        func_001AC210();
+        func_001AD470();
+        func_003419C0();
+        func_005CE710(0xD);
+        break;
+    case 3:
+        D_0048BF9B[0] = 1;
+        func_0034A600();
+        g->timer = 150;
+        g->step++;
+        break;
+    case 4:
+        g->timer--;
+        if (func_0034A290() == 2 || g->timer <= 0) {
+            func_001AD1E0(1);
+            func_001BA870();
+            g->timer = 0;
+            g->step++;
+        }
+        break;
+    case 5:
+        if (func_0034A2F0() == 0) {
+            func_00349E20();
+            g->timer = 30;
+            g->step = 9;
+        } else if (D_003064D0[0] & 0x8000) {
+            func_001AD470();
+            func_00349E20();
+            g->timer = 30;
+            g->step = 9;
+        }
+        break;
+    case 6:
+        func_0034A6F0();
+        g->timer = 150;
+        func_001BA870();
+        g->step++;
+        break;
+    case 7:
+        g->timer--;
+        if (func_0034A290() == 2 || g->timer <= 0) {
+            func_001AD1E0(1);
+            g->timer = 0;
+            g->step++;
+        }
+        break;
+    case 8:
+        if (func_0034A2F0() == 0) {
+            func_00349E20();
+            g->timer = 30;
+            g->step++;
+        } else if (D_003064D0[0] & 0x8000) {
+            func_001AD470();
+            D_003065CC[0] = 0;
+            func_00349E20();
+            g->timer = 30;
+            g->step++;
+        }
+        break;
+    case 9:
+        if (--g->timer <= 0) {
+            func_001AC210();
+            func_001AD470();
+            func_003419C0();
+            func_001AEE30();
+            func_005CE710(0xD);
+        }
+        break;
+    case 10:
+        func_001ADA60(1, 0, D_0070A7D0, 0);
+        g->timer = 150;
+        g->step++;
+        /* fallthrough */
+    case 11:
+        g->timer--;
+        if (func_001ADBA0(1) != 0 || g->timer == 0) {
+            func_0034A480(0);
+            g->timer = 150;
+            g->step++;
+        }
+        break;
+    case 12:
+        g->timer--;
+        if (func_0034A290() == 2 || g->timer == 0) {
+            func_001ADC30(1);
+            g->step++;
+        }
+        break;
+    case 13:
+        if (func_0034A2F0() == 0) {
+            D_003065CC[0] = 0;
+            func_00349E20();
+            g->timer = 10;
+            g->step++;
+        } else if (D_003064D0[0] & 0x8000) {
+            func_001AD470();
+            D_003065CC[0] = 0;
+            func_00349E20();
+            g->timer = 10;
+            g->step++;
+        }
+        break;
+    case 14:
+        if (--g->timer == 0) {
+            func_001ADA60(1, 0, D_0070A7F0, 0);
+            g->timer = 150;
+            g->step++;
+        }
+        break;
+    case 15:
+        g->timer--;
+        if (func_001ADBA0(1) == 1 || g->timer == 0) {
+            func_0034A480(1);
+            g->timer = 150;
+            g->step++;
+        }
+        break;
+    case 16:
+        g->timer--;
+        if (func_0034A290() == 2 || g->timer == 0) {
+            func_001ADC30(1);
+            g->step++;
+        }
+        break;
+    case 17:
+        if (func_0034A2F0() == 0) {
+            D_003065CC[0] = 0;
+            func_00349E20();
+            g->timer = 30;
+            g->step = 9;
+        } else if (D_003064D0[0] & 0x8000) {
+            D_003065CC[0] = 0;
+            func_00349E20();
+            g->timer = 30;
+            g->step = 9;
+        }
+        break;
+    }
+}
+
+/* The screen that asks whether to save: its picture. */
+extern char D_0070AC40[];       /* "data\\rom\\scene\\pit_tex\\save.tm2" */
+extern u32 D_003065DC[];
+
+s32 func_001CFBB0(const char *name, void *buf, s32 flags, s32 byNumber);
+void *func_001CFE20(s32 id, u32 addr);
+void func_001D0300(s32 first, s32 n);
+s32 func_001D04D0(s32 id);
+void func_0018D730(void);
+
+void func_005D21E0(void) {
+    u32 buf;
+
+    if (func_001D04D0(0x2600) == 0) {
+        buf = D_003065DC[0];
+        if (func_001CFBB0(D_0070AC40, (void *)buf, 1, 0) != 0) {
+            func_001CFE20(0x2600, buf);
+        }
+    }
+}
+
+void func_005D2240(void) {
+    func_001D0300(0x2600, 1);
+    func_0018D730();
+}
+
+s32 func_0019CD60(s32 n, s32 *handles);
+s32 func_001AAB10(void *s);
+void func_001AE290(void);
+void func_001AE430(s32 a, s32 b);
+void func_001AE9C0(s32 cmd, u32 arg);
+void func_001B4300(s32 size);
+void func_001B4320(s32 x, s32 y);
+void func_001B4370(s32 clut);
+void func_001B4380(u32 color);
+void func_001B43C0(char *s);
+extern u8 D_006DA330[];         /* its place (a Sprite2D) */
+extern u8 D_008B90A3[];         /* (online) alone */
+extern char *D_0023AAC8;        /* what is said online */
+extern char *D_0023AACC;
+
+void func_005D2270(void) {
+    s32 h = func_001D04D0(0x2600);
+
+    if (h != 0) {
+        func_001AE8E0(0);
+        func_001AE290();
+        func_001AE9C0(0xD, 0);
+        func_001AE9C0(0x5F, 5);
+        func_001AE9C0(0x60, 0);
+        func_001AE9C0(0x63, 0);
+        func_001AE9C0(0x6C, 0);
+        func_0019CD60(1, &h);
+        func_001AE9C0(4, h);
+        func_001AE430(4, 5);
+        func_001AAB10(D_006DA330);
+        if (func_001AF500() == 1 && (D_0048BF60.unkA6 == 0 || D_0048BF60.unkA7 == 0)
+            && (s8)D_008B90A3[0] == 0) {
+            func_001B4300(0x14);
+            func_001B4370(0);
+            func_001B4320(0x46, 0x168);
+            func_001B4380(0x80008000);
+            func_001B43C0(D_0023AAC8);
+            func_001B43C0(D_0023AACC);
+        }
+    }
+}
+
+void func_001B9E90(void);
+void func_001BA7A0(s32 frames);
+void func_001C0940(s32 a, s32 b);
+s32 func_001C0C20(void);
+void func_001CFC50(void);
+s32 func_0034B0C0(s32 a);
+s32 func_0034CA70(void);
+void func_005D2390(void);
+void func_00836F70(void);
+s32 func_00837040(void);
+extern GameState *D_0023AAD4;
+extern u8 D_0030665B[];         /* (Options) the scenario offered next */
+
+/* State 13: the results (single/results.c), then the system save is written. */
+#ifdef NON_MATCHING   /* two registers swapped */
+void func_005D25D0(void) {
+    if (func_001AF500() == 1) {
+        func_005D2390();
+        return;
+    }
+    switch (D_0023AAD4->step) {
+    case 0:
+        func_001B9E90();
+        func_001BA870();
+        func_001BA0F0(0);
+        func_001BA0B0(1, 1);
+        func_001CFC50();
+        D_0023AAD4->step++;
+        break;
+    case 1:
+        func_00836F70();
+        D_0023AAD4->step++;
+        /* fallthrough */
+    case 2:
+        if (func_00837040() != 0) {
+            D_0023AAD4->step++;
+        }
+        break;
+    case 3:
+        D_0023AAD4->step++;
+        /* fallthrough */
+    case 4:
+        D_0023AAD4->step++;
+        D_0023AAD4->step2 = 1;
+        break;
+    case 5:
+        if (--D_0023AAD4->step2 == 0) {
+            func_005D21E0();
+            func_001BA7A0(10);
+            D_0023AAD4->step2 = 10;
+            D_0023AAD4->step++;
+        }
+        break;
+    case 6:
+        if (--D_0023AAD4->step2 == 0) {
+            func_001BA870();
+            func_001C0940(2, 1);
+            D_0023AAD4->step++;
+        }
+        func_005D2270();
+        break;
+    case 7:
+        if (func_001C0C20() == 0) {
+            D_0023AAD4->step++;
+            func_001BA7A0(9);
+            D_0023AAD4->step2 = 10;
+        }
+        func_005D2270();
+        break;
+    case 8:
+        if (--D_0023AAD4->step2 == 0) {
+            func_001BA870();
+            func_005D2240();
+            D_0023AAD4->step2 = 10;
+            D_0023AAD4->step++;
+        } else {
+            func_005D2270();
+        }
+        break;
+    case 9:
+        if (func_0034CA70() == 0) {
+            D_00306659[0] = 0;
+            D_0030665B[0] = func_0034B0C0(0);
+        } else {
+            D_0030665B[0] = D_00306590.unk1A;
+        }
+        func_005CE710(0xF);
+        break;
+    }
+}
+#endif
+
+extern u32 D_00306648[];
+
+/* The files that the network menus keep. */
+void func_005CD790(void) {
+    u32 p = (u32)D_00306590.speech;
+
+    p = (p + func_001D3500(p) + 0x3F) & ~0x3F;
+    p = (p + func_001D3540(p) + 0x3F) & ~0x3F;
+    D_00306648[0] = p;
+    func_006A6620(p);
+}
+
+void func_005CD880(void) {
+}
+
+/* State 15: everything is let go, and the title (offline) or the network menus come next. */
+void func_005CD7F0(void) {
+    func_001AE7E0();
+    func_001B9E90();
+    func_001BA870();
+    func_001BA0F0(0);
+    func_001BA0B0(1, 1);
+    func_005CD880();
+    if (D_00306590.online == 1) {
+        func_005CD790();
+        func_001AE600();
+        func_001B6920();
+    } else {
+        func_001AE4C0();
+        func_001B6820();
+    }
 }

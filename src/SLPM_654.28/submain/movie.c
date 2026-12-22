@@ -909,3 +909,129 @@ void func_003419F0(s32 a) {
     D_003209B0.unk94 = a;
     D_003209B0.unk92 = 1;
 }
+
+extern char D_0035BB58[];   /* the last scenario's ending: two movies */
+extern char D_0035BB68[];
+extern char D_0035BB78[];   /* we died */
+extern char D_0035BB88[];   /* and its sound */
+extern char D_0035BBA0[];   /* "PS2continue"'s sound */
+
+s32 func_001ACDD0(s32 n, const char *name);
+void func_001AD190(s32 n);
+void func_001AE8E0(s32 n);
+
+/* The last scenario's ending: its first or its second movie. */
+void func_0034A480(s32 second) {
+    s32 fid;
+
+    if (func_001B6980(0xE) != 0) {
+        return;
+    }
+    D_003065CC[0] = 2;
+    if (second == 0) {
+        D_0023BC70 = &D_003209B0;
+        if (D_0023BC70->ply == NULL) {
+            func_003498B0(0x200, 0x1C0);
+            if (D_0023BC70->ply == NULL) {
+                D_003065CC[0] = 0;
+                return;
+            }
+        }
+        fid = func_001AA5C0(D_0035BB58);
+        if (fid == -1) {
+            func_00349E20();
+        } else {
+            mwPlyEntryAfs(D_0023BC70->ply, 3, fid);
+        }
+    } else {
+        D_0023BC70 = &D_003209B0;
+        if (D_0023BC70->ply == NULL) {
+            func_003498B0(0x200, 0x140);
+            if (D_0023BC70->ply == NULL) {
+                D_003065CC[0] = 0;
+                return;
+            }
+        }
+        fid = func_001AA5C0(D_0035BB68);
+        if (fid == -1) {
+            func_00349E20();
+        } else {
+            mwPlyEntryAfs(D_0023BC70->ply, 3, fid);
+        }
+    }
+    mwPlySetLpFlg(D_0023BC70->ply, 0);
+    mwPlyStartSeamless(D_0023BC70->ply);
+    mwPlyReleaseSeamless(D_0023BC70->ply);
+    D_0023BC70->unk91 = 0;
+    func_001AE8E0(0);
+}
+
+/* The movie of our death, and its sound. */
+void func_0034A600(void) {
+    s32 fid;
+
+    if (func_001B6980(0xE) != 0) {
+        return;
+    }
+    D_003065CC[0] = 0;
+    D_0023BC70 = &D_003209B0;
+    if (D_0023BC70->ply == NULL) {
+        func_003498B0(0x200, 0x140);
+        if (D_0023BC70->ply == NULL) {
+            return;
+        }
+    }
+    fid = func_001AA5C0(D_0035BB78);
+    if (fid == -1) {
+        func_00349E20();
+    } else {
+        mwPlyEntryAfs(D_0023BC70->ply, 3, fid);
+        mwPlySetLpFlg(D_0023BC70->ply, 0);
+        mwPlyStartSeamless(D_0023BC70->ply);
+        mwPlyReleaseSeamless(D_0023BC70->ply);
+    }
+    func_001ACDD0(1, D_0035BB88);
+    func_001AD190(1);
+    func_001AE8E0(0);
+}
+
+/* The one that says that it goes on (scenario 0x23's end). */
+void func_0034A6F0(void) {
+    s32 fid;
+
+    if (func_001B6980(0xE) != 0) {
+        return;
+    }
+    D_003065CC[0] = 0;
+    D_0023BC70 = &D_003209B0;
+    if (D_0023BC70->ply == NULL) {
+        func_003498B0(0x200, 0x140);
+        if (D_0023BC70->ply == NULL) {
+            return;
+        }
+    }
+    fid = func_001AA5C0(D_0035BA50);
+    if (fid == -1) {
+        func_00349E20();
+    } else {
+        mwPlyEntryAfs(D_0023BC70->ply, 3, fid);
+        mwPlySetLpFlg(D_0023BC70->ply, 0);
+        mwPlyStartSeamless(D_0023BC70->ply);
+        mwPlyReleaseSeamless(D_0023BC70->ply);
+    }
+    func_001ACDD0(1, D_0035BBA0);
+    func_001AD190(1);
+    func_001AE8E0(0);
+}
+
+void func_0019C020(u32 addr);
+
+/* Gives back the GS memory kept for movies. */
+void func_00347950(void) {
+    if (D_003065D5[0] != 0) {
+        func_0019C020(D_003065E6[0]);
+        D_003065D5[0] = 0;
+        D_003065E6[0] = 0;
+        D_003065E8[0] = 0;
+    }
+}

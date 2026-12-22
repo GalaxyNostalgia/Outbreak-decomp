@@ -1387,3 +1387,7 @@ void func_001B7A00(f32 *pos, s32 id) {
     }
     func_001B7A70(1, id, 0, pos, 2, 0, 0);
 }
+
+void func_001D6CF0(void) {
+    func_001D6D10(2);
+}

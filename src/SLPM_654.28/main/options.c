@@ -826,7 +826,7 @@ s32 func_001AD570(s32 n, s32 what) {
     }
     return r;
 }
-void func_001AD1E0(s32 n);
+s32 func_001AD1E0(s32 n);
 
 s32 func_001B87F0(s32 n, s32 bgm, s32 c);
 #ifdef NON_MATCHING   /* branch operand order */
@@ -1143,4 +1143,12 @@ s32 func_001AF340(s32 player) {
         break;
     }
     return 1;
+}
+
+/* Stream n goes on, at its set volume. */
+s32 func_001AD1E0(s32 n) {
+    func_001AD260(n, D_0029B060[n].vol);
+    D_0029B060[n].active = 0;
+    ADXT_Pause(D_0029B0B8[n], 0);
+    return 0;
 }

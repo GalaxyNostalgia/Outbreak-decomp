@@ -107,3 +107,9 @@ char *func_001C0140(s32 i) {
 char *func_001C0160(s32 i) {
     return D_00217830[i];
 }
+
+extern char *D_00217850[];          /* the characters' names */
+
+char *func_001C01C0(s32 n) {
+    return D_00217850[n];
+}

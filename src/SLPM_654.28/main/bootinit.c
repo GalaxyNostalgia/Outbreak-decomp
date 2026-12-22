@@ -951,3 +951,26 @@ s32 func_001D0250(u32 tim, s32 id) {
 s32 func_001D0450(void) {
     return D_0023A0C4;
 }
+
+extern u32 D_0030664C[];
+extern char D_002381F0[];
+
+s32 func_001D3540(u32 addr) {
+    D_0030664C[0] = addr;
+    return func_001CFBB0(D_002381F0, (void *)addr, 1, 0);
+}
+
+/* Lets go of every texture but the first. */
+void func_001CFC50(void) {
+    TexSlot *t = D_00321590;
+    s32 i = 1;
+
+    t++;
+    for (; i < 0x100; i++, t++) {
+        if (t->tex != 0) {
+            func_001CFCC0(t->tex);
+        }
+        memset(t, 0, sizeof(TexSlot));
+    }
+    D_0023A0C4 = -1;
+}
