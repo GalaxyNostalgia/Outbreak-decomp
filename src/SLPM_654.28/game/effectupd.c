@@ -878,3 +878,62 @@ void func_00622D80(Obj250L *p) {
         func_00622660(p);
     }
 }
+
+extern Vec3 D_006DE5B0;
+extern f32 D_00239D30;
+
+f32 func_00191690(const f32 *v);
+f32 func_001917C0(const f32 *a, const f32 *b);
+f32 func_00191AD0(f32 x);       /* arc cosine */
+
+/* A door's splinters: its parts turn, the more the steeper the camera looks along the door. */
+void func_00623A10(Obj250L *p);
+#ifdef NON_MATCHING   /* the order of two operands */
+void func_00623A10(Obj250L *p) {
+    extern f32 D_003062E0[16];
+    Vec3 v = D_006DE5B0;
+    PartList *l;
+    EffectPart *e;
+    s32 i;
+    s32 ang;
+    s16 turn;
+    f32 n;
+#ifdef NON_MATCHING
+    ang = 0;            /* (the original leaves it unset when n is 0) */
+#endif
+
+    if (STATE(p, 0) == 0) {
+        STATE(p, 0)++;
+        p->kind = 0x33;
+        p->unk1 = 1;
+        p->vel[2] = 1.0f;
+        func_00191410(p->vel, (f32 *)&p->unk50);
+        p->vel[1] = 0.0f;
+    }
+    p->unkE -= 2;
+    if (p->unkE < 0) {
+        func_00621540(p);
+        func_00620530(p);
+        return;
+    }
+    func_00191410((f32 *)&v, D_003062E0);
+    v.y = 0.0f;
+    n = func_00191690(p->vel);
+    n = func_00191690((f32 *)&v) * n;
+    if (n != 0.0f) {
+        ang = (u16)(s16)(s32)(0.5f + 65536.0f * func_00191AD0(func_001917C0((f32 *)&v, p->vel) / n) / D_00239D30);
+    }
+    if (ang > 0x4000) {
+        ang = 0x8000 - ang;
+    }
+    turn = (ang + ang * 4) / 9;
+    l = (PartList *)p->partIds;
+    for (i = 0; i < p->nparts; i++) {
+        e = l->parts[i];
+        if ((p->unkF4[i] = func_00620ED0(p, e, l->ids[i]))) {
+            e->rot[2] += turn;
+        }
+    }
+    p->unk10 += 2;
+}
+#endif

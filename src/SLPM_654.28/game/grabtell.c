@@ -19,6 +19,36 @@ void func_00639D30(DrawObjFull *o);
 void func_0064C620(DrawObjFull *o, u8 kind);
 s8 func_005C5D10(DrawObjFull *o, u8 how, u8 slot);
 
+s32 func_00563260(DrawObjFull *o);
+s32 func_00563870(DrawObjFull *o);
+s32 func_00563910(DrawObjFull *o);
+s32 func_00563920(DrawObjFull *o);
+s32 func_00563960(DrawObjFull *o);
+s32 func_00563AE0(DrawObjFull *o);
+s32 func_00563E70(DrawObjFull *o);
+s32 func_00563F60(DrawObjFull *o);
+s32 func_00564110(DrawObjFull *o);
+s32 func_00564290(DrawObjFull *o);
+s32 func_00564410(DrawObjFull *o);
+s32 func_00564490(DrawObjFull *o);
+s32 func_00564510(DrawObjFull *o);
+s32 func_005646C0(DrawObjFull *o);
+s32 func_00564850(DrawObjFull *o);
+s32 func_005649E0(DrawObjFull *o);
+s32 func_00564B00(DrawObjFull *o);
+s32 func_00564B80(DrawObjFull *o);
+s32 func_00564CA0(DrawObjFull *o);
+s32 func_00564DC0(DrawObjFull *o);
+s32 func_00564DD0(DrawObjFull *o);
+s32 func_00564F80(DrawObjFull *o);
+s32 func_00565100(DrawObjFull *o);
+s32 func_005652A0(DrawObjFull *o);
+s32 func_005653C0(DrawObjFull *o);
+s32 func_0061D9A0(DrawObjFull *o);
+s32 func_001AF540(DrawObjFull *o);
+void func_0058EB40(void);
+void func_006311C0(DrawObjFull *o);
+
 extern s8 D_006E7840[];
 extern s8 D_006E7858[];
 extern s8 D_006E7860[];
@@ -800,3 +830,207 @@ s8 func_005C5D10(DrawObjFull *o, u8 how, u8 slot) {
     return r;
 }
 #endif
+
+/* Nothing to do. */
+s32 func_00563260(DrawObjFull *o) {
+    return 0;
+}
+
+/* What comes after action 3's step (hit), by act[1]. */
+void func_00563270(DrawObjFull *o) {
+    if (func_00635970(o) != 0) {
+        o->unkBA4 |= 4;
+        return;
+    }
+    if (func_0061D9A0(o) == 0) {
+        switch (o->act[1]) {
+        case 0:
+            func_00563260(o);
+            break;
+        case 1:
+            func_00563260(o);
+            break;
+        case 2:
+            func_00563260(o);
+            break;
+        case 3:
+            func_00563260(o);
+            break;
+        case 4:
+            func_00563260(o);
+            break;
+        case 5:
+            func_00563260(o);
+            break;
+        case 6:
+            func_00563260(o);
+            break;
+        case 7:
+            func_00563260(o);
+            break;
+        case 8:
+            func_00563260(o);
+            break;
+        case 9:
+            func_00563260(o);
+            break;
+        case 0xA:
+            func_00563260(o);
+            break;
+        case 0xB:
+            func_00563260(o);
+            break;
+        case 0xC:
+            func_00563260(o);
+            break;
+        case 0xD:
+            func_00563260(o);
+            break;
+        case 0xE:
+            func_00563260(o);
+            break;
+        case 0xF:
+            func_00563260(o);
+            break;
+        case 0x10:
+            func_00563870(o);
+            break;
+        case 0x11:
+            func_00563870(o);
+            break;
+        case 0x12:
+            func_00563260(o);
+            break;
+        case 0x13:
+            func_00563260(o);
+            break;
+        case 0x14:
+            func_00563910(o);
+            break;
+        case 0x15:
+            func_00563260(o);
+            break;
+        case 0x40:
+            func_00563260(o);
+            break;
+        case 0x41:
+            func_00563260(o);
+            break;
+        case 0x42:
+            func_00563260(o);
+            break;
+        case 0x43:
+            func_00563260(o);
+            break;
+        case 0x44:
+            func_00563260(o);
+            break;
+        case 0x45:
+            func_00563260(o);
+            break;
+        case 0x46:
+            func_00563920(o);
+            break;
+        case 0x47:
+            func_00563260(o);
+            break;
+        case 0x48:
+            func_00563260(o);
+            break;
+        case 0x49:
+            func_00563260(o);
+            break;
+        case 0x4A:
+            func_00563260(o);
+            break;
+        default:
+            func_00563260(o);
+            break;
+        }
+    }
+}
+
+/* What comes after action 5's step (held), by the kind of hold. */
+void func_00563670(DrawObjFull *o) {
+    if (func_00635970(o) != 0) {
+        o->unkBA4 |= 4;
+        return;
+    }
+    if (func_001AF540(o) == 1) {
+        func_0058EB40();
+    }
+    if (o->act[2] == 0) {
+        func_006311C0(o);
+    }
+    switch (o->act[1]) {
+    case 0:
+        func_00563960(o);
+        break;
+    case 1:
+        func_00563AE0(o);
+        break;
+    case 2:
+        func_00563AE0(o);
+        break;
+    case 3:
+        func_00564510(o);
+        break;
+    case 4:
+        func_00564290(o);
+        break;
+    case 5:
+        func_00564F80(o);
+        break;
+    case 6:
+        func_00564110(o);
+        break;
+    case 7:
+        func_00563F60(o);
+        break;
+    case 8:
+        func_00565100(o);
+        break;
+    case 9:
+        func_005646C0(o);
+        break;
+    case 0xA:
+        func_00564850(o);
+        break;
+    case 0xB:
+        func_00563E70(o);
+        break;
+    case 0xC:
+        func_005653C0(o);
+        break;
+    case 0xD:
+        func_00564410(o);
+        break;
+    case 0xE:
+        func_00564490(o);
+        break;
+    case 0xF:
+        func_005649E0(o);
+        break;
+    case 0x10:
+        func_00564DD0(o);
+        break;
+    case 0x11:
+        func_005652A0(o);
+        break;
+    case 0x12:
+        func_00564B00(o);
+        break;
+    case 0x13:
+        func_00564B80(o);
+        break;
+    case 0x14:
+        func_00564CA0(o);
+        break;
+    case 0x15:
+        func_00564DC0(o);
+        break;
+    default:
+        func_00563260(o);
+        break;
+    }
+}

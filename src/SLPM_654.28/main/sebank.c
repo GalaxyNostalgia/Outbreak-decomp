@@ -706,8 +706,20 @@ void func_001B7250(DrawObjFull *o, s32 se) {
     }
 }
 
-s8 func_00584790(u8 item);
 void func_001B71C0(DrawObjFull *o, s32 se);
+
+/* A character's cry when hit: one of two. */
+void func_001B7290(DrawObjFull *o) {
+    s32 se = (func_001ADEF0(1) & 0xFFFF & 1) + 1;
+
+    if (o->type == 0) {
+        func_001B7A70(o->kind + 4, se, o->kind, o->unk38, 1, 0, 0);
+    } else if (o->type == 1) {
+        func_001B71C0(o, se - 1);
+    }
+}
+
+s8 func_00584790(u8 item);
 
 /* A character's weapon sound se: a player's from their bank (8 + player) at their position when
    the item in hand has one (func_00584790); an NPC's mapped onto its own sounds (0 -> 6, 6 -> 8,

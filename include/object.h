@@ -220,7 +220,7 @@ typedef struct {
     u8 unkBE4[0xBF0 - 0xBE4]; \
     f32 unkBF0[16];     /* 0xBF0: the head bone's matrix */ \
     s16 unkC30;         /* 0xC30: frames before it looks for someone else */ \
-    u8 unkC32[2]; \
+    u16 unkC32;         /* 0xC32: the last hit's motion */ \
     f32 unkC34[3];      /* 0xC34: (going through a door) where it started */ \
     f32 unkC40[3];      /* 0xC40: the motion's root moves meanwhile */ \
     s16 unkC4C;         /* 0xC4C: the heading */ \
@@ -230,7 +230,7 @@ typedef struct {
     u8 unkC53[0xC58 - 0xC53]; \
     u16 unkC58;         /* 0xC58: (poison) frames to its next hurt */ \
     u16 unkC5A;         /* 0xC5A: (poison) frames left */ \
-    u8 unkC5C[2]; \
+    u16 unkC5C;         /* 0xC5C: (down) frames to the next crawl */ \
     u16 unkC5E;         /* 0xC5E: frames before a dying player falls */ \
     u16 unkC60;         /* 0xC60: (bleeding) frames to its next hurt */ \
     u16 unkC62;         /* 0xC62: (0xBA4 & 0x1000) frames before it turns */ \

@@ -4,6 +4,7 @@
 #include "object.h"
 #include "thing.h"
 #include "effect.h"
+#include "room.h"
 
 /* The blood and the like that a wound gives off, by its kind. */
 
@@ -308,5 +309,65 @@ void func_006804C0(f32 *pos) {
         func_005E5B80(pos, &group, 0xFF);
         *(void **)(t + 0x28) = func_00680D00(&l, group, 0);
         *(void **)(t + 0x24) = func_00680950(&l, group);
+    }
+}
+
+extern f32 D_00239D80;
+
+f32 func_005E5B40(const f32 *p, u8 *sub, s32 want);
+
+/* The pool of blood that spreads on the floor under pos. */
+void func_005AEF10(DrawObjFull *o, f32 *pos) {
+    Obj250L *p;
+    Vec3 v;
+    u8 sub;
+
+    v = *(Vec3 *)pos;
+    v.y += 200.0f;
+    v.y = func_005E5B40((f32 *)&v, &sub, 0x81);
+    if (sub == 0x81) {
+        v.y += 3.0f;
+        p = func_00620DB0(NULL, (f32 *)&v, 0xFF, 0x1E, 0, FX_FLAGS, func_00622780);
+        if (p != NULL) {
+            func_00621770(p, D_00239CF0, 0.0f, 0.0f);
+            p->unkA8 = D_00239D80;
+            p->unk23E |= 0x100;
+            p->unkC = 0;
+            p->unk12 = 300;
+            p->unkF0 = D_00239CCC;
+        }
+    }
+}
+
+extern Vec3 D_006D7DE0;
+
+void func_00191410(f32 *v, const f32 *m);
+void func_001B6FD0(f32 *pos, s32 id);
+void func_00623A10(Obj250L *p);
+
+/* A door breaks: splinters, dust and the noise. */
+void func_005AF390(u8 door) {
+    Vec3 v = D_006D7DE0;
+    f32 *m = (f32 *)((u8 *)&D_00470090 + door * 0x40 + 0xB20);
+    Obj250L *p;
+    s32 i;
+
+    func_00191410((f32 *)&v, m);
+    func_00620DB0(m, (f32 *)&v, 0, 0x54, 0, FX_FLAGS, func_00623A10);
+    v.y = 100.0f;
+    func_00620DA0(m, (f32 *)&v, 1, 0x52, 0, FX_FLAGS);
+    v.x += m[12];
+    v.y += m[13];
+    v.z += m[14];
+    func_001B6FD0((f32 *)&v, 0xBC);
+    for (i = 0; i < 10; i++) {
+        v.x = (f32)(rnd() % 100);
+        v.y = (f32)(rnd() % 200);
+        v.z = (f32)(rnd() % 100 - 30);
+        func_00191410((f32 *)&v, m);
+        p = func_00620DA0(m, (f32 *)&v, 0, 0x53, 0, FX_FLAGS);
+        if (p != NULL) {
+            p->unkC = rnd() & 0xF;
+        }
     }
 }

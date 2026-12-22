@@ -3681,3 +3681,47 @@ void func_00636AD0(DrawObjFull *o) {
 }
 
 /* How hard bite n (D_006FB3E0: the damage's row, the virus's, the chance to bleed) hits o. */
+
+/* Whether enemy t still has hold of someone (action 2), by its kind: in the attack that holds, up to the
+   step where it lets go. */
+#ifdef NON_MATCHING   /* written out by kind */
+s32 func_0060D820(Thing *t) {
+    if (t->act[0] != 2) {
+        return 0;
+    }
+    switch (t->kind) {
+    case 0:
+        return t->act[1] == 3 && t->act[2] < 3;
+    case 1:
+        return t->act[1] == 0 || t->act[1] == 1 || t->act[1] == 2 || t->act[1] == 8;
+    case 2:
+        return t->act[1] == 2 && t->act[2] < 4;
+    case 0xC:
+    case 0x1E:
+    case 0x23:
+        return t->act[1] == 1 && t->act[2] < 3;
+    case 0x10:
+        return (t->act[1] == 3 && t->act[2] < 4) || (t->act[1] == 5 && t->act[2] < 4) ||
+               (t->act[1] == 7 && t->act[2] < 4);
+    case 0x12:
+        return (t->act[1] == 3 && t->act[2] < 4) || (t->act[1] == 5 && t->act[2] < 6) ||
+               (t->act[1] == 7 && t->act[2] < 5);
+    case 0x14:
+        return t->act[1] == 2 && t->act[2] < 3;
+    case 0x17:
+        return (t->act[1] == 2 && t->act[2] < 4) || (t->act[1] == 4 && t->act[2] < 5) ||
+               (t->act[1] == 6 && t->act[2] < 5);
+    case 0x1B:
+        return (t->act[1] == 2 && t->act[2] < 6) || (t->act[1] == 3 && t->act[2] < 6);
+    case 0x24:
+        return t->act[1] == 3 && t->act[2] < 10;
+    case 5:
+        return t->act[1] == 2 && t->act[2] < 5;
+    case 0x3B:
+        return t->act[1] == 1;
+    case 0x1A:
+        return FIELD(t, u8, 0xCE8);
+    }
+    return 0;
+}
+#endif
