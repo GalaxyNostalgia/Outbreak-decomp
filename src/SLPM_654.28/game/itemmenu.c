@@ -1833,7 +1833,7 @@ static void slotsInput(DrawObjFull *o) {
             func_0064C620(o, 1);
             func_006AE930();
             if (D_00306590.unk2C != 1) {
-                *(u32 *)D_0048BF60.unkC0 &= ~0x100;
+                *(u32 *)&D_0048BF60.unkC0 &= ~0x100;
             }
         }
         break;

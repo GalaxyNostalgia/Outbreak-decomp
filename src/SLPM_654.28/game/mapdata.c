@@ -2900,6 +2900,16 @@ u8 *func_006A9620(MapState *st, u8 *p) {
 
 #define MV ((MapView *)D_0023BFB8)
 
+/* The English patch always takes a room's second name (its one change to the code). */
+#ifdef PLATFORM_PC
+extern int pc_translated;
+#define TRANSLATED pc_translated
+#elif defined(ENGLISH)
+#define TRANSLATED 1
+#else
+#define TRANSLATED 0
+#endif
+
 /* Builds the floor's picture into the map packet: each room part at (ox, oy) + its place *
    scale, its palette by whether the room was visited or is ours (only shown floors draw the
    unvisited ones); the floor's extent; the room under the screen's centre names it and lists its
@@ -3028,7 +3038,7 @@ s32 func_006A7360(f32 zoom, s32 floor, s32 ox, s32 oy, f32 scale) {
             continue;
         }
         if (r->id != 0 && x <= 0x140 && x + st->unk50 >= 0x140 && y <= 0xE0 && y + st->unk54 >= 0xE0) {
-            if (D_00306590.unk3D != 0) {
+            if (D_00306590.unk3D != 0 || TRANSLATED) {
                 c = r->nameE;
                 n = 0x30;
             } else {
@@ -3664,7 +3674,7 @@ void func_006B9D20(void) {
     MapScreen *m = &D_00720BE0;
     u16 held = D_003063E0.pressed;
     u16 dir = D_003063E0.repeat | held;
-    u16 btn = *(u16 *)D_0048BF60.unkC0;
+    u16 btn = *(u16 *)&D_0048BF60.unkC0;
     u8 old;
     s32 d;
 
@@ -3837,7 +3847,7 @@ void func_006B9D20(void) {
         switch (m->unk0[2]) {
         case 0:
             if (btn & 0x20) {
-                *(u32 *)D_0048BF60.unkC0 &= ~0x20;
+                *(u32 *)&D_0048BF60.unkC0 &= ~0x20;
                 func_001B6EA0();
                 m->unk0[2]++;
                 m->unk0[3] = 1;
@@ -3855,7 +3865,7 @@ void func_006B9D20(void) {
                     func_001B6EC0();
                 }
             } else if (btn & 0x20) {
-                *(u32 *)D_0048BF60.unkC0 &= ~0x20;
+                *(u32 *)&D_0048BF60.unkC0 &= ~0x20;
                 func_001B6EA0();
                 if (m->unk0[3] == 0) {
                     m->unk0[2] = 10;
@@ -3872,7 +3882,7 @@ void func_006B9D20(void) {
         break;
     case 10:
         if (btn & 0x20) {
-            *(u32 *)D_0048BF60.unkC0 &= ~0x20;
+            *(u32 *)&D_0048BF60.unkC0 &= ~0x20;
             func_001B6EA0();
             func_006AE930();
             D_0048BF60.unkC4 = 0;
