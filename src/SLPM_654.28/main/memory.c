@@ -2288,3 +2288,44 @@ void func_0018C030(u32 n, s32 i, s32 tex) {
         g->texList[i] = tex;
     }
 }
+
+/* The same with fog: its range after the matrices. */
+u32 func_00199EE0(FlPacketGroup *g, u32 code, u32 buf);
+#ifdef NON_MATCHING   /* the original keeps p in v0 across its VU0 helpers (asm leaves) */
+u32 func_00199EE0(FlPacketGroup *g, u32 code, u32 buf) {
+    extern f32 D_0023BA84;      /* where the fog is complete, */
+    extern f32 D_0023BA88;      /* and where it starts */
+    f32 m[16];
+    u32 *p = (u32 *)func_0018D850(0x150, 0x10);
+    f32 *f = (f32 *)p;
+
+    p[0] = 0x20000014;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6C120000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    f[12] = D_002772A0[0];
+    f[13] = D_002772A0[1];
+    f[14] = D_002772A0[2];
+    f[15] = D_002772A0[3];
+    func_00198B60(f + 16, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
+    func_00198AE0(f + 32, m, (f32 *)&D_00277160);
+    func_00199430(f + 48);
+    *(Mat44 *)(f + 64) = D_00277120;
+    f[60] = D_0023BA84;
+    f[61] = 1.0f / (D_0023BA84 - D_0023BA88);
+    f[62] = 0.0f;
+    f[63] = 0.0f;
+    p[80] = code | 0x15000000;
+    p[81] = 0;
+    p[82] = 0;
+    p[83] = 0;
+    return (u32)p;
+}
+#endif
