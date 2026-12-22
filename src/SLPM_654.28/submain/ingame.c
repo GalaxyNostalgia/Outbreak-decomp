@@ -1746,3 +1746,96 @@ s32 func_0034A380(s32 a, s32 w, s32 h) {
     return D_0023BCB8;
 }
 #endif
+
+typedef struct {
+    u8 unk0;
+    u8 part;            /* 0x01 */
+    u16 frame;          /* 0x02 */
+    s32 flags;          /* 0x04 */
+    EffDraw *owner;     /* 0x08 */
+    f32 col[4];         /* 0x0C */
+    f32 uv[2];          /* 0x1C */
+    u8 unk24[0x50 - 0x24];
+    f32 alpha[8];       /* 0x50: by texture */
+} EffPart;
+
+typedef struct {
+    u8 unk0[0x18];
+    EffPart *part;      /* 0x18 */
+} EffNode;
+
+void func_00621370(EffDraw *e, EffPart *p, s32 flags, Mat44 *out);
+
+/* Draws a part of an effect (queued by func_00620770). */
+void func_00343030(EffNode *node);
+#ifdef NON_MATCHING   /* registers */
+void func_00343030(EffNode *node) {
+    EffPart *p;
+    EffDraw *e;
+    EffDef *def;
+    u8 *md;
+    s32 k;
+    s32 i;
+    RoomPart *pt;
+    EffMat mat;
+    Mat44 uv;
+    Mat44 m;
+    Mat44 m0;
+
+    func_0067F290(1);
+    p = node->part;
+    e = p->owner;
+    func_00344FF0();
+    def = e->def;
+    md = def->model;
+    func_0018F7C0(&m0);
+    func_001AE9C0(0x5F, (void *)5);
+    func_001AE9C0(0x60, NULL);
+    func_0018F8E0(p->uv[0], p->uv[1], 0.0f, (f32 *)&uv);
+    func_001AE9C0(0x19, &uv);
+    if (p->flags & 0x400) {
+        func_001AE430(4, 1);
+    } else {
+        func_001AE430(4, 5);
+    }
+    if (e->active == 0 || e->visible == 0 || !(p->flags & 0x8000)) {
+        return;
+    }
+    k = *(s16 *)(def->model + p->frame * 32 + p->part * 2 + 0x1024);
+    pt = &((EffModel *)md)->parts[k];
+    if (pt->model == -1 || pt->model == 0) {
+        return;
+    }
+    if (pt->unk88 != 0) {
+        func_00344960(pt, NULL);
+    }
+    for (i = 0; i < ((EffModel *)md)->parts[k].nTex; i++) {
+        pt = &((EffModel *)md)->parts[k];
+        memcpy(&mat, D_004BEEF0[*(u16 *)(md + 8 + pt->tex[i] * 2)], 0x4C);
+        if (p->flags & 0x80) {
+            mat.col[3] = p->alpha[i];
+        }
+        if (p->flags & 0x40) {
+            mat.col[0] = p->col[0];
+            mat.col[1] = p->col[1];
+            mat.col[2] = p->col[2];
+        }
+        func_001AE9C0((u8)(i + 0x3A), &mat);
+    }
+    func_00621370(e, p, p->flags, &m);
+    func_001AE9C0(0x1A, &m);
+    if (FIELD(&((EffModel *)md)->parts[k], u8, 0x90) == 2) {
+        func_00680BC0(e->unk238, 1);
+    } else {
+        func_00680BC0(e->unk238, 0);
+    }
+    if (p->flags & 0x10000) {
+        func_001AE9C0(0x6C, NULL);
+        func_0018BC50(((EffModel *)md)->parts[k].model, 0);
+        func_001AE9C0(0x6C, (void *)1);
+    } else {
+        func_001AE9C0(0x6C, (void *)1);
+        func_0018BC50(((EffModel *)md)->parts[k].model, 0);
+    }
+}
+#endif

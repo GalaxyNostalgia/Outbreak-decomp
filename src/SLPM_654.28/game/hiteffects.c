@@ -540,3 +540,57 @@ void func_00623570(Obj250L *p) {
     *far = s->fogFar;
 }
 #endif
+
+f32 func_005E5B40(const f32 *p, u8 *sub, s32 want);
+
+/* Whether o is under water. */
+s32 func_005AFCC0(DrawObjFull *o);
+#ifdef NON_MATCHING   /* a delay slot */
+s32 func_005AFCC0(DrawObjFull *o) {
+    Vec3 p;
+    u8 sub;
+
+    p.x = o->unk38[0];
+    p.y = 200.0f + o->unk38[1];
+    p.z = o->unk38[2];
+    p.y = func_005E5B40(&p.x, &sub, 0x81);
+    if (sub == 0x81) {
+        if (o->unk38[1] <= p.y) {
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+#endif
+
+f32 func_00191950(u32 a);
+void func_0018FB70(f32 a, f32 *m);
+
+/* The pool of blood where o lies (a decal, turned at random by quarters), unless in water. */
+void func_005AC6E0(DrawObjFull *o);
+#ifdef NON_MATCHING   /* a mask */
+void func_005AC6E0(DrawObjFull *o) {
+    Obj250L *p;
+
+    if (func_005AFCC0(o) == 0) {
+        if ((p = func_00620B70(6)) != NULL) {
+            p->unk0 = 1;
+            p->unk2 = 6;
+            p->kind = 8;
+            p->unk4 = 0xB;
+            p->update = func_00541DD0;
+            p->draw = D_00341EB0;
+            p->id = 6;
+            p->unk23A = func_003426E0(p->id);
+            p->unk30 = 0;
+            p->unk1F4 = D_00363950;
+            func_0018F7C0((f32 *)&p->unk50);
+            func_0018FB70(func_00191950((u16)((u16)func_001ADEF0(1) & 0xC000)), (f32 *)&p->unk50);
+            func_0018FA30(o->unk38[0], o->unk38[1], o->unk38[2], (f32 *)&p->unk50);
+            p->mtx = &p->unk50;
+            p->flags = 0x18193;
+        }
+    }
+}
+#endif

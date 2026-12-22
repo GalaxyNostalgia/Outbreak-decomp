@@ -2888,3 +2888,14 @@ void func_0060DD00(u8 a, u8 b) {
     D_00386310[a] = D_006F75E0[D_0048C01A[0] & 3][b][r & 7];
 }
 #endif
+
+/* Tells the other players about record r (message 0x49). */
+void func_00577060(u8 *r) {
+    if (func_001AF510() != 0 && r[0x2B] != 1) {
+        D_0071A000[0] = 0x49;
+        D_0071A000[1] = 6;
+        D_0071A000[3] = r[0];
+        D_0071A000[4] = 0xFF;
+        func_001AF000(8, D_0071A000, 0, 4);
+    }
+}

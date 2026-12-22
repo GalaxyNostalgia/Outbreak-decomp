@@ -2553,3 +2553,15 @@ void func_00676A40(Thing *t) {
         break;
     }
 }
+
+extern void (*D_006E5620[])(Thing *t);
+
+/* Action 1, 0x..: the steps of D_006E5620. */
+void func_0066F430(Thing *t) {
+    t->unk54A = 4;
+    t->unkC94 |= 0x201;
+    t->unk32 = 0xFF;
+    t->unkC94 |= 8;
+    D_0071A030[t->set].unk45 &= 0xF7;
+    D_006E5620[t->act[2]](t);
+}

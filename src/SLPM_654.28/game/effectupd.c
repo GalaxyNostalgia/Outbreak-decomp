@@ -1230,3 +1230,43 @@ void func_00622F00(Obj250L *p) {
     }
 }
 #endif
+
+void func_0018FAB0(f32 *v, const f32 *m);
+void func_0018F9F0(f32 *m, const f32 *s);
+void func_00190DB0(f32 *a, const f32 *b);
+void func_00190E00(f32 *out, const f32 *m);
+void func_00340210(s32 rx, s32 ry, s32 rz, f32 *m);
+void func_00340290(s32 rx, s32 ry, s32 rz, f32 *m);
+
+/* The matrix a part is drawn with: its scale and turn, then the effect's own (or, with flag 0x800,
+   facing the camera), its place and the effect's. */
+void func_00621370(Obj250L *p, EffectPart *e, s32 flags, f32 *out) {
+    extern f32 D_003062E0[16];
+    f32 at[3];
+    f32 m[16];
+
+    at[2] = 0.0f;
+    at[1] = 0.0f;
+    at[0] = 0.0f;
+    if (flags & 0x800) {
+        func_00190E00(m, D_003062E0);
+        if (p->mtx != NULL) {
+            func_0018FAB0(at, (f32 *)p->mtx);
+        }
+    } else if (p->mtx == NULL) {
+        func_0018F7C0(m);
+    } else {
+        func_00190ED0(m, (f32 *)p->mtx);
+        func_0018FAB0(at, m);
+    }
+    func_0018F7C0(out);
+    func_0018F9F0(out, e->scale);
+    if (p->kind == 0x12) {
+        func_00340290(e->rot[0], e->rot[1], e->rot[2], out);
+    } else {
+        func_00340210(e->rot[0], e->rot[1], e->rot[2], out);
+    }
+    func_00190DB0(out, m);
+    func_0018FA40(out, e->pos[0], e->pos[1], e->pos[2]);
+    func_0018FA40(out, at[0], at[1], at[2]);
+}

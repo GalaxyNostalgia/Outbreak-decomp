@@ -1634,3 +1634,49 @@ s32 func_0068AA00(Npc *n) {
     }
     return 0;
 }
+
+s32 func_001AF510(void);
+s32 func_0064FD50(s32 a, s32 slot);
+void func_00652B50(Npc *n, s32 a);
+
+/* State 0x...: waits to be told where it is, then as it lives: back to its ways (0) or dead (2). */
+#ifdef NON_MATCHING   /* delay slots */
+void func_005F40C0(Npc *n) {
+    switch (FIELD(n, s8, 0x1140)) {
+    case 0:
+        if (func_001AF510() == 1 && func_0064FD50(1, n->slot)) {
+            func_00652B50(n, 1);
+        }
+        FIELD(n, s8, 0x1140)++;
+        break;
+    case 1:
+        switch (func_005F4080(n)) {
+        case 0:
+            FIELD(n, s8, 0x1140) = 0;
+            n->unkFCF = 2;
+            if (!(n->unkBA0 & 0x80000)) {
+                if (n->unkFB7 != 0) {
+                    n->act[0] = 0;
+                    n->act[1] = 0;
+                    n->act[2] = 0;
+                    n->act[3] = 0;
+                    n->unkFB8[0] = 0;
+                }
+                n->unkFB7 = 0;
+                n->visible = 1;
+            }
+            if (func_001AF510() == 1 && func_0064FD50(1, n->slot)) {
+                func_00652B50(n, 1);
+            }
+            break;
+        case 2:
+            FIELD(n, s8, 0x1140) = 0;
+            n->unkFCF = 4;
+            func_005F4B30(n->slot);
+            func_00652B50(n, 6);
+            break;
+        }
+        break;
+    }
+}
+#endif

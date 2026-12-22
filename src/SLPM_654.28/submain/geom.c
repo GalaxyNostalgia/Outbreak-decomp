@@ -678,3 +678,17 @@ s32 func_00346F60(Vec3 *pos) {
     return 1;
 }
 #endif
+
+f32 func_00191950(u32 a);
+void func_00190700(f32 rx, f32 ry, f32 rz, Mat44 *m);
+
+/* As func_00340210, turned in func_00190700's order. */
+void func_00340290(s32 rx, s32 ry, s32 rz, Mat44 *m);
+#ifdef NON_MATCHING   /* order */
+void func_00340290(s32 rx, s32 ry, s32 rz, Mat44 *m) {
+    f32 x = func_00191950((u16)rx);
+    f32 y = func_00191950((u16)ry);
+
+    func_00190700(x, y, func_00191950((u16)rz), m);
+}
+#endif
