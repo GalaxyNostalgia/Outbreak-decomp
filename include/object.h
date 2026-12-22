@@ -26,7 +26,8 @@ typedef struct {
    this start. */
 
 typedef struct {
-    u8 unk0[0x828];
+    u8 unk0[0x824];
+    void *unk824;       /* 0x824: its bone 1 */
     u32 unk828;
     u32 unk82C;
 } ObjModel;
@@ -44,7 +45,7 @@ typedef struct {
     s16 unkC;           /* 0x00C: (players) frames of a status left */ \
     s16 unkE;           /* 0x00E: (players) frames of an action left */ \
     s16 unk10;          /* 0x010: (players) a timer of an action step */ \
-    u8 unk12[2]; \
+    s16 unk12;          /* 0x012: another */ \
     void *update;       /* 0x014 */ \
     void (*draw)(struct T *o); /* 0x018 */ \
     struct T *next; /* 0x01C: next in its pool's list */ \
@@ -70,7 +71,7 @@ typedef struct {
     s32 unkB0; \
     f32 unkB4[3];       /* 0x0B4 */ \
     f32 unkC0[3];       /* 0x0C0: (a speed) */ \
-    u8 unkCC[0xD8 - 0xCC]; \
+    f32 unkCC[3];       /* 0x0CC: (falling) speed */ \
     f32 unkD8[3];       /* 0x0D8 */ \
     f32 unkE4[3];       /* 0x0E4 */ \
     f32 unkF0;          /* 0x0F0 */ \
@@ -113,11 +114,11 @@ typedef struct {
     u8 unk224[0x241 - 0x224]; \
     u8 unk241; \
     u8 unk242[0x4E4 - 0x242]; \
-    s32 unk4E4[3];      /* 0x4E4 */ \
+    f32 unk4E4[3];      /* 0x4E4 */ \
     u8 unk4F0[0x514 - 0x4F0]; \
     void *motions[3];   /* 0x514: shared, player and own MotionSets */ \
     s16 unk520;         /* 0x520 */ \
-    u8 unk522[2]; \
+    s16 unk522;         /* 0x522: the same in the own motions */ \
     s8 unk524;          /* 0x524 */ \
     u8 unk525[0x528 - 0x525]; \
     f32 unk528[3];      /* 0x528: (players) where the probe hit */ \
@@ -155,19 +156,25 @@ typedef struct {
     u8 unkAD2[2]; \
     u8 unkAD4;          /* 0xAD4: a reaction pending */ \
     u8 unkAD5;          /* 0xAD5: which (D_006DDA80) */ \
-    u8 unkAD6[0xAEC - 0xAD6]; \
+    u16 unkAD6;         /* 0xAD6: a flag to set (func_005403E0) */ \
+    u8 unkAD8[0xAEA - 0xAD8]; \
+    s16 unkAEA;         /* 0xAEA: frames to wait first */ \
     u8 unkAEC[0xB34 - 0xAEC]; \
     u8 unkB34;          /* 0xB34: (online) the server's answer to picking up (1 yes, 2 no) */ \
     u8 unkB35;          /* 0xB35: (online) for which request (cf. 0xDA7) */ \
     u8 unkB36[0xB40 - 0xB36]; \
     s8 unkB40;          /* 0xB40 */ \
-    u8 unkB41[0xB48 - 0xB41]; \
+    u8 unkB41[0xB44 - 0xB41]; \
+    f32 unkB44;         /* 0xB44 */ \
     s32 unkB48;         /* 0xB48: what look mode 4 looks at: 0 the point 0xB54, 1 0xB4C */ \
     struct DrawObjFull *unkB4C; /* 0xB4C: the character (its bone 2, at bone 0's height + 0xB50) */ \
     s32 unkB50;         /* 0xB50 */ \
     f32 unkB54[3];      /* 0xB54 */ \
     s32 unkB60;         /* 0xB60: look mode 4's frames */ \
-    u8 unkB64[0xB90 - 0xB64]; \
+    u8 unkB64[0xB7C - 0xB64]; \
+    s16 unkB7C;         /* 0xB7C: a third motion to add */ \
+    u8 unkB7E[0xB8C - 0xB7E]; \
+    void *unkB8C;       /* 0xB8C: where in a motion sequence */ \
     f32 unkB90;         /* 0xB90: how far tilted to the ground (0-1) */ \
     f32 unkB94;         /* 0xB94: its speed */ \
     u8 unkB98;          /* 0xB98: the character */ \

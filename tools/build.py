@@ -197,6 +197,11 @@ def splice(text_s, vram, cfuncs, b):
                 if not refs:
                     sys.exit(f"{name}: its C has read-only data (jump tables or strings) but I can't "
                              f"tell where the original's is")
+                # (a table written as another's element, &D_x[1], isn't named either: next to the
+                # jump tables only)
+                jt = sorted(int(a_, 16) for a_ in re.findall(r"%hi\(jtbl_([0-9A-F]{8})\)", t))
+                if jt:
+                    refs = [r_ for r_ in refs if jt[0] - 0x1000 < r_]
                 JT_PLACED.append((jobj, jsec, refs[0]))
             for lab, la in re.findall(r"(?m)^[jgd]label (\w+)\n(?:.*\n)*?\s*/\* [0-9A-F]+ ([0-9A-F]{8})", t):
                 if lab != name:

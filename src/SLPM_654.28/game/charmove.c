@@ -7234,7 +7234,7 @@ typedef struct {
 extern TakeSlot D_00395720[];
 extern s16 D_006DC360[];        /* the motions for it */
 extern s16 D_006DC368[];        /* (func_005FD210's) */
-void func_005A4880(DrawObjFull *o, s16 *list, f32 a, f32 b);
+void func_005A4880(DrawObjFull *o, f32 a, f32 b, s16 *list);
 
 /* A player picking up the object in slot unkCB0: faces it squarely (a quarter turn), runs the
    motions; back to action 1 / 0 when func_00635970 says so or the object is gone. */
@@ -7279,7 +7279,7 @@ void func_005FD010(DrawObjFull *o) {
         o->act[2]++;
         o->unk92 = (o->unk92 + 0x2000) & 0xC000;
         func_0055C520(o);
-        func_005A4880(o, D_006DC360, 0.0f, 20.0f);
+        func_005A4880(o, 0.0f, 20.0f, D_006DC360);
         func_0055C4E0(o);
         break;
     case 2:
@@ -7425,7 +7425,7 @@ void func_005FD210(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         func_0055C520(o);
-        func_005A4880(o, D_006DC368, 0.0f, 20.0f);
+        func_005A4880(o, 0.0f, 20.0f, D_006DC368);
         func_0055C4E0(o);
         break;
     case 2:
@@ -7603,7 +7603,7 @@ void func_005FD460(DrawObjFull *o) {
         o->act[2]++;
         func_0064E360(o, 4, o->unkCB0);
         func_0055C520(o);
-        func_005A4880(o, D_006DC370, 0.0f, 10.0f);
+        func_005A4880(o, 0.0f, 10.0f, D_006DC370);
         break;
     case 2:
         if (func_0055C030(o, 1.0f) > 0) {
@@ -8509,15 +8509,15 @@ void func_00646AE0(DrawObjFull *o) {
         switch (o->unkB98) {
         case 0:
             o->act[2] = 13;
-            func_005A4880(o, D_006DC420, 0.0f, 10.0f);
+            func_005A4880(o, 0.0f, 10.0f, D_006DC420);
             break;
         case 1:
             o->act[2] = 14;
-            func_005A4880(o, D_006DC470, 0.0f, 10.0f);
+            func_005A4880(o, 0.0f, 10.0f, D_006DC470);
             break;
         case 5:
             o->act[2] = 13;
-            func_005A4880(o, D_006DC4D8, 0.0f, 10.0f);
+            func_005A4880(o, 0.0f, 10.0f, D_006DC4D8);
             break;
         }
         break;
@@ -8541,7 +8541,7 @@ void func_00646AE0(DrawObjFull *o) {
         o->unkBA4 |= 0x800;
         func_0055C520(o);
         if (o->unkB98 == 1) {
-            func_005A4880(o, D_006DC468, 0.0f, 10.0f);
+            func_005A4880(o, 0.0f, 10.0f, D_006DC468);
         }
         func_0055C4E0(o);
         if (o->unkBCD != 1) {
@@ -8689,7 +8689,7 @@ void func_005FFD50(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         func_0055C520(o);
-        func_005A4880(o, D_006DC428, 0.0f, 10.0f);
+        func_005A4880(o, 0.0f, 10.0f, D_006DC428);
         break;
     case 2:
         if (func_0055C030(o, 1.0f) == 1) {
@@ -8712,7 +8712,7 @@ void func_005FFD50(DrawObjFull *o) {
     case 3:
         o->act[2]++;
         func_0055C520(o);
-        func_005A4880(o, D_006DC430, 0.0f, 10.0f);
+        func_005A4880(o, 0.0f, 10.0f, D_006DC430);
         break;
     case 4:
         if (func_0055C030(o, 1.0f) == 1) {
@@ -9268,7 +9268,7 @@ void func_005FD740(DrawObjFull *o) {
         o->act[2]++;
         func_0064E360(o, 4, o->unkCB0);
         func_0055C520(o);
-        func_005A4880(o, D_006DC378, 0.0f, 10.0f);
+        func_005A4880(o, 0.0f, 10.0f, D_006DC378);
         break;
     case 2:
         if (func_0055C030(o, 1.0f) > 0) {
@@ -9348,7 +9348,7 @@ void func_005FD920(DrawObjFull *o) {
         if (o->unkBA0 & 0x04000000) {
             func_0067E1F0(o->unkCB0, o->unk92);
             func_0055C520(o);
-            func_005A4880(o, D_006DC380, 0.0f, 10.0f);
+            func_005A4880(o, 0.0f, 10.0f, D_006DC380);
             func_0055C4E0(o);
             FIELD(o, f32, 0xC48) = STEP(o);
             func_0064C620(o, 9);
@@ -9359,7 +9359,7 @@ void func_005FD920(DrawObjFull *o) {
                 p = &D_00476DD0[i];
                 if ((p->unkBA0 & 0x04000000) && o->unkCB0 == p->unkCB0) {
                     func_0055C520(o);
-                    func_005A4880(o, D_006DC380, p->unk1E4, 10.0f);
+                    func_005A4880(o, p->unk1E4, 10.0f, D_006DC380);
                     func_0055C4E0(o);
                     FIELD(o, f32, 0xC48) = FIELD(p, f32, 0xC48);
                     KEEP_LEVEL(o, p);
@@ -9439,7 +9439,7 @@ void func_005FE0F0(DrawObjFull *o) {
         o->act[2]++;
         o->unk92 = (o->unk92 + 0x2000) & 0xC000;
         func_0055C520(o);
-        func_005A4880(o, D_006DC388, 0.0f, 20.0f);
+        func_005A4880(o, 0.0f, 20.0f, D_006DC388);
         func_0055C4E0(o);
         break;
     case 2:
@@ -9595,7 +9595,7 @@ void func_005FA230(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         func_0055C520(o);
-        func_005A4880(o, D_006DC220[k], 0.0f, 20.0f);
+        func_005A4880(o, 0.0f, 20.0f, D_006DC220[k]);
         FIELD(o, Vec3, 0xC40) = *(Vec3 *)o->unk38;
         FIELD(o, s16, 0xC4E) = o->unk92;
         FIELD(o, s16, 0x12) = D_00306590.unkC == 0 ? 20 : 10;
@@ -9756,7 +9756,7 @@ void func_005FA590(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         func_0055C520(o);
-        func_005A4880(o, D_006DC220[k + 1], 0.0f, 20.0f);
+        func_005A4880(o, 0.0f, 20.0f, D_006DC220[k + 1]);
         func_0055C4E0(o);
         break;
     case 2:
@@ -9798,7 +9798,7 @@ void func_005FA710(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         func_0055C520(o);
-        func_005A4880(o, D_006DC220[k + 2], 0.0f, 20.0f);
+        func_005A4880(o, 0.0f, 20.0f, D_006DC220[k + 2]);
         func_0055C4E0(o);
         break;
     case 2:

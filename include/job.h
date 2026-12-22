@@ -13,7 +13,11 @@ typedef struct Job {
     s8 step;            /* 0x04 */
     u8 unk5;
     s8 count;           /* 0x06 */
-    u8 unk7[0x1C - 7];
+    s8 told;            /* 0x07: by the action it waits for */
+    s8 shown;           /* 0x08 */
+    u8 unk9[3];
+    s16 wait;           /* 0x0C */
+    u8 unkE[0x1C - 0xE];
     void (*fn)(struct Job *j); /* 0x1C */
     u8 unk20[0x60 - 0x20];
     s32 args[5];        /* 0x60: the script op's (func_0065F070) */

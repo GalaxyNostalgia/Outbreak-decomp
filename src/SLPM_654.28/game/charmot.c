@@ -66,7 +66,7 @@ s32 func_005A4390(DrawObjFull *o);
 void func_005A4890(DrawObjFull *o, MotRef *m, f32 a, f32 b);
 
 /* Starts the motion m names directly (its id kept in unk520). */
-void func_005A4880(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
+void func_005A4880(DrawObjFull *o, f32 a, f32 b, MotRef *m) {
     o->unk520 = *(u16 *)&m->v[3];
     func_005A4890(o, m, a, b);
 }

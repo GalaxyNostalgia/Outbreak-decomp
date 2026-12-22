@@ -1279,3 +1279,26 @@ void func_00540CC0(DrawObjFull *o, u8 how) {
     FIELD(o, u8, 0xAD4) = 1;
     FIELD(o, u8, 0xAD5) = how;
 }
+
+/* Player o at a door that it unlocked or that stopped being shut: it gives way (0x12), or is only
+   unlocked (0x27). (Not for the messages 0x2A-0x2C.) */
+void func_005408C0(DrawObjFull *o);
+#ifdef NON_MATCHING   /* loads around the calls */
+void func_005408C0(DrawObjFull *o) {
+    switch (o->unkAB9) {
+    case 0x2A:
+    case 0x2C:
+    case 0x2B:
+        break;
+    default:
+        if (D_004747C0[(u8)o->unkAD0].state != 0) {
+            func_00540CC0(o, 0x12);
+            break;
+        }
+        if (!(D_0048AFB0[D_00306590.unk1C][0] & (1 << (u8)o->unkAD0))) {
+            func_00540CC0(o, 0x27);
+        }
+        break;
+    }
+}
+#endif

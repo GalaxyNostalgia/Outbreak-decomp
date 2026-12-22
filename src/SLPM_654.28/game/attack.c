@@ -39,7 +39,7 @@ extern u16 D_0023ACC8;          /* frames between an automatic weapon's shots */
 s32 func_00635970(DrawObjFull *o);
 void func_00635920(DrawObjFull *o);
 void func_005A4490(DrawObjFull *o, s16 id, f32 a, f32 b);
-void func_005A4880(DrawObjFull *o, s16 *m, f32 a, f32 b);
+void func_005A4880(DrawObjFull *o, f32 a, f32 b, s16 *m);
 void func_0055C4E0(DrawObjFull *o);
 void func_0055C520(DrawObjFull *o);
 s8 func_0055C030(DrawObjFull *o, f32 speed);
@@ -266,7 +266,7 @@ void func_006474A0(DrawObjFull *o) {
         o->unkBA8 = 1.0f;
         switch (o->act[1]) {
         case 0xE:
-            func_005A4880(o, D_006DC478, 0.0f, 10.0f);
+            func_005A4880(o, 0.0f, 10.0f, D_006DC478);
             break;
         default:
             func_005A4490(o, D_006F17B0[hold][5 + o->unkBCD], 0.0f, 4.0f);

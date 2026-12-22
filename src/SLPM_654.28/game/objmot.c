@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vecinl.h"
 #include "object.h"
 #include "options.h"
 #include "game.h"
@@ -369,7 +370,6 @@ s8 func_0055BC80(ObjLayer *l, f32 speed) {
 /* Advances o's motion layer by speed (twice as fast at 30 fps) and poses the model; layer 0
    also moves the root (0x4E4) by the motion's root travel. Returns func_0055BC80's result. */
 s32 func_0055BE60(DrawObjFull *o, u16 layer, f32 speed);
-#ifdef NON_MATCHING   /* close: two of the root adds load their operands in the other order */
 s32 func_0055BE60(DrawObjFull *o, u16 layer, f32 speed) {
     ObjAnim **m;
     ObjLayer *l;
@@ -390,9 +390,7 @@ s32 func_0055BE60(DrawObjFull *o, u16 layer, f32 speed) {
             func_00192BD0(l->start, (*m)->anim, layer);
             func_00191F90(prev, l->unk4, &tmp.x, (*m)->root);
             func_00191F90(l->unk8, l->start, R(o), (*m)->root);
-            R(o)[0] += tmp.x;
-            R(o)[1] += tmp.y;
-            R(o)[2] += tmp.z;
+            vec_add(R(o), (f32 *)&tmp);
             *(Vec3f *)&R(o)[9] = (*m)->root->delta;
             (*m)->root->delta.x = 0.0f;
             (*m)->root->delta.y = 0.0f;
@@ -411,7 +409,6 @@ s32 func_0055BE60(DrawObjFull *o, u16 layer, f32 speed) {
     func_0055C190(o, layer);
     return r;
 }
-#endif
 
 /* Advances o's motion layers by speed (layer 0 last); the result is layer 0's (-1 when it is
    held). For players, 0xCE2 tells whether the motion is past its frame 0xCE3 (0x80) and, for

@@ -465,6 +465,53 @@ void func_00683A80(u8 n) {
 }
 #endif
 
+/* Starts the door's switch n opening (o, holding a partner, doesn't work it itself). */
+void func_00683590(DrawObjFull *o, u8 n) {
+    RoomSwitch *e = (RoomSwitch *)(D_00470090 + n * 0x60 + 0x4730);
+    SwitchZone *z = func_00551820(n);
+    u8 model;
+    u8 type;
+    u8 base;
+    u8 *a;
+
+    if (z == NULL) {
+        return;
+    }
+    switch (z->kind) {
+    case 0:
+        model = z->model0;
+        base = D_0023A8F0[z->base0];
+        type = z->type0;
+        break;
+    case 2:
+        model = z->model2;
+        base = D_0023A8F0[z->base2];
+        type = z->type2;
+        break;
+    }
+    switch (type) {
+    case 0:
+        e->anim = base + 7;
+        break;
+    case 1:
+        e->anim = 9;
+        break;
+    case 3:
+        e->anim = 0x17;
+        break;
+    }
+    func_005A79E0(model, &e->mtx);
+    e->model = model;
+    e->state = 1;
+    e->unk4 = 1;
+    a = D_006ED840[e->anim];
+    e->step = 0;
+    e->unkA = a[e->step];
+    e->step++;
+    e->unk1 = D_006ED780[a[e->step]][0];
+    e->unk9 = a[e->step] << 2;
+}
+
 #define SWITCH(i) ((RoomSwitch *)(D_00470090 + (i) * 0x60 + 0x4730))
 
 extern u8 D_006ED800[];

@@ -1152,7 +1152,7 @@ s32 func_005C3610(DrawObjFull *o, u8 *slot) {
         if (o->ctrl.pressed & 0x10) {
             func_0064E360(o, 1, o->unkC7F);
             ACT[5]++;
-            *(s16 *)o->unk12 = 1200;
+            o->unk12 = 1200;
         }
         if (func_001AF510() == 0) {
             ACT[5] = 5;
@@ -1176,10 +1176,10 @@ s32 func_005C3610(DrawObjFull *o, u8 *slot) {
                 ACT[5] = 3;
                 break;
             default:
-                if (*(s16 *)o->unk12 != 0) {
-                    --*(s16 *)o->unk12;
+                if (o->unk12 != 0) {
+                    --o->unk12;
                 }
-                if (*(s16 *)o->unk12 == 0) {
+                if (o->unk12 == 0) {
                     ACT[5] = 3;
                 }
                 break;

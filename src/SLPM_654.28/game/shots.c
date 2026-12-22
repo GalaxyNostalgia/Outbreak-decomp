@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vecinl.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
@@ -278,7 +279,6 @@ void func_00552940(Shot *t) {
 
 /* Moves shot t by its velocity, turned as it is. */
 void func_00553170(Shot *t);
-#ifdef NON_MATCHING   /* y and z: the original loads the velocity before the position */
 void func_00553170(Shot *t) {
     Vec3 v;
     f32 m[16];
@@ -286,11 +286,8 @@ void func_00553170(Shot *t) {
     func_0018F7C0(m);
     func_00340310(t->rot[0], t->rot[1], t->rot[2], m);
     func_001913A0(&v.x, t->vel, m);
-    t->pos[0] += v.x;
-    t->pos[1] += v.y;
-    t->pos[2] += v.z;
+    vec_add(t->pos, (f32 *)&v);
 }
-#endif
 
 /* A blob of thing t's spit at pos (its kinds: D_006D56A0), if the thing is where we are. */
 void func_005524F0(Thing *t, f32 *m, f32 *pos, s16 *rot, u8 kind, u8 which) {

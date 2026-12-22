@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vecinl.h"
 #include "options.h"
 #include "object.h"
 #include "effect.h"
@@ -228,9 +229,7 @@ void func_005489B0(Obj250L *p) {
         func_00340310(p->rot[0], p->rot[1], p->rot[2], m);
     }
     func_001913A0(&v.x, p->vel, m);
-    p->pos.x += v.x;
-    p->pos.y += v.y;
-    p->pos.z += v.z;
+    vec_add((f32 *)&p->pos, (f32 *)&v);
     p->vel[1] += p->acc[1];
     p->vel[2] += p->acc[2];
     *(Vec3 *)p->ofs = p->pos;

@@ -92,7 +92,7 @@ def main():
     with tempfile.NamedTemporaryFile("w", suffix=".s", delete=False) as f:
         f.write(PRELUDE + body + tables)
         path = f.name
-    r = subprocess.run([sys.executable, str(a.m2c), "--target", "mips-mwcc-c", "--valid-syntax", path],
+    r = subprocess.run([sys.executable, str(a.m2c), "--target", "mipsee-mwcc-c", "--valid-syntax", path],
                        capture_output=True, text=True)
     sys.stdout.write(r.stdout)
     if r.returncode:
