@@ -2184,3 +2184,41 @@ s32 func_00583C90(ItemSlot *s, s32 kind, s16 *made) {
     return with;
 }
 #endif
+
+void func_00540140(u16 kind, s32 id, s32 a, s32 b, s32 c);
+
+void func_00540120(u16 msg, s32 a, s32 b) {
+    func_00540140(msg, 0, 0, a, b);
+}
+
+void func_00581320(u8 i);
+s32 func_00583EA0(u8 i, s32 mask);
+void func_00561810(u8 i);
+
+/* Item o goes (flag 0x40000000): used up, its slot is free. */
+void func_00562390(ItemObj *o) {
+    u8 i;
+
+    if (*(u32 *)((u8 *)o + 0x23C) & 0x40000000) {
+        i = o->index;
+        func_00581320(i);
+        if (D_003967D0[i].unk24 <= 0 && func_00583EA0(i, 0x40000)) {
+            func_00561810(i);
+        }
+    }
+}
+
+/* The item id somebody holds, and who. */
+ItemSlot *func_00584500(s16 id, u16 *who) {
+    ItemSlot *e = D_003967D0;
+    s32 i;
+
+    for (i = 0; i < 0x100; i++, e++) {
+        if (((s8 *)e)[0] != 0 && (*(s32 *)((u8 *)e + 0x18) & 1) && *(u16 *)((u8 *)e + 6) == id
+            && *(u16 *)((u8 *)e + 0x28) > 0) {
+            *who = *(u16 *)((u8 *)e + 0x28) - 1;
+            return e;
+        }
+    }
+    return NULL;
+}

@@ -2620,3 +2620,37 @@ s32 func_0065E670(u8 *args) {
     D_00470930[func_00551690(args[0])] &= 0x7F;
     return 0;
 }
+
+/* The camera's shake 5. */
+void func_0058EC30(f32 scale, s16 a, u8 b, s16 c) {
+    extern u8 D_003AEF77[];
+    extern s16 D_003AEF7E[];
+    extern u8 D_003AEF75[];
+    extern s16 D_003AEF7C[];
+    extern f32 D_003AEF80[];
+    extern u8 D_003AEF52[];
+
+    D_003AEF77[0] = b;
+    D_003AEF7E[0] = c;
+    D_003AEF75[0] = 5;
+    D_003AEF7C[0] = a;
+    D_003AEF80[0] = scale;
+    D_003AEF52[0] = 0;
+}
+
+/* The camera's set a, shot b, at once. */
+void func_0058EB70(u8 a, u16 b) {
+    typedef struct {
+        u8 unk0;
+        u8 unk1[0x198 - 1];
+    } CamSet;
+    extern s16 D_003AEF56[];
+    extern u8 D_003AEF55[];
+    extern u8 D_003AEF75[];
+    extern CamSet D_003AEF84[];
+
+    D_003AEF56[0] = b;
+    D_003AEF55[0] = a;
+    D_003AEF75[0] = 4;
+    D_003AEF84[a].unk0 = 1;
+}

@@ -1273,3 +1273,18 @@ s32 func_006861F0(s32 by, s32 id) {
     }
     return 0;
 }
+
+s16 *func_00686EA0(s32 id);
+
+/* Once more said (0x2, 9999 at most). */
+void func_00686F30(void) {
+    extern s32 D_00719590[];
+    s16 *p = func_00686EA0(D_00719590[0]);
+
+    if (p != NULL) {
+        p[1]++;
+        if (p[1] > 9999) {
+            p[1] = 9999;
+        }
+    }
+}

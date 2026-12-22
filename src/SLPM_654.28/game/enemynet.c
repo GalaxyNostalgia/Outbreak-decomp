@@ -1041,7 +1041,7 @@ void func_00578910(Thing *t, EnemySet *e);
 void func_00554600(Thing *t, s32 n);
 void func_0060EE50(Thing *t, u16 *src);
 s32 func_0060EF90(EnemySet *e, Thing *t, u8 mode);
-void func_00551550(u8 n, Thing *t, f32 *pos, void *out, s32 x);
+s32 func_00551550(u8 n, Thing *t, f32 *pos, void *out, s32 x);
 void func_0060F230(Thing *t);
 s8 func_005CD370(f32 *out, s8 a, s8 b);
 void func_00340560(f32 *out, const f32 *a, const f32 *b);
@@ -2797,5 +2797,94 @@ void func_00609590(s32 n, u8 *m, s32 a) {
         th->prevPos[1] = th->pos[1];
         th->prevPos[2] = th->pos[2];
     }
+}
+#endif
+
+s8 func_005CD130(f32 *out, s8 a, s8 b, s8 c, s8 d);
+
+/* func_005CD130 for any (its third: -1). */
+s8 func_005CD370(f32 *out, s8 a, s8 b) {
+    return func_005CD130(out, a, -1, b, 0);
+}
+
+/* By the thing's kind. */
+s32 func_0060F1E0(Thing *t) {
+    extern s32 (*D_006DC7E0[])(Thing *t);
+
+    return D_006DC7E0[t->kind](t);
+}
+
+void func_0060F200(Thing *t) {
+    extern void (*D_006DC970[])(Thing *t);
+
+    D_006DC970[t->kind](t);
+}
+
+void func_0060F230(Thing *t) {
+    extern void (*D_006DCB00[])(Thing *t);
+
+    D_006DCB00[t->kind](t);
+}
+
+void func_0060F260(Thing *t) {
+    extern void (*D_006DCC90[])(Thing *t);
+
+    D_006DCC90[t->kind](t);
+}
+
+void func_0060F290(Thing *t, u8 n) {
+    extern void (*D_006DCE20[])(Thing *t, u8 n);
+
+    D_006DCE20[t->kind](t, n);
+}
+
+s32 func_005510C0(u8 n, Thing *t, f32 *pos, void *out, s32 x);
+s32 func_00551450(u8 n, Thing *t, f32 *pos, void *out, s32 x);
+
+/* Place n: the first 16 are the one kind, the rest the other. */
+s32 func_00551550(u8 n, Thing *t, f32 *pos, void *out, s32 x) {
+    if (n >= 0x10) {
+        return func_00551450(n - 0x10, t, pos, out, x);
+    }
+    return func_005510C0(n, t, pos, out, x);
+}
+
+/* The table's row for (a, b), its entry c. */
+#ifdef NON_MATCHING   /* registers in the address */
+u8 *func_00602EA0(u16 a, u16 b, u16 c) {
+    typedef struct {
+        u8 a;               /* 0xFF: the end */
+        u8 b;
+        u8 unk2[2];
+        u16 ofs;
+        u8 unk6[2];
+    } Row;
+    typedef struct {
+        u8 v[0x14];
+    } Ent;
+    extern u8 *D_0030663C[];
+    Row *r;
+
+    for (r = (Row *)D_0030663C[0]; r->a != 0xFF; r++) {
+        if (r->a == a && r->b == b) {
+            return ((Ent *)(D_0030663C[0] + r->ofs))[c].v;
+        }
+    }
+    return NULL;
+}
+#endif
+
+u16 func_001ADEF0(s32 n);
+
+/* Set a's kind, at random of row b's eight for the difficulty. */
+#ifdef NON_MATCHING   /* registers in the address */
+void func_0060DD00(u8 a, u8 b) {
+    extern u8 D_006F75E0[][8][8];
+    extern u8 D_00386310[];
+    extern u8 D_0048C01A[];
+
+    u16 r = func_001ADEF0(1);
+
+    D_00386310[a] = D_006F75E0[D_0048C01A[0] & 3][b][r & 7];
 }
 #endif

@@ -26,7 +26,7 @@ extern s32 D_003639A0[];        /* [0]: lights */
 extern u8 D_0036397C[];
 extern u8 D_00341EB0[];
 void func_005470B0(Obj250L *p);
-Obj250L *func_00620280(Obj250L *at, u8 list, s8 where);
+Obj250L *func_00620280(Obj250L *at, s8 list, s8 where);
 
 void func_00546B70(s32 i);
 #ifdef NON_MATCHING   /* first draft */
@@ -572,3 +572,19 @@ void func_0055FBF0(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k) {
     }
 }
 #endif
+
+Obj250L *func_00620280(Obj250L *at, s8 list, s8 where);
+
+/* A new effect in the list, by its own function. */
+Obj250L *func_00620BE0(Obj250L *at, void *update, u8 list, s8 where) {
+    Obj250L *p = func_00620280(NULL, where, 1);
+
+    if (p != NULL) {
+        p->unk0 = 1;
+        p->update = update;
+        p->unk4 = list;
+        p->draw = D_00341EB0;
+        p->from = at;
+    }
+    return p;
+}

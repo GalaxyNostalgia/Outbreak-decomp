@@ -1571,3 +1571,116 @@ void func_006A2D30(EnemySetRoom *e, s8 *route, s8 n, s8 *out) {
         }
     }
 }
+
+#ifdef NON_MATCHING   /* ours folds the test */
+s32 func_006A2080(EnemySetRoom *e) {
+    s8 r = 0;
+
+    if (((u8 *)e)[0x44] == 1) {
+        r = 1;
+    }
+    return r;
+}
+#endif
+
+/* n heads for to (its 0xD90: a, or 1). */
+void func_0058DBD0(Npc *n, Vec3 *to, s32 a) {
+    *(u16 *)((u8 *)n + 0xD90) = a ? a & 0xFFFF : 1;
+    *(Vec3 *)((u8 *)n + 0xD74) = *to;
+    *(f32 *)((u8 *)n + 0xD80) = 0.0f;
+    *(f32 *)((u8 *)n + 0xD84) = 0.0f;
+    *(f32 *)((u8 *)n + 0xD88) = 0.0f;
+    *(s16 *)((u8 *)n + 0xD8E) = 0;
+}
+
+#ifdef NON_MATCHING   /* the result's sign extension */
+s32 func_006A20A0(EnemySetRoom *e) {
+    s8 r = 0;
+
+    if (((u8 *)e)[0x45] & 1) {
+        if (((u8 *)e)[0x44] == 1 && D_00386310[((u8 *)e)[0]] == 0xFF) {
+            r = 1;
+        }
+    }
+    return r;
+}
+#endif
+
+/* (nothing) */
+s32 func_00543390(EnemySetRoom *e, Mark *m) {
+    return 0;
+}
+
+s32 func_005433A0(EnemySetRoom *e, Mark *m) {
+    return 0;
+}
+
+#ifdef NON_MATCHING   /* ours saves the arguments across the empty callees */
+s32 func_005433B0(EnemySetRoom *e, Mark *m, s32 a, s32 b) {
+    u8 when = b;
+    s32 r = 0;
+
+    if (when == 0) {
+        switch ((u8)a) {
+        case 0:
+            r = func_00543390(e, m);
+            break;
+        }
+    }
+    if (when == 1) {
+        switch ((u8)a) {
+        case 0:
+            r = func_005433A0(e, m);
+            break;
+        }
+    }
+    return r;
+}
+#endif
+
+void func_0055D1B0(Mark *m);
+void func_0055D270(Mark *m);
+
+/* By the mark's kind. */
+void func_0055D150(Mark *m, u8 state) {
+    switch (((u8 *)m)[1]) {
+    case 1:
+        func_0055D1B0(m);
+        break;
+    case 2:
+        func_0055D270(m);
+        break;
+    case 0:
+        break;
+    }
+}
+
+/* Tells the others of a thing left behind: message (9: 7, 0x18), where and its turn. */
+void func_00653090(ThingRec *t) {
+    u8 msg[0x30];
+
+    msg[0] = 7;
+    msg[3] = 0;
+    msg[2] = 0;
+    msg[1] = 0x18;
+    *(f32 *)(msg + 8) = *(f32 *)((u8 *)t + 8);
+    *(f32 *)(msg + 0xC) = *(f32 *)((u8 *)t + 0xC);
+    *(f32 *)(msg + 0x10) = *(f32 *)((u8 *)t + 0x10);
+    *(u16 *)(msg + 0x14) = *(u16 *)((u8 *)t + 0x14);
+    func_001AF000(9, (void *)msg, 0, 4);
+}
+
+void func_005403E0(s32 id, s32 arg);
+
+/* A mark that shows for 30 of its 8, then calls for its thing. */
+s32 func_005A1260(EnemySetRoom *e, Mark *m) {
+    extern s8 D_006D7190[];
+    u8 *p = (u8 *)m;
+
+    ++*(s16 *)(p + 0x14);
+    if (*(s16 *)(p + 0x14) > p[8] * 30) {
+        func_005403E0(D_006D7190[((u8 *)e)[1]] + 0x32, 1);
+        p[6] = 0;
+    }
+    return 0;
+}

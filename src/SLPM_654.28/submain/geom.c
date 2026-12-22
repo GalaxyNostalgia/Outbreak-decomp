@@ -585,3 +585,96 @@ void func_00341250(f32 *from, f32 *to) {
         }
     }
 }
+
+void func_00191820(f32 *out, const f32 *a, const f32 *b);
+
+/* The axes of an edge: along n, from b to a, and across both. */
+void func_00341460(const f32 *n, const f32 *a, const f32 *b, f32 *m) {
+    f32 v[3];
+    f32 x[4];
+
+    m[3] = 0.0f;
+    m[7] = 0.0f;
+    m[11] = 0.0f;
+    m[12] = 0.0f;
+    m[13] = 0.0f;
+    m[14] = 0.0f;
+    m[15] = 0.0f;
+    v[0] = a[0] - b[0];
+    v[1] = a[1] - b[1];
+    v[2] = a[2] - b[2];
+    func_00191750(v);
+    m[4] = n[0];
+    m[5] = n[1];
+    m[6] = n[2];
+    m[8] = v[0];
+    m[9] = v[1];
+    m[10] = v[2];
+    func_00191820(x, v, n);
+    m[0] = x[0];
+    m[1] = x[1];
+    m[2] = x[2];
+}
+
+/* From one value to the other, eased (-1 to 1: slow or fast at first). */
+f32 func_00341550(f32 from, f32 to, f32 t, f32 ease) {
+    f32 a[2];
+    f32 b[2];
+    f32 c[2];
+    f32 out[2];
+
+    ease = (1.0f + ease) / 2.0f;
+    a[0] = a[1] = 0.0f;
+    b[0] = 1.0f - ease;
+    b[1] = ease;
+    c[0] = c[1] = 1.0f;
+    func_00341740(a, b, c, out, t);
+    return from + out[1] * (to - from);
+}
+
+/* The point at t (0 to 1) of the curve from, by tan, to. */
+void func_003415E0(Vec3 *from, f32 *tan, Vec3 *to, Vec3 *out, f32 t) {
+    f32 d[4];
+    f32 p[4];
+    f32 q[4];
+
+    func_00340410(d, tan, &from->x);
+    p[0] = from->x + d[0] * t;
+    p[1] = from->y + d[1] * t;
+    p[2] = from->z + d[2] * t;
+    func_00340410(d, &to->x, tan);
+    q[0] = tan[0] + d[0] * t;
+    q[1] = tan[1] + d[1] * t;
+    q[2] = tan[2] + d[2] * t;
+    func_00340410(d, q, p);
+    out->x = p[0] + d[0] * t;
+    out->y = p[1] + d[1] * t;
+    out->z = p[2] + d[2] * t;
+}
+
+void func_00191A10(f32 *out, const f32 *v);
+void func_0018F7C0(f32 *m);
+void func_001AE9C0(s32 id, void *a);
+
+/* Is pos on the screen? */
+s32 func_00346F60(Vec3 *pos);
+#ifdef NON_MATCHING   /* ours reads the point through its address */
+s32 func_00346F60(Vec3 *pos) {
+    Mat44 m;
+    f32 v[4];
+
+    func_0018F7C0((f32 *)&m);
+    func_001AE9C0(0x1A, &m);
+    func_00191A10(v, &pos->x);
+    if (v[0] < 0.0f || !(v[0] <= 640.0f)) {
+        return 0;
+    }
+    if (v[1] < 0.0f || !(v[1] <= 448.0f)) {
+        return 0;
+    }
+    if (v[2] < 0.0f || !(v[2] <= 1.0f)) {
+        return 0;
+    }
+    return 1;
+}
+#endif

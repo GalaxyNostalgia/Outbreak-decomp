@@ -712,3 +712,11 @@ s32 func_005561A0(DrawObjFull *o, s32 slot) {
     }
     return 1;
 }
+
+/* Effect p's kind; full size, white, all of it shown. */
+void func_006216E0(Obj250L *p, s16 kind) {
+    p->unk23A = kind;
+    p->unkB4[0] = p->unkB4[1] = p->unkB4[2] = 1.0f;
+    p->colour[0] = p->colour[1] = p->colour[2] = p->colour[3] = 1.0f;
+    *(f32 *)((u8 *)p + 0x220) = *(f32 *)((u8 *)p + 0x224) = 1.0f;
+}

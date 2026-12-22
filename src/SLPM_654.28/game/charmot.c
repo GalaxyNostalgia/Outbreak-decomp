@@ -5528,3 +5528,9 @@ u8 func_005A6E30(DrawObjFull *o, f32 speed) {
     }
     return r;
 }
+
+/* Both motions' flags: a's low half and its high one. */
+void func_005A50F0(DrawObjFull *o, s32 a) {
+    FIELD(o, s8, 0x1F1) |= (s8)((s8)a & 0xF);
+    FIELD(o, s8, 0x211) |= (s8)(((s8)a & 0xF0) >> 4);
+}

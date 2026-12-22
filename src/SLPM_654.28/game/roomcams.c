@@ -753,3 +753,20 @@ void func_005908A0(void) {
         func_00345740();
     }
 }
+
+f32 func_00191B40(f32 x);
+
+/* A lens as an angle, in degrees. */
+f32 func_00590AE0(f32 lens) {
+    extern f32 D_00239EA0;
+    extern f32 D_00239EA4;
+    extern f32 D_00239EA8;
+    f32 r;
+
+    if (0.0f == lens) {
+        lens = 1.0f;
+    }
+    r = 2.0f * func_00191B40(D_00239EA4 / (D_00239EA0 * lens));
+    r *= D_00239EA8;
+    return r;
+}

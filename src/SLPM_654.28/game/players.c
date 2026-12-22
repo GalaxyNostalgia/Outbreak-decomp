@@ -548,3 +548,9 @@ void func_00631290(s32 *f) {
     }
 }
 #endif
+
+void func_00584CF0(u16 scenario);
+
+void func_006B9CC0(u16 scenario) {
+    func_00584CF0(scenario);
+}

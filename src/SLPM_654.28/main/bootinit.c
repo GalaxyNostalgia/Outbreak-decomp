@@ -499,7 +499,7 @@ s32 func_001D3500(u32 addr) {
 }
 
 /* A movie texture (w x h, from SUBMAIN's func_0034A380) as texture id. */
-s32 func_0034A380(s32 a);
+s32 func_0034A380(s32 a, s16 w, s16 h);
 
 TexSlot *func_001CFF80(s32 id, s16 w, s16 h) {
     TexSlot *t = func_001CFD10();
@@ -507,7 +507,7 @@ TexSlot *func_001CFF80(s32 id, s16 w, s16 h) {
     if (t == NULL) {
         return NULL;
     }
-    t->tex = func_0034A380(0);
+    t->tex = func_0034A380(0, w, h);
     if (t->tex != 0) {
         t->id = id;
         t->w = w;

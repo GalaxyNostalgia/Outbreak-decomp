@@ -6922,7 +6922,7 @@ s32 func_0063BCB0(DrawObjFull *o);
 s16 func_001918C0(f32 rad);
 CmMotRef *func_005A3E60(DrawObjFull *o, u16 motion);
 void func_005A3D10(DrawObjFull *o, CmMotInfo *info, CmMotRef *m);
-void func_0055BB70(DrawObjFull *o, s16 frame, s32 a, f32 start, f32 blend);
+void func_0055BB70(DrawObjFull *o, s32 frame, s32 a, f32 start, f32 blend);
 void func_005A4D20(DrawObjFull *o, u16 a, u16 b, f32 c);
 s8 func_005A4F70(DrawObjFull *o, f32 speed, f32 w);
 void func_00543410(DrawObjFull *o, f32 speed);
@@ -9171,3 +9171,29 @@ void func_0061EF30(DrawObjFull *o, DrawObjFull *p) {
         break;
     }
 }
+
+/* (whether D_00720BE4 is 4) */
+s32 func_006AC4F0(DrawObjFull *o) {
+    extern u8 D_00720BE4[];
+
+    return D_00720BE4[0] == 4;
+}
+
+/* Bone's own turn. */
+#ifdef NON_MATCHING   /* loads of the angles in another order */
+void func_0055C480(DrawObjFull *o, s32 bone, s16 *ang) {
+    u8 **bones = (u8 **)((u8 *)o->model + 0x820);
+
+    func_00340310(ang[0], ang[1], ang[2], (Mat44 *)(bones[(u8)bone] + 0x40));
+}
+#endif
+
+s32 func_0055B6D0(DrawObjFull *o, void *ms, s32 motion, u16 layer, f32 start, f32 blend);
+
+/* Layer a's motion: frame of the set at 0x518. */
+#ifdef NON_MATCHING   /* order of the moves */
+void func_0055BB70(DrawObjFull *o, s32 frame, s32 a, f32 start, f32 blend) {
+    func_0055B6D0(o, FIELD(o, void *, 0x518), frame, a, start, blend);
+    *(s16 *)((u16)a * 0x20 + (s32)o + 0x1F2) = frame;
+}
+#endif

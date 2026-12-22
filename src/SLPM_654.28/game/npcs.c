@@ -1575,3 +1575,62 @@ Npc *func_00651300(s32 id) {
     }
     return NULL;
 }
+
+/* Has it no 0xFCC? */
+s32 func_0068A9B0(Npc *n) {
+    return !((s8 *)n)[0xFCC];
+}
+
+void func_0068AD30(Npc *n) {
+    func_0068A780(n);
+}
+
+/* On to its next one (0x1150), from the start. */
+void func_0068A6E0(Npc *n) {
+    ((u8 *)n)[0xFD0] = 0;
+    n->unk1150++;
+    ((u8 *)n)[0xFD2] = 0;
+    ((u8 *)n)[0xFD3] = 0;
+}
+
+extern u32 D_0048AD90[];        /* scene flags */
+
+/* Can it (func_0068AA00), or is scene bit 17 set? */
+s32 func_0068A9C0(Npc *n) {
+    if (func_0068AA00(n)) {
+        return 1;
+    }
+    return (D_0048AD90[0] & 0x20000) != 0;
+}
+
+/* Is it within 20 of where it goes? */
+s32 func_0068AA70(Npc *n, s32 a) {
+    return func_00634380(n, (f32 *)((u8 *)n + 0x1124)) < 20.0f ? 1 : 0;
+}
+
+#ifdef NON_MATCHING   /* ours folds the last test */
+s32 func_0068A950(Npc *n) {
+    if (func_0068AA00(n)) {
+        return 1;
+    }
+    if (D_0048AD90[0] & 8) {
+        if (!(D_0048AD90[0] & 0x20000)) {
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+#endif
+
+/* Is it within 100 of the place, or scene bit 3 (0x3DC) not set? */
+s32 func_0068AA00(Npc *n) {
+    extern Vec3 D_006FB678;
+    extern u16 D_0048AFEC[];
+    Vec3 to = D_006FB678;
+
+    if (!(100.0f <= func_00634380(n, &to.x)) || !(D_0048AFEC[0] & 8)) {
+        return 1;
+    }
+    return 0;
+}

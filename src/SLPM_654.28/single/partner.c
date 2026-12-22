@@ -1,6 +1,7 @@
 #include "common.h"
 #include "object.h"
 #include "options.h"
+#include "game.h"
 #include "thing.h"
 #include "relation.h"
 #include "zone.h"
@@ -3714,3 +3715,271 @@ s32 func_00822EC0(DrawObjFull *obj, DrawObjFull *player, s32 a) {
     obj->unk107C = obj->unk1E2;
     return 0;
 }
+
+void *func_00826130(s32 a, s32 b);
+
+/* Entry (a, b) is now c (0 to 3); the partners think again. */
+void func_00826420(s32 a, s32 b, s32 c);
+#ifdef NON_MATCHING   /* ours keeps c in another register */
+void func_00826420(s32 a, s32 b, s32 c) {
+    s32 i;
+    DrawObjFull *o;
+
+    if (c < 4) {
+        *(s32 *)((u8 *)func_00826130(a, b) + 8) = c;
+        for (i = 0; i < 8; i++) {
+            o = &D_00476DD0[i];
+            if (o->active != 0 && FIELD(o, u8, 0xFF0) != 0) {
+                func_00823340(o, 0);
+                func_0082A690(o, 0);
+            }
+        }
+    }
+}
+#endif
+
+/* A partner's thinking starts over, at the place it waits at. */
+void func_0082BE00(DrawObjFull *obj) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        obj->unk1008[i] = 0;
+    }
+    FIELD(obj, u8, 0x103A) = 0;
+    if (!(obj->unkBA0 & 0x20)) {
+        func_00827130(obj->unk38, obj->unk1E2, obj->unk100C);
+    }
+}
+
+/* The hand's button action by how the way goes on (climbing, crawling, ...). */
+void func_0082C150(DrawObjFull *obj) {
+    if (obj->unkFF8 != 2) {
+        obj->unk54F = 0;
+        return;
+    }
+    switch (FIELD(obj, u8, 0x1054)) {
+    default:
+        if (FIELD(obj, s8, 0xFF2) == 0) {
+            obj->unk54F = 1;
+        } else {
+            obj->unk54F = 3;
+        }
+        break;
+    case 1:
+    case 2:
+    case 8:
+    case 9:
+        obj->unk54F = 0x1A;
+        break;
+    case 6:
+    case 7:
+        obj->unk54F = 0x27;
+        break;
+    case 0xD:
+        obj->unk54F = 0x31;
+        break;
+    }
+}
+
+s32 func_008333F0(DrawObjFull *obj, u8 kind, void *out);
+
+/* An item lying within 50 of the place it waits at, no more than 20 above or 180 below: 0x1090
+   its kind, 0x1095 what func_008333F0 makes of it. */
+#ifdef NON_MATCHING   /* ours keeps an address for 0x1095, the original ones for the parts of the points */
+void func_0082C330(DrawObjFull *obj) {
+    Vec3 to;
+    Vec3 at;
+    f32 p[3];
+    ItemSlot *e = D_003967D0;
+    f32 d;
+    s32 i;
+
+    func_00827130(&to.x, obj->unk1E2, obj->unk100C);
+    at = to;
+    at.y = 0.0f;
+    FIELD(obj, u8, 0x1095) = 0;
+    for (i = 0; i < 0x100; i++, e++) {
+        if (FIELD(e, s8, 0) != 0 && FIELD(e, u8, 1) == obj->unk1E2 && (FIELD(e, s32, 0x18) & 1)
+            && FIELD(e, u16, 0x28) == 0) {
+            *(Vec3 *)p = *(Vec3 *)((u8 *)e + 8);
+            p[1] = 0.0f;
+            if (func_001916E0(p, &at.x) <= 50.0f) {
+                d = 20.0f + (to.y - FIELD(e, f32, 0xC));
+                if (d <= 200.0f && !(d < 0.0f)) {
+                    obj->unk1090 = FIELD(e, u8, 2);
+                    FIELD(obj, u8, 0x1095) = func_008333F0(obj, FIELD(obj, u8, 0x1090), (u8 *)obj + 0x1094);
+                    break;
+                }
+            }
+        }
+    }
+}
+#endif
+
+/* Players: always; a partner: when its hand is empty and 0x103B is 6. */
+s32 func_008330E0(DrawObjFull *o) {
+    if (o->type != 0) {
+        return 1;
+    }
+    if (o->unkC7C == 0 && FIELD(o, u8, 0x103B) == 6) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Is it busy? */
+s32 func_00833130(DrawObjFull *obj) {
+    switch (obj->unk54F) {
+    default:
+        return 1;
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+        if (obj->unkBA4 & 0x30000) {
+            return 1;
+        }
+        return (obj->unkBA0 & 0x200) != 0;
+    }
+}
+
+void func_005C1430(DrawObjFull *obj, u8 slot);
+void func_005C15E0(DrawObjFull *p);
+void func_0034B7D0(s32 a, s32 b, s32 c);
+s8 func_00582F40(u8 ia, u8 ib);
+extern u16 D_003967F8[][0x1E];  /* by item slot: whose it is (from 1) */
+extern u16 D_003967D6[][0x1E];  /* its thing */
+
+/* The one who keeps nothing back (character 6) takes item from whose it is. */
+#ifdef NON_MATCHING   /* registers */
+s32 func_008344E0(DrawObjFull *obj, u8 item, u8 at) {
+    s32 r = 0;
+    DrawObjFull *p;
+    u16 who;
+
+    if (obj->unkB98 != 6) {
+        return 0;
+    }
+    who = D_003967F8[item][0];
+    if (func_00581230(item, obj->kind) == 1) {
+        r = 1;
+        func_005C1AC0(obj, item);
+        if (who != 0) {
+            p = &D_00476DD0[who - 1];
+            func_005C1430(p, item);
+            func_005C15E0(p);
+            obj->unkD92 |= 1;
+            FIELD(obj, u8, 0xDA2) = item;
+            FIELD(obj, u8, 0xDA3) = who;
+            if (func_001AF540(obj) == 1) {
+                D_0038968E[0]++;
+                func_0034B7D0(0xA, D_003967D6[item][0], obj->unkB98);
+            }
+            r = 1;
+        }
+    }
+    return r;
+}
+#endif
+
+/* Combines item with its own at (4: 0xD92). */
+s32 func_00834630(DrawObjFull *obj, u8 item, u8 at) {
+    s32 r = 0;
+    DrawObjFull *p;
+    u16 who;
+    s8 did;
+
+    if (at == 0) {
+        return 0;
+    }
+    who = D_003967F8[item][0];
+    did = func_00582F40(at, item);
+    if (did != 0) {
+        if (did == 2) {
+            if (who > 0) {
+                p = &D_00476DD0[who - 1];
+                func_005C1430(p, item);
+                func_005C15E0(p);
+                if (func_001AF540(p) == 1) {
+                    D_0038968E[0]++;
+                    func_0034B7D0(0xA, D_003967D6[item][0], obj->unkB98);
+                }
+            }
+        }
+        obj->unkD92 |= 0x100;
+        r = 1;
+        FIELD(obj, u8, 0xDA2) = item;
+        FIELD(obj, u8, 0xDA3) = at;
+        FIELD(obj, u8, 0xDA4) = who;
+    }
+    return r;
+}
+
+s32 func_00836BD0(DrawObjFull *obj, u8 *slots);
+
+/* How many of slot's kind (its rounds, or the same) its other slots hold. */
+s16 func_008363A0(DrawObjFull *obj, u8 slot) {
+    u8 slots[8];
+    s32 i;
+    s32 n;
+    s16 sum = 0;
+    s16 k;
+
+    n = func_00836BD0(obj, slots);
+    for (i = 0; i < n; i++) {
+        if (slots[i] != 0 && slots[i] != slot) {
+            k = func_00583880(slot, slots[i]);
+            if (k == 1 || k == 0xC) {
+                sum += D_003967D0[slots[i]].unk24;
+            }
+        }
+    }
+    return sum;
+}
+
+void func_00820940(s16 to, void *msg, s32 kind, s32 a3);
+
+/* Tells player to where we are (message 2, 0x18). */
+void func_00821F40(s32 to);
+#ifdef NON_MATCHING   /* registers */
+void func_00821F40(s32 to) {
+    typedef struct {
+        u8 head[4];
+        Vec3 pos;           /* 0x4 */
+        s16 turn;           /* 0x10 */
+        s16 to;             /* 0x12 */
+        s16 from;           /* 0x14 */
+    } PosMsg;
+    PosMsg m;
+    u8 me = D_0048BF60.unk1D;
+    DrawObjFull *o = &D_00476DD0[me];
+
+    m.head[1] = 0x18;
+    m.head[2] = 0;
+    m.head[0] = 2;
+    m.head[3] = 2;
+    m.pos = *(Vec3 *)o->unk38;
+    m.turn = o->unk92;
+    m.to = to;
+    m.from = me;
+    func_00820940(7, &m, 0, 1);
+}
+#endif
+
+/* It came: that player's place. */
+void func_00821FE0(u8 *m, u8 from);
+#ifdef NON_MATCHING   /* who read again each time */
+void func_00821FE0(u8 *m, u8 from) {
+    extern u8 D_0084E074[];
+    s16 who = *(s16 *)(m + 0x14);
+
+    if (*(s16 *)(m + 0x12) == D_0048BF60.unk1D) {
+        *(Vec3 *)D_00476DD0[who].unk38 = *(Vec3 *)(m + 4);
+        D_00476DD0[who].unk92 = *(s16 *)(m + 0x10);
+        D_0084E074[*(s16 *)(m + 0x14)] = 0;
+        ((u8 *)&D_00476DD0[*(s16 *)(m + 0x14)])[1] |= 0x80;
+    }
+}
+#endif

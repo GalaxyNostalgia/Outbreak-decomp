@@ -4617,3 +4617,23 @@ void func_00666090(Thing *t) {
     }
     func_0055C030(t, D_006F4DC0[t->unkBA1][0]);
 }
+
+/* d, at most max either way. */
+#ifdef NON_MATCHING   /* registers */
+s16 func_006034E0(s16 d, s16 max) {
+    if (d >= 0) {
+        return d > max ? max : d;
+    }
+    return d < (s16)-max ? (s16)-max : d;
+}
+#endif
+
+/* Is it dead for good (its set's 0x44)? */
+s32 func_0067A830(Thing *t) {
+    extern u8 D_0071A074[][0x60];
+
+    if (t->hp > 0) {
+        return 0;
+    }
+    return D_0071A074[t->set][0] == 1;
+}

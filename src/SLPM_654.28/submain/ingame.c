@@ -1317,3 +1317,65 @@ void func_00345800(void) {
     func_001AE9C0(0x16, &m);
 }
 #endif
+
+void func_003446D0(void *o);
+void func_003446E0(void *o);
+
+/* Draws o: with the see-through things, by its distance, when a part of it is one. */
+void func_003445C0(void *obj) {
+    u8 *o = obj;
+    u8 *t;
+    u8 *e;
+    s32 any;
+    s32 i;
+    s32 n;
+    f32 at[4];
+
+    if (*(s8 *)(o + 1) == 0) {
+        return;
+    }
+    t = o + 0x70;
+    any = 0;
+    n = *(u16 *)(o + 0x882);
+    for (i = 0; i < n; i++) {
+        e = *(u8 **)(t + 0x808) + i * 0x98;
+        if (*(s32 *)e != -1 && *(s32 *)e != 0 && o[8 + i] != 0 && e[0x88] != 0) {
+            any = 1;
+        }
+    }
+    if (any) {
+        if (*(s16 *)(*(u8 **)(o + 0x890) + 0xC2) >= 2) {
+            func_0018FAB0(at, *(u32 *)(o + 0x898));
+        } else {
+            *(Vec3 *)at = *(Vec3 *)(o + 0x20);
+        }
+        func_001B1460(func_003446D0, o, at);
+    } else {
+        func_003446E0(o);
+    }
+}
+
+s32 func_0019C0C0(void *t, s32 n);
+
+/* A picture of a by w by h (4 bytes each). */
+s32 func_0034A380(s32 a, s32 w, s32 h);
+#ifdef NON_MATCHING   /* registers */
+s32 func_0034A380(s32 a, s32 w, s32 h) {
+    typedef struct {
+        s32 unk0;
+        s32 w;
+        s32 h;
+        s32 pitch;
+    } PicDef;
+    extern PicDef D_00358EA0;
+    extern s32 D_0023BD14;
+    extern s32 D_0023BCB8;
+
+    D_00358EA0.h = h;
+    D_0023BD14 = w;
+    D_00358EA0.w = w;
+    D_00358EA0.pitch = w * 4;
+    D_0023BCB8 = func_0019C0C0(&D_00358EA0, 4);
+    return D_0023BCB8;
+}
+#endif

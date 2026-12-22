@@ -2267,3 +2267,187 @@ void func_005CE280(void) {
     func_0018D730();
     D_00306590.unk10[2] = 0;
 }
+
+/* (nothing) */
+void func_005C0E10(void) {
+}
+
+void func_0064AAC0(void);
+
+void func_0064A6E0(void) {
+    func_0064AAC0();
+}
+
+/* m is the message box shown (its 1 clear), or the one under it. */
+void func_005903E0(MsgMove *m) {
+    extern MsgMove *D_0023BD48;
+    extern MsgMove *D_0023BD4C;
+
+    if (((s8 *)m)[1] == 0) {
+        D_0023BD48 = m;
+    } else {
+        D_0023BD4C = m;
+    }
+}
+
+void func_005907A0(void) {
+    extern u8 D_0035FF60[0x6C];
+
+    memset(D_0035FF60, 0, 0x6C);
+}
+
+/* The sounds' 32 slots, none in use. */
+void func_00681540(void) {
+    typedef struct {
+        s32 unk0;
+        s32 unk4;
+    } Slot8;
+    extern Slot8 D_0035FE60[0x20];
+    s32 i;
+
+    for (i = 0; i < 0x20; i++) {
+        D_0035FE60[i].unk0 = 0;
+        D_0035FE60[i].unk4 = 0;
+    }
+}
+
+/* No message boxes. */
+void func_005903A0(void) {
+    extern MsgMove *D_0023BD48;
+    extern MsgMove *D_0023BD4C;
+    extern s16 D_003AEF56[];
+    s32 i;
+
+    D_0023BD48 = NULL;
+    D_0023BD4C = NULL;
+    D_003AEF56[0] = 0;
+    for (i = 3; i >= 0; i--) {
+        ((u8 *)&D_0048AC10)[0x290 + i] = 0;
+    }
+}
+
+/* The models of the two hands' things go, and their textures. */
+void func_005BAF70(void) {
+    extern u8 D_004700F0[];
+    extern u8 D_0038E774[];
+
+    func_001B08C0(D_004700F0);
+    func_001B08C0(D_0038E774);
+    func_001D0300(0x1800, 0x800);
+}
+
+void func_001AEE30(void);
+void func_005CE710(s8 state);
+
+/* The fade starts and the state 0xC, if we play (0x29). */
+void func_005CE7E0(void) {
+    extern s8 D_0048BF89[];
+    extern u8 D_0048BF8B[];
+
+    if (D_0048BF89[0] != 0) {
+        D_0048BF8B[0] = 1;
+        func_001AEE30();
+        func_005CE710(0xC);
+    }
+}
+
+void func_00558620(void);
+void func_0055D6D0(void);
+
+void func_005479C0(s32 n) {
+    switch (n) {
+    case 0:
+        func_00558620();
+        break;
+    case 1:
+        func_0055D6D0();
+        break;
+    }
+}
+
+/* Tells the others: message 8 (6, 1), who. */
+void func_006500B0(s32 a) {
+    u8 msg[8];
+
+    msg[0] = 1;
+    msg[1] = 8;
+    msg[3] = 0;
+    msg[2] = D_0048BF60.unk1D;
+    msg[4] = D_0048BF60.unk1D;
+    func_001AF000(6, msg, 0, 4);
+}
+
+void func_00346AD0(DrawObjFull *o);
+
+/* func_00346AD0 on each of the other players there. */
+void func_005BC020(void) {
+    extern u8 *D_00360100[];
+    s32 i;
+    u8 *o = D_00360100[0];
+
+    if (o != NULL) {
+        for (i = 0; i < 8; i++, o += 0x10E0) {
+            if (*(s8 *)o != 0) {
+                func_00346AD0((DrawObjFull *)o);
+            }
+        }
+    }
+}
+
+/* Entry id of the list (each: its size in bytes, then its data). */
+void *func_005C0C00(s32 id) {
+    extern s32 *D_0023BE88;
+    s32 *p = D_0023BE88;
+    s32 i;
+    s32 n;
+
+    for (i = 0; i < 0x20; i++) {
+        n = *p++;
+        if (i == id) {
+            return p;
+        }
+        if (n != 0) {
+            p += n / 4;
+        }
+    }
+    return NULL;
+}
+
+void func_005410F0(u8 *o);
+
+/* The 16 things of that room there. */
+void func_00541080(void) {
+    extern u8 *D_00360104[];
+    u8 *o;
+    s32 i;
+
+    if ((s8)D_0048BF60.unk28 != 0) {
+        o = D_00360104[0];
+        if (o != NULL) {
+            for (i = 0; i < 0x10; i++, o += 0x11A0) {
+                if (*(s8 *)o != 0) {
+                    func_005410F0(o);
+                }
+            }
+        }
+    }
+}
+
+/* The hands' things' models go (the room's object's too) with their textures; no characters
+   loaded. */
+void func_005BB250(void) {
+    extern s16 D_0023BB98;
+    extern u8 D_004700F0[];
+    extern u8 D_0038E774[];
+
+    if (D_0023BB98 == 1) {
+        func_001B08C0(D_004700F0);
+        func_001B08C0(D_0038E774);
+        func_001B08C0(D_0039A3D0);
+        func_001D0300(0x1800, 0x800);
+        func_0018D730();
+        D_0070E4D0[2] = 0xFF;
+        D_0070E4D0[1] = 0xFF;
+        D_0070E4D0[0] = 0xFF;
+    }
+}

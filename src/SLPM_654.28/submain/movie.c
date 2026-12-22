@@ -22,7 +22,9 @@ typedef struct {
     s16 height;             /* 0x8E */
     u8 unk90;
     s8 unk91;               /* 0x91 */
-    u8 unk92[4];
+    u8 unk92;               /* 0x92 */
+    u8 unk93;
+    u16 unk94;              /* 0x94 */
     u16 errFrames;          /* 0x96: frames in state 1 */
 } Movie;
 
@@ -890,3 +892,20 @@ void func_0034AFB0(s32 which) {
     }
 }
 #endif
+
+void func_001CF7B0(void);
+void *memset(void *p, s32 c, u32 n);
+
+/* The player starts empty, for a (room 1 of scenario 0: 0x80). */
+void func_003419F0(s32 a) {
+    extern u16 D_003065AA[];
+    extern u16 D_003065AC[];
+
+    func_001CF7B0();
+    if (D_003065AA[0] == 0 && D_003065AC[0] == 1) {
+        a = 0x80;
+    }
+    memset(&D_003209B0, 0, sizeof(Movie));
+    D_003209B0.unk94 = a;
+    D_003209B0.unk92 = 1;
+}

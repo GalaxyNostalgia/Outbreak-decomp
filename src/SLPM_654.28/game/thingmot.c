@@ -1044,3 +1044,9 @@ void func_00653870(Thing *t, f32 speed) {
     }
 }
 #endif
+
+void func_00682FC0(Thing *t, u8 a);
+
+void func_00540260(Thing *t, u8 a) {
+    func_00682FC0(t, a);
+}

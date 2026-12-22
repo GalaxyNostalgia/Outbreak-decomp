@@ -1584,3 +1584,90 @@ s32 func_00636F60(DrawObjFull *o) {
     }
     return o->unk54F == 0x41;
 }
+
+/* Whether p's 0xD32 is what c wants (1: isn't). */
+s16 func_005C80F0(u8 *c, DrawObjFull *p) {
+    if (p->unkD32 == *(u16 *)(c + 2)) {
+        return c[1] == 0;
+    }
+    return c[1] == 1;
+}
+
+/* The same of its 0xD33. */
+s16 func_005C89B0(u8 *c, DrawObjFull *p) {
+    if (((u8 *)p)[0xD33] == *(s32 *)(c + 4)) {
+        return c[1] == 0;
+    }
+    return c[1] == 1;
+}
+
+/* Whether scene bit c[2] is set. */
+#ifdef NON_MATCHING   /* ours knows the bit number isn't negative */
+s16 func_005C75B0(u8 *c, DrawObjFull *p) {
+    extern u32 D_0048AD90[];
+    s32 n = *(u16 *)(c + 2);
+
+    return (D_0048AD90[(u32)n >> 5] & (1 << (n % 32))) != 0;
+}
+#endif
+
+u8 func_00634640(DrawObjFull *p, s32 a);
+s32 func_005409B0(u16 id);
+
+/* Whether player c[2] is dead (1: isn't). */
+s16 func_005C71A0(u8 *c, DrawObjFull *p) {
+    if (func_00634640(&D_00476DD0[*(u16 *)(c + 2)], 0)) {
+        return c[1] == 1;
+    }
+    return c[1] == 0;
+}
+
+/* The same of the NPC of id c[2]. */
+#ifdef NON_MATCHING   /* branch layout */
+s16 func_005C7210(u8 *c, DrawObjFull *p) {
+    extern DrawObjFull *D_0023BE04;
+    DrawObjFull *o;
+
+    for (o = D_0023BE04; o != NULL; o = o->next) {
+        if (o->active != 0 && FIELD(o, u16, 0xBB4) == *(u16 *)(c + 2)) {
+            if (func_00634640(o, 0)) {
+                return c[1] == 1;
+            }
+            return c[1] == 0;
+        }
+    }
+    return 0;
+}
+#endif
+
+s16 func_005C7300(u8 *c, DrawObjFull *p) {
+    s32 v;
+
+    if (FIELD(p, s8, 0xDC7) >= 0) {
+        return 0;
+    }
+    v = FIELD(p, s16, 0xDC2);
+    if (v < 0) {
+        return 0;
+    }
+    if (c[1] == 0) {
+        return *(s32 *)(c + 4) == v;
+    }
+    if (c[1] == 1) {
+        return *(s32 *)(c + 4) != v;
+    }
+    return 0;
+}
+
+/* Whether bit c[2] of 0x48BDE0 is c[4]. */
+s16 func_005C9270(u8 *c, DrawObjFull *p) {
+    s32 on = 0;
+
+    if (func_005409B0(*(u16 *)(c + 2)) == 1) {
+        on = 1;
+    }
+    if (c[1] == 0) {
+        return on == *(s32 *)(c + 4);
+    }
+    return on != *(s32 *)(c + 4);
+}

@@ -349,3 +349,19 @@ f32 func_00584BA0(u16 id) {
     }
     return r;
 }
+
+/* Tells the others: the item in slot is player's (5: 9, 8). */
+#ifdef NON_MATCHING   /* a mask of slot that the original leaves out */
+void func_00585370(u8 slot, s32 player, s32 a) {
+    u8 msg[0x30];
+
+    if (func_001AF510()) {
+        msg[0] = 9;
+        msg[1] = 8;
+        *(s16 *)(msg + 4) = slot;
+        msg[6] = player;
+        msg[7] = a;
+        func_001AF000(5, msg, 0, 4);
+    }
+}
+#endif

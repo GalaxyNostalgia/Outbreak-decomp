@@ -1366,3 +1366,28 @@ void func_00821B10(s32 player, s32 room, s32 gone) {
     }
 }
 #endif
+
+void func_00820AA0(void) {
+    extern u8 D_003065CA[];
+    extern u8 D_003065CB[];
+
+    D_003065CA[0] = 0;
+    D_003065CB[0] = 0;
+}
+
+/* Is the room we're in the one of player (0 to 3) in the scenario's list? */
+s32 func_00821C30(s32 player) {
+    extern u16 D_003065AC[];
+
+    if (player > 3) {
+        return 0;
+    }
+    if (D_003065AC[0] >= 0x80) {
+        return 0;
+    }
+    return (u8)player == D_0083BD60[D_003065AC[0]][0];
+}
+
+/* (nothing) */
+void func_00822090(u8 a, u8 *p) {
+}

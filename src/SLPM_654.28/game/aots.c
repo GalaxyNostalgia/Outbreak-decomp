@@ -1160,3 +1160,67 @@ void func_00595410(ZoneTake *z) {
     }
 }
 #endif
+
+void func_00540140(s32 kind, s32 id, s32 a, s32 b, s32 c);
+
+void func_005400A0(s32 a, s32 b, s32 c) {
+    func_00540140(a, 2, b, c, 1);
+}
+
+void func_00540100(s32 id, s32 a, s32 b, s32 c) {
+    func_00540140(id, 0, a, b, c);
+}
+
+void func_00590B40(s32 a) {
+    extern u8 D_003AEF75[];
+    extern u8 D_003AEF52[];
+
+    D_003AEF75[0] = a;
+    D_003AEF52[0] = 0;
+}
+
+/* Bit n of 0x48BDE0. */
+void func_005409E0(s32 n) {
+    extern u16 D_0048BDE0[];
+
+    if ((u32)n < 0x10) {
+        D_0048BDE0[0] |= 1 << n;
+    }
+}
+
+/* The message's number: 0xB or 0xD, 8 further by 0x472F10's entry for model. */
+s32 func_00540ED0(u8 model, s32 a) {
+    extern u8 D_00472F10[];
+    s32 r = 0;
+
+    switch ((u8)a) {
+    case 0:
+        r = 0xB;
+        break;
+    case 1:
+        r = 0xD;
+        break;
+    }
+    switch (D_00472F10[model]) {
+    case 0:
+        break;
+    case 1:
+        r += 8;
+        break;
+    }
+    return r;
+}
+
+/* Tells the others: v of room's id (5: 7, 8). */
+void func_0064F3F0(u8 room, u8 id, s32 v) {
+    u8 msg[0x30];
+
+    if (func_001AF510()) {
+        msg[0] = 7;
+        msg[1] = 8;
+        msg[4] = room;
+        msg[5] = id;
+        msg[6] = v;
+        func_001AF000(5, msg, 0, 4);
+    }
+}

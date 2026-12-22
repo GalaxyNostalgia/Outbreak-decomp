@@ -1019,3 +1019,18 @@ void func_00682750(s32 kind, s32 w) {
     }
 }
 
+void func_001B7A00(f32 *pos, s32 se);
+
+/* Sound b of set a at pos, from the scenario's table. */
+void func_00683D50(f32 *pos, u8 a, u16 b) {
+    extern u8 *D_006FC680[];
+    extern u16 D_003065AA[];
+
+    func_001B7A00(pos, b | D_006FC680[D_003065AA[0]][a]);
+}
+
+/* Light k is off. */
+void func_005A7A60(u8 k) {
+    D_00472D00[k >> 5] &= ~(1 << (k & 0x1F));
+    D_00472D10[k] = NULL;
+}
