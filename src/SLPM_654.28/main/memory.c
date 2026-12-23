@@ -2476,6 +2476,39 @@ u32 func_00199EE0(FlPacketGroup *g, u32 code, u32 buf) {
 }
 #endif
 
+/* The header of the programs that only place: no texture matrix, no fog. */
+u32 func_00199AC0(FlPacketGroup *g, u32 code, u32 buf);
+#ifdef NON_MATCHING   /* the original keeps p in v0 across its VU0 helpers (asm leaves) */
+u32 func_00199AC0(FlPacketGroup *g, u32 code, u32 buf) {
+    f32 m[16];
+    u32 *p = (u32 *)func_0018D850(0xD0, 0x10);
+    f32 *f = (f32 *)p;
+
+    p[0] = 0x2000000C;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6C0A0000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    f[12] = D_002772A0[0];
+    f[13] = D_002772A0[1];
+    f[14] = D_002772A0[2];
+    f[15] = D_002772A0[3];
+    func_00198B60(f + 16, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
+    func_00198AE0(f + 32, m, (f32 *)&D_00277160);
+    p[48] = code | 0x15000000;
+    p[49] = 0;
+    p[50] = 0;
+    p[51] = 0;
+    return (u32)p;
+}
+#endif
+
 /* The simplest programs' (their own colours, no cutting), without and with fog. */
 u32 func_00199C10(FlPacketGroup *g, u32 code, u32 buf);
 #ifdef NON_MATCHING   /* the original keeps p in v0 across its VU0 helpers (asm leaves) */
