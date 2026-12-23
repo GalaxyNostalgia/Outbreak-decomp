@@ -1673,9 +1673,9 @@ u32 func_0019B290(FlPacketGroup *g, u32 code, u32 buf) {
 }
 #endif
 
-extern Mat44 D_00277120;        /* the texture matrix (renderer command 0x19's) */
+extern Mat44 D_00277120;        /* from clip space to the screen */
 
-/* The skinned ones that mirror their surroundings: with the texture matrix. */
+/* The skinned ones that are cut at the screen's edges: no texture matrix, that to the screen instead. */
 u32 func_0019A8C0(FlPacketGroup *g, u32 code, u32 buf);
 #ifdef NON_MATCHING   /* the original keeps registers across its asm VU0 helpers */
 u32 func_0019A8C0(FlPacketGroup *g, u32 code, u32 buf) {
