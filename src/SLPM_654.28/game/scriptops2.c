@@ -251,6 +251,21 @@ s32 func_0064EC30(s32 n) {
 }
 #endif
 
+/* Switch n for player `who`: 0 he holds it, 1 it is free, 2 it isn't. */
+s32 func_0064ED10(s32 n, s32 who);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_0064ED10(s32 n, s32 who) {
+    if (func_001AF4D0() == 1 || func_001AF510() == 0) {
+        if ((who & 0xFF) == D_0048AE20[n]) {
+            return 0;
+        }
+    } else if (D_0048BF60.unk1D == D_0048AE20[n] && D_0048AE70[n] == D_0048AE50[n]) {
+        return 0;
+    }
+    return D_0048AE30[n] != 0 ? 2 : 1;
+}
+#endif
+
 /* 0x46 */
 s32 func_0065C360(u32 *args);
 #ifdef NON_MATCHING   /* registers */
@@ -1690,8 +1705,6 @@ Task *func_00620280(s32 a, s32 b, s32 c);
 void func_005B9E50(Task *t);
 
 /* Effect 0x17 on every character. */
-void func_005AF0B0(void);
-#ifdef NON_MATCHING   /* first draft */
 void func_005AF0B0(void) {
     u32 i;
     u8 *t;
@@ -1709,7 +1722,6 @@ void func_005AF0B0(void) {
         }
     }
 }
-#endif
 
 /* 0xA8: that, as args[1..4] / 1000 say */
 s32 func_0065E500(u32 *args);
@@ -1838,8 +1850,6 @@ s32 func_0065EB00(u32 *args) {
 }
 
 /* 0xC3: if something stands on spot args[0] (args[1] 0: nothing, or it moves) */
-s32 func_0065EBE0(u32 *args);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_0065EBE0(u32 *args) {
     s8 n = S8(0);
     u8 v = U8(1);
@@ -1856,7 +1866,6 @@ s32 func_0065EBE0(u32 *args) {
     }
     return 0;
 }
-#endif
 
 /* 0xC4: thing args[0] goes to square (args[1], args[2]) */
 s32 func_0065ECA0(u32 *args);
@@ -2887,8 +2896,6 @@ u8 func_005C14C0(DrawObjFull *o, u16 kind);
 void func_00650050(void);
 
 /* 0x170: item args[0] has args[1] left */
-s32 func_00662990(u32 *args);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_00662990(u32 *args) {
     u16 n;
     u16 kind = U16(0);
@@ -2911,7 +2918,6 @@ s32 func_00662990(u32 *args) {
     }
     return 0;
 }
-#endif
 
 /* 0x171 */
 s32 func_00662A90(u32 *args);

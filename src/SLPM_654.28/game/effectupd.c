@@ -1849,3 +1849,170 @@ void func_00622140(Obj250L *p) {
     }
 }
 #endif
+
+/* Splinters (func_005ADE70), by kind: the effect, how many (at least, and a mask of more), and eight sizes. */
+typedef struct {
+    u8 id;
+    u8 n;
+    u8 more;
+    u8 size[8];
+} Splinters;
+extern Splinters D_006D7D20[];
+extern u8 D_006DE480[];
+
+/* Splinters of kind `how` at pos (0 to 2 glass, 3 and 4 wood, 5 something that flies). */
+void func_005ADE70(f32 *pos, s16 heading, s32 how);
+#ifdef NON_MATCHING   /* first draft */
+void func_005ADE70(f32 *pos, s16 heading, s32 how) {
+    extern u8 D_00341EB0[];
+    extern void func_0055F560(Obj250L *p);
+    extern void func_00621600(Obj250L *p, s32 id, s32 a);
+    Obj250L *func_00620B70(s16 id);
+    u8 pad[12] = { 0 };
+    f32 m[16];
+    Splinters *k = &D_006D7D20[how];
+    Obj250L *p;
+    s32 id = k->id;
+    s32 other = D_00306590.unk1A != 1;
+    s32 n;
+    f32 by;
+    u32 size;
+
+    n = k->n + (func_001ADEF0(1) & k->more);
+    func_0018F7C0(m);
+    func_00340210(0, heading, 0, m);
+    do {
+        if ((p = func_00620B70(id)) != NULL) {
+            func_00621600(p, id, 0);
+            p->unk0 = 1;
+            p->unk1 = 0;
+            p->kind = 0x19;
+            p->update = func_0055F560;
+            p->draw = D_00341EB0;
+            p->kind = 0x19;
+            p->unk5 = other;
+            p->flags = 0x8193;
+            p->unk1F4 = D_00363950;
+            *(Vec3 *)p->unkD8 = *(Vec3 *)pos;
+            p->mtx = NULL;
+            p->unk32 = how;
+            p->unk234 = heading;
+            if (how == 5) {
+                by = (f32)(func_001ADEF0(0) % 201) - 70.0f;
+            } else {
+                by = (f32)(func_001ADEF0(0) % 101) - 50.0f;
+            }
+            p->pos.y = p->unkD8[1] + by;
+            by = (f32)(func_001ADEF0(1) % 101) - 50.0f;
+            size = k->size[func_001ADEF0(1) & 7];
+            if (other == 0) {
+                p->pos.x = p->unkD8[0];
+                p->pos.z = p->unkD8[2] + by;
+                p->unk4 = size;
+                p->unk30 = size;
+            } else {
+                p->pos.x = p->unkD8[0] + by;
+                p->pos.z = p->unkD8[2];
+                p->unk4 = 0;
+                p->unk30 = 0;
+                p->unkB4[0] = p->unkB4[1] = p->unkB4[2] = (f32)size / 10.0f;
+                if (how == 5) {
+                    p->vel[0] = (f32)(func_001ADEF0(1) & 7);
+                    if (by < 0.0f) {
+                        p->vel[0] = -p->vel[0];
+                    }
+                    p->vel[1] = (f32)(func_001ADEF0(1) & 3);
+                    p->vel[2] = 1.0f + (f32)(func_001ADEF0(1) & 0xF);
+                    func_00191410(p->vel, m);
+                }
+            }
+        }
+    } while (--n != 0);
+    if (how == 4) {
+        func_00620DA0(NULL, pos, 0, 0x2D, 0, 0x1A193);
+    }
+}
+#endif
+
+/* Dust from a door that is beaten. */
+void func_005AE240(f32 *pos, s16 heading) {
+    Obj250L *p = func_00620DB0(NULL, pos, 0xC, 0x62, 0, 0x1A193, func_00622660);
+
+    if (p != NULL) {
+        p->unk23E = 0x80;
+    }
+}
+
+/* Something that is blown to pieces: splinters of kind 5 and the blast. */
+void func_005AE290(f32 *pos, s16 heading) {
+    f32 m[16];
+
+    func_0018F7C0(m);
+    func_00340210(0, heading, 0, m);
+    func_00620DA0(m, pos, D_006DE480[0x5C], 0x5C, 0, 0x1A193);
+    func_005ADE70(pos, heading, 5);
+}
+
+typedef struct {
+    Vec3 v[3];
+} FireSpots;
+extern FireSpots D_006D7D70;
+
+/* A blast (as big as half of effect 0x5C) with fire at three places round it, and sound se (-1: none). */
+void func_005AE310(f32 *pos, s16 heading, s32 se);
+#ifdef NON_MATCHING   /* first draft */
+void func_005AE310(f32 *pos, s16 heading, s32 se) {
+    extern void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
+    FireSpots spots = D_006D7D70;
+    f32 m[16];
+    Vec3 at;
+    Obj250L *p;
+    s32 i;
+
+    func_0018F7C0(m);
+    func_00340310(0, heading, 0, m);
+    p = func_00620DB0(m, pos, D_006DE480[0x5C], 0x5C, 0, 0x1A193, func_00622660);
+    if (p != NULL) {
+        p->unk23E = 0x100;
+        p->unkA8 = 0.5f;
+    }
+    for (i = 0; i < 3; i++) {
+        func_001913A0(&at.x, &spots.v[i].x, m);
+        func_003404F0(&at.x, pos, &at.x);
+        func_00620DA0(m, &at.x, -1, 0x3C, 1, 0x1A193);
+        func_00620DA0(m, &at.x, -1, 0x3D, 1, 0x1A193);
+    }
+    if (se != -1) {
+        func_001B6FD0(pos, se);
+    }
+}
+#endif
+
+typedef struct {
+    f32 v[3];
+} DoorFireOfs;
+extern Vec3 D_006D7DF0;
+extern u8 D_00470090[];
+
+/* The fire (effect 0x51, sound 0xC3) at room model `model`, event id with it. */
+void func_005AF5A0(u8 model, s32 id);
+#ifdef NON_MATCHING   /* first draft */
+void func_005AF5A0(u8 model, s32 id) {
+    extern u8 func_00551650(u8 model);
+    extern void func_00623C20(Obj250L *p);
+    Vec3 at = D_006D7DF0;
+    f32 *m = (f32 *)(D_00470090 + 0xB20 + func_00551650(model) * 0x40);
+    Obj250L *p;
+
+    func_00191410(&at.x, m);
+    p = func_00620DB0(m, &at.x, -1, 0x51, 0, 0x1A193, func_00623C20);
+    if (p != NULL) {
+        p->unk1FF = 0;
+        p->unk12 = id;
+        at.x += m[12];
+        at.y += m[13];
+        at.z += m[14];
+        func_001B6FD0(&at.x, 0xC3);
+    }
+}
+#endif
