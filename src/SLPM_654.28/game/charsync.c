@@ -2124,3 +2124,102 @@ s16 func_005C8E50(u8 *c, DrawObjFull *p) {
 s16 func_005C8F00(u8 *c, DrawObjFull *p) {
     IS_STATE(func_005C8C30);
 }
+
+/* What our own player is doing, for the others online: 1 all of its state, 7 what it did with items. */
+void func_0064CF50(DrawObjFull *o, u8 kind);
+#ifdef NON_MATCHING   /* first draft: registers */
+void func_0064CF50(DrawObjFull *o, u8 kind) {
+    s32 to = 4;
+    struct {
+        u8 kind;                /* 0x00 */
+        u8 len;                 /* 0x01 */
+        u8 unk2;
+        u8 unk3;
+        union {
+            struct {
+                u8 act[4];      /* 0x04 */
+                f32 pos[3];     /* 0x08 */
+                s16 heading;    /* 0x14 */
+                s16 health;     /* 0x16 */
+                s32 status;     /* 0x18 */
+                u8 held;        /* 0x1C */
+                u8 unk1D;
+                u8 unk1E;
+                u8 unk1F;
+                s16 unk20;
+                s16 pitch;      /* 0x22 */
+                u8 id;          /* 0x24 */
+                u8 unk25;
+                u8 unk26;
+                u8 unk27;
+                u8 unk28;
+                u8 unk29;
+                u8 unk2A;
+            } all;
+            struct {
+                u16 did;        /* 0x04 */
+                u8 item[4];     /* 0x06 */
+                u8 unkA;
+            } items;
+        } u;
+    } m;
+
+    if (func_001AF510() == 0) {
+        return;
+    }
+    if (o->type != 0) {
+        return;
+    }
+    if (o->kind != D_0048BF60.unk1D) {
+        return;
+    }
+    m.unk3 = 0;
+    m.unk2 = 0;
+    switch (kind) {
+    case 0:
+        return;
+    case 1:
+        o->unkBA0 &= ~0x08000000;
+        m.kind = kind;
+        m.len = 0x2C;
+        m.u.all.act[0] = o->act[0];
+        m.u.all.act[1] = o->act[1];
+        m.u.all.act[2] = o->act[2];
+        m.u.all.act[3] = o->act[3];
+        m.u.all.id = o->unk1E2;
+        m.u.all.pos[0] = o->unk38[0];
+        m.u.all.pos[1] = o->unk38[1];
+        m.u.all.pos[2] = o->unk38[2];
+        m.u.all.heading = o->unk92;
+        m.u.all.health = o->unk544;
+        m.u.all.status = o->unkBA0;
+        m.u.all.held = o->unkC7C;
+        m.u.all.unk1D = o->unkC7F;
+        m.u.all.unk1E = FIELD(o, u8, 0xC80);
+        m.u.all.unk1F = o->unkCB0;
+        m.u.all.unk20 = o->unkBC8;
+        m.u.all.pitch = o->unkCD4;
+        m.u.all.unk25 = o->unkCDC;
+        m.u.all.unk27 = func_00637150(o);   /* (the original leaves the status in a0) */
+        m.u.all.unk28 = FIELD(o, u8, 0xCAA);
+        m.u.all.unk29 = FIELD(o, u8, 0xCAB);
+        if (o->unkBA4 & 0x20000000) {
+            m.u.all.unk2A = 1;
+        } else {
+            m.u.all.unk2A = 0;
+        }
+        break;
+    case 7:
+        m.kind = kind;
+        m.len = 0xC;
+        m.u.items.did = o->unkD92;
+        m.u.items.item[0] = FIELD(o, u8, 0xDA2);
+        m.u.items.item[1] = FIELD(o, u8, 0xDA3);
+        m.u.items.item[2] = FIELD(o, u8, 0xDA4);
+        m.u.items.item[3] = FIELD(o, u8, 0xDA5);
+        m.u.items.unkA = o->unkC7F;
+        break;
+    }
+    func_001AF000(o->kind + 1, &m, 0, to);
+}
+#endif
