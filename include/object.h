@@ -170,18 +170,30 @@ typedef struct {
     f32 unkB28[3];      /* 0xB28 */ \
     u8 unkB34;          /* 0xB34: (online) the server's answer to picking up (1 yes, 2 no) */ \
     u8 unkB35;          /* 0xB35: (online) for which request (cf. 0xDA7) */ \
-    u8 unkB36[0xB40 - 0xB36]; \
+    u8 unkB36[2]; \
+    s8 unkB38;          /* 0xB38: (in a scene) 1 a motion to start, 2 it plays */ \
+    u8 unkB39[3]; \
+    s32 unkB3C;         /* 0xB3C: (in a scene) a bit per kind of move not taken up yet */ \
     s8 unkB40;          /* 0xB40 */ \
-    u8 unkB41[0xB44 - 0xB41]; \
+    s8 unkB41;          /* 0xB41 */ \
+    s8 unkB42;          /* 0xB42 */ \
+    s8 unkB43;          /* 0xB43: (in a scene) its motion */ \
     f32 unkB44;         /* 0xB44 */ \
     s32 unkB48;         /* 0xB48: what look mode 4 looks at: 0 the point 0xB54, 1 0xB4C */ \
     struct DrawObjFull *unkB4C; /* 0xB4C: the character (its bone 2, at bone 0's height + 0xB50) */ \
     s32 unkB50;         /* 0xB50 */ \
     f32 unkB54[3];      /* 0xB54 */ \
     s32 unkB60;         /* 0xB60: look mode 4's frames */ \
-    u8 unkB64[0xB7C - 0xB64]; \
+    s16 unkB64[3];      /* 0xB64 */ \
+    u8 unkB6A[2]; \
+    s16 unkB6C;         /* 0xB6C: (in a scene) moves on its own: which way (x, y), */ \
+    s16 unkB6E; \
+    f32 unkB70;         /* 0xB70: how fast, */ \
+    s32 unkB74;         /* 0xB74: the turn per frame, */ \
+    s32 unkB78;         /* 0xB78: frames left */ \
     s16 unkB7C;         /* 0xB7C: a third motion to add */ \
-    u8 unkB7E[0xB8C - 0xB7E]; \
+    u8 unkB7E[0xB8B - 0xB7E]; \
+    u8 unkB8B;          /* 0xB8B: (in a scene) 0: the scale is 1 */ \
     void *unkB8C;       /* 0xB8C: where in a motion sequence */ \
     f32 unkB90;         /* 0xB90: how far tilted to the ground (0-1) */ \
     f32 unkB94;         /* 0xB94: its speed */ \

@@ -722,3 +722,112 @@ void func_00606030(void) {
         }
     }
 }
+
+void func_0064A420(void *o);
+void *func_00543800(void *owner, void *fn);
+void func_005A0570(Thing *t);
+
+/* An enemy's update in a scene: its set's moves (kept from 0xB38) put it in place and play its motions. */
+void func_00688480(Thing *t);
+#ifdef NON_MATCHING   /* the fields' addresses kept in registers (no struct for 0xB38-0xB7C) */
+void func_00688480(Thing *t) {
+    f32 mtx[16];
+    f32 v[3];
+    f32 out[3];
+
+    if (D_0048BF60.unk28 == 0) {
+        return;
+    }
+    switch (t->act[0]) {
+    case 0:
+        break;
+    case 6:
+        switch (FIELD(t, s8, 0xB38)) {
+        case 0:
+            break;
+        case 1:
+            t->visible = 1;
+            FIELD(t, s8, 0xB38)++;
+            /* fallthrough */
+        case 2:
+            if (FIELD(t, s32, 0xB3C) & 2) {
+                t->act[1] = 0x23;
+                FIELD(t, s32, 0xB3C) &= ~2;
+                FIELD(t, s8, 0xB42) = 0;
+                t->act[3] = 0;
+                t->act[2] = 0;
+            }
+            if (FIELD(t, s8, 0xB41) == 0) {
+                t->unk54A |= 8;
+            }
+            if (FIELD(t, s32, 0xB78) != 0) {
+                func_0018F7C0(mtx);
+                func_00340310(FIELD(t, s16, 0xB6C), FIELD(t, s16, 0xB6E), 0, mtx);
+                v[0] = 0.0f;
+                v[1] = 0.0f;
+                v[2] = FIELD(t, f32, 0xB70);
+                func_001913A0(out, v, mtx);
+                t->pos[0] += out[0];
+                t->pos[1] += out[1];
+                t->pos[2] += out[2];
+                t->rot[1] += FIELD(t, s16, 0xB74);
+                FIELD(t, s32, 0xB78)--;
+                if (FIELD(t, s32, 0xB78) == 0) {
+                    FIELD(t, f32, 0xB70) = FIELD(t, s16, 0xB6C) = FIELD(t, s16, 0xB6E) = FIELD(t, s16, 0xB74) = 0;
+                }
+            }
+            if (t->act[1] == 0x23) {
+                func_0064A420(t);
+                func_0062CA30(t);
+                func_0062CB30(t);
+            }
+            break;
+        }
+        break;
+    }
+}
+#endif
+
+/* A new enemy for a scene, in model slot slot (high: its detailed entry). */
+Thing *func_006881C0(u8 slot, u8 kind, u8 def, u8 high) {
+    Thing *t;
+    s32 i;
+
+    if ((t = func_00687F20(1)) == NULL) {
+        return NULL;
+    }
+    t->active = 0;
+    t->visible = 0;
+    t->type = 2;
+    t->kind = kind;
+    t->slot = slot;
+    t->def = def;
+    t->unk54D = high;
+    t->update = func_00688480;
+    t->draw = D_00341EB0;
+    t->model = &D_0042A2C0[slot];
+    t->unkF0 = 1.0f;
+    t->scale[0] = t->scale[1] = t->scale[2] = D_00357500[t->kind].defs[t->unk54D].scale;
+    func_001D5100(t->unk54D, t->slot, t->kind, t->def);
+    func_001D3AE0(t->unk54D, t->slot, t->kind, t->def, 0);
+    for (i = 0; i < t->model->nparts; i++) {
+        t->parts[i] = 1;
+    }
+    t->color[0] = 0xFF;
+    t->color[1] = 0xFF;
+    t->color[2] = 0xFF;
+    t->color[3] = 0xFF;
+    t->unkCA0 = -1;
+    t->unkCA1 = 0xFF;
+    t->model->unk1464 = NULL;
+    t->model->unk1460 = NULL;
+    if (func_00347340(t, 2, t->kind) != 0) {
+        func_00347580(t, t->slot + 4);
+    }
+    switch (t->kind) {
+    case 0x1B:
+        func_00543800(t, func_005A0570);
+        break;
+    }
+    return t;
+}

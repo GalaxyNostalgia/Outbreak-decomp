@@ -10602,3 +10602,65 @@ void func_0058CA60(DrawObjFull *o) {
     }
 }
 #endif
+
+extern s16 D_0023BF0C;
+s32 func_001AF510(void);
+void *memset(void *p, s32 c, u32 n);
+
+/* An NPC's update in a scene. */
+void func_00638790(DrawObjFull *o) {
+    D_0023BF0C = 0;
+    o->unk190 = 0x1FFFF;
+    FIELD(o, s32, 0x194) = 0;
+    o->unkC82 = 0;
+    o->unkD92 = 0;
+    FIELD(o, u8, 0xB9E) = 0;
+    o->unk54A = 0;
+    o->unkBDC[0] = 0;
+    o->unkBDC[1] = 0;
+    if (D_0048BF60.unk28 == 0) {
+        o->unk553 = 1;
+    }
+    if (func_001AF510() == 1) {
+        if (o->type == 0 && o->kind != D_0048BF60.unk1D) {
+            memset(&o->ctrl, 0, 0x30);
+        }
+    }
+    o->unk31[1] = 0;
+    func_006399A0(o);
+    func_0062CA30(o);
+    func_0062CB30(o);
+}
+
+/* Breathing in a scene: in (0), held (1) or out (2), with left of unkC50's frames to go. */
+void func_005A6460(DrawObjFull *o, s32 left, u8 phase);
+#ifdef NON_MATCHING   /* conversions of the timer */
+void func_005A6460(DrawObjFull *o, s32 left, u8 phase) {
+    BreathKey *k;
+    ModelBones *b;
+
+    if (o->unk54D != 0 || D_0048BF88[0] == 0) {
+        return;
+    }
+    if ((u8)o->unkB99) {
+        k = D_006D75D0;
+    } else {
+        k = D_006D75A0;
+    }
+    b = (ModelBones *)&o->model->unk0[0x820];
+    switch (phase) {
+    case 0:
+        FIELD(b->unk60, f32, 0x74) =
+            k[0].val + (k[1].val - k[0].val) / (f32)o->unkC50 * ((f32)o->unkC50 - (f32)left);
+        break;
+    case 1:
+        FIELD(b->unk60, f32, 0x74) = k[1].val;
+        break;
+    case 2:
+        FIELD(b->unk60, f32, 0x74) =
+            k[1].val + (k[0].val - k[1].val) / (f32)o->unkC50 * ((f32)o->unkC50 - (f32)left);
+        break;
+    }
+    FIELD(b->unk68, f32, 0x74) = FIELD(b->unk60, f32, 0x74);
+}
+#endif

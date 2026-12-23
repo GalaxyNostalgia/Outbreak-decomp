@@ -3,6 +3,7 @@
 #include "object.h"
 #include "options.h"
 #include "game.h"
+#include "model.h"
 
 /* GAME.BIN: starting a motion on one layer of a character (players, NPCs, enemies alike). */
 
@@ -2042,3 +2043,304 @@ void func_00570310(DrawObjFull *o, f32 speed) {
         break;
     }
 }
+
+/* Starts a motion of something with a skeleton of its own (a scene's things) from frame start. */
+void func_0055C540(void *root, ObjLayer *l, s32 motion, f32 start) {
+    l->start = start;
+    func_001925C0(root, motion, 0);
+    func_00192BD0(l->start, root, 0);
+    l->unk4 = func_00192740(motion);
+    l->unkC = func_00192760(motion, &l->unk8);
+    if (l->unk8 < 0.0f) {
+        l->unk8 = 0.0f;
+    }
+}
+
+/* Plays it on: 1 at its end, 2 back at its start. */
+s8 func_0055C5D0(void *root, ObjLayer *l, f32 speed) {
+    s8 r;
+
+    if (D_00306590.unkC != 0) {
+        speed *= 2.0f;
+    }
+    if (l->unkC == 0 && !(l->start < l->unk4)) {
+        return 1;
+    }
+    r = func_0055BC80(l, speed);
+    switch (r) {
+    case 2:
+        func_00192BD0(l->start, root, 0);
+        break;
+    default:
+        func_00192BD0(l->start, root, 0);
+        break;
+    }
+    return r;
+}
+
+void func_001923D0(void *anim, s32 id);
+void func_00192BC0(f32 frame, void *anim);
+
+/* Starts motion m of ids (100 to a group) on the whole of o from frame start, blending over blend frames: for
+   one that goes with the model's own bones, all on layer 0. */
+void func_0055C6A0(DrawObjFull *o, u16 *ids, s32 m, f32 start, f32 blend);
+#ifdef NON_MATCHING   /* register allocation */
+void func_0055C6A0(DrawObjFull *o, u16 *ids, s32 m, f32 start, f32 blend) {
+    ObjLayer *l = (ObjLayer *)&o->unk1E4;
+    ObjAnim **a = (ObjAnim **)o->model;
+    f32 scale;
+    u32 id;
+
+    id = ids[m % 100 + m / 100 * 200];
+    if (id == 0) {
+        return;
+    }
+    l->motion = m;
+    l->start = start;
+    if (D_00306590.unkC != 0) {
+        scale = 2.0f;
+    } else {
+        scale = 1.0f;
+    }
+    blend /= scale;
+    l->blendFrames = blend;
+    l->flags &= ~8;
+    R(o)[6] = 0.0f;
+    R(o)[7] = 0.0f;
+    R(o)[8] = 0.0f;
+    R(o)[0] = 0.0f;
+    R(o)[1] = 0.0f;
+    R(o)[2] = 0.0f;
+    if (blend != 0.0f) {
+        if (blend < 0.0f) {
+            l->flags |= 0x10;
+            blend = func_00191A70(blend);
+            l->blendFrames = blend;
+        }
+        l->flags |= 8;
+        l->blendStep = 1.0f / (1.0f + blend);
+        l->blendPos = 0.0f;
+        *(Vec3f *)&R(o)[6] = *(Vec3f *)&R(o)[0];
+    }
+    id = (u16)id;
+    func_001923D0((*a)->anim, id);
+    func_00192BC0(start, (*a)->anim);
+    if (start == 0.0f) {
+        R(o)[9] = 0.0f;
+        R(o)[10] = 0.0f;
+        R(o)[11] = 0.0f;
+        func_0055C3D0(o, *a);
+    } else {
+        f32 k;
+
+        switch (o->type) {
+        case 0:
+        case 1:
+            k = o->unkBA8;
+            break;
+        default:
+            k = 1.0f;
+            break;
+        }
+        func_00191F90(start - scale * k, start, &R(o)[0], (*a)->root);
+        *(Vec3f *)&R(o)[9] = (*a)->root->delta;
+        (*a)->root->delta.x = 0.0f;
+        (*a)->root->delta.y = 0.0f;
+        (*a)->root->delta.z = 0.0f;
+    }
+    l->unk4 = func_00192740(id);
+    l->unkC = func_00192760(id, &l->unk8);
+    if (l->unk8 < 0.0f) {
+        l->unk8 = 0.0f;
+    }
+}
+#endif
+
+/* Plays it on: 1 at its end, 2 and more when it has gone round. */
+s8 func_0055C9B0(DrawObjFull *o, f32 speed) {
+    Vec3f d;
+    ObjAnim **a = (ObjAnim **)o->model;
+    ObjLayer *l = (ObjLayer *)&o->unk1E4;
+    f32 from;
+    s8 r;
+
+    if (D_00306590.unkC != 0) {
+        speed *= 2.0f;
+    }
+    from = l->start;
+    r = func_0055BC80(l, speed);
+    if (r >= 2) {
+        if (l->start != 0.0f) {
+            func_00192BC0(l->start, (*a)->anim);
+            func_00191F90(from, l->unk4, &d.x, (*a)->root);
+            func_00191F90(l->unk8, l->start, &R(o)[0], (*a)->root);
+            vec_add(&R(o)[0], (f32 *)&d);
+            *(Vec3f *)&R(o)[9] = (*a)->root->delta;
+            (*a)->root->delta.x = 0.0f;
+            (*a)->root->delta.y = 0.0f;
+            (*a)->root->delta.z = 0.0f;
+            return r;
+        }
+        R(o)[9] = 0.0f;
+        R(o)[10] = 0.0f;
+        R(o)[11] = 0.0f;
+    }
+    func_00192BC0(l->start, (*a)->anim);
+    func_0055C3D0(o, *a);
+    return r;
+}
+
+/* A decoded motion's header (func_001A0320). */
+typedef struct {
+    s16 unk0;
+    s16 nbones;         /* 0x02 */
+} MotionData;
+
+MotionData *func_001A0320(s32 handle);
+extern u16 D_006D7330[][0x50];      /* per model kind: each bone's layer */
+
+#define MOTION_ID(ms, m) ((ms)->ids[(m) / 100 * 200 + (m) % 100 * (ms)->nlayers - (ms)->first])
+
+/* Is motion m one for only the body's bones (22, or all 36 / 73 with the face's)? */
+s32 func_005A1550(DrawObjFull *o, s16 m);
+#ifdef NON_MATCHING   /* a nop where ours sets the 0 returned early */
+s32 func_005A1550(DrawObjFull *o, s16 m) {
+    MotionSet *ms = o->motions[0];
+    MotionData *d;
+    s32 id;
+
+    id = MOTION_ID(ms, m);
+    if (id == 0) {
+        return 1;
+    }
+    d = func_001A0320((u16)id);
+    switch (o->type) {
+    case 0:
+    case 1:
+        break;
+    default:
+        return 0;
+    }
+    if (o->unk54D == 1) {
+        switch (d->nbones) {
+        case 0x16:
+        case 0x49:
+            return 1;
+        }
+    } else {
+        switch (d->nbones) {
+        case 0x16:
+        case 0x24:
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
+
+/* Puts the bones motion m moves on layer 0. */
+void func_005A1680(DrawObjFull *o, s16 m);
+#ifdef NON_MATCHING   /* the bones' address worked out in the loop */
+void func_005A1680(DrawObjFull *o, s16 m) {
+    MotionSet *ms = o->motions[0];
+    MotionData *d = func_001A0320(MOTION_ID(ms, m));
+    u32 i;
+
+    for (i = 0; i < (u32)d->nbones; i++) {
+        ((FlBone **)((Slot1468 *)o->model)->unk820)[i]->layer = 0;
+    }
+}
+#endif
+
+/* ... and all back on their own. */
+void func_005A1730(DrawObjFull *o);
+#ifdef NON_MATCHING   /* the bones' address worked out in the loop */
+void func_005A1730(DrawObjFull *o) {
+    u32 n = 0x24;
+    u32 i;
+    FlBone *b;
+
+    if (o->unk54D == 1) {
+        n = 0x49;
+    }
+    for (i = 0; i < n; i++) {
+        b = ((FlBone **)((Slot1468 *)o->model)->unk820)[i];
+        if (b != NULL) {
+            b->layer = D_006D7330[o->unk54D][i];
+        }
+    }
+}
+#endif
+
+/* Starts motion m of o's first set (0x8000: one with a single layer of its own) on every layer. */
+void func_005A17B0(DrawObjFull *o, s16 m, f32 blend);
+#ifdef NON_MATCHING   /* register allocation */
+void func_005A17B0(DrawObjFull *o, s16 m, f32 blend) {
+    MotionSet *ms = o->motions[0];
+    ObjLayer *l;
+    u16 id;
+    u8 i;
+
+    if (o->unkBA4 & 2) {
+        blend = 0.0f;
+        o->unkBA4 &= ~2;
+    }
+    if (ms->nlayers == 1) {
+        if (func_005A1550(o, m) != 0) {
+            func_005A1680(o, m);
+            func_0055B6D0(o, ms, m, 0, 0.0f, blend);
+            func_005A1730(o);
+            if (m & 0x8000) {
+                id = ms->ids[(m & 0x7FFF) % 100 + (m & 0x7FFF) / 100 * 200];
+            } else {
+                id = MOTION_ID(ms, m);
+            }
+            l = (ObjLayer *)&o->unk1E4;
+            l->unkC = func_00192760(id, &l->unk8);
+            if (l->unk8 < 0.0f) {
+                l->unk8 = 0.0f;
+            }
+        } else {
+            func_0055C6A0(o, ms->ids, m, 0.0f, blend);
+        }
+    } else {
+        for (i = 0; i < ms->nlayers; i++) {
+            func_0055B6D0(o, ms, m, ms->first + i, 0.0f, blend);
+            if (m & 0x8000) {
+                id = ms->ids[(m & 0x7FFF) % 100 + (m & 0x7FFF) / 100 * 200];
+            } else {
+                id = ms->ids[m / 100 * 200 + m % 100 * ms->nlayers + i];
+            }
+            l = &((ObjLayer *)&o->unk1E4)[ms->first + i];
+            l->unkC = func_00192760(id, &l->unk8);
+            if (l->unk8 < 0.0f) {
+                l->unk8 = 0.0f;
+            }
+        }
+    }
+}
+#endif
+
+/* Plays it on. */
+s8 func_005A1AD0(DrawObjFull *o, f32 speed);
+#ifdef NON_MATCHING   /* the original leaves v0 to func_005A1730 */
+s8 func_005A1AD0(DrawObjFull *o, f32 speed) {
+    MotionSet *ms = o->motions[0];
+    s8 r;
+    u32 i;
+
+    if (ms->nlayers == 1) {
+        if (func_005A1550(o, o->unk1F2) != 0) {
+            func_005A1680(o, o->unk1F2);
+            r = func_0055BE60(o, 0, speed);
+            func_005A1730(o);
+            return r;
+        }
+        return func_0055C9B0(o, speed);
+    }
+    for (i = ms->first + 1; i < (u32)(ms->first + ms->nlayers); i++) {
+        func_0055BE60(o, i, speed);
+    }
+    return func_0055BE60(o, ms->first, speed);
+}
+#endif

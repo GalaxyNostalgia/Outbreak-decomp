@@ -2673,7 +2673,7 @@ void func_0064A420(DrawObjFull *o) {
         o->unkBA8 = 1.0f;
         o->motions[0] = (o->unkB40 == 1) ? D_0048D990 : D_004B9AF0;
         NO_STEP(o);
-        func_005A17B0(o, (s8)o->unkB41[2], o->unkB44 * func_0064A3F0(o));
+        func_005A17B0(o, o->unkB43, o->unkB44 * func_0064A3F0(o));
         func_0055C4E0(o);
         break;
     case 1:

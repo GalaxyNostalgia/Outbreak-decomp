@@ -436,3 +436,188 @@ s32 func_001D15D0(u8 room, u8 a, u8 b) {
 void func_001D56F0(u8 room, u8 a, u8 b) {
     func_001D15D0(room, a, b);
 }
+
+s32 func_001CFBB0(const char *name, void *buf, s32 flags, s32 byNumber);
+char *func_001D0960(s32 id, u32 arg, s32 kind, s32 alt);
+char *strcpy(char *d, const char *s);
+char *strcat(char *d, const char *s);
+u32 strlen(const char *s);
+extern u8 *D_0023BC7C;              /* the load buffer */
+extern char D_00238098[];           /* ".AMO" */
+extern char D_002380A0[];           /* ".AHI" */
+
+/* (Loose files) Loads the model arg names in id's range and its skeleton: 1 the model, 2 the skeleton. */
+#ifdef NON_MATCHING   /* ours doesn't keep the name's address in s6 */
+s32 func_001D1310(u32 arg, s32 id, Slot1468 *m, u32 flags) {
+    char name[0x100];
+    s32 r;
+    char *path;
+    u8 *buf;
+
+    r = 0;
+    if (id == -1) {
+        id = D_0023A0C4;
+        if (id == -1) {
+            return 0;
+        }
+    }
+    path = func_001D0960(id, arg, 1, (flags >> 29) & 7);
+    if (path == NULL) {
+        return 0;
+    }
+    if (strlen(path) == 0) {
+        return 0;
+    }
+    strcpy(name, path);
+    strcat(name, D_00238098);
+    buf = D_0023BC7C;
+    if (func_001CFBB0(name, buf, 1, 0) > 0) {
+        func_001D5700(m, buf, NULL);
+        func_001B1D30(m);
+        func_001D5920(m, buf, flags);
+        r = 1;
+    }
+    strcpy(name, path);
+    strcat(name, D_002380A0);
+    buf = D_0023BC7C;
+    if (func_001CFBB0(name, buf, 1, 0) > 0) {
+        m->unk81C = 0;
+        func_001D11E0(id, m, buf);
+        r += 2;
+    }
+    return r;
+}
+#endif
+
+/* A scene's textures, for its things and its room (loose files). */
+void func_001D56B0(u8 i) {
+    if (D_00306590.unk17 == 0) {
+        func_001D1010(i, i * 8 + 0x3000);
+    }
+}
+
+void func_001D5670(void) {
+    if (D_00306590.unk17 == 0) {
+        func_001D1010(D_00306590.unk1A, 0x2400);
+    }
+}
+
+extern char D_00238310[];           /* "def%02d" */
+extern char D_00238320[];           /* "data\\rom\\etc\\defdat%02d.bin" */
+extern char D_00238340[];           /* "defdat%02d.bin" */
+
+/* The room's deformed model for a scene (its slot at unk4C + 0x2FF000, its data after it). */
+void func_001D43E0(void) {
+    char model[0x20];
+    char data[0x20];
+    s32 *w;
+    Slot1468 *m;
+    s32 room;
+
+    func_001D0440(0x2400);
+    func_001AE9C0(0x15, 2);
+    func_001AE9C0(1, 0);
+    func_001AE9C0(0x12, 0);
+    func_001AE9C0(0x62, 1);
+    func_001AE9C0(0xC, 0);
+    func_001AE9C0(0x66, 0);
+    func_001AE9C0(2, 0);
+    func_001AE9C0(0x12, 0);
+    func_001AE9C0(0, 0);
+    memset(model, 0, 0x20);
+    room = D_00306590.unk1A;
+    sprintf(model, D_00238310, room);
+    sprintf(data, D_00238320, room);
+    m = (Slot1468 *)(D_00306590.unk4C + 0x2FF000);
+    m->buf = func_001B1AD0(0x200, 10);
+    m->unk818 = NULL;
+    w = (s32 *)(D_00306590.unk4C + 0x301000);
+    w[6] = (s32)m;
+    w[8] = 0;
+    w[9] = 0;
+    w[7] = D_00306590.unk4C + 0x301100;
+    if (D_00306590.unk17 == 0) {
+        func_001D1310(D_00306590.unk1A, -1, m, 2);
+    } else {
+        func_001A9DA0(model, m, 0x2400, 0x10002);
+        sprintf(data, D_00238340, room);
+    }
+    func_001CFBB0(data, (void *)w[7], 0x10001, 0);
+    w[7] = D_00306590.unk4C + 0x301500;
+}
+
+/* The model of a scene's thing i. */
+void func_001D45B0(u8 *t, u8 i);
+#ifdef NON_MATCHING   /* one s register more in the original */
+void func_001D45B0(u8 *t, u8 i) {
+    Slot1468 *m;
+    s32 k = i;
+
+    func_001D0440(k * 8 + 0x3000);
+    func_001AE9C0(0x15, 2);
+    func_001AE9C0(1, 0x800);
+    func_001AE9C0(0x12, 0x8000);
+    func_001AE9C0(0x62, 0);
+    func_001AE9C0(0xC, 1);
+    func_001AE9C0(0x66, 0);
+    func_001AE9C0(2, 0);
+    func_001AE9C0(0, 0);
+    m = (Slot1468 *)(t + 0x70);
+    m->buf = func_001B1AD0(8, 11);
+    m->unk0 = (u32 *)(t + 0x890);
+    m->unk818 = t + 0x910;
+    if (D_00306590.unk17 == 0) {
+        func_001D1310(k, -1, m, 3);
+    } else {
+        func_001A9DA0(NULL, m, k, 3);
+    }
+}
+#endif
+
+extern char D_00238910[];           /* "%s/r%03d/r%03d%02d%02d.lig" */
+extern char D_00238930[];           /* "data/rom/scene/edit/lig" */
+extern char D_00238950[];           /* "%s/r%03d/r%03d%02d%02d.fog" */
+extern char D_00238970[];           /* "data/rom/scene/edit/fog" */
+extern char D_00238990[];           /* "r%03d%02d%02d.lig" */
+extern char D_002389B0[];           /* "r%03d%02d%02d.fog" */
+s32 func_001A96E0(const char *name, void *buf);
+void func_0067FB70(void *f, s32 size);
+void func_00680090(void *f, s32 size);
+void func_006814A0(void);
+
+/* The lights and the fog of the room a scene plays in. */
+void func_001D79A0(void);
+#ifdef NON_MATCHING   /* ours doesn't keep the name's address in s0 */
+void func_001D79A0(void) {
+    char name[0x100];
+    void *buf;
+    Options *g = &D_00306590;
+    s32 n;
+
+    buf = (void *)D_00306590.unk4C;
+    if (D_00306590.unk17 == 0) {
+        sprintf(name, D_00238910, D_00238930, g->unk1A, g->unk1A, g->unk1C, g->unk1E);
+        n = func_001CFBB0(name, buf, 1, 0);
+        if (n > 0) {
+            func_0067FB70(buf, n);
+        }
+        sprintf(name, D_00238950, D_00238970, g->unk1A, g->unk1A, g->unk1C, g->unk1E);
+        n = func_001CFBB0(name, buf, 1, 0);
+        if (n > 0) {
+            func_00680090(buf, n);
+        }
+    } else {
+        sprintf(name, D_00238990, g->unk1A, g->unk1C, g->unk1E);
+        n = func_001A96E0(name, buf);
+        if (n != 0) {
+            func_0067FB70(buf, n);
+        }
+        sprintf(name, D_002389B0, g->unk1A, g->unk1C, g->unk1E);
+        n = func_001A96E0(name, buf);
+        if (n != 0) {
+            func_00680090(buf, n);
+        }
+    }
+    func_006814A0();
+}
+#endif

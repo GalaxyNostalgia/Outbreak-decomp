@@ -358,3 +358,68 @@ s32 func_001927B0(AnimTrack *t, f32 *bind, f32 time, f32 *v, f32 *m, u8 *last) {
     m[14] = v[8];
     return 1;
 }
+
+s32 func_00192430(FlBone *b, s32 *data);
+s32 func_001929E0(f32 frame, FlBone *b);
+
+/* Puts motion on every bone, in order. */
+s32 func_001923D0(FlBone *root, s32 motion) {
+    AnimMotion *m;
+    s32 *data;
+
+    D_0023BA14 = m = func_0018D720(motion);
+    data = (s32 *)(m->tracks + (u32)D_0023BA14);
+    D_00239F00 = motion;
+    func_00192430(root, data);
+    return 1;
+}
+
+s32 func_00192430(FlBone *n, s32 *data) {
+    FlBone *root = n;
+
+top:
+    n->track = *data;
+    n->motion = D_00239F00;
+    data++;
+    if (n->child != NULL) {
+        n = n->child;
+        goto top;
+    }
+    if (n->next != NULL) {
+        n = n->next;
+        goto top;
+    }
+    while (n != root) {
+        if (n->next != NULL) {
+            n = n->next;
+            goto top;
+        }
+        n = n->parent;
+    }
+    return 1;
+}
+
+/* Poses every bone from its motion at frame. */
+s32 func_00192BC0(f32 frame, FlBone *root) {
+    return func_001929E0(frame, root);
+}
+
+s32 func_001929E0(f32 frame, FlBone *b) {
+    s32 i;
+
+    for (i = 0; i < 10; i++) {
+        (&b->cur[0][0])[i] = (&b->bind[0][0])[i];
+    }
+    if (b->motion != 0) {
+        func_00191E20(b->motion);
+        func_00193620((void *)(b->track + (u32)D_0023BA14), &b->bind[0][0], &b->cur[0][0], frame, b->unk15C);
+    }
+    func_00193340((f32 *)b->local, &b->cur[0][0]);
+    if (b->child != NULL) {
+        func_001929E0(frame, b->child);
+    }
+    if (b->next != NULL) {
+        func_001929E0(frame, b->next);
+    }
+    return 1;
+}

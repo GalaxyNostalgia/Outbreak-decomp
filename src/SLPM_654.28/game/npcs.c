@@ -1626,3 +1626,91 @@ void func_005F40C0(Npc *n) {
     }
 }
 #endif
+
+void func_00638790(DrawObjFull *o);
+extern u8 D_0048D990[];
+extern u8 D_004A8180[][0x1F44];
+extern u8 D_0023BDF8[4];            /* what NPCs hold: 4 slots in use or not */
+
+/* A free one of the 4 (0xFF: none). */
+u8 func_00651E70(void) {
+    u8 i;
+
+    for (i = 0; i < 4; i++) {
+        if (D_0023BDF8[i] == 0) {
+            D_0023BDF8[i] = 1;
+            return i;
+        }
+    }
+    return 0xFF;
+}
+
+typedef struct { f32 x, y, z, w; } NpcVec4;
+
+/* A new NPC of model for a scene (high: the detailed model). */
+Npc *func_00651B20(u16 model, u8 high);
+#ifdef NON_MATCHING   /* scheduling of the global loads */
+Npc *func_00651B20(u16 model, u8 high) {
+    Npc *n;
+    NpcModelInfo *info;
+    f32 *m;
+    u8 i;
+
+    if ((n = func_006510E0(1)) == NULL) {
+        return NULL;
+    }
+    n->active = 1;
+    info = &D_006E2490[model];
+    n->unkB98 = info->shared == 0 ? 3 : 5;
+    n->unkBB4 = model;
+    n->unk4[0] = info->shared == 0 ? 3 : 5;
+    n->type = 1;
+    n->update = func_00638790;
+    n->draw = (void *)D_00341EB0;
+    n->model = (ObjModel *)D_003F3090[n->kind];
+    n->unk54D = high;
+    n->held = high == 1 ? func_00651E70() : 0xFF;
+    func_005BB7C0(n->kind, n->unkBB4, n->unk54D, n->held);
+    n->unkB99 = info->shared;
+    n->unkB9A = info->unk3;
+    n->unk544 = (u16)info->hp;
+    n->unk546 = n->unk544;
+    n->unkAA8 = info->unkC;
+    for (i = 0; i < ((Slot1468 *)n->model)->nparts; i++) {
+        n->unkF4[i] = 1;
+    }
+    if (n->unk54D != 1) {
+        n->unkF4[1] = 0;
+    }
+    n->unk38[2] = 0.0f;
+    n->unk38[1] = 0.0f;
+    n->unk38[0] = 0.0f;
+    n->unk94 = 0;
+    n->unk92 = 0;
+    n->unk90 = 0;
+    n->unkB4[2] = n->unkB4[1] = n->unkB4[0] = info->scale;
+    n->unkD8[2] = 0;
+    n->unkD8[1] = 0;
+    n->unkD8[0] = 0;
+    n->unkE4[2] = 0;
+    n->unkE4[1] = 0;
+    n->unkE4[0] = 0;
+    n->unkF0 = 1.0f;
+    n->unk1A8 = D_006E7C30;
+    m = *D_006E7C50;
+    *(NpcVec4 *)n->unk1AC = *(NpcVec4 *)m;
+    *(NpcVec4 *)n->unk1BC = *(NpcVec4 *)n->unk1AC;
+    n->unkCB8 = (s32)*D_006E7C50;
+    n->unkAB0 = D_0023AE88;
+    n->unk1D8 = D_006E2480[info->unk4];
+    n->unk1DC = n->unkAEC;
+    n->unkBA4 |= 2;
+    n->motions[0] = D_0048D990;
+    n->motions[1] = n->unkB99 != 0 ? D_004B7BA0 : D_004B9AF0;
+    n->unk524 = 1;
+    n->motions[2] = D_004A8180[n->unk4[0]];
+    n->unk1E2 = D_00306590.unk1C;
+    n->unkFD7 = 1;
+    return n;
+}
+#endif

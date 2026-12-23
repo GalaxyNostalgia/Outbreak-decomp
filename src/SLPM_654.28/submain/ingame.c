@@ -1877,3 +1877,84 @@ void func_00344D50(f32 *pos, s16 *rot, f32 *m) {
     func_001AE9C0(0x19, &uv);
 }
 #endif
+
+void func_0067F290(s32 mode);
+void func_00681F90(f32 *p);
+ret_u16 func_003413D0(const f32 *m);
+void func_00344DB0(f32 *pos, s16 *rot);
+
+/* Draws one of a scene's things (a model slot at 0x70, the parts shown at 8). */
+#ifdef NON_MATCHING   /* register allocation */
+void func_003446E0(void *obj) {
+    u8 *o = obj;
+    Slot1468 *model;
+    Mat44 m;
+    f32 pos[4];
+    s16 rot[4];
+    ModelPart *part;
+    s32 h;
+    s32 i;
+    s32 k;
+
+    func_0067F290(2);
+    model = (Slot1468 *)(o + 0x70);
+    if ((*(FlBone **)(o + 0x890))->nbones >= 2) {
+        func_0018FAB0(pos, *(u32 *)(o + 0x898));
+    } else {
+        *(Vec3 *)pos = *(Vec3 *)(o + 0x20);
+    }
+    func_00681F90(pos);
+    func_0018F8E0(0.0f, 0.0f, 0.0f, (f32 *)&m);
+    func_0018FCA0(0.0f, 0.0f, 0.0f, &m);
+    func_001AE9C0(0x19, &m);
+    func_001AE9C0(0x5E, (void *)0x32);
+    func_001AE9C0(0x67, (void *)-1);
+    h = func_00344AB0(0xFF);
+    func_001922B0(h, *model->unk0);
+    rot[0] = ((s16 *)(o + 0x18))[0];
+    rot[1] = ((s16 *)(o + 0x18))[1];
+    rot[2] = ((s16 *)(o + 0x18))[2];
+    rot[3] = ((s16 *)(o + 0x18))[3];
+    rot[1] = func_003413D0(*(f32 **)(o + 0x898));
+    for (i = 0; i < model->nparts; i++) {
+        part = &((ModelPart *)model->buf)[i];
+        if (part->group == -1 || part->group == 0 || o[8 + i] == 0) {
+            continue;
+        }
+        for (k = 0; k < part->nmats; k++) {
+            func_001AE9C0((u8)(k + 0x3A), D_004BEEF0[model->ids[part->mats[k]]]);
+        }
+        if (part->lit) {
+            func_00344960((RoomPart *)part, NULL);
+        } else {
+            func_00344A40();
+        }
+        func_00192350(model->unk818 + i * 0x42, h);
+        if (((ModelPart *)model->buf)[i].lit) {
+            func_0018FAB0(pos, *(u32 *)(o + 0x898));
+            func_00344DB0(pos, rot);
+        }
+        func_0018BC50(((ModelPart *)model->buf)[i].group, 0);
+    }
+}
+#endif
+
+/* The reflections' matrix for something turned by rot. */
+#ifdef NON_MATCHING   /* the original adds without madd */
+void func_00344DB0(f32 *pos, s16 *rot) {
+    extern f32 D_00306338[3];
+    extern f32 D_00306344[3];
+    extern f32 func_00191BD0(f32 x);
+    Mat44 m;
+    f32 ry = (f32)(u32)((0x10000 - rot[1]) & 0xFFFF) / 65536.0f;
+    f32 rx = (f32)(u32)((0x10000 - rot[0]) & 0xFFFF) / 65536.0f;
+    f32 cy = (f32)(u32)(func_00340140(D_00306344, D_00306338) & 0xFFFF) / 65536.0f;
+    f32 cx = (f32)(u32)(func_00340190(D_00306344, D_00306338) & 0xFFFF) / 65536.0f;
+    f32 u;
+
+    u = func_00191BD0(ry * 5.0f + cy * 5.0f);
+    func_0018F8E0(u, func_00191BD0(rx * 5.0f + cx * 5.0f), 0.0f, (f32 *)&m);
+    func_0018FCA0(0.0f, 0.0f, 0.0f, &m);
+    func_001AE9C0(0x19, &m);
+}
+#endif

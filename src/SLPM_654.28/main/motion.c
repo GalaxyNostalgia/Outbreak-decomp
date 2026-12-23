@@ -105,3 +105,65 @@ f32 func_001A4440(MotionTrack *t) {
     }
     return f;
 }
+
+f32 sqrtf(f32 x);
+
+/* Vectors: length, to length 1, cross product. */
+f32 func_001A46A0(f32 *v) {
+    return sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+}
+
+void func_001A46D0(f32 *v) {
+    f32 l = func_001A46A0(v);
+
+    if (l == 0.0f) {
+        v[0] = v[1] = v[2] = 0.0f;
+        return;
+    }
+    v[0] /= l;
+    v[1] /= l;
+    v[2] /= l;
+}
+
+void func_001A4740(f32 *out, f32 *a, f32 *b) {
+    out[0] = a[1] * b[2] - b[1] * a[2];
+    out[1] = a[2] * b[0] - b[2] * a[0];
+    out[2] = a[0] * b[1] - b[0] * a[1];
+}
+
+/* A rotation whose x axis is x and whose y axis is near y. */
+void func_001A4570(f32 *m, f32 *x, f32 *y) {
+    f32 ax[3];
+    f32 ay[3];
+    f32 az[3];
+    f32 xx[3];
+    f32 yy[3];
+
+    xx[0] = x[0];
+    xx[1] = x[1];
+    xx[2] = x[2];
+    yy[0] = y[0];
+    yy[1] = y[1];
+    yy[2] = y[2];
+    func_001A46D0(xx);
+    func_001A46D0(yy);
+    ax[0] = xx[0];
+    ax[1] = xx[1];
+    ax[2] = xx[2];
+    func_001A4740(az, ax, yy);
+    func_001A46D0(az);
+    func_001A4740(ay, az, ax);
+    m[3] = 0.0f;
+    m[7] = 0.0f;
+    m[11] = 0.0f;
+    m[15] = 1.0f;
+    m[0] = ax[0];
+    m[1] = ax[1];
+    m[2] = ax[2];
+    m[4] = ay[0];
+    m[5] = ay[1];
+    m[6] = ay[2];
+    m[8] = az[0];
+    m[9] = az[1];
+    m[10] = az[2];
+}

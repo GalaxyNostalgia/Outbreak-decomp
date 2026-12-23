@@ -115,3 +115,14 @@ void func_00346B30(void *p) {
     }
     func_00192BE0(*b, (f32 *)((u8 *)o + 0x50));
 }
+
+void func_0018F830(f32 x, f32 y, f32 z, f32 *m);
+
+/* A scene's character: its skeleton scaled, its limbs and then all of it put in place. */
+void func_00346AD0(DrawObjFull *o) {
+    if (o->active != 0) {
+        func_0018F830(o->unkB4[0], o->unkB4[1], o->unkB4[2], ((FlBone *)FIELD(o->model, u8 *, 0x820))->local[0]);
+        func_005A6720(o);
+        func_00346B30(o);
+    }
+}

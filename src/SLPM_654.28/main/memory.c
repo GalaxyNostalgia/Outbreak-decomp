@@ -1673,6 +1673,63 @@ u32 func_0019B290(FlPacketGroup *g, u32 code, u32 buf) {
 }
 #endif
 
+extern Mat44 D_00277120;        /* the texture matrix (renderer command 0x19's) */
+
+/* The skinned ones that mirror their surroundings: with the texture matrix. */
+u32 func_0019A8C0(FlPacketGroup *g, u32 code, u32 buf);
+#ifdef NON_MATCHING   /* the original keeps registers across its asm VU0 helpers */
+u32 func_0019A8C0(FlPacketGroup *g, u32 code, u32 buf) {
+    f32 l[12];
+    u32 *p = (u32 *)func_0018D850(0xFB0, 0x10);
+    f32 *f = (f32 *)p;
+    s32 i;
+
+    p[0] = 0x200000FA;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6CF80000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    f[12] = D_0023BA84;
+    f[13] = 1.0f / (D_0023BA84 - D_0023BA88);
+    p[14] = 0;
+    p[15] = 0;
+    *(Mat44 *)(f + 16) = D_002771A0;
+    *(Mat44 *)(f + 32) = D_00277160;
+    *(Mat44 *)(f + 48) = D_00277120;
+    for (i = 0; i < 32; i++) {
+        if (g->unk54 & (1 << i)) {
+            func_00198C40(f + 616 + i * 12, f + 104 + i * 16, (f32 *)PS2_SPR(0x70003700) + i * 16,
+                          PS2_SPR(0x70003F40));
+        }
+    }
+    l[0] = -D_00276694[0];
+    l[1] = -D_00276694[1];
+    l[2] = -D_00276694[2];
+    l[3] = 1.0f;
+    l[4] = D_00276708[0];
+    l[5] = D_00276708[1];
+    l[6] = D_00276708[2];
+    l[7] = 1.0f;
+    l[8] = D_00276770[0];
+    l[9] = D_00276770[1];
+    l[10] = D_00276770[2];
+    l[11] = 1.0f;
+    func_00198FD0(f + 64, f + 76, PS2_SPR(0x70003F40), l);
+    func_001991F0(f + 80, ((VuProg *)g->unk4C)->unk24);
+    p[1000] = code | 0x15000000;
+    p[1001] = 0;
+    p[1002] = 0;
+    p[1003] = 0;
+    return (u32)p;
+}
+#endif
+
 /* The smallest header (the shadow programs): the light scale, the matrices, no Mat44 copy. */
 u32 func_001997A0(FlPacketGroup *g, u32 code, u32 buf);
 #ifdef NON_MATCHING   /* the original keeps p in v0 across its asm VU0 leaves */

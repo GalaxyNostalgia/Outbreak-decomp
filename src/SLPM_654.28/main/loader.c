@@ -41,8 +41,7 @@ s32 func_001A8AD0(s32 id, s32 slot) {
 #ifdef NON_MATCHING   /* first draft */
 /* A file's number in a partition, or -1. */
 s32 func_001A90C0(RoomPart *pt, const char *name) {
-    char tmp[0x10];
-    char end;
+    char tmp[0x11];     /* (names of 16 characters have no end of their own) */
     char base[0x100];
     char up[0x100];
     char *p;
@@ -86,7 +85,7 @@ s32 func_001A90C0(RoomPart *pt, const char *name) {
     names = pt->names;
     for (i = 0; i < pt->count; i++, names += 0x10) {
         memcpy(tmp, names, 0x10);
-        end = 0;
+        tmp[0x10] = 0;
         if (strcmp(base, tmp) == 0) {
             return i + pt->base;
         }
@@ -404,7 +403,7 @@ void func_001A9DA0(const char *name, Slot1468 *m, s32 id, u32 flags) {
         if (s == NULL || strlen(s) == 0) {
             return;
         }
-        s = strrchr(s, '\\\\');
+        s = strrchr(s, '\\');
         if (s == NULL) {
             return;
         }

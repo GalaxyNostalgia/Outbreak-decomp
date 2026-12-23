@@ -555,3 +555,59 @@ void func_001D5100(void) {
 
 void func_001D50F0(void) {
 }
+
+s32 sprintf(char *s, const char *fmt, ...);
+s32 func_001CFBB0(const char *name, void *buf, s32 flags, s32 byNumber);
+extern char D_00238400[];           /* "data\\rom\\motion\\demo\\r%03d\\d%02d.bin" */
+extern char D_00238430[];           /* "...\\d%02dface.bin" */
+extern char D_00238460[];           /* "...\\hd%02d.bin" */
+extern char D_00238490[];           /* "...\\b%02d.bin" */
+extern MotionSet D_0048D990;
+extern MotionSet D_0048CD00;
+extern MotionSet D_0048C070;
+
+static inline s32 load(const char *name, void *buf) {
+    return func_001CFBB0(name, buf, 1, 0);
+}
+
+/* A scene's motions: the characters' bodies, faces and hands. */
+void func_001D4E80(s32 room, s32 a);
+#ifdef NON_MATCHING   /* ours doesn't keep the name's address in s0 */
+void func_001D4E80(s32 room, s32 a) {
+    char name[0x80];
+    s32 n;
+    u8 *buf;
+
+    D_0048BF60.unk3F = 0;
+    buf = (u8 *)D_00306590.unk4C;
+    sprintf(name, D_00238400, room, a);
+    n = load(name, buf);
+    if (n > 0) {
+        func_001D4B20((u16 *)buf, &D_0048D990, n, 200, 0);
+    }
+    sprintf(name, D_00238430, room, a);
+    n = load(name, buf);
+    if (n > 0) {
+        func_001D4B20((u16 *)buf, &D_0048CD00, n, 200, 0);
+    }
+    sprintf(name, D_00238460, room, a);
+    n = load(name, buf);
+    if (n > 0) {
+        func_001D4B20((u16 *)buf, &D_004B9AF0, n, 200, 0);
+    }
+}
+#endif
+
+/* Its things' motions. */
+void func_001D4FC0(s32 room, s32 a) {
+    char name[0x80];
+    s32 n;
+    u8 *buf;
+
+    buf = (u8 *)D_00306590.unk4C;
+    sprintf(name, D_00238490, room, a);
+    n = load(name, buf);
+    if (n > 0) {
+        func_001D4B20((u16 *)buf, &D_0048C070, n, 200, 0);
+    }
+}
