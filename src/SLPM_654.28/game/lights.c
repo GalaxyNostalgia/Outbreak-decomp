@@ -662,3 +662,71 @@ Obj250L *func_00620BE0(Obj250L *at, void *update, u8 list, s8 where) {
     }
     return p;
 }
+
+extern s16 D_0023A7C0[4];
+extern u8 D_0023BE2C;           /* which of the two sets of palettes */
+extern u16 D_0038E77C[];        /* (in D_00389750) */
+
+/* A light effect of the room: after its wait (0x10) texture 0x13B goes through palettes 0x13D to 0x13E,
+   each for 0x13C frames. */
+#ifdef NON_MATCHING   /* an address kept */
+void func_00547530(Obj250L *p) {
+    u8 *q = (u8 *)p;
+    u8 *tex;
+    s32 v;
+
+    switch (q[8]) {
+    case 0:
+        q[8]++;
+        p->unkC = p->unkE = D_0023A7C0[(s8)q[0x13C]];
+        p->unkC = p->unkE = (s8)q[0x13C];
+    case 1:
+        if (--p->unk10 > 0) {
+            break;
+        }
+        q[8]++;
+        p->unk10 = 0;
+    case 2:
+        if (p->unkC <= 0) {
+            p->unkC = p->unkE;
+            q[0x13F]++;
+            if (q[0x13F] > q[0x13E]) {
+                q[0x13F] = q[0x13D];
+            }
+            tex = D_004BEEF0[D_0038E77C[q[0x13B]]];
+            v = func_001D04D0((D_0023BE2C << 7) + 0x1800 + q[0x13F]);
+            if (v != 0) {
+                *(s32 *)(tex + 0x44) = v;
+            }
+        }
+        p->unkC--;
+        break;
+    }
+}
+#endif
+
+extern f32 D_00306344[3];       /* what the camera looks at */
+void func_00340410(f32 *out, const f32 *from, const f32 *to);
+f32 func_001917C0(const f32 *a, const f32 *b);
+f32 func_001916E0(const f32 *a, const f32 *b);
+
+/* How much of a light at pos shows: 1 from near on, 0 before far and behind the camera. */
+f32 func_005906C0(f32 near, f32 far, f32 *pos) {
+    f32 look[4];
+    f32 to[4];
+    f32 d;
+
+    func_00340410(look, D_00306338, D_00306344);
+    func_00340410(to, D_00306338, pos);
+    if (func_001917C0(look, to) < 0.0f) {
+        return 0.0f;
+    }
+    d = func_001916E0(pos, D_00306338);
+    if (d < far) {
+        return 0.0f;
+    }
+    if (near < d) {
+        return 1.0f;
+    }
+    return (d - far) / (near - far);
+}

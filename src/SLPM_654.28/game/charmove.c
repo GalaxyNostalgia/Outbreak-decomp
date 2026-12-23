@@ -6175,6 +6175,7 @@ f32 func_005A40D0(DrawObjFull *o, u16 id, s32 c);
 
 /* The frame a switch to motion (0x2003, 0x2005, 0x2010, 0x2013) starts on, keeping the stride's
    phase from the current one; else func_005A42B0's. */
+#ifdef NON_MATCHING   /* first draft */
 f32 func_005A6FF0(DrawObjFull *o, u16 motion) {
     MotLayers *l = (MotLayers *)o;
     f32 f = 0.0f;
@@ -6252,6 +6253,7 @@ f32 func_005A6FF0(DrawObjFull *o, u16 motion) {
     }
     return func_005A42B0(o, motion, 0);
 }
+#endif
 
 extern u8 D_30659C[];
 u8 func_00635160(DrawObjFull *o, f32 *out);
@@ -6260,6 +6262,7 @@ void func_192BD0(f32 frame, s32 a, s32 b);
 void func_191F90(f32 from, f32 to, f32 *root, void *b);
 
 /* Steps an extra motion layer along with the main one (twice as fast with D_30659C set). */
+#ifdef NON_MATCHING   /* first draft */
 void func_0063A4D0(DrawObjFull *o) {
     MotLayers *l = (MotLayers *)o;
     f32 tmp[4];
@@ -6289,6 +6292,7 @@ void func_0063A4D0(DrawObjFull *o) {
     (*(s32 **)((u8 *)o->model + 0xA24))[0x74 / 4] = 0;
     (*(s32 **)((u8 *)o->model + 0xA24))[0x78 / 4] = 0;
 }
+#endif
 #endif
 
 /* The actions a character may start this frame, first come first served (players only for
@@ -7384,6 +7388,7 @@ s32 func_0055BE60(DrawObjFull *o, u16 layer, f32 speed);
 /* Getting o to the spot (unkC34) and heading (unkC4C) before a door's motion (how: 0 walking,
    1 ..., 2 / 3 other motions): turning on the spot if it's near (0xF2: in unk12 frames), else
    turning towards it (0xF0) and walking there (0xF1); 1 once it's there (0xF3). */
+#ifdef NON_MATCHING   /* first draft */
 s32 func_0063C1B0(DrawObjFull *o, u8 how) {
     f32 d[3];
     f32 a[3];
@@ -7557,6 +7562,7 @@ s32 func_0063C1B0(DrawObjFull *o, u8 how) {
     return 0;
 }
 #endif
+#endif
 
 void func_00634420(f32 *pos, const f32 *from, const f32 *to, f32 t, f32 n);
 void func_00634580(s16 *h, const s16 *from, const s16 *to, f32 t, f32 n);
@@ -7565,6 +7571,7 @@ void func_00634580(s16 *h, const s16 *from, const s16 *to, f32 t, f32 n);
 /* (func_0063C1B0's how 1, or when 0xBA0 & 0x80) Getting to a door's spot by sliding there: near
    enough (40) in 8 / 16 frames with the door's motion (0xF0), else walking the start motion's
    frames (0xF1); 1 once there. */
+#ifdef NON_MATCHING   /* first draft */
 s32 func_0063BCB0(DrawObjFull *o) {
     f32 d[3];
     CmMotRef ref;
@@ -7663,6 +7670,7 @@ s32 func_0063BCB0(DrawObjFull *o) {
     }
     return 0;
 }
+#endif
 #endif
 
 /* Never. */
@@ -9012,8 +9020,6 @@ u8 func_005C14C0(DrawObjFull *o, s32 item);
 void func_005C15E0(DrawObjFull *o);
 
 /* Whether character o has item 0x198 at hand: 1; when its slot is gone, it is dropped (and 0). */
-s32 func_00556610(DrawObjFull *o);
-#ifdef NON_MATCHING   /* the slot number sits in a1 in the original */
 s32 func_00556610(DrawObjFull *o) {
     u8 k = func_005C14C0(o, 0x198);
 
@@ -9027,7 +9033,6 @@ s32 func_00556610(DrawObjFull *o) {
     }
     return 1;
 }
-#endif
 
 /* A press of 0x10 while aiming: each character's own move (action 2 / 0x14 + character; the
    fifth only with item 0x198). */
@@ -9567,6 +9572,7 @@ DrawObjFull *func_00634FC0(DrawObjFull *o, f32 range, s32 test) {
 }
 
 /* A character's id as hits and helps name it: a player's number, an NPC's model + 1 | 0x8000. */
+#ifdef NON_MATCHING   /* first draft */
 u16 func_00635120(DrawObjFull *p) {
     switch (p->type) {
     case 0:
@@ -9578,6 +9584,7 @@ u16 func_00635120(DrawObjFull *p) {
     return 0;
 #endif
 }
+#endif
 
 /* o helps p (func_0061F060): o's helping action (a player, or 2 an NPC), each told who the
    other is (unkC64 2, unkC65 1), and the server told. */
@@ -9915,8 +9922,6 @@ s32 func_005F7780(DrawObjFull *o) {
 }
 
 /* After 0xB2, pushing: with two leaders the one with the lower number leads on; at its end, 0xB4. */
-s32 func_005F7790(DrawObjFull *o);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_005F7790(DrawObjFull *o) {
     u8 i;
     DrawObjFull *p;
@@ -9942,7 +9947,6 @@ s32 func_005F7790(DrawObjFull *o) {
     }
     return 0;
 }
-#endif
 
 /* After 0xB4, a cell further: still pushing (0xF80 bit 0), it goes on (0xB2) with the one who
    leads, or leads itself when the way is free; else lets go (0xB1), or 0xB0. */
@@ -10185,8 +10189,6 @@ void func_00634580(s16 *h, const s16 *from, const s16 *to, f32 t, f32 n) {
 void func_005408B0(DrawObjFull *o);
 
 /* 0x89: at the spot: its motion, once. */
-void func_005FA590(DrawObjFull *o);
-#ifdef NON_MATCHING   /* the motion list's index */
 void func_005FA590(DrawObjFull *o) {
     u8 k = o->unkAB9 == 0x18 ? 0 : 5;
 
@@ -10214,7 +10216,6 @@ void func_005FA590(DrawObjFull *o) {
         break;
     }
 }
-#endif
 
 /* After 0x89: 0x8A once the button (0xF80 bit 0) is let go. */
 s32 func_005F5FF0(DrawObjFull *o) {
@@ -10228,8 +10229,6 @@ s32 func_005F5FF0(DrawObjFull *o) {
 void func_00540750(DrawObjFull *o);
 
 /* 0x8A: opening it and going through (from the start again when func_00635970 says so). */
-void func_005FA710(DrawObjFull *o);
-#ifdef NON_MATCHING   /* the motion list's index, as func_005FA590 */
 void func_005FA710(DrawObjFull *o) {
     u8 k = o->unkAB9 == 0x18 ? 0 : 5;
 
@@ -10261,7 +10260,6 @@ void func_005FA710(DrawObjFull *o) {
         break;
     }
 }
-#endif
 
 /* What comes after 0x8A (nothing by itself). */
 s32 func_005F6040(DrawObjFull *o) {
@@ -10472,4 +10470,8 @@ void func_00637BD0(DrawObjFull *o, f32 *pos) {
 
 void func_006383C0(DrawObjFull *o) {
     o->unkBA0 &= ~0x200000;
+}
+
+/* (a step that does nothing) */
+void func_00639DE0(DrawObjFull *o) {
 }

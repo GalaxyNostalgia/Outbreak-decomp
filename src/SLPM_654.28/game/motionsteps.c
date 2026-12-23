@@ -18,6 +18,7 @@ typedef struct {
 } StepVec;
 
 extern SoundPair D_0023AB78, D_0023AB80, D_0023AB88, D_0023AB90, D_0023AB98;
+extern SoundPair D_0023AC08, D_0023AC10, D_0023AC18;
 extern s8 D_0023A828[8];
 
 u16 func_001ADEF0(s32 which);
@@ -1541,6 +1542,119 @@ void func_006D4640(Thing *t, f32 speed) {
         func_00578E40(0, t, 0x32, 0, speed);
         func_00578E40(0x4A, t, 5, 0, speed);
         func_00578E40(0xFE, t, 4, 0, speed);
+        break;
+    }
+}
+
+/* (0x37: the leeches, leech.c) In water (0x188) or not. */
+void func_005EA8B0(Thing *t, f32 speed);
+#ifdef NON_MATCHING   /* first draft */
+void func_005EA8B0(Thing *t, f32 speed) {
+    SoundPair step = D_0023AC08;
+    SoundPair land = D_0023AC10;
+    SoundPair fall = D_0023AC18;
+    s8 wet = FIELD(t, s8, 0x188);
+    s8 range = wet == 1 ? 0 : 2;
+    s32 sound;
+
+    switch (MOTION(t)) {
+    case 0x96:
+        sound = step.v[wet];
+        func_00578DB0(0x5A, t, sound, range, speed);
+        func_00578DB0(0xAA, t, sound, range, speed);
+        break;
+    case 0x97:
+        sound = step.v[wet];
+        func_00578DB0(0x14, t, sound, range, speed);
+        func_00578DB0(0x46, t, sound, range, speed);
+        break;
+    case 0x98:
+    case 0x99:
+        func_00578DB0(0, t, step.v[wet], range, speed);
+        break;
+    case 0x9A:
+        sound = step.v[wet];
+        func_00578DB0(8, t, sound, range, speed);
+        func_00578DB0(0x46, t, sound, range, speed);
+        func_00578DB0(0x82, t, 4, 0, speed);
+        break;
+    case 0x9C:
+        func_00578DB0(0xC, t, land.v[wet], 0, speed);
+        break;
+    case 0xC8:
+        func_00578DB0(0xC, t, step.v[wet], range, speed);
+        break;
+    case 0xC9:
+        func_00578DB0(0x1E, t, 0xB, 0, speed);
+        break;
+    case 0xCA:
+        func_00578DB0(0xC, t, land.v[wet], 0, speed);
+        break;
+    case 0xCB:
+        func_00578DB0(0x22, t, step.v[wet], range, speed);
+        break;
+    case 0xCC:
+        func_00578DB0(0, t, fall.v[wet], 0, speed);
+        func_00578DB0(0x36, t, land.v[wet], 0, speed);
+        break;
+    case 0xFA:
+    case 0xFB:
+        func_00578DB0(0x36, t, 7, 0, speed);
+        break;
+    case 0xFD:
+        sound = land.v[wet];
+        func_00578DB0(0x10, t, sound, 0, speed);
+        func_00578DB0(0x1E, t, sound, 0, speed);
+        break;
+    }
+}
+#endif
+
+/* (0x14: enemy kind 1) */
+void func_005EAC60(Thing *t, f32 speed) {
+    switch (MOTION(t)) {
+    case 0x64:
+        func_00578DB0(0x32, t, 8, 2, speed);
+        func_00578DB0(0xB4, t, 8, 2, speed);
+        break;
+    case 0xFA:
+    case 0xFB:
+        func_00578DB0(0x10, t, 0xC, 0, speed);
+        break;
+    case 0xFC:
+        func_00578DB0(0, t, 5, 0, speed);
+        break;
+    case 0xFD:
+        func_00578DB0(0x28, t, 0xA, 0, speed);
+        func_00578DB0(0x2E, t, 0xA, 0, speed);
+        func_00578DB0(0x38, t, 0xA, 0, speed);
+        func_00578DB0(0x44, t, 0xA, 0, speed);
+        break;
+    case 0xFE:
+        func_00578DB0(0xA, t, 0xA, 0, speed);
+        break;
+    case 0x131:
+        func_00578DB0(2, t, 4, 0, speed);
+        func_00578DB0(0x12, t, 4, 0, speed);
+        func_00578DB0(0x20, t, 4, 0, speed);
+        break;
+    case 0x133:
+        func_00578DB0(0, t, 7, 0, speed);
+        break;
+    case 0x135:
+        func_00578DB0(8, t, 0, 3, speed);
+        func_00578DB0(0x1C, t, 0, 3, speed);
+        func_00578DB0(0x32, t, 0, 3, speed);
+        func_00578DB0(0x9E, t, 4, 0, speed);
+        break;
+    case 0x15E:
+        func_00578DB0(0x10, t, 0xC, 0, speed);
+        break;
+    case 0x15F:
+        func_00578DB0(0x32, t, 0xD, 0, speed);
+        break;
+    case 0x160:
+        func_00578DB0(0x20, t, 0xC, 0, speed);
         break;
     }
 }

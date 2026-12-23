@@ -1424,6 +1424,88 @@ void func_00684C70(Task *t) {
 }
 #endif
 
+/* The same with its keys at tr->ofs itself (the ducts' lids: jobs1c.c func_00545840). */
+void func_00684930(Task *t);
+#ifdef NON_MATCHING   /* first draft */
+void func_00684930(Task *t) {
+    u8 *w = (u8 *)t;
+    f32 *old = (f32 *)(w + 0x30);
+    f32 *pos = (f32 *)(w + 0x60);
+    f32 v[10];
+    f32 m[16];
+    f32 *part;
+    MoveTrack *tr;
+    PartKey *k;
+    s8 done;
+    s32 i;
+
+    switch (w[8]) {
+    case 0:
+        if (--FIELD(w, s16, 0x10) >= 0) {
+            break;
+        }
+        FIELD(w, s16, 0xC) = 0;
+        FIELD(w, s16, 0xE) = 0;
+        FIELD(w, s16, 0x10) = 0;
+        w[8]++;
+        part = D_00470090.part[w[6]];
+        for (i = 0; i < 16; i++) {
+            old[i] = part[i];
+        }
+        /* fallthrough */
+    case 1:
+        tr = FIELD(w, MoveTrack *, 0x24);
+        done = 0;
+        for (i = 0; i < 10; i++) {
+            v[i] = 0.0f;
+        }
+        for (i = 0; i < 10; i++, tr++) {
+            if (tr->ofs == 0) {
+                done++;
+                continue;
+            }
+            k = (PartKey *)tr->ofs;
+            while (k[1].t != -1 && FIELD(w, s16, 0xC) >= k[1].t) {
+                k++;
+            }
+            if (k[1].t == -1) {
+                v[i] = k[0].v;
+                done++;
+            } else {
+                v[i] = (k[1].v - k[0].v) * (f32)(FIELD(w, s16, 0xC) - k[0].t) / (f32)(k[1].t - k[0].t) + k[0].v;
+            }
+            if (i == 9 && FIELD(w, s16, 0xC) == k[0].t) {
+                func_001B6FD0(pos, (s32)v[9]);
+            }
+        }
+        FIELD(w, s16, 0xC)++;
+        func_0018F7C0(m);
+        func_00190040(v[0], v[1], v[2], m);
+        func_0018F7C0(old);
+        part = D_00470090.part[w[6]];
+        func_00190D50(old, m, part);
+        pos[0] = part[12] + v[3];
+        pos[1] = part[13] + v[4];
+        pos[2] = part[14] + v[5];
+        pos[3] = part[15];
+        if (done == 10) {
+            w[8] = 2;
+        }
+        break;
+    case 2:
+        if (FIELD(w, MoveTrack *, 0x24)->back != 0) {
+            part = D_00470090.part[w[6]];
+            for (i = 0; i < 16; i++) {
+                part[i] = old[i];
+            }
+        }
+        func_005A7A60(w[6]);
+        func_005436F0(t);
+        break;
+    }
+}
+#endif
+
 /* 0x93: room part args[0] makes the script's move args[2] after args[3] frames */
 s32 func_0065E060(u32 *args) {
     u8 *t;

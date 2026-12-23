@@ -313,3 +313,122 @@ void func_005B9890(f32 *at, DrawObjFull *o, u8 part, f32 dx, f32 dz) {
     at[1] += 3.0f;
 }
 #endif
+
+/* ---- what our parts do to the water (func_005AF0B0) ---- */
+
+u16 func_001ADEF0(s32 which);
+f32 func_00341860(f32 x);
+void func_00622660(Obj250L *p);
+
+typedef struct {
+    s32 part;
+    f32 from;           /* 0x4: from here to there above the water its going through shows */
+    f32 to;             /* 0x8 */
+    Vec3 size;          /* 0xC */
+} WetPart;
+extern WetPart D_006D8478[11];
+extern u16 D_0048AEAA[];        /* bit 0: there is some */
+
+/* (from the effect's 0x114 on) */
+typedef struct {
+    Vec3 was[11];       /* 0x00: where each part was */
+    s8 rings[11];       /* 0x84: frames until it makes another ring, */
+    s8 drops[11];       /* 0x8F: and another splash */
+} WetWork;
+
+/* Effect 0x17: rings and splashes where the parts of character `target` go through the surface or along it. */
+void func_005B9E50(Obj250L *p);
+#ifdef NON_MATCHING   /* first draft */
+void func_005B9E50(Obj250L *p) {
+    WetWork *w = (WetWork *)p->partIds;
+    DrawObjFull *o;
+    WetPart *e;
+    Obj250L *q;
+    f32 *m;
+    f32 at[3];
+    f32 pos[3];
+    f32 h, lo, hi, x, z;
+    u8 ground;
+    s16 turn;
+    s32 what;
+    s32 i;
+
+    if (p->unk8[0] == 0) {
+        if (!(D_0048AEAA[0] & 1)) {
+            func_00620530(p);
+            return;
+        }
+        for (i = 0; i < 11; i++) {
+            w->drops[i] = 1;
+        }
+        p->unk8[0] = 1;
+    }
+    o = p->target;
+    if (o->unk1E2 != D_00306590.unk1C || FIELD(o, u8, 0x198) == 0) {
+        return;
+    }
+    *(Vec3 *)at = *(Vec3 *)o->unk38;
+    at[1] += 200.0f;
+    h = func_005E5B40(at, &ground, 0x81);
+    if (ground != 0x81) {
+        return;
+    }
+    e = D_006D8478;
+    for (i = 0; i < 11; i++, e++) {
+        m = ((f32 **)((u8 *)o->model + 0x820))[e->part];
+        *(Vec3 *)at = *(Vec3 *)&m[12];
+        lo = h + e->from;
+        hi = h + e->to;
+        what = 0;
+        if (w->rings[i] >= 0) {
+            w->rings[i]--;
+        }
+        if (!(at[1] < lo) && at[1] <= hi) {
+            what = 4;
+            if (w->rings[i] < 0) {
+                what |= 1;
+            }
+        }
+        if (w->drops[i] >= 0) {
+            w->drops[i]--;
+        }
+        if (w->drops[i] < 0) {
+            if ((w->was[i].y <= hi && !(at[1] <= hi)) || (!(w->was[i].y < hi) && at[1] < hi)) {
+                what |= 2;
+            } else if (what & 4) {
+                x = at[0] - w->was[i].x;
+                z = at[2] - w->was[i].z;
+                if (!(func_00341860(x * x + z * z) < 8.0f)) {
+                    what |= 2;
+                }
+            }
+        }
+        w->was[i] = *(Vec3 *)at;
+        if (what & 3) {
+            pos[0] = at[0];
+            pos[1] = 3.0f + h;
+            pos[2] = at[2];
+            turn = func_001ADEF0(1);
+            if (what & 1) {
+                q = func_00620DB0(NULL, pos, D_006DE480[0x36], 0x36, 0, 0x1A193, func_00622660);
+                if (q != NULL) {
+                    *(Vec3 *)q->unkB4 = e->size;
+                    q->unk92 = turn;
+                    q->unk23E = 6;
+                    func_005BA250(q);
+                    w->rings[i] = 10;
+                }
+            }
+            if (what & 2) {
+                q = func_00620DB0(NULL, pos, D_006DE480[0x33], 0x33, 0, 0x1A193, func_00622660);
+                if (q != NULL) {
+                    *(Vec3 *)q->unkB4 = e->size;
+                    q->unk23E = 4;
+                    func_005BA250(q);
+                    w->drops[i] = 15;
+                }
+            }
+        }
+    }
+}
+#endif

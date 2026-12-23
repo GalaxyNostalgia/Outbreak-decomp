@@ -132,6 +132,30 @@ void func_00560430(Obj250L *p, EffectPart *e) {
 }
 #endif
 
+f32 func_00191BD0(f32 x);       /* the fraction */
+
+/* Its texture moves (curves 9 and 10 of part n of definition id). */
+void func_00560680(Obj250L *p, EffectPart *e, u16 id, s32 n);
+#ifdef NON_MATCHING   /* first draft */
+void func_00560680(Obj250L *p, EffectPart *e, u16 id, s32 n) {
+    u8 *b = *(u8 **)((u8 *)p->unk1F4 + 0x1C);
+    EffectTrack *t = (EffectTrack *)(b + *(s32 *)(b + id * 0x14 + 8)) + n;
+    EffectCurve *c = (EffectCurve *)(b + t->curves);
+    s32 i;
+
+    for (i = 0; i < t->n; i++, c++) {
+        switch (c->what) {
+        case 9:
+            FIELD(e, f32, 0x1C) = func_00191BD0(func_005607B0((CurveKey *)(b + c->keys), p->unk10, c->n) / 4096.0f);
+            break;
+        case 0xA:
+            FIELD(e, f32, 0x20) = func_00191BD0(func_005607B0((CurveKey *)(b + c->keys), p->unk10, c->n) / 4096.0f);
+            break;
+        }
+    }
+}
+#endif
+
 /* Moves part e (number n + 1 of them) of effect p to its frame's place. */
 s32 func_00620ED0(Obj250L *p, EffectPart *e, s32 n);
 #ifdef NON_MATCHING   /* first draft */

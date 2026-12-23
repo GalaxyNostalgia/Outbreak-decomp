@@ -76,7 +76,9 @@ void func_005446E0(Job *j) {
 }
 
 typedef struct {
-    s8 unk0[3];
+    s8 room;            /* (a duct's lid: the room, */
+    s8 which;           /* which of its, */
+    s8 part;            /* and the script's room part) */
     s8 how;             /* 1 its routine runs, 2 its flag is set, 3 by chance 0 or 1 */
 } Place;
 extern Place D_006D5240[0x22];
@@ -678,6 +680,70 @@ void func_00545EB0(Job *j) {
 #endif
 
 /* ---- the air ducts ---- */
+
+/* What moves a room part (scriptops2.c). */
+typedef struct {
+    u8 unk0[4];
+    u8 unk4;
+    u8 unk5;
+    u8 model;           /* 0x06 */
+    u8 unk7[0x10 - 7];
+    s16 wait;           /* 0x10 */
+    u8 unk12[0x24 - 0x12];
+    void *moves;        /* 0x24 */
+    u8 unk28[0x30 - 0x28];
+    Mat44 mtx;          /* 0x30 (its place: 0x60) */
+} PartTask;
+
+extern void *D_0023A7A0[2];     /* how a lid moves: open, or once it is open */
+void func_001B70B0(f32 *pos, s32 se);
+void func_005A79E0(u8 k, Mat44 *m);
+void func_00684930(void *t);
+
+/* The man of leeches at lid `which` of room: opens it (its flag 0x60.., while we are there): 0, 1 its bit was
+   set already, 2 it is open, -1 for none. */
+s8 func_00545840(s8 room, s8 which);
+#ifdef NON_MATCHING   /* first draft */
+s8 func_00545840(s8 room, s8 which) {
+    Place *p = D_006D5240;
+    PartTask *t;
+    s8 part = -1;
+    s8 was;
+    s32 id;
+    u32 i;
+
+    was = 2;
+    for (i = 0; i < 0x22; i++, p++) {
+        if (p->room == room && p->which == which) {
+            part = p->part;
+            was = BIT(D_0048AC10, i + 0x60) != 0;
+            break;
+        }
+    }
+    if (part == -1) {
+        return was;
+    }
+    id = i + 0x60;
+    if (BIT(D_0048ADD0, id) || D_00306590.unk1C != room) {
+        return 2;
+    }
+    func_005403E0(id, 1);
+    D_0048ADD0[id / 32] |= 1 << (id & 0x1F);
+    if (was >= 2) {
+        was = 0;
+    }
+    t = func_00543800(NULL, func_00684930);
+    if (t != NULL) {
+        t->model = (*(u8 **)(D_00306590.script + 0x8004))[part];
+        t->unk4 = 0;
+        func_005A79E0(t->model, &t->mtx);
+        t->moves = D_0023A7A0[was];
+        t->wait = 0;
+        func_001B70B0(t->mtx.m[3], was + 0x29);
+    }
+    return was;
+}
+#endif
 
 typedef struct {
     u16 room;
