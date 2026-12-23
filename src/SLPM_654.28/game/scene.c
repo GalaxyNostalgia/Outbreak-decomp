@@ -1427,3 +1427,31 @@ void func_00680BC0(u8 g, u8 own) {
     }
     func_00680AB0(D_00470090.groupPos[g], D_00470090.groupArg[g]);
 }
+
+/* Object *o keeps the players behind it (n 0 only). */
+void func_006BE520(s8 n, DrawObjFull **o);
+#ifdef NON_MATCHING   /* first draft */
+void func_006BE520(s8 n, DrawObjFull **o) {
+    PushWall *w = D_00386610;
+
+    switch (n) {
+    case 0:
+        w->on = 1;
+        w->off = n;
+        w->obj = *o;
+        break;
+    }
+}
+#endif
+
+/* It doesn't any more. */
+void func_006BE560(s8 n);
+#ifdef NON_MATCHING   /* first draft */
+void func_006BE560(s8 n) {
+    PushWall *w = D_00386610;
+
+    if (w->on == 1 && w->off == n) {
+        w->on = 0;
+    }
+}
+#endif

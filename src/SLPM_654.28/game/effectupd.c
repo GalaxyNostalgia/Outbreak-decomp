@@ -1613,3 +1613,92 @@ void func_005ADA40(f32 *pos, s32 n, f32 size) {
         func_001B6FD0(pos, se);
     }
 }
+
+/* ---- a piece of a body (func_005ADF20's), by its step ---- */
+
+void func_0055F560(Obj250L *p) {
+    extern void (*D_006D5BD8[])(Obj250L *p);
+
+    D_006D5BD8[STATE(p, 0)](p);
+}
+
+void func_0055F580(Obj250L *p);
+#ifdef NON_MATCHING   /* first draft */
+void func_0055F580(Obj250L *p) {
+    extern f32 D_00239D20;
+    extern f32 D_00239DA4;
+    f32 r;
+
+    p->unk1 = 1;
+    STATE(p, 0) = 1;
+    STATE(p, 1) = 0;
+    func_00621710(p);
+    *(Vec3 *)p->ofs = p->pos;
+    if (p->unk4 < 2) {
+        FIELD(p, s16, 0x9A) = func_001ADEF0(1);
+    } else {
+        FIELD(p, s16, 0x9A) = 0;
+    }
+    FIELD(p, s16, 0x98) = func_001ADEF0(1);
+    FIELD(p, s16, 0x9C) = func_001ADEF0(1);
+    p->unkC = 5;
+    p->unkF0 = D_00239DA4;
+    p->acc[0] = 0.0f;
+    p->acc[1] = D_00239D20;
+    p->acc[2] = 0.0f;
+    p->vel[1] = 5.0f;
+    if (p->unk5 == 0) {
+        p->vel[0] = 5.0f;
+        p->vel[2] = 0.0f;
+        if (rnd() & 1) {
+            p->acc[0] = -p->acc[0];
+            p->vel[0] = -p->vel[0];
+        }
+    } else if (p->unk32 != 5) {
+        r = rnd() & 3;
+        p->vel[2] = -3.0f - r;
+        r -= 1.5f;
+        p->vel[1] += r;
+        p->vel[0] = r / 10.0f;
+    }
+}
+#endif
+
+/* It flies, and is gone when it fades or hits something. */
+void func_0055F6F0(Obj250L *p);
+#ifdef NON_MATCHING   /* first draft */
+void func_0055F6F0(Obj250L *p) {
+    f32 hit[4];
+    f32 n[4];
+    u8 what[4];
+
+    p->rot[0] += FIELD(p, s16, 0x98);
+    p->rot[1] += FIELD(p, s16, 0x9A);
+    p->rot[2] += FIELD(p, s16, 0x9C);
+    *(Vec3 *)p->ofs = p->pos;
+    p->pos.x += p->vel[0];
+    p->pos.y += p->vel[1];
+    p->pos.z += p->vel[2];
+    p->vel[0] += p->acc[0];
+    p->vel[1] += p->acc[1];
+    p->vel[2] += p->acc[2];
+    if (--p->unkC < 0) {
+        p->colour[3] -= p->unkF0;
+        if (p->colour[3] < 0.0f) {
+            p->colour[3] = 0.0f;
+            STATE(p, 0) = 2;
+            p->unk1 = 0;
+        }
+    }
+    func_00621710(p);
+    if (func_0054D420(p->ofs, &p->pos.x, hit, n, 0, 0, what) != 0) {
+        STATE(p, 0) = 2;
+        p->unk1 = 0;
+    }
+}
+#endif
+
+void func_0055F840(Obj250L *p) {
+    func_00621540(p);
+    func_00620530(p);
+}

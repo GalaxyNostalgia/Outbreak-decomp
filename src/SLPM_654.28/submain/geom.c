@@ -692,3 +692,24 @@ void func_00340290(s32 rx, s32 ry, s32 rz, Mat44 *m) {
     func_00190700(x, y, func_00191950((u16)rz), m);
 }
 #endif
+
+void func_001913A0(f32 *out, const f32 *v, const f32 *m);
+
+/* How far matrix m turns the x axis (an angle, without its direction). */
+u16 func_003413D0(const f32 *m);
+#ifdef NON_MATCHING   /* first draft */
+u16 func_003413D0(const f32 *m) {
+    Vec3 out;
+    Vec3 x;
+    f32 c;
+
+    x.x = 1.0f;
+    x.y = 0.0f;
+    x.z = 0.0f;
+    func_001913A0(&out.x, &x.x, m);
+    func_00191750(&out.x);
+    func_00191750(&x.x);
+    c = func_001917C0(&out.x, &x.x);
+    return func_001918C0(func_00191B50(func_00341890(1.0f - c * c), c));
+}
+#endif

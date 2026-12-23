@@ -438,6 +438,8 @@ s32 func_00344AB0(u8 n) {
 }
 #endif
 
+ret_u16 func_00340140(const f32 *a, const f32 *b);
+ret_u16 func_00340190(const f32 *a, const f32 *b);
 void func_00344A40(void);
 void func_00344B00(f32 *pos, s16 *rot, f32 *m, f32 *u, f32 *v);
 void func_00344D50(f32 *pos, s16 *rot, f32 *m);
@@ -1477,8 +1479,8 @@ void func_00190E00(Mat44 *out, const Mat44 *m);
 void func_00190ED0(Mat44 *dst, const Mat44 *src);
 void func_00190DB0(Mat44 *a, const Mat44 *b);
 void func_0018F9F0(Mat44 *m, const f32 *s);
-u16 func_00340140(const f32 *a, const f32 *b);
-u16 func_00340190(const f32 *a, const f32 *b);
+ret_u16 func_00340140(const f32 *a, const f32 *b);
+ret_u16 func_00340190(const f32 *a, const f32 *b);
 void *func_00107B50(void *dst, const void *src, u32 n);
 void func_001AE430(s32 a, s32 b);
 void func_001B23F0(s32 model, s32 i, s32 tex);
@@ -1837,5 +1839,41 @@ void func_00343030(EffNode *node) {
         func_001AE9C0(0x6C, (void *)1);
         func_0018BC50(((EffModel *)md)->parts[k].model, 0);
     }
+}
+#endif
+
+/* Where a mirroring model (at pos, turned by rot, its bone's m) shows its surroundings' picture from, by how
+   the camera looks at it: u, v. */
+void func_00344B00(f32 *pos, s16 *rot, f32 *m, f32 *u, f32 *v);
+#ifdef NON_MATCHING   /* first draft */
+void func_00344B00(f32 *pos, s16 *rot, f32 *m, f32 *u, f32 *v) {
+    extern f32 D_00306338[3];       /* the camera's place, */
+    extern f32 D_00306344[3];       /* and what it looks at */
+    extern ret_u16 func_003413D0(const f32 *m);
+    extern f32 func_00191BD0(f32 x);
+    u16 turn = func_003413D0(m);
+    f32 ry = (f32)((0x10000 - rot[1]) & 0xFFFF) / 65536.0f;
+    f32 rx = (f32)((0x10000 - rot[0]) & 0xFFFF) / 65536.0f;
+    f32 cy = (f32)(func_00340140(D_00306344, D_00306338) & 0xFFFF) / 65536.0f;
+    f32 cx = (f32)(func_00340190(D_00306344, D_00306338) & 0xFFFF) / 65536.0f;
+
+    func_00340140(pos, D_00306338);
+    func_00340190(pos, D_00306338);
+    *u = func_00191BD0((f32)(((0x10000 - turn) * 4) & 0xFFFF) / 65536.0f + (ry + cy));
+    *v = func_00191BD0(0.0f + (rx + cx));
+}
+#endif
+
+/* ... as the texture matrix (renderer command 0x19). */
+#ifdef NON_MATCHING   /* first draft */
+void func_00344D50(f32 *pos, s16 *rot, f32 *m) {
+    f32 u;
+    f32 v;
+    Mat44 uv;
+
+    func_00344B00(pos, rot, m, &u, &v);
+    func_0018F8E0(u, v, 0.0f, uv.m[0]);
+    func_0018FCA0(0.0f, 0.0f, 0.0f, &uv);
+    func_001AE9C0(0x19, &uv);
 }
 #endif

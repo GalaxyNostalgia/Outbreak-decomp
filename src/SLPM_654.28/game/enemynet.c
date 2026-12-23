@@ -89,7 +89,7 @@ void func_00605BA0(EnemySet *e) {
     e->unk45 &= 0xDF;
 }
 
-void func_0060EB40(Thing *t);
+void func_0060EB40(Thing *t, u16 *out);
 
 /* Enemy t's event se, for the other players: the message filled in (and some of the enemy's
    state kept in its set entry), *done counted up. Not for enemies of other scenarios. */
@@ -655,7 +655,7 @@ void func_00606500(Thing *t, s8 se, u8 *done) {
         MSG8(0x10) = t->act[0];
         MSG8(0x11) = t->act[1];
         MSG8(0x12) = t->unkC9B;
-        func_0060EB40(t);
+        func_0060EB40(t, (u16 *)&D_0071A000[0x14]);
         break;
     case 0x3C:
         EF(s32, 0x10) = (s32)t->pos[0];
@@ -738,7 +738,7 @@ void func_00606500(Thing *t, s8 se, u8 *done) {
         MSG8(0x1C) = 0;
         MSG8(0x1D) = t->act[3];
         MSG8(0x1E) = t->unkC26;
-        func_0060EB40(t);
+        func_0060EB40(t, (u16 *)&D_0071A000[0x12]);
         break;
     case 0x41:
         EF(s32, 0x10) = (s32)t->pos[0];
@@ -868,7 +868,7 @@ void func_00606500(Thing *t, s8 se, u8 *done) {
         MSG8(0x18) = t->act[3];
         MSG8(0x18) = TF(u8, 0xD6F);
         MSG8(0x19) = t->unkC26;
-        func_0060EB40(t);
+        func_0060EB40(t, (u16 *)&D_0071A000[0xE]);
         break;
     case 0x58:
         MSG8(5) = EF(u8, 0x45);
@@ -2899,3 +2899,83 @@ void func_00577060(u8 *r) {
         func_001AF000(8, D_0071A000, 0, 4);
     }
 }
+
+/* For the message: the four things t notices most (unkBF8: players, then others): how much (0x1FF0), which list
+   (<< 13) and number. It forgets the rest. */
+void func_0060EB40(Thing *t, u16 *out);
+#ifdef NON_MATCHING   /* first draft */
+void func_0060EB40(Thing *t, u16 *out) {
+    s16 (*lists)[10] = (s16 (*)[10])t->unkBF8;
+    u16 who[4];
+    u16 list[4];
+    u16 much[4];
+    s16 i;
+    s16 j;
+    s16 k;
+    s16 l;
+
+    for (i = 0; i < 4; i++) {
+        much[i] = 0;
+        list[i] = 0;
+        who[i] = 0;
+    }
+    for (l = 0; l < 2; l++) {
+        if ((l == 0 ? t->unkC20 : t->unkC21) == 0) {
+            continue;
+        }
+        for (i = 0; i < (l == 0 ? 4 : 10); i++) {
+            if (lists[l][i] == 0) {
+                continue;
+            }
+            for (j = 0; j < 4; j++) {
+                if (lists[l][i] >= much[j]) {
+                    for (k = 3; k > j; k--) {
+                        much[k] = much[k - 1];
+                        list[k] = list[k - 1];
+                        who[k] = who[k - 1];
+                    }
+                    much[j] = lists[l][i];
+                    list[j] = l;
+                    who[j] = i;
+                    break;
+                }
+            }
+        }
+    }
+    for (i = 0; i < 10; i++) {
+        lists[0][i] = 0;
+        lists[1][i] = 0;
+    }
+    for (i = 0; i < 4; i++, out++) {
+        if (much[i] != 0) {
+            lists[list[i]][who[i]] = much[i] & 0x1FF0;
+            much[i] &= 0x1FF0;
+            much[i] |= who[i];
+            list[i] <<= 13;
+            much[i] |= list[i];
+            *out = much[i];
+        }
+    }
+}
+#endif
+
+/* ... and back out of one. */
+void func_0060EE50(Thing *t, u16 *src);
+#ifdef NON_MATCHING   /* first draft */
+void func_0060EE50(Thing *t, u16 *src) {
+    s16 (*lists)[10] = (s16 (*)[10])t->unkBF8;
+    s16 i;
+
+    for (i = 0; i < 4; i++) {
+        lists[0][i] = 0;
+    }
+    for (i = 0; i < 10; i++) {
+        lists[1][i] = 0;
+    }
+    for (i = 0; i < 4; i++, src++) {
+        if (*src != 0) {
+            lists[(*src & 0xE000) >> 13][*src & 0xF] = *src & 0x1FF0;
+        }
+    }
+}
+#endif

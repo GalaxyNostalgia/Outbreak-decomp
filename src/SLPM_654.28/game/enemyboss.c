@@ -122,7 +122,7 @@ extern u8 D_006E0690[][5];      /* the layers left out, per set */
 extern u8 D_006E0710[][6];      /* its plans */
 extern u8 D_006E0730[][6];
 extern s16 D_006DF5F0[];
-extern Vec4f *D_006F4CF4[];
+extern Vec4f **D_006F4CF4[];
 extern u8 D_006F76E0[4][8];
 extern u16 *D_006F4B70[];
 extern void (*D_006E04E0[])(Thing *t);  /* its states, by action */
@@ -636,7 +636,7 @@ s32 func_00656040(Thing *t) {
 #define HIT_AREAS(t)                    \
     (t)->unk1A8 = D_0023ACCC[0];        \
     (t)->unk1D8 = D_0023ACD0[0];        \
-    (t)->unkC70 = *D_006F4CF4[0];       \
+    (t)->unkC70 = **D_006F4CF4[0];       \
     (t)->unk1AC = (t)->unkC70;          \
     (t)->unk1BC = (t)->unk1AC;          \
     (t)->unk190 = 0x20FFFF;             \

@@ -536,6 +536,27 @@ typedef struct {
     s32 unk2C[2];
 } BlastLight;
 
+/* What blew up lights the room at pos (shotthings.c). */
+void func_00680260(f32 *pos) {
+    typedef struct {
+        u8 unk0[0x20];
+        Vec3 pos;           /* 0x20 */
+        u8 unk2C[8];
+    } LightDef;
+    extern LightDef D_006EC130;
+    extern f32 func_005E5B80(const f32 *p, u8 *sub, s32 want);
+    LightDef l = D_006EC130;
+    u8 group;
+    u8 *t;
+
+    l.pos = *(Vec3 *)pos;
+    if ((t = func_00543800(NULL, func_005A7B30)) != NULL) {
+        func_005E5B80(pos, &group, 0xFF);
+        *(void **)(t + 0x28) = func_00680D00(&l, group, 0);
+        *(void **)(t + 0x24) = func_00680950(&l, group);
+    }
+}
+
 /* A light at pos for o's action (2, 0xB). */
 void func_00680330(DrawObjFull *o, f32 *pos) {
     extern BlastLight D_006EC170;
