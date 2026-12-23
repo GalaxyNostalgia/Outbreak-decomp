@@ -289,20 +289,21 @@ void func_00553170(Shot *t) {
     vec_add(t->pos, (f32 *)&v);
 }
 
+typedef struct {
+    s8 kind;            /* the shot's, from 6 */
+    s8 unk1;
+    s8 attack;
+    s8 unk3[2];
+} Spit;
+typedef struct {
+    s16 x, y, z, w;
+} Rot4;
+typedef struct {
+    s32 v[16];
+} MtxWords;
+
 /* A blob of thing t's spit at pos (its kinds: D_006D56A0), if the thing is where we are. */
 void func_005524F0(Thing *t, f32 *m, f32 *pos, s16 *rot, u8 kind, u8 which) {
-    typedef struct {
-        s8 kind;            /* the shot's, from 6 */
-        s8 unk1;
-        s8 attack;
-        s8 unk3[2];
-    } Spit;
-    typedef struct {
-        s16 x, y, z, w;
-    } Rot4;
-    typedef struct {
-        s32 v[16];
-    } MtxWords;
     extern Spit D_006D56A0[];
     extern u16 D_003065AC[];
     extern s16 D_0023BDA4;          /* free */
@@ -329,6 +330,36 @@ void func_005524F0(Thing *t, f32 *m, f32 *pos, s16 *rot, u8 kind, u8 which) {
         *(MtxWords *)&p->mtx = *(MtxWords *)m;
         p->vel[2] = p->vel[0] = p->vel[1] = 0.0f;
         func_005A9960(p, D_006D56A0[kind].attack, 1);
+    }
+}
+
+/* The same without its sound. */
+void func_00552680(Thing *t, f32 *m, f32 *pos, s16 *rot, u8 kind, u8 which) {
+    extern Spit D_006D56A0[];
+    extern u16 D_003065AC[];
+    extern s16 D_0023BDA4;          /* free */
+    extern u8 D_00341EB0[];
+    void func_00552940(Shot *t);
+    Shot *p;
+
+    if (t->scenario == D_003065AC[0] && (p = func_00551E30(1)) != NULL) {
+        p->active = 1;
+        p->type = 9;
+        p->item = kind;
+        p->kind = D_006D56A0[kind].kind;
+        p->kind += 6;
+        p->weapon = which;
+        p->unk30 = D_006D56A0[kind].unk1;
+        p->update = func_00552940;
+        p->draw = D_00341EB0;
+        p->owner = t;
+        p->unk24 = t;
+        p->unk31 = 0x40 - D_0023BDA4;
+        p->unk12 = 0xB4;
+        *(Vec3 *)p->pos = *(Vec3 *)pos;
+        *(Rot4 *)p->rot = *(Rot4 *)rot;
+        *(MtxWords *)&p->mtx = *(MtxWords *)m;
+        p->vel[2] = p->vel[0] = p->vel[1] = 0.0f;
     }
 }
 

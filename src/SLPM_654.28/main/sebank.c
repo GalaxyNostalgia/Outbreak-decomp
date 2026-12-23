@@ -764,6 +764,12 @@ s8 func_001B75E0(DrawObjFull *o) {
 
 }
 u16 func_5445D0(f32 *pos);
+
+/* Whether o's floor (its low byte) isn't of kind 1. */
+s32 func_001B7730(DrawObjFull *o) {
+    return (u8)func_5445D0(o->unk38) != 1;
+}
+
 void func_00190E00(Mat44 *out, const Mat44 *m);
 extern Mat44 D_003062E0;
 
