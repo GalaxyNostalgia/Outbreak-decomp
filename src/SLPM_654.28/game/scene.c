@@ -488,6 +488,80 @@ void func_006BDD20(f32 len, f32 *a, f32 *b, f32 *dir, f32 *p, f32 *out) {
 }
 #endif
 
+/* Two balls (ra at ca, rb at cb): 1 when they overlap, with how to push a off b in push. */
+u8 func_006BCEF0(f32 ra, f32 rb, f32 *ca, f32 *cb, f32 *push) {
+    Vec3 v;
+    f32 len = func_001916E0(ca, cb);
+    f32 rs = ra + rb;
+    if (len <= rs) {
+        if (!(len <= D_00239E88)) {
+            func_00340560(&v, (Vec3 *)ca, (Vec3 *)cb);
+            func_003405D0((rs - len) / len, push, &v.x);
+        } else {
+            push[0] = push[1] = push[2] = 0;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+/* A ball (r, at c) against capsule w: 1 when they overlap, with how to push the capsule off (out of the ball)
+   in push: along the line's nearest way, or off its end when that is the nearest. */
+#ifdef NON_MATCHING   /* first draft */
+u8 func_006BCFB0(f32 r, HitShape *w, f32 *c, f32 *push) {
+    Vec3 d;
+    Vec3 v;
+    Vec3 u;
+    Vec3 n;
+    Vec3 at;
+    f32 rs;
+    f32 t;
+
+    d = *(Vec3 *)w->d;
+    func_00340560(&v, (Vec3 *)w->a, (Vec3 *)c);
+    func_00191820(&u.x, &d.x, &v.x);
+    func_00191820(&n.x, &d.x, &u.x);
+    func_00191750(&n);
+    rs = w->r + r;
+    t = func_001917C0(&n.x, &v.x);
+    if (!(func_00191A70(t) <= rs)) {
+        return 0;
+    }
+    func_003405D0(t, &u.x, &n.x);
+    func_003404F0(&at, (Vec3 *)c, &u);
+    func_00340560(&v, &at, (Vec3 *)w->a);
+    if (func_001917C0(&v.x, &d.x) < 0.0f) {
+        func_00340560(&v, (Vec3 *)w->a, (Vec3 *)c);
+        t = func_00191690(&v.x);
+        if (!(t <= rs)) {
+            return 0;
+        }
+        func_00191750(&v);
+        func_003405D0(rs - t, push, &v.x);
+        return 1;
+    }
+    func_00340560(&v, &at, (Vec3 *)w->b);
+    d.x = -d.x;
+    d.y = -d.y;
+    d.z = -d.z;
+    if (func_001917C0(&v.x, &d.x) < 0.0f) {
+        func_00340560(&v, (Vec3 *)w->b, (Vec3 *)c);
+        t = func_00191690(&v.x);
+        if (!(t <= rs)) {
+            return 0;
+        }
+        func_00191750(&v);
+        func_003405D0(rs - t, push, &v.x);
+        return 1;
+    }
+    if (t < 0.0f) {
+        rs = -rs;
+    }
+    func_003405D0(rs - t, push, &n.x);
+    return 1;
+}
+#endif
+
 /* Capsule a against capsule b (radii summed): 1 when they overlap, with how to push a off (out of
    b) in push. The axes' closest points: parallel axes by their distance and ends, else clamped to
    each segment. */

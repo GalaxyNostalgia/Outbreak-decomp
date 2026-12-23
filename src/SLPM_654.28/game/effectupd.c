@@ -1702,3 +1702,150 @@ void func_0055F840(Obj250L *p) {
     func_00621540(p);
     func_00620530(p);
 }
+
+s32 func_00621060(Obj250L *p, EffectPart *e, s32 n, s32 flags);
+
+/* A crow's feather (func_005AD5B0): waits a moment, flies off (unk8[3] frames), then sinks. */
+#ifdef NON_MATCHING   /* first draft */
+void func_00621EB0(Obj250L *p) {
+    PartList *l;
+    s32 i;
+
+    switch (STATE(p, 0)) {
+    case 0:
+        STATE(p, 0)++;
+        STATE(p, 1) = rnd() % 5;
+        p->kind = 0x12;
+        p->unk1 = 0;
+        p->flags |= 0x8000;
+        p->unk1F8 = *(s32 *)((u8 *)p->unk1F4 + 0x18);
+        p->pos.x = p->ofs[0];
+        p->pos.y = p->ofs[1];
+        p->pos.z = p->ofs[2];
+        p->rot[2] = 0;
+        p->rot[0] = 0;
+        p->rot[1] = rnd();
+        FIELD(p, s16, 0x9A) = (rnd() & 0xFFF) - 0x800;
+    case 1:
+        if (STATE(p, 1) != 0) {
+            STATE(p, 1)--;
+            break;
+        }
+        STATE(p, 0) = 2;
+        p->unk1 = 1;
+    case 2:
+        if (p->unkE < 0) {
+            func_00621540(p);
+            func_00620530(p);
+            break;
+        }
+        p->rot[1] += FIELD(p, s16, 0x9A);
+        p->ofs[1] += p->vel[1];
+        p->vel[1] += p->acc[1];
+        if (STATE(p, 3) != 0) {
+            p->ofs[0] += p->vel[0];
+            p->vel[0] += p->acc[0];
+            p->ofs[2] += p->vel[2];
+            p->vel[2] += p->acc[2];
+            if (--STATE(p, 3) == 0) {
+                p->vel[1] = ((rnd() & 0x3F) + 0x30) / -30.0f;
+                p->acc[1] = (rnd() & 0x3F) / -300.0f;
+            }
+        }
+        l = (PartList *)p->partIds;
+        for (i = 0; i < p->nparts; i++) {
+            p->unkF4[i] = func_00621060(p, l->parts[i], l->ids[i], 10);
+        }
+        p->unkE -= 2;
+        p->unk10 += 2;
+        break;
+    }
+}
+#endif
+
+void func_00622660(Obj250L *p);
+
+/* The pool under a dead one (or a thing, 0x37): spreads, stays a while and fades. Under an enemy drops still
+   fall into it for a second. */
+#ifdef NON_MATCHING   /* first draft */
+void func_00622140(Obj250L *p) {
+    extern f32 D_00239D4C;          /* 0.8 */
+    extern f32 D_00239D7C;          /* 0.2 */
+    extern f32 D_00239E0C;          /* -0.01 */
+    u8 *of = p->target;
+    PartList *l;
+    Obj250L *q;
+    Vec3 v;
+    s32 i;
+    s16 r;
+
+    if (of == NULL) {
+        func_00621540(p);
+        func_00620530(p);
+        return;
+    }
+    switch (STATE(p, 0)) {
+    case 0:
+        STATE(p, 0) = 1;
+        STATE(p, 1) = 0;
+        p->unk1 = 1;
+        p->unkC = 0x38;
+        p->unk12 = 0x1E;
+        if (of[3] == 0x37) {
+            p->unk5 = of[0x188];
+        }
+    case 1:
+        if (p->unkE > 0) {
+            l = (PartList *)p->partIds;
+            for (i = 0; i < p->nparts; i++) {
+                p->unkF4[i] = func_00620ED0(p, l->parts[i], l->ids[i]);
+            }
+            p->unkE -= 2;
+            p->unk10 += 2;
+        } else {
+            STATE(p, 0) = 2;
+            if (p->unk5 == 0) {
+                p->unkE = 300;
+            } else {
+                p->unkE = 30;
+            }
+        }
+        break;
+    case 2:
+        if (--p->unkE < 0) {
+            STATE(p, 0) = 3;
+            p->unkF0 = D_00239E0C;
+            p->unkE = 100;
+        }
+        break;
+    case 3:
+        if (--p->unkE < 0) {
+            func_00621540(p);
+            func_00620530(p);
+        } else {
+            func_00622960(p, p->unkF0);
+        }
+        break;
+    }
+    if (p->unk0 != 0 && of[3] == 0x1E) {
+        if (STATE(p, 1) == 1 && --p->unk12 < 0) {
+            STATE(p, 1) = 2;
+        }
+        if (--p->unkC < 0 && STATE(p, 1) != 2) {
+            STATE(p, 1) = 1;
+            r = rnd();
+            p->unkC = (r & 3) + 6;
+            v = *(Vec3 *)p->ofs;
+            v.x += (r & 0x1F) - 15.0f;
+            v.z += ((r >> 8) & 0x1F) - 15.0f;
+            q = func_00620DB0(NULL, &v.x, 0, 0x73, 0, 0x1A193, func_00622660);
+            if (q != NULL) {
+                q->unkB4[0] = q->unkB4[1] = q->unkB4[2] = D_00239D4C + (rnd() % 4) / 10.0f;
+                q->unk23E = 4;
+                q->unk4 = 2;
+                func_00621770(q, D_00239D7C, 0.0f, 0.0f);
+            }
+        }
+    }
+}
+#endif
