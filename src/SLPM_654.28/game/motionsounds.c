@@ -10,7 +10,7 @@ extern u16 D_0023BBA4;          /* counts frames */
 
 u16 func_001ADEF0(s32 which);
 void func_001B7410(DrawObjFull *o, s8 kind);
-s32 func_001B79B0(DrawObjFull *o, s32 id, s32 a);
+void func_001B79B0(DrawObjFull *o, s32 id, s32 a);
 s32 func_00543460(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
 void func_00550220(u8 how, u8 id, DrawObjFull *o);
 void func_005508A0(u8 id, DrawObjFull *o);

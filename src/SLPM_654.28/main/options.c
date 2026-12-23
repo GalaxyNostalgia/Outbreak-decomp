@@ -476,6 +476,24 @@ s32 func_001AF540(DrawObjFull *o) {
 }
 #endif
 
+/* Offline: whether o is one of our partners. */
+s32 func_001AF5C0(DrawObjFull *o);
+#ifdef NON_MATCHING   /* returns the 1 it compared with */
+s32 func_001AF5C0(DrawObjFull *o) {
+    if (o->type != 0) {
+        return 0;
+    }
+    if (func_001AF4D0() == 1) {
+        if (o->kind == 0) {
+            return 0;
+        } else {
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
+
 extern u32 D_0023BE14;          /* players */
 extern u8 D_00476DC5[];         /* per player: a pending reset (D_00470090 + 0x6D35) */
 extern u8 D_00470090[];

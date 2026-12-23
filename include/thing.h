@@ -74,11 +74,12 @@ typedef struct Thing {
     s16 prevRot[4]; /* 0x0A0: rot when the frame began */
     u8 pad0A8[0x0B4 - 0x0A8];
     f32 scale[3]; /* 0x0B4 */
-    u8 pad0C0[0x0CC - 0x0C0];
+    f32 unkC0[3]; /* 0x0C0: (a velocity) */
     f32 unkCC; /* 0x0CC: (a speed) */
     f32 unkD0; /* 0x0D0 */
     f32 unkD4; /* 0x0D4 */
-    u8 pad0D8[0x0F0 - 0x0D8];
+    f32 unkD8; /* 0x0D8 */
+    u8 pad0DC[0x0F0 - 0x0DC];
     f32 unkF0; /* 0x0F0 */
     u8 parts[0x28]; /* 0x0F4: per model part, drawn */
     struct DrawObjFull *unk11C; /* 0x11C: the one it grabs (func_00605D80) */
@@ -106,7 +107,8 @@ typedef struct Thing {
     u8 pad1E0[0x1E2 - 0x1E0];
     u16 scenario; /* 0x1E2 */
     ThingLayer layers[4]; /* 0x1E4: motion layers */
-    u8 pad264[0x514 - 0x264];
+    u8 pad264[0x508 - 0x264];
+    f32 unk508[3]; /* 0x508: where it was set down */
     void *motions[2]; /* 0x514: (D_0048E620) */
     EnemyMotions *anims; /* 0x51C: (D_0048FDB0) */
     s16 unk520; /* 0x520 */

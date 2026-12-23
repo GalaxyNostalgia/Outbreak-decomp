@@ -826,7 +826,7 @@ void func_0064F600(void) {
 void func_00190ED0(Mat44 *dst, Mat44 *src);
 void func_0018FA40(Mat44 *m, f32 x, f32 y, f32 z);
 void func_001B1460(void *fn, void *a, void *b);
-void func_001B1600(void *fn, void *a, void *b);
+s32 func_001B1600(void *fn, void *arg, s32 n);
 void func_00620770(Obj250L *o);
 s32 func_00346F60(Vec3 *pos);
 void func_00345D00(Obj250L *o);
@@ -890,7 +890,7 @@ void func_00620A30(void) {
         }
         v[3] = 1.0f;
         if (o->flags & 0x10000) {
-            func_001B1600(D_00343330, o, NULL);
+            func_001B1600(D_00343330, o, 0);
         } else {
             func_001B1460(D_00343330, o, v);
         }

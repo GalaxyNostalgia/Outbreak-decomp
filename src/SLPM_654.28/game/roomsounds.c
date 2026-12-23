@@ -42,6 +42,89 @@ void func_005A7A60(u8 k);
     v.y += FIELD(p, f32, 0x3C);               \
     v.z += FIELD(p, f32, 0x40);
 
+extern u16 D_0023B178[2];
+extern s16 D_006FD748[2][3];    /* how far each has turned at its two ends */
+
+/* A part's, at either end of its swing. */
+void func_006A2DF0(Obj250L *o) {
+    u8 *p;
+    s32 a;
+    s32 hit;
+    Vec3 v;
+
+    switch (o->unk8[0]) {
+    case 0:
+        FIND_PART(p, D_0023B178[o->unk4])
+        if (p == NULL) {
+            o->unk8[0] = 2;
+            break;
+        }
+        o->target = p;
+        o->unkC = 0;
+        o->unkE = 0;
+        o->unk8[0]++;
+        /* fallthrough */
+    case 1:
+        p = o->target;
+        a = FIELD(p, s16, 0x92);
+        hit = 0;
+        if (o->unkE == 0) {
+            if (a > D_006FD748[0][o->unk4]) {
+                hit = 1;
+            }
+        } else if (a < D_006FD748[o->unk4][0]) {
+            hit = 1;
+        }
+        if (hit) {
+            PART_AT(v, p)
+            func_001B6FD0(&v, 0x40);
+            o->unkC = 10;
+            o->unkE ^= 1;
+            o->unk8[0] = 2;
+        }
+        break;
+    case 2:
+        if (o->unkC == 0) {
+            o->unk8[0] = 1;
+        } else {
+            o->unkC--;
+        }
+        break;
+    case 3:
+        func_005436F0(o);
+        break;
+    }
+}
+
+extern Vec3 D_006FD758;
+
+/* Creaks, every 30 frames. */
+void func_006A2FC0(Obj250L *o) {
+    Vec3 v = D_006FD758;
+
+    switch (o->unk8[0]) {
+    case 0:
+        o->unkC = 0;
+        o->unk8[0]++;
+        /* fallthrough */
+    case 1:
+        if (o->unkC == 0) {
+            if (func_001ADEF0(1) & 1) {
+                func_001B6FD0(&v, 0x2E);
+            } else {
+                func_001B6FD0(&v, 0x2F);
+            }
+            o->unkC = 30;
+        } else {
+            o->unkC--;
+        }
+        break;
+    case 2:
+        func_005436F0(o);
+        break;
+    }
+}
+
 /* Part 0x10's, when it turns back. */
 void func_006A30A0(Obj250L *o) {
     Vec3 v;

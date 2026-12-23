@@ -2942,6 +2942,27 @@ u16 func_0062DAE0(DrawObjFull *o, s32 mask, s32 b, f32 dist) {
     return 0;
 }
 s32 func_00635500(DrawObjFull *o, s32 angle, f32 dist);
+f32 func_00191A70(f32 x);
+
+/* A place dist off the wall ahead (unk528, facing unk534) for o, looking at it, into unkC34 and unkC4C; 0 when he
+   doesn't face it within angle (0: any). */
+s32 func_00635500(DrawObjFull *o, s32 angle, f32 dist) {
+    f32 v[3];
+    s16 a;
+
+    v[0] = 0.0f;
+    v[1] = 0.0f;
+    v[2] = 0.0f;
+    a = (s16)func_00346C50(v, o->unk534);
+    if ((s16)angle != 0 && !(func_00191A70((f32)(s16)(o->unk92 - (a + 0x8000))) <= (f32)angle)) {
+        return 0;
+    }
+    o->unkC34[0] = o->unk528[0] + dist * func_003400C0(a);
+    o->unkC34[2] = o->unk528[2] + dist * func_00340100(a);
+    o->unkC34[1] = o->unk38[1];
+    o->unkC4C = a + 0x8000;
+    return 1;
+}
 s32 func_0067D6C0(DrawObjFull *o);
 s32 func_0061D7A0(DrawObjFull *o, u8 b);
 f32 func_001917C0(const f32 *a, const f32 *b);
@@ -4728,13 +4749,368 @@ void func_0058CCB0(DrawObjFull *o);
 void func_0058CD90(DrawObjFull *o);
 void func_0058CE70(DrawObjFull *o);
 void func_0058CF40(DrawObjFull *o);
-void func_0058D170(DrawObjFull *o);
-void func_0058D250(DrawObjFull *o);
-void func_0058D300(DrawObjFull *o);
-void func_0058D420(DrawObjFull *o);
-void func_0058D500(DrawObjFull *o);
-void func_0058D740(DrawObjFull *o);
-void func_0058D8F0(DrawObjFull *o);
+
+void func_00635920(DrawObjFull *o);
+void func_00639D50(DrawObjFull *o);
+void func_00639DF0(DrawObjFull *o);
+s32 func_005562F0(DrawObjFull *o);
+s32 func_0062D6A0(DrawObjFull *o);
+void func_0058C4C0(DrawObjFull *o, s32 a);
+
+/* Way mode 8: plays the motion unkFD4 (once, or over and over). */
+void func_0058D170(DrawObjFull *o) {
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+        /* fall through */
+    case 1:
+        o->wayStep++;
+        o->unk522 = FIELD(o, s16, 0xFD4);
+        if (FIELD(o, s8, 0x1155) == 0) {
+            o->act[0] = 1;
+            o->act[1] = 0x48;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+        } else {
+            o->act[0] = 1;
+            o->act[1] = 0x49;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+        }
+        /* fall through */
+    case 2:
+        func_00639D50(o);
+        break;
+    case 3:
+        o->unkFCC = 0;
+        break;
+    }
+}
+
+/* From standing into action 2 (aiming). */
+#define AIM(o, k)          \
+    do {                   \
+        (o)->act[0] = 2;   \
+        (o)->act[1] = k;   \
+        (o)->act[2] = 0;   \
+        (o)->act[3] = 0;   \
+        func_00635920(o);  \
+    } while (0)
+
+/* Mode 9: takes aim. */
+void func_0058D250(DrawObjFull *o) {
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+        /* fall through */
+    case 1:
+        o->wayStep++;
+        if (o->act[0] != 2) {
+            if (o->act[0] == 1) {
+                AIM(o, 0);
+                break;
+            }
+            o->wayStep = 3;
+        }
+        break;
+    case 2:
+        func_00639D50(o);
+        /* fall through */
+    case 3:
+        o->unkFCC = 0;
+        break;
+    }
+}
+
+/* Mode 10: takes aim and fires once. */
+void func_0058D300(DrawObjFull *o) {
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+        /* fall through */
+    case 1:
+        o->wayStep++;
+        if (o->act[0] == 2) {
+            func_005562F0(o);
+            o->wayStep = 3;
+            break;
+        }
+        if (o->act[0] == 1) {
+            AIM(o, 0);
+            break;
+        }
+        o->wayStep = 5;
+        break;
+    case 2:
+        func_00639D50(o);
+        if (o->act[1] == 1) {
+            func_005562F0(o);
+            o->wayStep++;
+        }
+        break;
+    case 3:
+        func_00639D50(o);
+        if (o->act[1] == 1) {
+            o->wayStep++;
+        }
+        break;
+    case 4:
+        func_00639D50(o);
+        /* fall through */
+    case 5:
+        o->unkFCC = 0;
+        break;
+    }
+}
+
+/* Mode 11: lowers the gun. */
+void func_0058D420(DrawObjFull *o) {
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+        /* fall through */
+    case 1:
+        o->wayStep++;
+        if (o->act[0] == 2) {
+            AIM(o, 7);
+            break;
+        }
+        o->wayStep = 4;
+        break;
+    case 2:
+        func_00639D50(o);
+        if (o->act[0] == 1) {
+            o->wayStep++;
+        }
+        break;
+    case 3:
+        func_00639D50(o);
+        /* fall through */
+    case 4:
+        o->unkFCC = 0;
+        break;
+    }
+}
+
+/* Modes 12 and 14: takes aim, fires unk113C times (turning to the target before each) and lowers the gun; starts
+   over when something (action 0x3F) got in between. */
+void func_0058D500(DrawObjFull *o) {
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+        /* fall through */
+    case 1:
+        o->wayStep++;
+        if (o->act[0] == 2) {
+            o->unk24 = func_0062D6A0(o);
+            if (o->act[1] == 1) {
+                func_005562F0(o);
+                o->wayStep = 3;
+                break;
+            }
+            AIM(o, 0);
+            break;
+        }
+        if (o->act[0] == 1) {
+            AIM(o, 0);
+            break;
+        }
+        o->wayStep = 7;
+        break;
+    case 2:
+        func_00639D50(o);
+        if (o->act[1] == 1) {
+            func_005562F0(o);
+            o->wayStep++;
+        }
+        break;
+    case 3:
+        func_00639D50(o);
+        if (o->act[1] == 1) {
+            o->wayStep++;
+        }
+        if (o->act[0] == 1 && o->act[1] == 0x3F) {
+            o->wayStep = 8;
+        }
+        break;
+    case 4:
+        func_00639D50(o);
+        if (--FIELD(o, u8, 0x113C) != 0) {
+            func_005562F0(o);
+            o->wayStep = 3;
+            o->unk24 = func_0062D6A0(o);
+            break;
+        }
+        o->wayStep++;
+        AIM(o, 7);
+        break;
+    case 5:
+        func_00639D50(o);
+        if (o->act[0] == 1) {
+            o->wayStep++;
+        }
+        break;
+    case 6:
+        func_00639D50(o);
+        /* fall through */
+    case 7:
+        o->unkFCC = 0;
+        break;
+    case 8:
+        func_00639D50(o);
+        if (o->act[1] != 0x3F) {
+            o->wayStep = 0;
+        }
+        break;
+    }
+}
+
+/* How o turns to face heading to: 3 he does (within near), 1 one way, 2 the other, 0x15 right round. */
+s32 func_0058DB50(DrawObjFull *o, s32 to, s32 near);
+#ifdef NON_MATCHING   /* registers */
+s32 func_0058DB50(DrawObjFull *o, s32 to, s32 near) {
+    s32 d = ((s16)to - o->unk92) & 0xFFFF;
+
+    if (d >= (-(s16)near & 0xFFFF) || d < (near & 0xFFFF)) {
+        return 3;
+    }
+    if (d >= 0xA000) {
+        return 1;
+    }
+    if (d < 0x6000) {
+        return 2;
+    }
+    return 0x15;
+}
+#endif
+
+/* Mode 13: turns to heading unkFF4. */
+void func_0058D740(DrawObjFull *o) {
+    u8 was = o->act[1];
+
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+        /* fall through */
+    case 1:
+        o->wayStep++;
+        o->act[0] = 1;
+        o->act[1] = func_0058DB50(o, (s16)o->unkFF4, 0x400);
+        switch (o->act[1]) {
+        case 3:
+            o->wayStep = 4;
+            break;
+        case 1:
+            o->wayStep = 2;
+            break;
+        case 2:
+            o->wayStep = 2;
+            break;
+        case 0x15:
+            o->wayStep = 3;
+            break;
+        }
+        if (o->act[1] != was) {
+            o->act[3] = 0;
+            o->act[2] = 0;
+            func_00639DF0(o);
+        }
+        break;
+    case 2:
+        func_00639DF0(o);
+        o->act[0] = 1;
+        o->act[1] = func_0058DB50(o, (s16)o->unkFF4, 0x400);
+        if (o->act[1] == 3) {
+            o->wayStep = 4;
+            o->act[3] = 0;
+            o->act[2] = 0;
+        }
+        break;
+    case 3:
+        func_00639DF0(o);
+        if (o->act[1] != 0x15) {
+            o->wayStep = 4;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[3] = 0;
+            o->act[2] = 0;
+        }
+        break;
+    case 4:
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[3] = 0;
+        o->act[2] = 0;
+        o->unkFCC = 0;
+        break;
+    }
+}
+
+/* Mode 15: turns to heading unkFF4, then goes on as in mode 0. */
+void func_0058D8F0(DrawObjFull *o) {
+    u8 was = o->act[1];
+
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+        /* fall through */
+    case 1:
+        o->wayStep++;
+        o->act[0] = 1;
+        o->act[1] = func_0058DB50(o, (s16)o->unkFF4, 0x600);
+        switch (o->act[1]) {
+        case 3:
+            o->wayStep = 4;
+            o->act[1] = 6;
+            break;
+        case 1:
+            o->wayStep = 2;
+            break;
+        case 2:
+            o->wayStep = 2;
+            break;
+        case 0x15:
+            o->wayStep = 3;
+            break;
+        }
+        if (o->act[1] != was) {
+            o->act[3] = 0;
+            o->act[2] = 0;
+            func_00639DF0(o);
+        }
+        break;
+    case 2:
+        func_00639DF0(o);
+        o->act[0] = 1;
+        o->act[1] = func_0058DB50(o, (s16)o->unkFF4, 0x600);
+        if (o->act[1] == 3) {
+            o->act[1] = 6;
+        }
+        if (o->act[1] == 6) {
+            o->wayStep = 4;
+            o->act[3] = 0;
+            o->act[2] = 0;
+        }
+        break;
+    case 3:
+        func_00639DF0(o);
+        if (o->act[1] != 0x15) {
+            o->wayStep = 4;
+            o->act[0] = 1;
+            o->act[1] = 6;
+            o->act[3] = 0;
+            o->act[2] = 0;
+        }
+        break;
+    case 4:
+        func_0058C4C0(o, 1);
+        func_00639DF0(o);
+        break;
+    }
+}
+
 
 /* The movement step of a character's current way of moving (0xFB7). */
 void func_0058C240(DrawObjFull *o) {
@@ -5358,6 +5734,57 @@ u8 func_00635160(DrawObjFull *o, f32 *out) {
     func_005E5B40(out, &kind, 0xFF);
     return r;
 }
+
+extern u16 D_0023A8E8[2];       /* how steep: slopes from the first on, stairs from the second */
+void func_005E5BC0(const f32 *p, f32 *m, s32 want);
+s16 func_001918C0(f32 rad);
+f32 func_00191B50(f32 y, f32 x);
+
+/* How the floor of kind 1 under o slopes the way he faces: 2 up (below the first angle), 0 level, 1 down;
+   0xFF: another floor. */
+u8 func_005A6070(DrawObjFull *o);
+#ifdef NON_MATCHING   /* first draft */
+u8 func_005A6070(DrawObjFull *o) {
+    extern f32 D_00239CE4;
+    f32 out[3];
+    f32 up[3];
+    f32 p[4];
+    f32 m[16];
+    u8 r = 0xFF;
+    u16 a;
+    u32 i;
+
+    if (func_00635160(o, p) == 1) {
+        func_005E5BC0(p, m, 0xFF);
+        up[0] = 0.0f;
+        up[1] = 1.0f;
+        up[2] = 0.0f;
+        func_001913A0(out, up, m);
+        if (out[0] == 0.0f) {
+            out[0] = D_00239CE4;
+        }
+        a = (s16)func_00191A70((f32)(s16)(o->unk92 - (s16)func_001918C0(func_00191B50(out[0], out[2]))));
+        for (i = 0; i < 2; i++) {
+            if (a < D_0023A8E8[i]) {
+                break;
+            }
+        }
+        switch (i) {
+        case 0:
+            r = 2;
+            break;
+        case 1:
+            r = 0;
+            break;
+        case 2:
+            r = 1;
+            break;
+        }
+    }
+    return r;
+}
+#endif
+
 typedef struct { s32 w[8]; } MotLayer32;
 extern u16 D_006E7C10[][3];     /* the walk motions (by condition), per kind 0-2 */
 u8 func_005A6070(DrawObjFull *o);

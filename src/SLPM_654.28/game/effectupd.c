@@ -19,7 +19,7 @@ void func_001913A0(f32 *out, const f32 *v, const f32 *m);
 void func_00191410(f32 *v, const f32 *m);
 void func_00340410(f32 *out, const f32 *a, const f32 *b);
 void func_00340FC0(f32 len, const f32 *dir, const f32 *base, f32 *out);
-s32 func_001ADEF0(s32 a);
+ret_u16 func_001ADEF0(s32 a);
 void func_001B2870(const char *fmt, ...);
 void func_00541EC0(DrawObjFull *o, f32 *m, f32 *pos, s32 a, u32 b);
 s32 func_00620530(Obj250L *p);

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game.h"
 #include "object.h"
+#include "effect.h"
 
 /* Using an item from the menu (D_003AEF50: the mode, its step, a timer, and the effect entries
    of 0x198 bytes). */
@@ -32,7 +33,63 @@ extern DrawObjFull D_00476DD0[];
 void *func_00543800(void *owner, void *fn);
 void func_005A9080();
 void func_005A8EB0();
-void func_005A94E0(void);
+s32 func_005436F0(void *t);
+
+/* A shake's keys: how far the camera goes up, by the frame (-1 ends it). */
+typedef struct {
+    f32 y;
+    s32 at;
+} ShakeKey;
+extern ShakeKey *D_0023A91C[];
+extern f32 D_0030633C;          /* the camera's height, */
+extern f32 D_00306348;          /* its target's */
+
+/* The task of mode 5: the camera shakes, after a delay, for a while or (unk12 -1) on and on. */
+void func_005A94E0(Obj250L *t);
+#ifdef NON_MATCHING   /* first draft */
+void func_005A94E0(Obj250L *t) {
+    ShakeKey *k;
+    f32 y;
+
+    if (D_003AEF50.mode != 5) {
+        func_005436F0(t);
+        return;
+    }
+    switch (t->unk8[0]) {
+    case 0:
+        t->unk10--;
+        if (t->unk10 >= 0) {
+            break;
+        }
+        t->unkC = 0;
+        t->unkE = 0;
+        t->unk10 = 0;
+        t->unk8[0]++;
+        /* fall through */
+    case 1:
+        k = &D_0023A91C[t->unk4][t->unkE];
+        y = ((k[1].y - k[0].y) * (f32)(t->unkC - k[0].at) / (f32)(k[1].at - k[0].at) + k[0].y) * FIELD(t, f32, 0x70);
+        D_0030633C += y;
+        D_00306348 += y;
+        t->unkC++;
+        if (t->unk12 != -1) {
+            t->unk10++;
+            if (t->unk10 >= t->unk12) {
+                func_005436F0(t);
+                break;
+            }
+        }
+        if (k[1].at < t->unkC) {
+            t->unkE++;
+            if (k[2].at == -1) {
+                t->unkC = 0;
+                t->unkE = 0;
+            }
+        }
+        break;
+    }
+}
+#endif
 void func_00345740(void);
 void func_0058E7B0(void);
 

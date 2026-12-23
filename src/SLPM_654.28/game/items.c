@@ -126,8 +126,65 @@ s32 func_00585EF0(DrawObjFull *o) {
     return r;
 }
 
-void func_00561160(void *obj, u16 id);
 s16 func_00584910(u8 i);
+#include "model.h"
+s16 func_00342450(s16 id);
+extern RoomObjModel D_0039A3D0;
+extern void *D_006D5C30[];      /* the items' updates, by their type's kind */
+void func_00561270(ItemSlot *e);
+void func_005614B0(ItemSlot *e);
+
+/* Item thing o turns into item id: its model's bones in their bind pose. */
+void func_00561160(void *obj, u16 id) {
+    ItemObj *o = obj;
+    s32 i;
+
+    if (o != NULL) {
+        o->id = id;
+        o->update = D_006D5C30[(s8)func_00583E30(o->index)->unk14];
+        o->model = func_00342450((s16)id);
+        if (o->model >= 0) {
+            o->unk1 = 1;
+            for (i = 0; i < D_0039A3D0.count[o->model]; i++) {
+                o->partOn[i] = 1;
+                o->parts[i] = D_0039A3D0.world[o->model][i];
+            }
+        } else {
+            o->unk1 = 0;
+        }
+    }
+}
+
+/* An item that comes back after a while (frame counts down): put in the room again if it's one of this room's and nobody
+   has it. */
+void func_00563170(ItemObj *o);
+#ifdef NON_MATCHING   /* branch layout */
+void func_00563170(ItemObj *o) {
+    ItemSlot *e;
+
+    o->unk1 = 0;
+    o->frame--;
+    if (o->frame == 0) {
+        e = &D_003967D0[o->index];
+        if (e != NULL) {
+            if (e->active == 0) {
+                return;
+            }
+            if (D_00306590.unk1C == (u8)e->unk1 && (u16)e->owner == 0) {
+                func_00561270(e);
+                if (e->flags & 0x200000) {
+                    e->flags &= ~0x200000;
+                    if ((u16)e->owner == 0) {
+                        func_005614B0(e);
+                    }
+                }
+            } else {
+                e->flags &= ~0x200000;
+            }
+        }
+    }
+}
+#endif
 
 /* Slot e now holds item id: its type, and its thing in the room's look. */
 void func_00584740(ItemSlot *e, s16 id) {

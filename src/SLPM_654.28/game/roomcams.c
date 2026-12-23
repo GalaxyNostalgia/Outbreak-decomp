@@ -487,7 +487,83 @@ void func_0058ED80(RoomCam *c) {
         break;
     }
 }
+f32 func_00191BD0(f32 x);       /* the fraction */
+#include "message.h"
+void func_003415E0(Vec3 *from, f32 *tan, Vec3 *to, Vec3 *out, f32 t);
+
+/* The camera n further along c's path. */
+RoomCam *func_0058E3B0(RoomCam *c, u8 n) {
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        c = &D_003AEF50.cams[c->next];
+    }
+    return c;
+}
+
+/* Sets the camera on a path (cameras of type 8): how far along it (the camera's number and the part of the way to
+   the next), eased; the eye and the target go along curves between the points. */
 void func_0058F230(RoomCam *c);
+#ifdef NON_MATCHING   /* first draft */
+void func_0058F230(RoomCam *c) {
+    Vec3 p;
+    Vec3 tan;
+    Vec3 q;
+    Vec3 out;
+    f32 a;
+    f32 b;
+    f32 t;
+
+    func_00345480();
+    D_003AEF50.unk10 = c->pathPos + func_00590240(c, 0);
+    if (D_003AEF50.unk18 == c->head) {
+        D_003AEF50.unk8 += (D_003AEF50.unk10 - D_003AEF50.unk8) / 6.0f;
+        c = func_0058E3B0(D_003AEF50.unk18, (u32)D_003AEF50.unk8);
+    } else {
+        D_003AEF50.unk18 = c->head;
+        D_003AEF50.unk8 = D_003AEF50.unk10;
+    }
+    a = (f32)100000 * func_00191BD0(D_003AEF50.unk8);
+    b = (f32)100000 - a;
+    t = a / (f32)100000;
+    p.x = c->pts[1][0][0];
+    p.y = c->pts[1][0][1];
+    p.z = c->pts[1][0][2];
+    tan.x = c->unk168[0];
+    tan.y = c->unk168[1];
+    tan.z = c->unk168[2];
+    q.x = c->pts[1][1][0];
+    q.y = c->pts[1][1][1];
+    q.z = c->pts[1][1][2];
+    func_003415E0(&p, &tan.x, &q, &out, t);
+    D_00306320.pos.x = c->unk1C[0] = out.x;
+    D_00306320.pos.y = c->unk1C[1] = out.y;
+    D_00306320.pos.z = c->unk1C[2] = out.z;
+    if (c->unk4[2] != c->unk4[3]) {
+        D_00306320.roll = c->unk4[2] + (s32)(a * (c->unk4[3] - c->unk4[2]) / (f32)100000);
+    } else {
+        D_00306320.roll = c->unk4[2];
+    }
+    if (c->unk14 != c->unk18) {
+        D_00306320.fov = (b * c->unk14 + a * c->unk18) / (a + b);
+    } else {
+        D_00306320.fov = c->unk14;
+    }
+    p.x = c->pts[2][0][0];
+    p.y = c->pts[2][0][1];
+    p.z = c->pts[2][0][2];
+    tan.x = c->unk174[0];
+    tan.y = c->unk174[1];
+    tan.z = c->unk174[2];
+    q.x = c->pts[2][1][0];
+    q.y = c->pts[2][1][1];
+    q.z = c->pts[2][1][2];
+    func_003415E0(&p, &tan.x, &q, &out, t);
+    D_00306320.target.x = out.x;
+    D_00306320.target.z = out.z;
+    D_00306320.target.y = out.y;
+}
+#endif
 void func_00345740(void);
 
 /* Once a frame: picks the camera (the one held by unk6, else the highest-priority one whose

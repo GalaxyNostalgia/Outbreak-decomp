@@ -280,7 +280,8 @@ typedef struct {
     s8 blink;           /* 0x13A */
     u8 unk13B[0x18C - 0x13B];
     s32 delay;          /* 0x18C */
-    u8 unk190[0x198 - 0x190];
+    f32 unk190;         /* 0x190: (a light set) how much of its colours */
+    f32 unk194;         /* 0x194 */
     f32 unk198;         /* 0x198 */
     f32 unk19C;         /* 0x19C */
     u8 unk1A0[0x1F0 - 0x1A0];
@@ -318,6 +319,79 @@ f32 func_005906C0(f32 near, f32 far, f32 *pos);
 void func_0018FA40(f32 *m, f32 x, f32 y, f32 z);
 void func_0018FA30(f32 x, f32 y, f32 z, f32 *m);
 void func_0018FAB0(f32 *out, const f32 *m);
+
+/* The room's light as the characters get it (light.c's block at 0x306290). */
+extern s16 D_00306290[4];
+extern s16 D_0030629C[4];
+extern f32 D_003062A4[3];
+extern f32 D_003062B0[3];
+extern s32 D_003AEF70[];        /* the light sets of the camera (bits) */
+
+/* A light set's update: its colours by their keys; in force (0 otherwise) while the camera has it. */
+#ifdef NON_MATCHING   /* first draft */
+void func_00547680(Obj250L *p0) {
+    LightFx *p = (LightFx *)p0;
+    LightDef *d = p->def;
+    LightPart *e;
+    s32 i;
+
+    switch (p->state) {
+    case 0:
+        p->state++;
+        p->visible = 0;
+        p->unk1F8 = p->def->unk18;
+    case 1:
+        switch (p->step) {
+        case 0:
+            p->step++;
+            p->col[3] = 1.0f;
+            p->col[0] = 1.0f;
+            p->col[1] = 1.0f;
+            p->col[2] = 1.0f;
+        case 1:
+            if (p->group != 0) {
+                for (i = 0; i < d->groups[p->group - 1].n; i++) {
+                    e = &d->parts[d->groups[p->group - 1].first + i];
+                    func_0055FBF0(p, d, e->c, e->b, e->a);
+                }
+            }
+            break;
+        }
+        break;
+    }
+    if (D_003AEF70[0] & (1 << p0->unk1FF)) {
+        D_00306290[0] = 255.0f * (p->col[0] * p->unk190);
+        D_00306290[1] = 255.0f * (p->col[1] * p->unk190);
+        D_00306290[2] = 255.0f * (p->col[2] * p->unk190);
+        D_00306290[3] = 255.0f * (p->col[3] * p->unk190);
+        D_0030629C[0] = 255.0f * (p->col[0] * p->unk190);
+        D_0030629C[1] = 255.0f * (p->col[1] * p->unk190);
+        D_0030629C[2] = 255.0f * (p->col[2] * p->unk190);
+        D_0030629C[3] = 255.0f * (p->col[3] * p->unk190);
+        D_003062B0[0] = p->col[0] * p->unk190;
+        D_003062B0[1] = p->col[1] * p->unk190;
+        D_003062B0[2] = p->col[2] * p->unk190;
+        D_003062A4[0] = p->col[0] * p->unk194;
+        D_003062A4[1] = p->col[1] * p->unk194;
+        D_003062A4[2] = p->col[2] * p->unk194;
+    } else {
+        D_00306290[0] = 0;
+        D_00306290[1] = 0;
+        D_00306290[2] = 0;
+        D_00306290[3] = 0;
+        D_0030629C[0] = 0;
+        D_0030629C[1] = 0;
+        D_0030629C[2] = 0;
+        D_0030629C[3] = 0;
+        D_003062B0[0] = 0.0f;
+        D_003062B0[1] = 0.0f;
+        D_003062B0[2] = 0.0f;
+        D_003062A4[0] = 0.0f;
+        D_003062A4[1] = 0.0f;
+        D_003062A4[2] = 0.0f;
+    }
+}
+#endif
 
 void func_005470B0(Obj250L *p0);
 #ifdef NON_MATCHING   /* operand order in the group walk; the w copy and delay store through address registers */

@@ -57,7 +57,7 @@ void func_00556800(DrawObjFull *o, s32 a);
 s32 func_005C13D0(DrawObjFull *o, u8 slot);
 s16 func_005C1240(DrawObjFull *o);
 void func_005C15E0(DrawObjFull *o);
-s32 func_00581A00(u8 slot, DrawObjFull *o, u16 id);
+ret_s8 func_00581A00(u8 slot, DrawObjFull *o, u16 id);
 void func_005521B0(DrawObjFull *o, f32 *m, f32 *pos, u8 item);
 f32 func_00191A70(f32 x);
 void func_00191590(f32 *v, f32 angle);

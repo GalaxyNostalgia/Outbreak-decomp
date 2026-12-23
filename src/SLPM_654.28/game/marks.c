@@ -50,6 +50,29 @@ s32 func_0064FD50(s32 type, s32 id) {
     return 0;
 }
 
+/* The mark of (type, id) goes. */
+void func_0064F710(u8 type, s16 id) {
+    s32 i;
+    s32 found = 0;
+    Mark *m;
+
+    for (i = 0, m = D_0070F9F8; i < 0x40; i++, m++) {
+        if (m->used != 0 && m->type == type && m->id == id) {
+            found = 1;
+            break;
+        }
+    }
+    if (found) {
+        m->used = 0;
+        m->type = 0;
+        m->id = 0;
+        m->unk16 = 0;
+        m->unk14 = 0;
+        m->unk12 = 0;
+        m->unk10 = 0;
+    }
+}
+
 void func_0064F690(u8 type, s16 id) {
     Mark *m;
     s32 i;

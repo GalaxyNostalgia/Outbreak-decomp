@@ -173,3 +173,48 @@ s32 func_001B1460(void *fn, void *arg, f32 *pos) {
     func_001B18B0(e, &D_002FAAE0[127 - e->depth]);
     return e->depth;
 }
+
+void func_001A5130(u32 *item, u32 *list);
+extern f32 D_00239CD0;          /* 0.1 */
+
+/* Queues fn(arg) in bucket n (0-0x9F, the farthest first): n, or -1. */
+s32 func_001B1600(void *fn, void *arg, s32 n) {
+    DrawCb *e = func_001B1810();
+
+    if (e == NULL) {
+        return -1;
+    }
+    if (n >= 0x100) {
+        func_001B1880();
+        return -1;
+    }
+    e->fn = (void (*)(DrawCb *))fn;
+    e->arg = arg;
+    e->depth = n;
+    e->pos[2] = D_00239CD0;
+    func_001A5130((u32 *)e, &D_002FAAE0[0x9F - n]);
+    return n;
+}
+
+/* Queues fn(arg) as func_001B1460 does, for distance d. */
+s32 func_001B16A0(void *fn, void *arg, f32 d) {
+    s32 far = 50000;
+    DrawCb *e;
+
+    if ((e = func_001B1810()) == NULL) {
+        return -1;
+    }
+    if (d < 0.0f) {
+        d = 0.0f;
+    }
+    if (!(d <= (f32)far)) {
+        func_001B1880();
+        return -1;
+    }
+    e->fn = (void (*)(DrawCb *))fn;
+    e->arg = arg;
+    e->pos[2] = d;
+    e->depth = 128.0f * (d / (f32)far);
+    func_001B18B0(e, &D_002FAAE0[127 - e->depth]);
+    return e->depth;
+}

@@ -1002,7 +1002,7 @@ extern u8 D_0048BE80[];         /* (from 200) the characters who aren't played: 
 
 void func_00652370(s32 model, s32 a, s32 b, s32 c);
 void func_006527B0(u16 model);
-void func_0064F710(s32 a, s32 n);
+void func_0064F710(u8 type, s16 id);
 
 /* 0x80: NPC args[0] (200 and on: the n-th character who isn't played) */
 s32 func_0065D940(u32 *args) {

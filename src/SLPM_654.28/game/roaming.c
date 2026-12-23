@@ -44,7 +44,7 @@ extern u8 D_00386310[];
 
 s32 func_001AF510(void);
 void func_001AF000(s32 to, void *msg, s32 kind, s32 a3);
-s32 func_001ADEF0(s32 a);
+ret_u16 func_001ADEF0(s32 a);
 f32 func_001916E0(const f32 *a, const f32 *b);
 f32 func_003400C0(s16 a);
 f32 func_00340100(s16 a);

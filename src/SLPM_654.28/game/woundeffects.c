@@ -19,7 +19,7 @@ extern f32 D_00239CF0;
 
 void func_0018F7C0(f32 *m);
 void func_00190ED0(f32 *dst, const f32 *src);
-s32 func_001ADEF0(s32 a);
+ret_u16 func_001ADEF0(s32 a);
 void func_001B79B0(Thing *t, s32 sound, s32 a);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 void *func_00543800(void *owner, void *fn);

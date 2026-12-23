@@ -36,7 +36,7 @@ void func_00191410(f32 *v, const f32 *m);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 u16 func_00340140(const f32 *a, const f32 *b);
 f32 func_00191950(u32 a);
-s32 func_001ADEF0(s32 a);
+ret_u16 func_001ADEF0(s32 a);
 f32 func_003400C0(s16 a);
 f32 func_00340100(s16 a);
 s16 func_003426E0(s32 id);

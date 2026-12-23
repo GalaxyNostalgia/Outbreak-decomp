@@ -11,7 +11,7 @@
 
 void func_0018F7C0(f32 *m);
 void func_001913A0(f32 *out, const f32 *v, const f32 *m);
-s32 func_001ADEF0(s32 a);
+ret_u16 func_001ADEF0(s32 a);
 void func_00340310(s16 rx, s16 ry, s16 rz, f32 *m);
 f32 func_005E5B40(const f32 *p, u8 *kind, s32 want);
 s32 func_00620530(Obj250L *p);
