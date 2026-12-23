@@ -5594,6 +5594,27 @@ void func_005A4D20(DrawObjFull *o, s32 id, s32 other, f32 w) {
     }
 }
 
+/* Two motions at once, given themselves (as func_005A4D20). */
+void func_005A4E70(DrawObjFull *o, MotRef *a, MotRef *b, f32 w) {
+    MotInfo info;
+    void *set;
+
+    func_005A4890(o, a, 0.0f, 0.0f);
+    o->unk4E4[0] = 0.0f;
+    o->unk4E4[1] = 0.0f;
+    o->unk4E4[2] = 0.0f;
+    func_005A3D10(o, &info, b);
+    set = func_005A3FB0(o, info.set);
+    if (set != NULL) {
+        func_0055CB90(o, set, info.frame1, 1, 0.0f, 1);
+        func_0055CB90(o, set, info.frame0, 0, 0.0f, 1);
+        FIELD(o, f32, 0x1F8) = w;
+        FIELD(o, f32, 0x218) = w;
+        func_0055CB30(o, 1, w, 1.0f - w);
+        func_0055CB30(o, 0, w, 1.0f - w);
+    }
+}
+
 /* A frame of the two motions, the second with weight w from now on; 1 at its end. Our own player can
    break it off from frame unkCE3 on (unkCE2 bit 7), with any button (bit 6). */
 u8 func_005A4F70(DrawObjFull *o, f32 speed, f32 w);
