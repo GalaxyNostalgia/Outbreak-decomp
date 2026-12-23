@@ -181,3 +181,54 @@ char *func_0010AA28(const char *s, s32 c) {
     }
 }
 #endif
+
+/* Quaternion q (x, y, z, w) as a matrix. */
+void func_00191C20(f32 *q, f32 *m);
+#ifdef NON_MATCHING   /* first draft */
+void func_00191C20(f32 *q, f32 *m) {
+    f32 x = q[0];
+    f32 y = q[1];
+    f32 z = q[2];
+    f32 w = q[3];
+    f32 n = w * w + (z * z + (x * x + y * y));
+    f32 s = 0.0f;
+    f32 xx, yy, zz, xy, xz, yz, wx, wy, wz;
+
+    if (!(n <= s)) {
+        s = 2.0f / n;
+    }
+    xy = s * (x * y);
+    xz = s * (x * z);
+    wx = s * (w * x);
+    yy = s * (y * y);
+    xx = s * (x * x);
+    yz = s * (y * z);
+    wz = s * (w * z);
+    wy = s * (w * y);
+    zz = s * (z * z);
+    m[0] = 1.0f - (yy + zz);
+    m[1] = xy + wz;
+    m[2] = xz - wy;
+    m[4] = xy - wz;
+    m[5] = 1.0f - (xx + zz);
+    m[6] = yz + wx;
+    m[8] = xz + wy;
+    m[9] = yz - wx;
+    m[10] = 1.0f - (xx + yy);
+    m[11] = 0.0f;
+    m[7] = 0.0f;
+    m[3] = 0.0f;
+    m[14] = 0.0f;
+    m[13] = 0.0f;
+    m[12] = 0.0f;
+    m[15] = 1.0f;
+}
+#endif
+
+/* Quaternion a and then b. */
+void func_00191D30(const f32 *a, const f32 *b, f32 *out) {
+    out[3] = a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2];
+    out[0] = a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1];
+    out[1] = a[3] * b[1] + a[1] * b[3] + a[2] * b[0] - a[0] * b[2];
+    out[2] = a[3] * b[2] + a[2] * b[3] + a[0] * b[1] - a[1] * b[0];
+}
