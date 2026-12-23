@@ -7,26 +7,17 @@
 #include "zone.h"
 #include "script.h"
 #include "actions.h"
+#include "jobs.h"
 
 /* GAME.BIN: scenario 0x23's jobs ("below freezing point"; D_006D65A0 lists them by kind): the locks'
    numbers, the elevator, what breaks on its own. The switches below (func_0064E600: take, func_0064EC30:
    0 it is ours, 1 it is taken, 2 not known yet) keep two players from using the same thing. */
 
-extern DrawObjFull D_00476DD0[8];
-extern char *D_0070E280[];
 extern Ctrl D_003063E0;         /* player 1's pad */
 extern Ctrl D_003063F8;         /* the same with repeat */
 extern u32 D_0048AC10[];        /* the scene's bits */
 extern u32 D_0048ACD0[];
 extern u32 D_0048AD90[];        /* the event flags */
-
-#define US (&D_00476DD0[D_0048BF60.unk1D])
-
-typedef struct {
-    s16 at;             /* which digit */
-    s16 digit[4];
-} Dial;
-#define DIAL(j) ((Dial *)(j)->unk12)
 
 s32 func_001AF4D0(void);
 s32 func_001AF540(DrawObjFull *o);
@@ -62,13 +53,6 @@ void func_0064E600(s32 i, s32 take, s16 value);
 s32 func_0064EC30(s32 n);
 void func_00684C70(void *t);
 void func_00687DC0(s32 a, s32 id);
-
-static inline s32 BIT(u32 *bits, u32 n) {
-    u32 i = n >> 5;
-    s32 b = n & 0x1F;
-
-    return bits[i] & (1 << b);
-}
 
 /* ---- texts ---- */
 
@@ -156,27 +140,6 @@ s32 func_00589C20(void) {
     return 0;
 }
 
-typedef struct {
-    u8 on;
-    u8 unk1[0x198 - 1];
-} CamSet;
-
-extern u8 D_003AEF55[];         /* the camera set looked through, */
-extern s16 D_003AEF56[];        /* its shot */
-extern CamSet D_003AEF84[];
-
-/* Camera set n is let go. */
-#define CAMERA_BACK(n) \
-    if (D_003AEF55[0] == (n)) { \
-        D_003AEF56[0] = 0; \
-        D_003AEF84[D_003AEF55[0]].on = 0; \
-    }
-
-/* We stand still, doing `how`. */
-#define BUSY(o, how) \
-    func_00540CC0(o, how); \
-    (o)->unkAD4 = 2;
-
 /* ---- the locks' numbers ---- */
 
 extern u8 D_006D6570[][4];      /* the numbers that open them */
@@ -184,7 +147,6 @@ extern u8 D_006D6594[4];
 extern u8 D_0023A860[2];        /* the letters of 0 (two bytes each), */
 extern u8 D_0023A864[2];        /* and of 10 */
 
-#define DIAL_TEXT (D_0070E280[9])
 
 static inline u16 two_bytes(u8 *p) {
     return (u16)(p[0] << 8) | p[1];
@@ -266,13 +228,6 @@ void func_00586C80(Job *j, s16 last, s8 off, s32 msg) {
 }
 #endif
 
-#define DIAL_STARTS(j) \
-    DIAL(j)->digit[3] = 0; \
-    DIAL(j)->digit[2] = 0; \
-    DIAL(j)->digit[1] = 0; \
-    DIAL(j)->digit[0] = 0; \
-    DIAL(j)->at = 0; \
-    func_00586E40(j);
 
 /* Kind 0: a door with four digits (0 to 9): flag args[1] when it opens; args[3] the camera set,
    args[4] the message. */

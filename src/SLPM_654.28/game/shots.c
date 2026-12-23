@@ -660,3 +660,28 @@ void func_00554440(Shot *t) {
         func_00552BA0(t);
     }
 }
+
+/* A blast of kind k at pos (its kinds: D_006D56E8). */
+void func_00552800(void *owner, f32 *m, f32 *pos, u8 k) {
+    extern Spit D_006D56E8[];
+    extern s16 D_0023BDA4;          /* free */
+    extern u8 D_00341EB0[];
+    Shot *p;
+
+    if ((p = func_00551E30(1)) != NULL) {
+        p->active = 1;
+        p->type = 9;
+        p->item = k;
+        p->kind = D_006D56E8[k].kind;
+        p->unk30 = D_006D56E8[k].unk1;
+        p->update = func_00552940;
+        p->draw = D_00341EB0;
+        p->owner = owner;
+        p->unk31 = 0x40 - D_0023BDA4;
+        p->unk12 = -1;
+        *(Vec3 *)p->pos = *(Vec3 *)pos;
+        *(MtxWords *)&p->mtx = *(MtxWords *)m;
+        p->vel[2] = p->vel[0] = p->vel[1] = 0.0f;
+        func_005A9960(p, D_006D56E8[k].attack, 2);
+    }
+}

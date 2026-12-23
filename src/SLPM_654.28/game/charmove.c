@@ -10351,3 +10351,125 @@ void func_0063ECD0(DrawObjFull *o) {
     }
 }
 #endif
+
+/* Way 6: a step first (func_0061D7A0), then as it is until it stands (0 or 0x34). */
+void func_0058CE70(DrawObjFull *o) {
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+    case 1:
+        o->wayStep++;
+        func_0061D7A0(o, 1);
+        func_00639DF0(o);
+    case 2:
+        func_00639DF0(o);
+        switch (o->act[1]) {
+        case 0:
+        case 0x34:
+            o->wayStep++;
+            o->unkFCC = 0;
+            break;
+        }
+        break;
+    case 3:
+        func_00639DF0(o);
+        break;
+    }
+}
+
+/* Way 7: backwards away from 0xFDC: turns its back's way first (the steps of way 1 the other way round). */
+void func_0058CF40(DrawObjFull *o) {
+    u8 old = o->act[1];
+
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+    case 1:
+        o->wayStep++;
+        o->act[0] = 1;
+        o->act[1] = func_0058DAB0(o, o->unkFDC, 0x600);
+        switch (o->act[1]) {
+        case 3:
+            o->wayStep = 3;
+            o->act[1] = 0x15;
+            break;
+        case 1:
+            o->wayStep = 2;
+            o->act[1] = 2;
+            break;
+        case 2:
+            o->wayStep = 2;
+            o->act[1] = 1;
+            break;
+        case 0x15:
+            o->wayStep = 4;
+            o->act[1] = 9;
+            break;
+        }
+        if (o->act[1] != old) {
+            o->act[3] = 0;
+            o->act[2] = 0;
+            func_00639DF0(o);
+        }
+        break;
+    case 2:
+        func_00639DF0(o);
+        o->act[0] = 1;
+        o->act[1] = func_0058DAB0(o, o->unkFDC, 0x600);
+        switch (o->act[1]) {
+        case 3:
+            o->act[1] = 0x15;
+            break;
+        case 1:
+            o->act[1] = 2;
+            break;
+        case 2:
+            o->act[1] = 1;
+            break;
+        case 0x15:
+            o->act[1] = 9;
+            o->act[3] = 0;
+            o->act[2] = 0;
+            o->wayStep = 4;
+            break;
+        }
+        break;
+    case 3:
+        func_00639DF0(o);
+        if (o->act[1] != 0x15) {
+            o->wayStep = 4;
+            o->act[0] = 1;
+            o->act[1] = 9;
+            o->act[3] = 0;
+            o->act[2] = 0;
+        }
+        break;
+    case 4:
+        if (func_006343D0(o, o->unkFDC) < 20.0f) {
+            o->unkFCC = 0;
+        }
+        func_0058C4C0(o, 2);
+        func_00639DF0(o);
+        break;
+    }
+}
+
+void func_00823340(DrawObjFull *obj, u16 v);
+void func_0082A690(DrawObjFull *obj, u16 v);
+
+/* Puts o at pos, standing. */
+void func_00637BD0(DrawObjFull *o, f32 *pos) {
+    *(Vec3 *)o->unk38 = *(Vec3 *)pos;
+    *(Vec3 *)o->unk44 = *(Vec3 *)o->unk38;
+    o->unk4E4[0] = 0;
+    o->unk4E4[1] = 0;
+    o->unk4E4[2] = 0;
+    if (o->type == 0 && FIELD(o, u8, 0xFF0) != 0) {
+        func_00823340(o, 0);
+        func_0082A690(o, 0);
+    }
+}
+
+void func_006383C0(DrawObjFull *o) {
+    o->unkBA0 &= ~0x200000;
+}

@@ -4,6 +4,7 @@
 #include "item.h"
 #include "weapon.h"
 #include "effect.h"
+#include "shot.h"
 
 /* The effects each frame: their parts moved along their curves. */
 
@@ -1269,4 +1270,145 @@ void func_00621370(Obj250L *p, EffectPart *e, s32 flags, f32 *out) {
     func_00190DB0(out, m);
     func_0018FA40(out, e->pos[0], e->pos[1], e->pos[2]);
     func_0018FA40(out, at[0], at[1], at[2]);
+}
+
+/* ---- blasts and what goes with a thrown thing ---- */
+
+f32 func_005E5B40(const f32 *p, u8 *kind, s32 want);
+void func_001B6FD0(f32 *pos, s32 id);
+Obj250L *func_00620DA0(f32 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags);
+void func_00622780(Obj250L *p);
+
+typedef struct {
+    s32 v[16];
+} MtxWords;
+
+/* Fire at pos, blown the way of heading, with sound se (-1: none). */
+void func_005AE470(f32 *pos, s16 heading, s32 se) {
+    extern Vec3 D_006D7D98;
+    extern void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
+    Vec3 at = D_006D7D98;
+    f32 m[16];
+    u8 kind;
+    Obj250L *p;
+
+    func_0018F7C0(m);
+    func_00340310(0, heading, 0, m);
+    func_00620DA0(m, pos, -1, 0x3C, 0, 0x1A193);
+    func_00620DA0(m, pos, -1, 0x3D, 0, 0x1A193);
+    func_00191410(&at.x, m);
+    at.x += pos[0];
+    at.y = pos[1];
+    at.z += pos[2];
+    at.y = 1.0f + func_005E5B40(&at.x, &kind, 0xFF);
+    p = func_00620DB0(m, &at.x, -1, 0x3E, 0, 0x1A193, func_00622780);
+    if (p != NULL) {
+        p->unkC = 10;
+        p->unk12 = 0x384;
+        p->unkF0 = D_00239CCC;
+    }
+    if (se != -1) {
+        func_001B6FD0(pos, se);
+    }
+}
+
+/* The smoke a thrown thing trails (func_005AE5E0): as long as it flies. */
+void func_006224A0(Obj250L *p) {
+    extern u8 D_006DE480[];
+    Shot *t;
+
+    switch (p->unk8[0]) {
+    case 0:
+        p->unk8[0] = 1;
+        p->unk1 = 1;
+    case 1:
+        t = p->target;
+        if (t->active == 0 || t->kind != 0xF) {
+            p->unk8[0] = 2;
+            p->unk1 = 0;
+            break;
+        }
+        *(MtxWords *)&p->unk50 = *(MtxWords *)&t->mtx;
+        p->unk50.m[3][0] = t->pos[0];
+        p->unk50.m[3][1] = t->pos[1];
+        p->unk50.m[3][2] = t->pos[2];
+        func_00620DA0(NULL, t->pos, D_006DE480[0x10], 0x10, -1, 0x1A193);
+        break;
+    default:
+    case 2:
+        func_00620530(p);
+        break;
+    }
+}
+
+/* Something burning (effect 0x12) goes with shot t. */
+void func_005AE5E0(Shot *t) {
+    extern u8 D_00341EB0[];
+    Obj250L *func_00620B70(s16 id);
+    Obj250L *p = func_00620B70(0x12);
+
+    if (p != NULL) {
+        p->unk0 = 1;
+        p->unk2 = 6;
+        p->unk1 = 0;
+        p->unk30 = 0;
+        p->id = 0x12;
+        p->unk1F4 = D_00363950;
+        p->kind = 0x1A;
+        p->update = func_006224A0;
+        p->unk4 = 0;
+        p->draw = D_00341EB0;
+        p->target = t;
+        *(MtxWords *)&p->unk50 = *(MtxWords *)&t->mtx;
+        p->mtx = &p->unk50;
+        p->flags = 0x8193;
+    }
+}
+
+/* What o breaks open: sparks and dust to both sides (effects 0x72 to 0x74). */
+void func_005AE6A0(DrawObjFull *o) {
+    extern void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
+    Vec3 at;
+    f32 m[16];
+    Obj250L *p;
+
+    at = *(Vec3 *)o->unk38;
+    at.y += 2.0f;
+    func_0018F7C0(m);
+    func_00340310(0, o->unk92, 0, m);
+    func_00620DA0(m, &at.x, 0, 0x72, 0, 0x1A193);
+    func_00620DA0(m, &at.x, 0, 0x73, 0, 0x1A193);
+    func_00340310(0x4000, o->unk92, 0, m);
+    p = func_00620DB0(m, &at.x, 0xFF, 0x74, 0, 0x1A193, func_00622780);
+    if (p != NULL) {
+        p->unk12 = 0x12C;
+        p->unkF0 = D_00239CCC;
+    }
+}
+
+/* What comes out of the weapon in hand (func_00565DA0's 5): stays with it. */
+void func_00622590(Obj250L *p) {
+    u8 *obj = p->from;
+
+    if (p->unk8[3] == 0) {
+        if (obj != NULL) {
+            p->unk8[3] = 1;
+            if (((DrawObjFull *)p->target)->type == 0) {
+                p->unk4 = 1;
+                p->unk23C = 4;
+            } else {
+                p->unk4 = 3;
+                p->unk23C = 7;
+            }
+            p->unk12 = 0x18;
+            p->unkE -= 2;
+            p->unk10 += 2;
+        } else {
+            func_00621540(p);
+            func_00620530(p);
+            return;
+        }
+    }
+    *(Vec3 *)p->ofs = *(Vec3 *)(obj + 0x1F0);
+    func_00622A30(p);
 }

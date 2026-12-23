@@ -1215,3 +1215,23 @@ void func_00682FC0(DrawObjFull *o, u8 id) {
     }
 }
 #endif
+
+/* The colour of the script's room part k (Room.unk920; -1: as it is). */
+void func_005A7AB0(u8 k, u32 colour) {
+    extern u32 D_004709B0[];
+
+    D_004709B0[(*(u8 **)(D_00306590.script + 0x8004))[k]] = colour;
+}
+
+/* All of them as they are. */
+void func_005A7AF0(void) {
+    typedef struct {
+        u8 unk0[0x920];
+        s32 colour[0x80];
+    } RoomColours;
+    s32 i;
+
+    for (i = 0x7F; i >= 0; i--) {
+        ((RoomColours *)D_00470090)->colour[i] = -1;
+    }
+}
