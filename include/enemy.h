@@ -122,7 +122,8 @@ typedef struct {
     u8 leg;             /* 0x40: its room's number on its route (0xFF: off it) */
     u8 unk41;           /* 0x41: (seconds) */
     u8 unk42;           /* 0x42: D_006FB4E0 row */
-    u8 unk43[2];
+    u8 unk43;
+    u8 unk44;           /* 0x44: 1 the dead dog goes at once */
     u8 unk45;           /* 0x45 */
     u8 unk46;
     u8 unk47;

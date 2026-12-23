@@ -418,7 +418,7 @@ void func_00606500(Thing *t, s8 se, u8 *done) {
         }
         MSG16(0xC) = t->rot[1];
         MSG16(0xE) = t->hp;
-        MSG8(0x18) = e->unk43[0];
+        MSG8(0x18) = e->unk43;
         MSG8(0x19) = e->unk45;
         MSG8(0x1A) = e->unk39;
         bit = 0;
@@ -440,7 +440,7 @@ void func_00606500(Thing *t, s8 se, u8 *done) {
         }
         MSG16(0xC) = t->rot[1];
         MSG16(0xE) = t->hp;
-        MSG8(0x18) = e->unk43[0];
+        MSG8(0x18) = e->unk43;
         MSG8(0x19) = e->unk45;
         bit = 0;
         p = func_0060E940(t->pos, &MSG8(0x10), 0, &bit);

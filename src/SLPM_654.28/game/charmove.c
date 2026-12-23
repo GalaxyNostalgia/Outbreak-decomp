@@ -10475,3 +10475,130 @@ void func_006383C0(DrawObjFull *o) {
 /* (a step that does nothing) */
 void func_00639DE0(DrawObjFull *o) {
 }
+
+/* Ways 4, 5: action 0xF, 0x10 until within 50 of 0xFDC (func_00634380). */
+f32 func_00634380(DrawObjFull *o, f32 *pos);
+#define WAY_ACTION(func, k) \
+void func(DrawObjFull *o) { \
+    switch (o->wayStep) { \
+    case 0: \
+        o->wayStep++; \
+    case 1: \
+        o->wayStep++; \
+        if (o->act[1] == k) { \
+            break; \
+        } \
+        o->act[0] = 1; \
+        o->act[1] = k; \
+        o->act[3] = 0; \
+        o->act[2] = 0; \
+    case 2: \
+        func_00639DF0(o); \
+        if (func_00634380(o, o->unkFDC) < 50.0f) { \
+            o->unkFCC = 0; \
+            o->wayStep++; \
+        } \
+        break; \
+    case 3: \
+        func_00639DF0(o); \
+        break; \
+    } \
+}
+
+WAY_ACTION(func_0058CCB0, 0xF)
+WAY_ACTION(func_0058CD90, 0x10)
+
+/* Way 3: turns to heading unkFF4, stands, and goes through the door there (func_0061DE60). */
+void func_0058CA60(DrawObjFull *o);
+#ifdef NON_MATCHING   /* first draft */
+void func_0058CA60(DrawObjFull *o) {
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+    case 1:
+        o->wayStep++;
+        o->act[0] = 1;
+        o->act[1] = func_0058DB50(o, (s16)o->unkFF4, 0x800);
+        o->act[3] = 0;
+        o->act[2] = 0;
+        switch (o->act[1]) {
+        case 3:
+            switch (o->unk54F) {
+            case 0x1A:
+                o->act[0] = 1;
+                o->act[1] = 0x34;
+                o->act[3] = 0;
+                o->act[2] = 0;
+                o->wayStep = 4;
+                break;
+            default:
+                o->act[0] = 1;
+                o->act[1] = 0;
+                o->act[3] = 0;
+                o->act[2] = 0;
+                o->wayStep = 2;
+                break;
+            }
+            break;
+        case 1:
+            o->wayStep = 2;
+            break;
+        case 2:
+            o->wayStep = 2;
+            break;
+        case 0x15:
+            o->wayStep = 3;
+            break;
+        }
+        func_00639DF0(o);
+        break;
+    case 2:
+        func_00639DF0(o);
+        o->act[0] = 1;
+        o->act[1] = func_0058DB50(o, (s16)o->unkFF4, 0x400);
+        if (o->act[1] == 3) {
+            o->wayStep = 4;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[3] = 0;
+            o->act[2] = 0;
+            o->unk92 = o->unkFF4;
+        }
+        break;
+    case 3:
+        func_00639DF0(o);
+        if (o->act[1] != 0x15) {
+            o->wayStep = 2;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[3] = 0;
+            o->act[2] = 0;
+        }
+        break;
+    case 4:
+        if (func_0061DE60(o)) {
+            o->wayStep++;
+        }
+        func_00639DF0(o);
+        break;
+    case 5:
+        o->wayStep++;
+        if (FIELD(o, u8, 0xABA) != 0) {
+            FIELD(o, s16, 0x115E) = 1;
+        }
+    case 6:
+        func_00639DF0(o);
+        switch (o->act[1]) {
+        case 0:
+        case 0x34:
+            o->wayStep++;
+            o->unkFCC = 0;
+            break;
+        }
+        break;
+    case 7:
+        func_00639DF0(o);
+        break;
+    }
+}
+#endif

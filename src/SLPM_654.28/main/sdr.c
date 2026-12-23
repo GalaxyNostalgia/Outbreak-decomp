@@ -182,6 +182,23 @@ void func_001AC860(void) {
     }
 }
 
+extern u8 D_00295C34[];
+
+/* How stream a's voice stands: 0 not in use, 1 ready, -1 not yet. */
+s32 func_001AC9A0(s32 a) {
+    u8 *p = D_00295B40;
+
+    if (D_00295C34[a] == 0) {
+        return 0;
+    }
+    switch ((p + a)[0xE4]) {
+    case 2:
+        return 1;
+    default:
+        return -1;
+    }
+}
+
 /* Closes the streamed file (unk104) and clears the stream state. */
 extern s32 D_00295C44[];
 s32 ADXF_Close(s32 adxf);

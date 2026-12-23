@@ -310,7 +310,7 @@ void func_0066F300(Thing *t) {
         p = func_00602EA0(t->scenario, D_0048AEB0[t->scenario], t->unkBAC[9]);
         if (p != NULL) {
             D_0071A030[t->set].unk45 = 0;
-            D_0071A030[t->set].unk43[0] = p[1];
+            D_0071A030[t->set].unk43 = p[1];
             t->pos[0] = FIELD(p, s32, 4);
             t->pos[1] = FIELD(p, s32, 8);
             t->pos[2] = FIELD(p, s32, 0xC);
@@ -404,7 +404,7 @@ void func_0066F7D0(Thing *t) {
         t->act[2]++;
         t->unkBA3 = 0;
         t->visible = 0;
-        D_0071A030[t->set].door = D_0071A030[t->set].unk43[0];
+        D_0071A030[t->set].door = D_0071A030[t->set].unk43;
         D_0071A030[t->set].unk3E = D_0071A030[t->set].unk41 % 8;
         func_00678E60(t, 0, 0);
         func_0055C4E0(t);
@@ -434,7 +434,7 @@ void func_0066F9B0(Thing *t) {
     case 0:
         t->act[2]++;
         t->unkBA3 = 0;
-        func_00551590(1, D_0071A030[t->set].unk43[0], t);
+        func_00551590(1, D_0071A030[t->set].unk43, t);
         t->rot[1] = t->unkAC8;
         *(Vec3 *)t->pos = *(Vec3 *)t->unkABC;
         func_00678E60(t, 0x57, 0);
@@ -454,7 +454,7 @@ void func_0066F9B0(Thing *t) {
             t->act[2]++;
             t->unkAB8 = 0;
             t->unkAB9 = 0;
-            func_00551590(1, D_0071A030[t->set].unk43[0], t);
+            func_00551590(1, D_0071A030[t->set].unk43, t);
             t->rot[1] = t->unkAC8;
             *(Vec3 *)t->pos = *(Vec3 *)t->unkABC;
             if (t->unkAB8 != 0) {
@@ -2337,7 +2337,7 @@ void func_006761F0(Thing *t) {
         t->act[2]++;
         t->unkBA3 = 0;
         t->visible = 0;
-        D_0071A030[t->set].door = D_0071A030[t->set].unk43[0];
+        D_0071A030[t->set].door = D_0071A030[t->set].unk43;
         D_0071A030[t->set].unk3E = D_0071A030[t->set].unk41 % 8;
         t->unkE = 10;
         func_00679370(t, 0, 0);

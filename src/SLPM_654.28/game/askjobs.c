@@ -5,12 +5,14 @@
 #include "pad.h"
 #include "job.h"
 #include "actions.h"
+#include "room.h"
+#include "zone.h"
+#include "jobs.h"
 
 /* GAME.BIN: the jobs that ask us something about what we're looking at, with two answers side by side
    (the text of kind 4 and 5 below; D_006D67A0 lists the jobs by kind). */
 
-extern char *D_0070E280[];     /* the two answers' texts: colour (byte 2), then the words */
-extern DrawObjFull D_00476DD0[8];
+/* (D_0070E280: the two answers' texts: colour (byte 2), then the words) */
 extern Ctrl D_003063E0;         /* player 1's pad with repeat */
 extern u8 D_0048AEA9[];         /* how many special items we have */
 extern u16 D_0048BE02[];        /* which */
@@ -246,11 +248,10 @@ void func_0058EBC0(void) {
     extern s16 D_003AEF56[];
     extern u8 D_003AEF55[];
     extern u8 D_003AEF75[];
-    extern CamSet D_003AEF84[];
 
     if (D_003AEF55[0] != 0xFF) {
         D_003AEF75[0] = 0;
-        D_003AEF84[D_003AEF55[0]].unk0 = 0;
+        D_003AEF84[D_003AEF55[0]].on = 0;
         D_003AEF55[0] = 0xFF;
         D_003AEF56[0] = 0;
         func_0058E7B0();
@@ -277,3 +278,299 @@ void func_0058A7F0(Job *j) {
         break;
     }
 }
+
+/* ---- by kind (D_006D67A0) ---- */
+
+extern u32 D_0048AD90[];        /* the event flags */
+extern s8 D_0048BF50[];
+extern Vec3 D_006D7828;
+extern Vec3 D_006D7840;
+
+void func_005403E0(s32 id, u8 arg);
+void func_005405F0(u32 id, s32 on, u8 player);
+void func_00574C10(s32 id, s32 timer);
+void func_00574D20(char **text, s32 timer, s32 n);
+void func_005C4260(void);
+void func_0064E600(s32 i, s32 take, s16 value);
+s32 func_0064EC30(s32 n);
+void func_0018FAB0(f32 *out, const f32 *m);
+void func_001913A0(f32 *out, const f32 *v, const f32 *m);
+void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
+void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+
+/* (kind 0) Asked (message args[4]) with camera set args[2]: yes: flag args[1]; routine args[0] ends. */
+void func_00588FC0(Job *j) {
+    func_00589B70(j, 3, 1);
+    switch (j->step) {
+    case 0:
+        if (j->args[2] != 0xFF) {
+            func_0058EB70(j->args[2], 0xFFFF);
+        }
+        func_00574ED0(j, 1);
+        func_00574C10(j->args[4], 1);
+        BUSY(US, 5)
+        j->step++;
+        break;
+    case 1:
+        func_00574F30(j, 2, 3);
+        func_00574C10(j->args[4], 1);
+        break;
+    case 2:
+        func_005403E0(j->args[1], 1);
+    case 3:
+        CAMERA_BACK(j->args[2])
+        func_005405F0(j->args[0], 0, j->player);
+        func_00588E30(j);
+        func_00540CC0(US, 0);
+        break;
+    }
+}
+
+/* (kind 1) The same while we move; when another did it, that counts. No: routine args[0] goes on. */
+void func_00589170(Job *j);
+#ifdef NON_MATCHING   /* first draft */
+void func_00589170(Job *j) {
+    func_00589B70(j, 3, 1);
+    if (BIT(D_0048AD90, j->args[1])) {
+        j->step = 2;
+    }
+    switch (j->step) {
+    case 0:
+        if (j->args[2] != 0xFF) {
+            func_0058EB70(j->args[2], 0xFFFF);
+        }
+        func_00574ED0(j, 1);
+        func_00574C10(j->args[4], 1);
+        j->step++;
+        break;
+    case 1:
+        func_00574F30(j, 2, 3);
+        func_00574C10(j->args[4], 1);
+        break;
+    case 2:
+        func_005403E0(j->args[1], 1);
+        CAMERA_BACK(j->args[2])
+        func_005405F0(j->args[0], 0, j->player);
+        func_00588E30(j);
+        break;
+    case 3:
+        CAMERA_BACK(j->args[2])
+        func_005405F0(j->args[0], 1, j->player);
+        func_00588E30(j);
+        break;
+    }
+}
+#endif
+
+/* o is to stand at zone z's room part, ofs from it as it faces. */
+#define STAND_AT(o, z, ofs) \
+    { \
+        f32 m[16]; \
+        f32 at[4]; \
+        f32 v[4]; \
+\
+        func_00340310(0, (z)->unk48, 0, m); \
+        func_0018FAB0(at, &D_00470090.partMtx[FIELD(z, s32, 0x78)].m[0][0]); \
+        (o)->unkAC8 = (z)->unk48; \
+        (o)->unkABB = FIELD(z, s32, 0x78); \
+        func_001913A0(v, &(ofs).x, m); \
+        func_003404F0((o)->unkABC, at, v); \
+    }
+
+#define ZONE_OF(j) ((Zone *)(j)->args[1])
+#define TIME(j) (*(s16 *)&(j)->args[2])
+
+/* (kind 3) Pushing the room part of zone args[1] (switch args[0]): one at a time; Mark can't. What it does
+   (0x58): 1 flag 0x5C, 2 routine 0x5C as long as he is at it. args[3]: it is through. */
+void func_00589320(Job *j);
+#ifdef NON_MATCHING   /* first draft */
+void func_00589320(Job *j) {
+    DrawObjFull *o;
+    Zone *z;
+
+    if (func_00589C90() != 0) {
+        if (j->step != 6) {
+            j->step = 7;
+        }
+    } else {
+        D_0048BF60.unkB9 = j->step == 6 ? 2 : 3;
+    }
+    o = US;
+    z = ZONE_OF(j);
+    if ((o->unkBA0 & 0x20000) && j->step != 6 && j->step != 7) {
+        j->step = 7;
+        func_00540CC0(o, 0);
+    }
+    switch (j->step) {
+    case 0:
+        func_0064E600(j->args[0], 1, 300);
+        j->step++;
+        j->unk3 = 9;
+        func_00540CC0(o, 5);
+        j->args[3] = 0;
+        break;
+    case 1:
+        switch (func_0064EC30(j->args[0])) {
+        case 0:
+            j->step = 2;
+            break;
+        case 1:
+            func_00540CC0(o, 0);
+            j->step = 7;
+            break;
+        case 2:
+            break;
+        }
+        break;
+    case 2:
+        TIME(j) = 60;
+        o->unkAB9 = 0x13;
+        STAND_AT(o, z, D_006D7840)
+        func_00540CC0(o, 4);
+        j->step = 3;
+        break;
+    case 3:
+        if (--TIME(j) == 0) {
+            func_00540CC0(o, 0xF);
+            j->step = 4;
+        }
+        break;
+    case 4:
+        if (o->unkB98 == 1) {
+            func_00574D20(&D_0070E280[8], 60, 1);
+            j->step = 8;
+            j->wait = 30;
+            break;
+        }
+        j->step = 5;
+        /* fallthrough */
+    case 5:
+        STAND_AT(o, z, D_006D7840)
+        func_00540CC0(o, 0x11);
+        j->step = 6;
+        switch (FIELD(z, s32, 0x58)) {
+        case 1:
+            func_005403E0(FIELD(z, s32, 0x5C), 1);
+            break;
+        case 2:
+            func_005405F0(FIELD(z, s32, 0x5C), 1, j->player);
+            break;
+        }
+        break;
+    case 6:
+        if (o->unk54F == 0x2B && o->act[1] == 0x6D && j->args[3] != 0) {
+            func_005C4260();
+            func_00540CC0(o, 0x1C);
+            j->step = 7;
+        }
+        break;
+    case 8:
+        if (j->args[3] != 0) {
+            func_00540CC0(o, 0x27);
+            j->step = 7;
+        } else if (--j->wait < 0) {
+            func_00540CC0(o, 0x10);
+            j->step = 7;
+        }
+        break;
+    case 9:
+        if (D_0048BF50[0] == 0 && (o->unkBA4 & 0x40)) {
+            j->step = j->unk3;
+            j->unk3 = 9;
+            break;
+        }
+        /* fallthrough */
+    case 7:
+        if (FIELD(z, s32, 0x58) == 2) {
+            func_005405F0(FIELD(z, s32, 0x5C), 0, j->player);
+        }
+        func_0064E600(j->args[0], 0, 0);
+        func_00588E30(j);
+        break;
+    }
+}
+#endif
+
+/* (kind 4) The other end of it: helping (Mark can't). */
+void func_00589770(Job *j);
+#ifdef NON_MATCHING   /* first draft */
+void func_00589770(Job *j) {
+    DrawObjFull *o;
+    Zone *z;
+
+    if (j->step < 4) {
+        if (func_00589C90() != 0) {
+            j->step = 5;
+        } else {
+            D_0048BF60.unkB9 = 3;
+        }
+    }
+    o = US;
+    z = ZONE_OF(j);
+    switch (j->step) {
+    case 0:
+        func_0064E600(j->args[0], 1, 300);
+        j->step++;
+        j->unk3 = 6;
+        func_00540CC0(o, 5);
+        break;
+    case 1:
+        if (o->unkBA0 & 0x20000) {
+            j->step = 5;
+            func_00540CC0(o, 0);
+            break;
+        }
+        switch (func_0064EC30(j->args[0])) {
+        case 0:
+            j->step = 2;
+            break;
+        case 1:
+            func_00540CC0(o, 0);
+            j->step = 5;
+            break;
+        case 2:
+            break;
+        }
+        break;
+    case 2:
+        if (o->unkBA0 & 0x20000) {
+            j->step = 5;
+            func_00540CC0(o, 0);
+            break;
+        }
+        j->step = 3;
+        if (o->unkB98 == 1 && j->step == 3) {
+            func_00574D20(&D_0070E280[8], 60, 1);
+            j->step = 5;
+        }
+        if (j->step == 5) {
+            func_00540CC0(o, 0);
+        }
+        break;
+    case 3:
+        if (o->unkBA0 & 0x20000) {
+            j->step = 5;
+            func_00540CC0(o, 0);
+            break;
+        }
+        STAND_AT(o, z, D_006D7828)
+        func_00540CC0(o, 3);
+        j->step = 4;
+        break;
+    case 4:
+        break;
+    case 6:
+        if (D_0048BF50[0] == 0 && (o->unkBA4 & 0x40)) {
+            j->step = j->unk3;
+            j->unk3 = 6;
+            break;
+        }
+        /* fallthrough */
+    case 5:
+        func_0064E600(j->args[0], 0, 0);
+        j->shown = 0;
+        func_00588E30(j);
+        break;
+    }
+}
+#endif

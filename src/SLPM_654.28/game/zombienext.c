@@ -334,7 +334,7 @@ void func_006797D0(Thing *t) {
         } else {
             t->act[1] = 2;
         }
-    } else if (t->hp <= 0 && D_0071A030[t->set].unk43[1] == 1) {
+    } else if (t->hp <= 0 && D_0071A030[t->set].unk44 == 1) {
         t->act[1] = 0xA;
     } else {
         t->act[1] = 0;

@@ -2222,3 +2222,37 @@ ItemSlot *func_00584500(s16 id, u16 *who) {
     }
     return NULL;
 }
+
+void func_00563170(ItemObj *o);
+void func_0018F7C0(f32 *m);
+
+/* The thing of an item (id) that is put down: shows after `wait` frames (func_00563170). */
+void *func_00561050(u16 id, s32 wait) {
+    extern u8 D_00341EB0[];
+    ItemObj *o;
+
+    if ((o = func_00560900(1)) == NULL) {
+        return NULL;
+    }
+    o->active = 1;
+    o->unk2 = 8;
+    o->id = id;
+    o->unk4 = 0;
+    o->draw = D_00341EB0;
+    o->unk238 = 0xFF;
+    o->update = func_00563170;
+    o->model = func_00342450(id);
+    o->unk1 = 0;
+    o->frame = D_00306590.unkC != 0 ? (s16)wait / 2 : (s16)wait;
+    o->pos[2] = 0.0f;
+    o->pos[1] = 0.0f;
+    o->pos[0] = 0.0f;
+    o->rot[2] = 0;
+    o->rot[1] = 0;
+    o->rot[0] = 0;
+    o->scale[2] = 1.0f;
+    o->scale[1] = 1.0f;
+    o->scale[0] = 1.0f;
+    func_0018F7C0(o->mat);
+    return o;
+}

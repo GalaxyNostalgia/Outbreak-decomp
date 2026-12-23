@@ -1533,3 +1533,122 @@ void func_005DDFB0(Thing *t) {
     t->rot[1] = func_00579590(t, o->kind);
 }
 #endif
+
+/* Thinking (by unkC27, how it is minded): 0 nothing in mind, 1 to its target, 2 away from or round them, 3 stay near,
+   4 at them (they are within r and a), 5 they lie there. */
+s8 func_00575E40(Thing *t, s32 a, u8 n, f32 r);
+#ifdef NON_MATCHING   /* first draft */
+#define COIN()      (func_001ADEF0(1) & 0xFFFF & 1)
+#define REACHES()   (func_005765B0(t, o, a, r, n) != 0)
+#define SEEN()      (func_00603640((Thing *)o, (DrawObjFull *)t, 0x8000, r, n) != 0)
+/* They come nearer, on foot. */
+#define COMES()     (t->unkBD4 < t->unkC3C && o->unk54F > 0 && o->unk54F < 5)
+#ifdef NON_MATCHING   /* first draft */
+s8 func_00575E40(Thing *t, s32 a, u8 n, f32 r) {
+    DrawObjFull *o;
+    s8 how = 0;
+    u16 x;
+    u16 lim;
+
+    if (t == NULL) {
+        return 0;
+    }
+    o = t->target;
+    switch (t->unkC27) {
+    case 0:
+        if (REACHES()) {
+            how = 4;
+        } else if (t->unkBD4 > r) {
+            how = 1;
+        } else {
+            how = 3;
+        }
+        break;
+    case 2:
+        if (t->unkBD4 > 500.0f) {
+            how = 1;
+        } else if (COIN() && REACHES() && SEEN()) {
+            how = 4;
+        } else if (COMES()) {
+            how = 2;
+        } else {
+            how = 3;
+        }
+        break;
+    case 3:
+        if (t->unkBD4 > 500.0f) {
+            how = 1;
+        } else if (COIN() && REACHES() && (FIELD(o, u8, 0xB9B) == 2 || SEEN())) {
+            how = 4;
+        } else if (COMES()) {
+            how = 2;
+        } else {
+            how = 3;
+        }
+        break;
+    case 4:
+    case 6:
+        x = (func_001ADEF0(1) & 0xFFFF) % 10;
+        lim = (func_001ADEF0(1) & 0xFFFF & 3) + 3;
+        if (REACHES()) {
+            how = 4;
+        } else if ((t->act[0] == 3 || t->act[0] == 4) && x < lim) {
+            how = 2;
+        }
+        break;
+    case 5:
+        x = (func_001ADEF0(1) & 0xFFFF) % 10;
+        lim = (func_001ADEF0(1) & 0xFFFF & 3) + 3;
+        if (t->unkBD4 > 500.0f) {
+            how = 1;
+        } else if (REACHES()) {
+            how = 4;
+        } else if ((t->act[0] == 3 || t->act[0] == 4) && x < lim) {
+            how = 2;
+        } else {
+            how = 3;
+        }
+        break;
+    case 7:
+    case 8:
+        if (t->unkBD4 > 500.0f) {
+            how = 1;
+        } else if (COIN() && REACHES() && ((t->unkC27 == 8 && FIELD(o, u8, 0xB9B) == 2) || SEEN())) {
+            how = 4;
+        } else if (COMES()) {
+            how = 2;
+        } else if (o->unk54F == 0x80) {
+            how = 5;
+        } else {
+            how = 3;
+        }
+        break;
+    case 9:
+        if ((f32)FIELD(o, s16, 0x544) < 0.5f * (f32)FIELD(o, s16, 0x546)) {
+            if (COIN() && REACHES() && SEEN()) {
+                how = 4;
+            } else if (o->unk54F == 0x80) {
+                how = 5;
+            } else {
+                how = 3;
+            }
+        } else if (t->unkBD4 > 500.0f) {
+            how = 1;
+        } else if (COMES()) {
+            how = 2;
+        } else {
+            how = COIN() ? 1 : 2;
+        }
+        break;
+    default:
+        if (REACHES()) {
+            how = 4;
+        } else if (t->unkBD4 > r) {
+            how = 1;
+        }
+        break;
+    }
+    return how;
+}
+#endif
+#endif

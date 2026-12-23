@@ -1436,3 +1436,180 @@ void func_00622590(Obj250L *p) {
     *(Vec3 *)p->ofs = *(Vec3 *)(obj + 0x1F0);
     func_00622A30(p);
 }
+
+/* ---- a drop from a mouth (dog.c func_005AD890) ---- */
+
+void func_0018FAB0(f32 *out, const f32 *m);
+s32 func_0054D420(const f32 *from, const f32 *to, f32 *hit, f32 *n, s32 a, s32 b, u8 *what);
+
+/* By its step. */
+void func_00547A50(Obj250L *p) {
+    extern void (*D_006D53B8[])(Obj250L *p);
+
+    D_006D53B8[STATE(p, 0)](p);
+}
+
+void func_00547AA0(Obj250L *p);
+
+void func_00547A70(Obj250L *p);
+#ifdef NON_MATCHING   /* first draft */
+void func_00547A70(Obj250L *p) {
+    p->unk1 = 1;
+    STATE(p, 0) = 1;
+    STATE(p, 2) = 0;
+    STATE(p, 3) = 0;
+    p->unk1F8 = ((s32 *)p->unk1F4)[6];
+    p->vel[2] = 0.0f;
+    p->vel[1] = 0.0f;
+    func_00547AA0(p);
+}
+#endif
+
+/* The fallen drop's sound, and the spot it leaves. */
+void func_00547E10(Obj250L *p, f32 *at);
+#ifdef NON_MATCHING   /* first draft */
+void func_00547E10(Obj250L *p, f32 *at) {
+    f32 hit[3];
+    f32 n[3];
+    f32 to[3];
+    f32 from[3];
+    f32 spot[3];
+    u8 what[4];
+
+    if (p->unk10 == 0) {
+        func_00623520(p->from, p->unk12, at);
+    }
+    if (STATE(p, 3) != 0) {
+        return;
+    }
+    func_0018FAB0(hit, (f32 *)&p->unk50);
+    to[0] = at[0];
+    to[1] = at[1];
+    to[2] = at[2];
+    from[0] = at[0];
+    from[1] = at[1];
+    from[2] = at[2];
+    to[1] -= 30.0f;
+    if (func_0054D420(from, to, hit, n, 0, 0, what) != 0) {
+        STATE(p, 3) = 1;
+        spot[0] = at[0];
+        spot[1] = 3.0f + hit[1];
+        spot[2] = at[2];
+        func_00620DA0(NULL, spot, 0xFFFF, 0x6A, 0, 0x1A193);
+        STATE(p, 2) = 1;
+    }
+}
+#endif
+
+/* It hangs from the bone (target) until frame 0x18, then falls from where that was. */
+#ifdef NON_MATCHING   /* first draft */
+void func_00547AA0(Obj250L *p) {
+    f32 own[4][4];
+    f32 (*m)[4];
+    f32 v[4];
+    EffectPose pose;
+    EffectPart *e;
+    u8 *q;
+    s32 i;
+    s32 id;
+
+    p->unkE -= 2;
+    if (p->unkE < 0) {
+        p->unk1 = 0;
+        STATE(p, 0) = 2;
+        return;
+    }
+    m = p->target;
+    if (p->unk10 >= 0x18) {
+        func_0018F7C0(own[0]);
+        m = own;
+        for (i = 0; i < 3; i++) {
+            m[0][i] = FIELD(p, f32, 0x98 + i * 4);
+            m[1][i] = FIELD(p, f32, 0xA8 + i * 4);
+            m[2][i] = FIELD(p, f32, 0xB4 + i * 4);
+            m[3][i] = FIELD(p, f32, 0xCC + i * 4);
+        }
+    } else {
+        for (i = 0; i < 3; i++) {
+            FIELD(p, f32, 0x98 + i * 4) = m[0][i];
+            FIELD(p, f32, 0xA8 + i * 4) = m[1][i];
+            FIELD(p, f32, 0xB4 + i * 4) = m[2][i];
+            FIELD(p, f32, 0xCC + i * 4) = m[3][i];
+        }
+    }
+    func_001913A0(v, p->ofs, m[0]);
+    for (i = 0; i < p->nparts; i++) {
+        id = p->partIds[i];
+        e = p->parts[i];
+        q = (u8 *)e;
+        if (i == 1) {
+            p->vel[0] = *(f32 *)(q + 0x24);
+            p->vel[1] = *(f32 *)(q + 0x28);
+            p->vel[2] = *(f32 *)(q + 0x2C);
+        }
+        if (id != 0 && e != NULL) {
+            pose.pos[2] = 0.0f;
+            pose.pos[1] = 0.0f;
+            pose.pos[0] = 0.0f;
+            pose.scale[2] = 1.0f;
+            pose.scale[1] = 1.0f;
+            pose.scale[0] = 1.0f;
+            pose.rot[2] = 0;
+            pose.rot[1] = 0;
+            pose.rot[0] = 0;
+            func_00560080(p, &pose, p->unk206, id - 1);
+            func_00560430(p, e);
+            *(f32 *)(q + 0x24) = m[3][0] + (v[0] + pose.pos[0]);
+            *(f32 *)(q + 0x28) = m[3][1] + (v[1] + pose.pos[1]);
+            *(f32 *)(q + 0x2C) = m[3][2] + (v[2] + pose.pos[2]);
+            *(s16 *)(q + 0x30) = pose.rot[0];
+            *(s16 *)(q + 0x32) = pose.rot[1];
+            if (!(e->unk4 & 0x800)) {
+                *(s16 *)(q + 0x32) += p->unk92;
+            }
+            *(s16 *)(q + 0x34) = pose.rot[2];
+            *(f32 *)(q + 0x38) = pose.scale[0];
+            *(f32 *)(q + 0x3C) = pose.scale[1];
+            *(f32 *)(q + 0x40) = pose.scale[2];
+            *(f32 *)(q + 0x14) = 1.0f;
+            *(f32 *)(q + 0x10) = 1.0f;
+            *(f32 *)(q + 0xC) = 1.0f;
+            *(s32 *)(q + 0x20) = 0;
+            *(s32 *)(q + 0x1C) = 0;
+            p->unkF4[i] = 1;
+        } else {
+            p->unkF4[i] = 0;
+        }
+        if (i == 1) {
+            func_00547E10(p, (f32 *)(q + 0x24));
+        }
+    }
+    p->unk10 += 2;
+}
+#endif
+
+void func_00547DE0(Obj250L *p) {
+    func_00621540(p);
+    func_00620530(p);
+}
+
+/* An effect of its own kind at pos (D_006D7D08's n: which, and its sound), as big as size. */
+void func_005ADA40(f32 *pos, s32 n, f32 size) {
+    extern s16 D_006D7D08[][2];
+    extern u8 D_006DE480[];
+    extern void func_00622660(Obj250L *p);
+    extern void func_001B6FD0(f32 *pos, s32 id);
+    s16 id = D_006D7D08[n][0];
+    s16 se = D_006D7D08[n][1];
+    Obj250L *p = func_00620DB0(NULL, pos, D_006DE480[id], id, 0, 0x1A193, func_00622660);
+
+    if (p != NULL && size != 1.0f) {
+        FIELD(p, f32, 0xBC) = size;
+        FIELD(p, f32, 0xB8) = size;
+        FIELD(p, f32, 0xB4) = size;
+        p->unk23E = 4;
+    }
+    if (se != -1) {
+        func_001B6FD0(pos, se);
+    }
+}
