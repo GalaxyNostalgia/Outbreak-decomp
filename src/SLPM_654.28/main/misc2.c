@@ -65,6 +65,17 @@ void func_001AE430(s32 a, s32 b) {
     func_001AE9C0(0x5E, D_002167F0[a] | D_00216820[b]);
 }
 
+extern struct { u8 n; u8 pad[15]; } D_003065D2;        /* the one set now */
+extern u32 D_00239F60[2];
+
+/* Render state 0x63 (n: which of its values), when it isn't that already. */
+void func_001AE480(s32 n) {
+    if (D_003065D2.n != n) {
+        D_003065D2.n = n;
+        func_001AE9C0(0x63, D_00239F60[n]);
+    }
+}
+
 extern u8 D_003065A5[];     /* (Options) */
 void func_349EC0(void);     /* SUBMAIN.BIN */
 void func_001CF840(void);

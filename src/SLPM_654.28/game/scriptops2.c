@@ -2523,7 +2523,7 @@ s32 func_001D04D0(s32 id);
 void func_001AE9C0(s32 cmd, u32 arg);
 void func_001AE430(s32 a, s32 b);
 s32 func_0019CD60(s32 n, s32 *handles);
-void func_001AE480(u8 n);
+void func_001AE480(s32 n);
 
 /* Digit n (10: the colon) at place `at`. */
 void func_00660E90(s8 at, s8 n);

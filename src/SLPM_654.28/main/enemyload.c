@@ -1099,7 +1099,103 @@ void func_001D6700(s32 unused, u8 type, u8 variant) {
 #endif
 
 extern Slot1468 D_003F3090[];       /* the NPCs' models */
+char *func_001D0960(s32 id, u32 arg, s32 kind, s32 alt);
+s32 func_001D2720(Slot1468 *m, s32 mode, void *model, void *motion, s16 *tex);
+void func_0018D730(void);
+s32 sprintf(char *s, const char *f, ...);
+char *strcat(char *d, const char *s);
+void func_001AE9C0(s32 cmd, u32 arg);
+void *memcpy(void *d, const void *s, u32 n);
+extern char D_002380A8[];           /* "COMMON\\%s" */
+extern char D_002380B8[];           /* "_N.NBD" */
+extern u8 D_00355A40[][0x14];       /* (submain's: how a character's parts are drawn; 0xC: the see-through ones) */
+extern u8 D_003B9490[][0x824];      /* what each NPC holds: [0] whether, 4: its model */
+
+/* A character file's model into m, with the textures tex. */
+void func_001AA280(Slot1468 *m, u8 *file, s32 mode, s16 *tex);
+#ifdef NON_MATCHING   /* registers */
+void func_001AA280(Slot1468 *m, u8 *file, s32 mode, s16 *tex) {
+    s32 hdr[0x20];
+
+    if (m == NULL) {
+        return;
+    }
+    memcpy(hdr, file, 0x80);
+    if (hdr[5] == 0) {
+        return;
+    }
+    if (hdr[9] == 0) {
+        return;
+    }
+    func_001D2720(m, (u8)mode, file + hdr[5], NULL, tex);
+    func_0018D730();
+}
+#endif
+
+/* Loads the "_N" model of what arg names in id's range, with the textures it has already. */
+s32 func_001D1490(u32 arg, s32 id, Slot1468 *m, s32 mode) {
+    char name[0x100];
+    s32 r = 0;
+    char *path;
+    u8 *buf;
+    s32 group;
+    EnemyTex *t;
+
+    if (id == -1) {
+        id = D_0023A0C4;
+        if (id == -1) {
+            return 0;
+        }
+    }
+    path = func_001D0960(id, arg, 1, 0);
+    if (path == NULL) {
+        return 0;
+    }
+    sprintf(name, D_002380A8, path + 15);
+    strcat(name, D_002380B8);
+    buf = D_0023BC7C;
+    if (func_001CFBB0(name, buf, 1, 0) > 0) {
+        group = 0;
+        if (id >= 0x1200 && id < 0x1400) {
+            group = 1;
+        }
+        if (id >= 0x1400 && id < 0x1800) {
+            group = 2;
+        }
+        if (group != 0 && (t = func_001D1970(group, arg)) != NULL) {
+            func_001AA280(m, buf, (u8)mode, t->tex);
+            r = 1;
+        }
+    }
+    return r;
+}
+
+/* What NPC `held` holds, by its model: only those that have see-through parts. */
 void func_001D38A0(s32 held, u8 model);
+#ifdef NON_MATCHING   /* registers */
+void func_001D38A0(s32 held, u8 model) {
+    u8 *h = D_003B9490[(u8)held];
+    Slot1468 *m;
+
+    h[0] = 0;
+    if (FIELD(D_00355A40[model], s32, 0xC) == 0) {
+        return;
+    }
+    func_001AE9C0(0x15, 2);
+    func_001AE9C0(1, 0x800);
+    func_001AE9C0(0x12, 0x8000);
+    func_001AE9C0(0x62, 1);
+    func_001AE9C0(0xC, 0);
+    func_001AE9C0(0x66, 1);
+    func_001AE9C0(2, 0);
+    func_001AE9C0(0, 0);
+    h[0] = 1;
+    m = (Slot1468 *)(h + 4);
+    m->buf = func_001B1AD0(0x20, 3);
+    m->unk818 = NULL;
+    func_001D1490(model, -1, m, 3);
+}
+#endif
 
 /* NPC slot's model (textures 0x1400 + slot * 8; 0x1600 for kind 1, which also gets its held
    item). */

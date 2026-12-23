@@ -2170,3 +2170,141 @@ s32 func_005C63D0(void) {
     return 0;
 }
 #endif
+
+/* ---- the countdown on the screen (a job's; the script op's is in scriptops2.c) ---- */
+
+typedef struct {
+    s8 u, v, w, h;
+} DigitUv;
+
+typedef struct {
+    DigitUv d[12];
+} DigitUvs;
+
+typedef struct {
+    s16 x, y, w, h;
+    u32 color;
+    s16 u0, v0, u1, v1;
+} Sprite2D;
+
+typedef struct {
+    s32 unk0;
+    Job *j;
+    void (*fn)(Job *j);
+} JobHook;
+
+extern DigitUvs D_006D6820;     /* 0 to 9, the colon, what blinks when the time is up */
+extern s16 D_006D6800[];        /* each digit's x */
+extern s16 D_0048BF18[8];       /* the countdowns (frames) */
+extern JobHook D_00387650[];
+s32 func_001AAB10(Sprite2D *s);
+s32 func_001D04D0(s32 id);
+void func_001AE9C0(s32 cmd, u32 arg);
+void func_001AE430(s32 a, s32 b);
+s32 func_0019CD60(s32 n, s32 *handles);
+void func_001AE480(s32 n);
+
+/* Digit n at place `at`. */
+void func_0058A350(s8 at, s8 n, u32 color);
+#ifdef NON_MATCHING   /* first draft */
+void func_0058A350(s8 at, s8 n, u32 color) {
+    DigitUvs t = D_006D6820;
+    Sprite2D s;
+
+    s.x = D_006D6800[at];
+    s.y = 0x18;
+    s.w = t.d[n].w;
+    s.h = t.d[n].h;
+    s.color = color;
+    s.u0 = t.d[n].u;
+    s.v0 = t.d[n].v;
+    s.u1 = s.u0 + s.w;
+    s.v1 = s.v0 + s.h;
+    func_001AAB10(&s);
+}
+#endif
+
+#define CLOCK_COLOUR 0xC0FFFFFF
+
+/* Hook 1's job's countdown: number args[0], or args[1] once the scene's bit args[3] is set; with bit args[4] the
+   time is up: a sign that comes and goes. */
+void func_00589FB0(void);
+#ifdef NON_MATCHING   /* first draft */
+void func_00589FB0(void) {
+    Job *j = D_00387650[1].j;
+    s32 h;
+    s32 n;
+    s32 t;
+    s32 min;
+    s32 sec;
+    s32 cs;
+
+    if (j != NULL && D_00387650[1].unk0 != 0) {
+        h = func_001D04D0(0x2500);
+        func_001AE9C0(0x6C, 1);
+        func_001AE430(4, 5);
+        func_0019CD60(1, &h);
+        func_001AE9C0(4, h);
+        func_001AE480(0);
+        if (!BIT(SCENE_BITS, j->args[4])) {
+            n = BIT(SCENE_BITS, j->args[3]) ? j->args[1] : j->args[0];
+            if (n >= 8) {
+                return;
+            }
+            t = D_0048BF18[n];
+            min = t / 1800;
+            sec = (t % 1800) / 30;
+            cs = (t % 30) * 100 / 30;
+            if (min >= 100) {
+                min = 99;
+            }
+            if (min < 0) {
+                min = 0;
+            }
+            if (sec >= 60) {
+                sec = 59;
+            }
+            if (sec < 0) {
+                sec = 0;
+            }
+            if (cs >= 100) {
+                cs = 99;
+            }
+            if (cs < 0) {
+                cs = 0;
+            }
+            func_0058A350(0, min / 10, CLOCK_COLOUR);
+            func_0058A350(1, min % 10, CLOCK_COLOUR);
+            func_0058A350(2, 10, CLOCK_COLOUR);
+            func_0058A350(3, sec / 10, CLOCK_COLOUR);
+            func_0058A350(4, sec % 10, CLOCK_COLOUR);
+            func_0058A350(5, 10, CLOCK_COLOUR);
+            func_0058A350(6, cs / 10, CLOCK_COLOUR);
+            func_0058A350(7, cs % 10, CLOCK_COLOUR);
+        } else {
+            if ((s8)j->unk5 == 0) {
+                j->wait += 0x10;
+                if (j->wait >= 0x100) {
+                    j->unk5 = 1;
+                    j->wait = 0xFF;
+                }
+            } else {
+                j->wait -= 0x10;
+                if (j->wait < 0) {
+                    j->unk5 = 0;
+                    j->wait = 0;
+                }
+            }
+            t = (j->wait << 24) | 0xE01010;
+            j->wait += j->unkE;
+            if (j->wait & 0x100) {
+                j->unkE = -j->unkE;
+                j->wait += j->unkE;
+            }
+            func_0058A350(0, 11, t);
+        }
+        func_001AE9C0(0x6C, 0);
+    }
+    D_00387650[1].unk0 = 0;
+}
+#endif
