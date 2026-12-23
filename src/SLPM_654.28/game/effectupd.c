@@ -2016,3 +2016,104 @@ void func_005AF5A0(u8 model, s32 id) {
     }
 }
 #endif
+
+/* A task (func_00543800's) that goes with one of the room's parts that move: its sounds. */
+typedef struct {
+    u8 unk0[4];
+    u8 which;           /* 0x04 */
+    u8 unk5[3];
+    u8 step;            /* 0x08 */
+    u8 unk9[3];
+    s16 wait;           /* 0x0C */
+    u8 unkE[0x24 - 0xE];
+    Obj250L *effect;    /* 0x24 */
+    u8 unk28[0x70 - 0x28];
+    Vec3 was;           /* 0x70 */
+} EffectTask;
+
+typedef struct {
+    u16 v[2];
+} EffectKinds;
+extern EffectKinds D_0023A794;
+extern EffectKinds D_0023A798;
+extern Obj250L *D_0023BDDC;
+void func_0018FAB0(f32 *out, const f32 *m);
+s32 func_005436F0(void *t);
+
+/* The first part of that kind; none: it is over. */
+#define ITS_EFFECT(k, kinds, p) \
+    for (p = D_0023BDDC; p != NULL; p = p->next) { \
+        if (p->unk0 != 0 && p->unk30 == kinds.v[(k)->which]) { \
+            break; \
+        } \
+    } \
+    if (p == NULL) { \
+        (k)->step = 2; \
+        break; \
+    } \
+    (k)->effect = p;
+
+#define ITS_PLACE(p, at) \
+    func_0018FAB0(&at.x, (f32 *)(p)->mtx); \
+    at.x += (p)->pos.x; \
+    at.y += (p)->pos.y; \
+    at.z += (p)->pos.z;
+
+/* A splash whenever it gets below 1117, at most once a second. */
+void func_005439A0(EffectTask *k);
+#ifdef NON_MATCHING   /* first draft */
+void func_005439A0(EffectTask *k) {
+    Obj250L *p;
+    Vec3 at;
+
+    switch (k->step) {
+    case 0:
+        ITS_EFFECT(k, D_0023A794, p)
+        k->wait = 0;
+        k->step++;
+    case 1:
+        p = k->effect;
+        ITS_PLACE(p, at)
+        if (k->wait == 0) {
+            if (at.y < 1117) {
+                if (func_001ADEF0(1) & 1) {
+                    func_001B6FD0(&at.x, 0x2E);
+                } else {
+                    func_001B6FD0(&at.x, 0x2F);
+                }
+                k->wait = 60;
+            }
+        } else {
+            k->wait--;
+        }
+        break;
+    case 2:
+        func_005436F0(k);
+        break;
+    }
+}
+#endif
+
+/* A swish whenever it comes past the middle. */
+void func_00543B20(EffectTask *k) {
+    Obj250L *p;
+    Vec3 at;
+
+    switch (k->step) {
+    case 0:
+        ITS_EFFECT(k, D_0023A798, p)
+        k->step++;
+        k->was = p->pos;
+    case 1:
+        p = k->effect;
+        ITS_PLACE(p, at)
+        if (!(p->pos.z <= 0.0f) && k->was.z <= 0.0f) {
+            func_001B6FD0(&at.x, 0x72);
+        }
+        k->was = p->pos;
+        break;
+    case 2:
+        func_005436F0(k);
+        break;
+    }
+}

@@ -1714,3 +1714,249 @@ Npc *func_00651B20(u16 model, u8 high) {
     return n;
 }
 #endif
+
+void func_00347240(f32 *pos, u16 heading, f32 dist);
+void func_00551AB0(u8 n, Npc *o);
+s32 func_00551550(u8 n, Npc *o, f32 *pos, s32 *rot, s32 x);
+s32 func_005519C0(u8 id, u8 *on, u8 *room, u8 *door);
+f32 func_006343D0(Npc *n, f32 *to);
+f32 func_00634380(Npc *n, f32 *pos);
+
+#define TALKS(n) func_005F41F0(n, (NpcCycle *)((u8 *)(n) + 0x10A4))
+
+/* NPC `slot` is in a room now, by a door: the others are told. */
+void func_005F4B70(u8 slot, u8 room, u8 door) {
+    u8 b[4];
+
+    b[2] = room;
+    b[3] = door;
+    b[0] = 1;
+    b[1] = 1;
+    func_0064FB70(1, slot, b, D_0048BF60.unk1D);
+}
+
+/* It comes in by door unk1154: from the door a few steps into the room, then it is itself again. */
+#ifdef NON_MATCHING   /* first draft */
+void func_005F4380(Npc *n) {
+    f32 d;
+
+    switch (n->unkFD0[0]) {
+    case 0:
+        n->visible = 0;
+        n->unkFD0[0]++;
+        FIELD(n, s8, 0x102C) = 0;
+        n->unkBA0 |= 0x1000000;
+        n->unkBA0 &= ~0x80000;
+        NPC_WAKE(n)
+        func_00551AB0(n->unk1154, n);
+        *(Vec3 *)n->unk38 = *(Vec3 *)n->unkABC;
+        n->unk92 = n->unkAC8;
+        n->unkFF4 = n->unk92;
+        *(Vec3 *)n->unkFDC = *(Vec3 *)n->unk38;
+        n->unkFC4[0] = 5;
+        func_00347240(n->unkFDC, n->unkFF4, 160.0f);
+        func_00652B50(n, 1);
+        break;
+    case 1:
+        n->unkFD0[0]++;
+        /* fallthrough */
+    case 2:
+        n->unkBA0 &= ~0x80000;
+        if (n->unkFC4[0] != 0) {
+            n->unkFC4[0]--;
+            break;
+        }
+        n->unkFD0[0]++;
+        NPC_MODE(n, 1)
+        n->visible = 1;
+        /* fallthrough */
+    case 3:
+        d = func_006343D0(n, n->unkFDC);
+        if (!(n->unkBA0 & 0x80000)) {
+            if (d < 20.0f) {
+                n->unkBA0 &= ~0x1000000;
+                n->unkFD0[0]++;
+                func_00652B50(n, 1);
+                break;
+            }
+            NPC_MODE(n, 1)
+            break;
+        }
+        n->unkFD0[0]++;
+        func_00652B50(n, 1);
+        /* fallthrough */
+    case 4:
+        n->unkBA0 &= ~0x1000000;
+        n->unkFCF = 2;
+        NPC_STEPS0(n)
+        memset(&FIELD(n, u8, 0xFF8), 0, 0x10);
+        break;
+    case 10:
+        n->unkFCF = 2;
+        n->visible = 1;
+        func_00652B50(n, 1);
+        NPC_STEPS0(n)
+        memset(&FIELD(n, u8, 0xFF8), 0, 0x10);
+        break;
+    }
+}
+#endif
+
+#define FOLLOWED(n) (&D_00476DD0[(n)->unk1020 - 1])
+
+/* It goes after someone (unk1020) through door unk1154 (from 0x10 on: just to them). */
+#ifdef NON_MATCHING   /* first draft */
+void func_005F46A0(Npc *n) {
+    s32 rot;
+    u8 on;
+    u8 room;
+    u8 door;
+
+    n->unkBA0 |= 0x1000000;
+    n->unk54A |= 5;
+    FIELD(n, u8, 0x32) = 0xFF;
+    switch (n->unkFD0[0]) {
+    case 0:
+        *(Vec3 *)n->unkFDC = *(Vec3 *)n->unk38;
+        func_00551550(n->unk1154, n, n->unkFDC, &rot, 0);
+        n->unkFF4 = rot;
+        n->unkFD0[0]++;
+        if (n->unk1154 >= 0x10) {
+            *(Vec3 *)n->unkFDC = *(Vec3 *)FOLLOWED(n)->unk38;
+        }
+        /* fallthrough */
+    case 1:
+        if (n->unkBA0 & 0x80000) {
+            n->unk1020 = 0;
+            func_005F4BD0(n, 1);
+            func_005F4BB0(n, 2);
+            break;
+        }
+        n->unkBA0 &= ~0x80000;
+        if (n->unk1154 < 0x10) {
+            if (!(func_00634380(n, n->unkFDC) >= 20.0f) || n->unk1E2 != FOLLOWED(n)->unk1E2) {
+                if (n->unkFB7 != 1) {
+                    NPC_MODE(n, 1)
+                    func_005F4BD0(n, 1);
+                }
+                func_00347240(n->unkFDC, n->unkFF4, 160.0f);
+                n->unkFD0[0]++;
+            } else {
+                NPC_MODE(n, 1)
+            }
+        } else {
+            if (!(func_00634380(n, n->unkFDC) >= 20.0f) || n->unk1E2 != FOLLOWED(n)->unk1E2) {
+                n->unkFD0[0]++;
+                if (n->unkFB7 != 0) {
+                    NPC_WAKE(n)
+                    func_005F4BD0(n, 1);
+                }
+            } else {
+                NPC_MODE(n, 1)
+            }
+        }
+        break;
+    case 2:
+        if (!(func_00634380(n, n->unkFDC) >= 30.0f) || n->unk1E2 != FOLLOWED(n)->unk1E2) {
+            on = 0;
+            if (func_005519C0(n->unk1154, &on, &room, &door) == 1) {
+                if (on != 0) {
+                    n->unkFD0[0] = 2;
+                    n->unk1154 = door;
+                    n->unk1E2 = room;
+                    func_005F4B70(n->slot, n->unk1E2, 4);
+                    func_005F4BD0(n, 2);
+                } else {
+                    func_005F4BD0(n, 1);
+                    func_005F4BB0(n, 2);
+                }
+                n->unkBA0 &= ~0x1000000;
+                n->unkBA0 &= ~0x80000;
+            }
+        }
+        break;
+    case 3:
+        if (n->unk1E2 != D_00306590.unk1C) {
+            n->visible = 0;
+        } else {
+            n->visible = 1;
+        }
+        break;
+    }
+}
+#endif
+
+/* It is alive (func_005F4080 0): awake; else on to state 3 (1) or 4 (dead). */
+void func_005F3B60(Npc *n) {
+    s32 r = func_005F4080(n);
+
+    if (r == 0) {
+        NPC_WAKE(n)
+        TALKS(n);
+        return;
+    }
+    if (r == 1) {
+        n->unkFCF = 3;
+    } else {
+        n->unkFCF = 4;
+        n->unk544 = 0;
+        func_005F4B30(n->slot);
+    }
+    func_00652B50(n, 0);
+}
+
+/* An NPC without a kind of its own: it just stands there. */
+void func_00652910(Npc *n) {
+    s32 r;
+
+    switch ((s8)n->unkFCF) {
+    case 0:
+        NPC_STEPS0(n)
+        NPC_ACT0(n)
+        n->unkFB8[0] = 0;
+        n->unkFB7 = 0;
+        n->unkFCF = 1;
+        NPC_WAKE(n)
+        /* fallthrough */
+    case 1:
+        NPC_STEPS0(n)
+        n->act[3] = 0;
+        n->act[2] = 0;
+        n->act[1] = 0;
+        n->act[0] = 0;
+        n->unkFCF = 2;
+        n->visible = 1;
+        TALKS(n);
+        break;
+    case 2:
+        r = func_005F4080(n);
+        if (r == 0) {
+            func_005F3B60(n);
+            TALKS(n);
+            break;
+        }
+        if (r == 1) {
+            n->unkFCF = 3;
+        } else {
+            n->unkFCF = 4;
+            n->unk544 = 0;
+            func_005F4B30(n->slot);
+        }
+        func_00652B50(n, 0);
+        /* fallthrough */
+    case 3:
+        func_005F40C0(n);
+        break;
+    case 5:
+        func_005F4380(n);
+        break;
+    case 7:
+        TALKS(n);
+        break;
+    }
+    if (n->unkFF7[0] == 0) {
+        func_00639CE0(n);
+    }
+    func_0058DD50(n);
+    func_005F4C10(n);
+}

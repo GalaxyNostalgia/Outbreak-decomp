@@ -328,7 +328,7 @@ u8 func_008360C0(DrawObjFull *obj, u16 id) {
     return r;
 }
 s8 func_005823A0(u8 a, u8 b);
-void func_005C1430(DrawObjFull *obj, u8 slot);
+s32 func_005C1430(DrawObjFull *obj, u8 slot);
 
 /* Combines item slots a and b (func_005823A0): 2 used a up, 3 used b up (then dropped from
    the partner, func_005C1430). */
@@ -3802,7 +3802,7 @@ s32 func_00833130(DrawObjFull *obj) {
     }
 }
 
-void func_005C1430(DrawObjFull *obj, u8 slot);
+s32 func_005C1430(DrawObjFull *obj, u8 slot);
 void func_005C15E0(DrawObjFull *p);
 void func_0034B7D0(s32 a, s32 b, s32 c);
 s8 func_00582F40(u8 ia, u8 ib);
@@ -5408,5 +5408,71 @@ s32 func_008258A0(DrawObjFull *obj) {
         GIVE_UP(obj);
     }
     return 0;
+}
+#endif
+
+void func_00562630(s16 place);
+void func_005815C0(u8 slot);
+
+/* The worst thing (func_00836150) among n of o's slots, `found` then `how`. */
+#define WORST(o, slots, how) \
+    for (i = 0; i < 4; i++) { \
+        p = &(slots)[i]; \
+        if (*p != 0 && func_00583E30(*p)[0x15] <= 0 && func_00836150(o, *p) > 0) { \
+            item = *p; \
+            found = how; \
+        } \
+    }
+
+/* o takes item `slot` (at place, or 0): into its hands, or its bag (unkB98 6); without room, for something it can
+   leave there. Whether it did. */
+s32 func_00836C40(DrawObjFull *o, u8 slot, s16 place);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00836C40(DrawObjFull *o, u8 slot, s16 place) {
+    s8 where = 0;
+    s16 hands = func_005C1C50(o);
+    s16 bag;
+    s8 found;
+    u8 item;
+    u8 *p;
+    s32 i;
+
+    if (o->unkB98 == 6) {
+        bag = func_005C1CD0(o, slot);
+    } else {
+        bag = 0;
+    }
+    if (hands + bag <= 0) {
+        found = 0;
+        item = 0;
+        WORST(o, o->unkC84, 1)
+        if (o->unkB98 == 6) {
+            WORST(o, &o->unkC88[1], 2)
+        }
+        if (found != 0) {
+            if (func_005C1430(o, item) == 0) {
+                func_005815C0(item);
+                where = found;
+            }
+        }
+    } else if (hands > 0) {
+        where = 1;
+    } else if (bag > 0) {
+        where = 2;
+    }
+    switch (where) {
+    case 1:
+        func_005C1A60(o, slot);
+        break;
+    case 2:
+        func_005C1AC0(o, slot);
+        break;
+    default:
+        return 0;
+    }
+    if (place > 0) {
+        func_00562630(place);
+    }
+    return 1;
 }
 #endif
