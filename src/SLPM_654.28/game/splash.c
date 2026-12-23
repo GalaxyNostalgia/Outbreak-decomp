@@ -227,6 +227,11 @@ void func_005B95C0(f32 *pos, f32 *size, s32 kind) {
     at[1] = func_005E5B40(at, &ground, 0x81);
     if (ground == 0x81) {
         p = func_005B97D0(NULL, kind, at);
+#ifdef PLATFORM_PC
+        if (p == NULL) {
+            return;             /* no effect free: the PS2 lets the writes to address 0xB4 pass */
+        }
+#endif
         if (size != NULL) {
             *(Vec3 *)p->unkB4 = *(Vec3 *)size;
             p->unk23E |= 4;
@@ -260,6 +265,11 @@ void func_005B9670(DrawObjFull *o, s32 part, f32 *ofs, f32 *size, s32 kind, s32 
     }
     if (ground == 0x81 || (dry == 1 && ground != 0xFF)) {
         p = func_005B97D0(NULL, kind, at);
+#ifdef PLATFORM_PC
+        if (p == NULL) {
+            return;             /* no effect free: the PS2 lets the writes to address 0xB4 pass */
+        }
+#endif
         if (size != NULL) {
             *(Vec3 *)p->unkB4 = *(Vec3 *)size;
             p->unk23E |= 4;

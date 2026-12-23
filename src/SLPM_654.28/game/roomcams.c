@@ -256,7 +256,7 @@ void func_0058FDB0(RoomCam *c, s32 which) {
     *(Vec3 *)c->ends[which][0] = *(Vec3 *)p[0];
     *(Vec3 *)c->ends[which][1] = *(Vec3 *)p[3];
     func_00341140(p[0], p[1], p[2], n);
-    func_00340410(c->dirs[which * 2], p[1], n);
+    func_00340410(c->dirs[which * 2], p[2], n);
     func_00191750(c->dirs[which * 2]);
     func_00341140(p[2], p[3], p[0], n);
     func_00340410(c->dirs[which * 2 + 1], p[0], n);
