@@ -60,7 +60,7 @@ extern f32 D_00239D4C;          /* 0.8 */
 extern f32 D_00239D7C;          /* 0.2 */
 
 void *memset(void *p, s32 c, u32 n);
-f32 func_001913A0(f32 *out, const f32 *v, const f32 *m);
+void func_001913A0(f32 *out, const f32 *v, const f32 *m);
 f32 func_00191690(const f32 *v);
 f32 func_00191950(u32 a);
 void func_0018F7C0(f32 *m);
