@@ -1370,10 +1370,13 @@ void func_00198AE0(f32 *out, const f32 *a, const f32 *b) {
 }
 
 /* ab = a * b, out = ab * c. */
+void func_00198B60(f32 *out, f32 *ab, const f32 *a, const f32 *b, const f32 *c);
+#ifdef NON_MATCHING   /* first draft */
 void func_00198B60(f32 *out, f32 *ab, const f32 *a, const f32 *b, const f32 *c) {
     func_00198AE0(ab, a, b);
     func_00198AE0(out, ab, c);
 }
+#endif
 #endif
 
 void func_00190E00(f32 *out, const f32 *m);
@@ -1558,6 +1561,8 @@ void func_00198C40(f32 *n, f32 *m, const f32 *a, const f32 *b) {
 
 /* Three lights into m's frame, as columns: the first a direction (normalized, through the 3x3
    part), the other two through all of m; f the lighting constants. */
+void func_00198FD0(f32 *out, f32 *f, const f32 *m, const f32 *l);
+#ifdef NON_MATCHING   /* first draft */
 void func_00198FD0(f32 *out, f32 *f, const f32 *m, const f32 *l) {
     f32 d[3];
     f32 a[4];
@@ -1583,9 +1588,39 @@ void func_00198FD0(f32 *out, f32 *f, const f32 *m, const f32 *l) {
     f[1] = D_0027664C;
     f[2] = D_00276650;
 }
+#endif
+
+/* The three lights in the space of what m places (as func_00198FD0: the direction turned back by m's 3x3 part,
+   the places through its inverse). */
+void func_00198EA0(f32 *out, f32 *f, const f32 *m, const f32 *l);
+#ifdef NON_MATCHING   /* first draft */
+void func_00198EA0(f32 *out, f32 *f, const f32 *m, const f32 *l) {
+    f32 inv[16];
+    f32 d[3];
+    f32 k;
+    s32 i;
+
+    func_00190E00(inv, m);
+    for (i = 0; i < 3; i++) {
+        d[i] = l[0] * m[i * 4] + l[1] * m[i * 4 + 1] + l[2] * m[i * 4 + 2];
+    }
+    k = 1.0f / sqrtf(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+    for (i = 0; i < 3; i++) {
+        out[i * 4 + 0] = d[i] * k;
+        out[i * 4 + 1] = l[4] * inv[i] + l[5] * inv[4 + i] + l[6] * inv[8 + i] + l[7] * inv[12 + i];
+        out[i * 4 + 2] = l[8] * inv[i] + l[9] * inv[4 + i] + l[10] * inv[8 + i] + l[11] * inv[12 + i];
+        out[i * 4 + 3] = 1.0f;
+    }
+    f[0] = 0.0f;
+    f[1] = D_0027664C;
+    f[2] = D_00276650;
+}
+#endif
 
 /* The three lights' colours: the ambient parts (w 0), then the light parts times s, at most s
    (alpha 128). */
+void func_001991F0(f32 *out, f32 s);
+#ifdef NON_MATCHING   /* first draft */
 void func_001991F0(f32 *out, f32 s) {
     const f32 *amb[3];
     const f32 *col[3];
@@ -1607,6 +1642,7 @@ void func_001991F0(f32 *out, f32 s) {
         out[12 + i * 4 + 3] = 128.0f;
     }
 }
+#endif
 #endif
 
 extern f32 D_00276694[3];       /* the three lights: the first's direction */
@@ -1669,6 +1705,59 @@ u32 func_0019B290(FlPacketGroup *g, u32 code, u32 buf) {
     p[1001] = 0;
     p[1002] = 0;
     p[1003] = 0;
+    return (u32)p;
+}
+#endif
+
+/* The lit programs' header for what has no bones but three lights. */
+u32 func_0019B050(FlPacketGroup *g, u32 code, u32 buf);
+#ifdef NON_MATCHING   /* the original keeps registers across its asm VU0 helpers */
+u32 func_0019B050(FlPacketGroup *g, u32 code, u32 buf) {
+    f32 m[16];
+    f32 l[12];
+    u32 *p = (u32 *)func_0018D850(0x1B0, 0x10);
+    f32 *f = (f32 *)p;
+
+    p[0] = 0x2000001A;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6C180000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    f[12] = D_002772A0[0];
+    f[13] = D_002772A0[1];
+    f[14] = D_002772A0[2];
+    f[15] = D_002772A0[3];
+    f[16] = D_0023BA84;
+    f[17] = 1.0f / (D_0023BA84 - D_0023BA88);
+    p[18] = 0;
+    p[19] = 0;
+    func_00198B60(f + 20, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
+    func_00198AE0(f + 36, m, (f32 *)&D_00277160);
+    func_00199430(f + 52);
+    l[0] = -D_00276694[0];
+    l[1] = -D_00276694[1];
+    l[2] = -D_00276694[2];
+    l[3] = 1.0f;
+    l[4] = D_00276708[0];
+    l[5] = D_00276708[1];
+    l[6] = D_00276708[2];
+    l[7] = 1.0f;
+    l[8] = D_00276770[0];
+    l[9] = D_00276770[1];
+    l[10] = D_00276770[2];
+    l[11] = 1.0f;
+    func_00198EA0(f + 64, f + 76, PS2_SPR(0x70003700), l);
+    func_001991F0(f + 80, ((VuProg *)g->unk4C)->unk24);
+    p[104] = code | 0x15000000;
+    p[105] = 0;
+    p[106] = 0;
+    p[107] = 0;
     return (u32)p;
 }
 #endif

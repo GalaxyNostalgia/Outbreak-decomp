@@ -5,6 +5,7 @@
 #include "object.h"
 #include "system.h"
 #include "ps2mem.h"
+#include "drawcb.h"
 
 /* SUBMAIN.BIN: setting up the in-game screen. */
 
@@ -454,6 +455,91 @@ s32 func_0018BC50(u32 n, s32 unused);
 extern u8 D_004BEEF0[][0x4C];
 void func_00344190(void *cb);
 void func_003443A0(void *cb);
+
+/* A sorted part's place on its own: moved by (v[0], v[1], v[2]). */
+void func_00344FA0(f32 *v);
+#ifdef NON_MATCHING   /* register allocation */
+void func_00344FA0(f32 *v) {
+    Mat44 m;
+
+    func_0018F8E0(v[0], v[1], v[2], (f32 *)&m);
+    func_0018FCA0(0.0f, 0.0f, 0.0f, &m);
+    func_001AE9C0(0x19, &m);
+}
+#endif
+
+/* The lights where the thing o is, then part p's own ones or none. */
+#define SORTED_LIGHTS(q, o, model) \
+    switch ((o)->type) { \
+    case 0: \
+    case 1: \
+        func_0018FAB0(v, (u32)((FlBone **)((Slot1468 *)(o)->model)->unk820)[3]); \
+        func_00680EF0(v, (o)->unk175); \
+        break; \
+    case 2: \
+        v[0] = (o)->unk38[0]; \
+        v[1] = (o)->unk38[1]; \
+        v[2] = (o)->unk38[2]; \
+        v[1] += 100.0f; \
+        func_00680EF0(v, (o)->unk175); \
+        break; \
+    } \
+    if (((ModelPart *)(model)->buf)[(q)->part].lit) { \
+        func_00344960((RoomPart *)&((ModelPart *)(model)->buf)[(q)->part], NULL); \
+    } else { \
+        func_00344A40(); \
+    } \
+    func_001AE9C0(0x67, (void *)-1); \
+    if ((q)->env != 0) { \
+        func_001AE9C0(0x5E, (void *)0x12); \
+    } else { \
+        func_001AE9C0(0x5E, (void *)0x32); \
+    } \
+    func_00344FA0(&(q)->envU); \
+    for (k = 0; k < ((ModelPart *)(model)->buf)[(q)->part].nmats; k++) { \
+        func_001AE9C0((u8)(k + 0x3A), D_004BEEF0[(model)->ids[((ModelPart *)(model)->buf)[(q)->part].mats[k]]]); \
+    }
+
+/* Draws a part queued with its own matrix. */
+#ifdef NON_MATCHING   /* register allocation */
+void func_00344190(void *cb) {
+    SortedPart *q;
+    DrawObjFull *o;
+    Slot1468 *model;
+    f32 v[4];
+    s32 k;
+
+    func_0067F290(2);
+    q = ((DrawCb *)cb)->arg;
+    o = q->obj;
+    model = q->model;
+    SORTED_LIGHTS(q, o, model)
+    func_001AE9C0(0x1A, &q->m);
+    func_001AE9C0(0x6C, (void *)1);
+    func_0018BC50(((ModelPart *)model->buf)[q->part].group, 0);
+}
+#endif
+
+/* The same for a glowing one, with the bones of its pass. */
+#ifdef NON_MATCHING   /* register allocation */
+void func_003443A0(void *cb) {
+    SortedPart *q;
+    DrawObjFull *o;
+    Slot1468 *model;
+    f32 v[4];
+    s32 k;
+    s32 h;
+
+    func_0067F290(2);
+    q = ((DrawCb *)cb)->arg;
+    o = q->obj;
+    model = q->model;
+    SORTED_LIGHTS(q, o, model)
+    h = func_00344AB0(q->glow);
+    func_00192350((u8 *)model->unk818 + q->part * 0x42, h);
+    func_0018BC50(((ModelPart *)model->buf)[q->part].group, 0);
+}
+#endif
 
 /* Draws a model: each shown part with its materials and render state, or queued for sorted
    drawing (anim's alpha and glow parts), the env-mapped ones with their matrix; extra(obj, part)
@@ -1288,6 +1374,49 @@ void func_00345390(void) {
 
 extern s8 D_003BB520[][0x824];  /* (GAME.BIN) per character: what they hold */
 void func_00343E10(s8 *held, AnimEntry *anim, void *obj);
+
+/* Queues what a character holds (its own model, after a word), with anim's matrices. */
+#ifdef NON_MATCHING   /* register allocation */
+void func_00343E10(s8 *held, AnimEntry *anim, void *obj) {
+    DrawObjFull *o = obj;
+    Slot1468 *model = (Slot1468 *)(held + 4);
+    Slot1468 *body = (Slot1468 *)o->model;
+    f32 pos[4];
+    s32 i;
+
+    for (i = 0; i < model->nparts; i++) {
+        if (((ModelPart *)model->buf)[i].group == -1 || ((ModelPart *)model->buf)[i].group == 0) {
+            continue;
+        }
+        if (D_0023BCC8 >= 0x100) {
+            continue;
+        }
+        SORTED.obj = o;
+        SORTED.model = model;
+        SORTED.part = i;
+        SORTED.m = *(Mat44 *)((FlBone **)body->unk0)[anim->alphaXf[i].bone];
+        func_001913A0(pos, anim->alphaXf[i].v, (f32 *)&SORTED.m);
+        pos[0] += SORTED.m.m[3][0];
+        pos[1] += SORTED.m.m[3][1];
+        pos[2] += SORTED.m.m[3][2];
+        SORTED.m.m[3][0] = pos[0];
+        SORTED.m.m[3][1] = pos[1];
+        SORTED.m.m[3][2] = pos[2];
+        pos[3] = 1.0f;
+        if (i >= anim->env && i < anim->env + anim->nenv) {
+            SORTED.env = 1;
+            func_00344B00(o->unk38, &o->unk90, ((FlBone **)body->unk0)[3]->local[0], &SORTED.envU, &SORTED.envV);
+        } else {
+            SORTED.env = 0;
+            SORTED.unk58 = 0;
+            SORTED.envV = 0;
+            SORTED.envU = 0;
+        }
+        func_001B1460(func_00344190, &SORTED, pos);
+        D_0023BCC8++;
+    }
+}
+#endif
 
 #ifdef NON_MATCHING   /* first draft */
 /* Draws a character (its own draw function), then what it holds. */
