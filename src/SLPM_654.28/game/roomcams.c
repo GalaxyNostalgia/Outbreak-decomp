@@ -89,6 +89,7 @@ typedef struct {
 } RoomCamFile;
 
 extern RoomCams D_003AEF50;
+void func_0058FDB0(RoomCam *c, s32 which);
 void *memset(void *p, s32 c, u32 n);
 void *memcpy(void *d, const void *s, u32 n);
 f32 func_001916E0(const f32 *a, const f32 *b);

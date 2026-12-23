@@ -52,7 +52,7 @@ typedef struct Thing {
     s16 unkC; /* 0x00C: (a timer) */
     s16 unkE; /* 0x00E: (a timer) */
     s16 unk10; /* 0x010: a heading it turns to */
-    u8 unk12[2];
+    s16 unk12; /* 0x012 */
     void *update; /* 0x014: (per kind) */
     void *draw; /* 0x018 */
     struct Thing *next; /* 0x01C */

@@ -5789,7 +5789,31 @@ typedef struct { s32 w[8]; } MotLayer32;
 extern u16 D_006E7C10[][3];     /* the walk motions (by condition), per kind 0-2 */
 u8 func_005A6070(DrawObjFull *o);
 f32 func_005A42B0(DrawObjFull *o, u16 id, s32 c);
-void func_005A3B60(DrawObjFull *o, s32 a);
+
+/* The motion state of o's bones in layer id kept as the one to blend from (the model's second set). */
+void func_005A3B60(DrawObjFull *o, s32 id);
+#ifdef NON_MATCHING   /* registers */
+void func_005A3B60(DrawObjFull *o, s32 id) {
+    Slot1468 *m = (Slot1468 *)o->model;
+    u8 **from = (u8 **)m->unk0;
+    u8 **to = (u8 **)m->unk4;
+    u8 i;
+    u8 k;
+
+    if (to[0] == NULL) {
+        return;
+    }
+    for (i = 0; i < m->nblocks; i++) {
+        if ((u16)id == FIELD(from[i], u16, 0xC6)) {
+            FIELD(to[i], s32, 0xD4) = FIELD(from[i], s32, 0xD4);
+            FIELD(to[i], s32, 0xD8) = FIELD(from[i], s32, 0xD8);
+            for (k = 0; k < 10; k++) {
+                ((s16 *)(to[i] + 0x15C))[k] = ((s16 *)(from[i] + 0x15C))[k];
+            }
+        }
+    }
+}
+#endif
 void func_0055C520(DrawObjFull *o);
 
 /* Starts walk motion n (0-2) unless it already plays (act[2] = 1), carrying the frame over when
@@ -6233,7 +6257,7 @@ extern u8 D_30659C[];
 u8 func_00635160(DrawObjFull *o, f32 *out);
 s8 func_0055BC80(void *l, f32 speed);
 void func_192BD0(f32 frame, s32 a, s32 b);
-void func_191F90(f32 frame, f32 *root, void *b);
+void func_191F90(f32 from, f32 to, f32 *root, void *b);
 
 /* Steps an extra motion layer along with the main one (twice as fast with D_30659C set). */
 void func_0063A4D0(DrawObjFull *o) {
@@ -6260,7 +6284,7 @@ void func_0063A4D0(DrawObjFull *o) {
         return;
     }
     func_192BD0(l->frame, a, 0);
-    func_191F90(l->frame - o->unkBA8 * (k * (l->len / l->len0)), l->root, *(void **)((u8 *)o->model + 0xA24));
+    func_191F90(l->frame - o->unkBA8 * (k * (l->len / l->len0)), l->frame, l->root, *(void **)((u8 *)o->model + 0xA24));
     (*(s32 **)((u8 *)o->model + 0xA24))[0x70 / 4] = 0;
     (*(s32 **)((u8 *)o->model + 0xA24))[0x74 / 4] = 0;
     (*(s32 **)((u8 *)o->model + 0xA24))[0x78 / 4] = 0;
