@@ -305,11 +305,11 @@ void func_005B50C0(Thing *t) {
         func_0055C4E0(t);
         break;
     case 1:
-        if (func_0055C030(t, 1.0f) == 2 && --t->unkE < 0) {
-            func_005B7AF0(t);
-            break;
-        }
-        if (func_005B8450(t)) {
+        if (func_0055C030(t, 1.0f) == 2) {
+            if (--t->unkE < 0) {
+                func_005B7AF0(t);
+            }
+        } else if (func_005B8450(t)) {
             func_005B7B70(t);
         }
         break;

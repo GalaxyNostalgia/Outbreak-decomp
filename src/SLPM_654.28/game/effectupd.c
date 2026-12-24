@@ -1461,6 +1461,7 @@ void func_00547A70(Obj250L *p) {
     p->unk1F8 = ((s32 *)p->unk1F4)[6];
     p->vel[2] = 0.0f;
     p->vel[1] = 0.0f;
+    p->vel[0] = 0.0f;
     func_00547AA0(p);
 }
 #endif
@@ -1898,9 +1899,9 @@ void func_005ADE70(f32 *pos, s16 heading, s32 how) {
             p->unk32 = how;
             p->unk234 = heading;
             if (how == 5) {
-                by = (f32)(func_001ADEF0(0) % 201) - 70.0f;
+                by = (f32)(func_001ADEF0(1) % 201) - 70.0f;
             } else {
-                by = (f32)(func_001ADEF0(0) % 101) - 50.0f;
+                by = (f32)(func_001ADEF0(1) % 101) - 50.0f;
             }
             p->pos.y = p->unkD8[1] + by;
             by = (f32)(func_001ADEF0(1) % 101) - 50.0f;

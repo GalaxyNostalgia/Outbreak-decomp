@@ -50,6 +50,7 @@ s8 func_0062E4F0(DrawObjFull *o, s32 n, s8 how) {
         o->unk544 -= (s16)n;
         if (o->unk544 <= 0) {
             o->unk544 = 0;
+            return 1;
         } else if (o->unk544 > o->unk546) {
             o->unk544 = o->unk546;
         }

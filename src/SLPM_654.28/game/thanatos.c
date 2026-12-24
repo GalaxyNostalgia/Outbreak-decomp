@@ -25,7 +25,7 @@ extern u8 D_00707C20[][4];      /* near them */
 extern s16 D_00707C3C[];        /* the headings to jump, by route point (room 80) */
 extern void *D_00707D70[];
 extern u8 D_0023B2A8[];         /* by strike: the frame from which it turns to them, */
-extern u16 D_0023B2B0[];        /* how near its aim gets, */
+extern s16 D_0023B2B0[];        /* how near its aim gets, */
 extern s16 D_0023B2B8[];        /* its turn a frame, */
 extern u8 D_0023B2C0[];         /* the motion, */
 extern u8 D_0023B2C8[][2];      /* the sphere it is hit on, and how that grows back */
@@ -46,7 +46,7 @@ extern f32 D_0023BFEC;
 extern DrawObjFull *D_0023BFF0; /* who hit it */
 extern DrawObjFull *D_0023BFF4; /* its target */
 extern u8 D_0023BFF8;
-extern s32 D_0023BFFC;
+extern s8 D_0023BFFC;
 extern s16 D_0023C000;          /* (a loop's counter) */
 extern s8 D_006F7700[][8];
 extern f32 D_00239D54;
@@ -113,12 +113,13 @@ s32 func_006C5210(Thing *t);
     DISTANCE = func_00341860(D_0023BFEC * D_0023BFEC + D_0023BFE8 * D_0023BFE8);
 
 /* Turns to where it goes; slower on uneven floor (the last by its set). */
-#define TURNS(t, quick) \
+#define TURNS_AS(t, quick, how) \
     if ((t)->padC83 != 0) { \
         (t)->rot[1] += func_00605690(t, (t)->unkC44, quick, 0xE38, 0); \
     } else { \
-        (t)->rot[1] += func_00605690(t, (t)->unkC44, (t)->unkBDA, 0x6AA4, (t)->unkC84); \
+        (t)->rot[1] += func_00605690(t, (t)->unkC44, (t)->unkBDA, 0x6AA4, how); \
     }
+#define TURNS(t, quick) TURNS_AS(t, quick, (t)->unkC84)
 
 /* The time is up. */
 #define TIRES(t) \
@@ -561,6 +562,7 @@ void func_006BF7D0(Thing *t);
 #ifdef NON_MATCHING   /* first draft */
 void func_006BF7D0(Thing *t) {
     f32 start;
+    s8 was;
 
     HURT(t) |= 1;
     if (WORK(t)->sure == 0 && func_00604000(t, 0xFA) != 0) {
@@ -619,8 +621,9 @@ void func_006BF7D0(Thing *t) {
                 func_0055C030(t, 1.0f);
                 return;
             }
+            was = t->unkC9A;
             t->unkC9A = t->unkC9B;
-            t->unkC9B = func_00602870(t->unkC44, t->pos, t->unkC9A, 0);
+            t->unkC9B = func_00602870(t->unkC44, t->pos, was, 0);
             if (t->unkC9B == 0xFF) {
                 func_006C4410(t);
                 return;
@@ -767,6 +770,7 @@ void func_006C0220(Thing *t);
 #ifdef NON_MATCHING   /* first draft */
 void func_006C0220(Thing *t) {
     s32 kind;
+    s32 moved = 1;
 
     HURT(t) |= 1;
     switch (t->act[2]) {
@@ -805,6 +809,7 @@ void func_006C0220(Thing *t) {
         }
         break;
     case 1:
+        moved = 0;
         for (K = 0; K < 4; K++) {   /* (someone else in its way) */
             if (t->unkC26 != K && func_006035C0(t, &D_00476DD0[K], 0x4718, 170.0f, 0) != 0) {
                 TARGET = &D_00476DD0[K];
@@ -864,7 +869,9 @@ void func_006C0220(Thing *t) {
         return;
     }
     TURNS(t, (s16)(t->unkBDC * 2))
-    func_0055C030(t, 1.0f);
+    if (moved == 0) {
+        func_0055C030(t, 1.0f);
+    }
     TIRES(t)
 }
 #endif
@@ -1195,7 +1202,7 @@ void func_006C1530(Thing *t) {
     (t)->unkE = 600 / SKIP;
 
 /* Something between them: round it by the points; else straight on. */
-#define FINDS_WAY(t) \
+#define FINDS_WAY(t, how) \
     if (func_006C4AC0(t) != 0) { \
         if (WORK(t)->round != 0) { \
             t->unkE--; \
@@ -1213,14 +1220,15 @@ void func_006C1530(Thing *t) {
         WORK(t)->round = 1; \
     } else { \
         WORK(t)->round = 0; \
-        FAR(t) \
-        if (DISTANCE <= 100.0f) { \
+        D_0023BFEC = (t)->unkC44[0] - (t)->pos[0]; \
+        D_0023BFE8 = (t)->unkC44[2] - (t)->pos[2]; \
+        if (func_00341860(D_0023BFEC * D_0023BFEC + D_0023BFE8 * D_0023BFE8) <= 100.0f) { \
             BY_POINTS(t) \
         } \
         (t)->unkC44[0] = TARGET->unk38[0]; \
         (t)->unkC44[2] = TARGET->unk38[2]; \
     } \
-    TURNS(t, (t)->unkBDC)
+    TURNS_AS(t, (t)->unkBDC, how)
 
 /* 0: walks. */
 void func_006C15C0(Thing *t);
@@ -1285,7 +1293,7 @@ void func_006C15C0(Thing *t) {
         }
         return;
     }
-    FINDS_WAY(t)
+    FINDS_WAY(t, t->unkC84)
 }
 #endif
 
@@ -1392,7 +1400,7 @@ void func_006C1AC0(Thing *t) {
         }
         return;
     }
-    FINDS_WAY(t)
+    FINDS_WAY(t, 1)
 }
 #endif
 

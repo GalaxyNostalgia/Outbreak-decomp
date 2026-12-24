@@ -1211,7 +1211,7 @@ void func_00605140(Thing *t, DrawObjFull *o, u32 d, u8 c, u8 npc, u8 i, f32 k) {
     s32 v;
     f32 like, whose;
     u8 f;
-    s16 *sum = (s16 *)((u8 *)t + 0xBF8) + npc * 5 + i;
+    s16 *sum = (s16 *)((u8 *)t + 0xBF8) + npc * 10 + i;
 
     if (base < 0) {
         base = 1;
@@ -1252,7 +1252,7 @@ void func_00605140(Thing *t, DrawObjFull *o, u32 d, u8 c, u8 npc, u8 i, f32 k) {
         }
     }
     v = v * k;
-    D_0070F540[0][npc * 5 + i] = v;
+    D_0070F540[npc][i] = v;
     *sum += (s16)v;
     if (v >= 0) {
         if (*sum >= 0x2000) {

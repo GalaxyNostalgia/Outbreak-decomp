@@ -335,9 +335,9 @@ void func_006C7330(RoomTask *t) {
             }
         }
         func_00340310(0, t->frame, 0, t->mat.m[0]);
-        t->mat.m[3][0] = PART[t->model + 2].m[3][0];
-        t->mat.m[3][1] = DOWN_AT(j) + PART[t->model + 2].m[3][1];
-        t->mat.m[3][2] = PART[t->model + 2].m[3][2];
+        t->mat.m[3][0] = PART[t->model].m[3][0];
+        t->mat.m[3][1] = DOWN_AT(j) + PART[t->model].m[3][1];
+        t->mat.m[3][2] = PART[t->model].m[3][2];
         if (j->unkE == 0xFF) {
             t->step++;
         }

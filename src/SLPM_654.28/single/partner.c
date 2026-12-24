@@ -3830,7 +3830,7 @@ s32 func_008344E0(DrawObjFull *obj, u8 item, u8 at) {
             obj->unkD92 |= 1;
             FIELD(obj, u8, 0xDA2) = item;
             FIELD(obj, u8, 0xDA3) = who;
-            if (func_001AF540(obj) == 1) {
+            if (func_001AF540(p) == 1) {
                 D_0038968E[0]++;
                 func_0034B7D0(0xA, D_003967D6[item][0], obj->unkB98);
             }

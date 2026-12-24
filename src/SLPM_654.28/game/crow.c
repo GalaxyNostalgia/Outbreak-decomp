@@ -82,7 +82,7 @@ void func_00346CD0(s16 *out, const f32 *from, const f32 *to);
 void func_005403E0(s32 id, u8 arg);
 s32 func_005494C0(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 s32 func_0054D4F0(const f32 *from, const f32 *to, s32 a, s32 b);
-s32 func_0055C030(Thing *t, f32 speed);
+ret_s8 func_0055C030(Thing *t, f32 speed);
 void func_0055C4B0(Thing *t);
 void func_0055C4E0(Thing *t);
 void func_005777B0(void *tbl, void *w);
@@ -748,7 +748,7 @@ void func_005B1900(Thing *t) {
                 t->unkC9A = t->unkC9B;
                 t->unkC9B = func_00602480(t->unkC44, t->pos, t->unkC9A, 0, -1, t->rot[1]);
             }
-            t->unk9A = func_006034E0(func_00346C50(t->pos, t->unkC44) - t->rot[1], t->unkBDC);
+            t->unk9A = func_006034E0(func_00346C50(t->pos, t->unkC44), t->unkBDC);
             WORK(t)->turnTime = 0;
         }
         if (t->unk9A > 0) {
@@ -1046,10 +1046,10 @@ void func_005B2BD0(Thing *t) {
                 if (t->unkC <= 0 || (t->unkC < 2 && t->unkB1E == 4)) {
                     t->act[2] += 2;
                     who->unkB1E = 99;
-                    MOTION(t, 9, 0.0f)
+                    MOTION(t, 15, 0.0f)
                 } else {
                     t->act[2]++;
-                    MOTION(t, 15, 0.0f)
+                    MOTION(t, 9, 0.0f)
                     func_005AD5B0(t, 1);
                 }
             }
@@ -1089,8 +1089,8 @@ s32 func_005B2EF0(Thing *t) {
         who = NULL;
         break;
     }
-    t->unkB1E = 0;
     if (who == NULL) {
+        t->unkB1E = 0;
         return 0;
     }
     t->unkC26 = t->unkB1D;

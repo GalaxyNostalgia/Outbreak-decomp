@@ -273,7 +273,7 @@ typedef struct {
     u8 unk3[5];
 } DirTo;
 extern struct {
-    DirTo to[0x28];
+    DirTo to[0x32];
 } D_00385494[4];
 
 /* The heading from player who to t. */
@@ -759,14 +759,15 @@ void func_006564A0(Thing *t) {
         case 1:
             if (MOTION(t) != 0x6E) {
                 func_00658760(t, 2, 0, 0.0f, 10.0f);
-                return;
             }
-            break;
+            return;
         case 2:
             if (MOTION(t) != 0x73) {
                 func_00658760(t, 3, 0, 0.0f, 10.0f);
-                return;
             }
+            return;
+        default:
+            func_0055C030(t, D_0023BF20);
             break;
         }
         break;
@@ -792,11 +793,11 @@ void func_006564A0(Thing *t) {
         if (t->padC83 != 0) {
             t->rot[1] += func_00605690(t, t->unkC44, t->unkBDA, 0xE38, 0);
         } else {
-            t->rot[1] += func_00605690(t, t->unkC44, t->unkBDA, 0x6AA4, 0);
+            t->rot[1] += func_00605690(t, t->unkC44, t->unkBDA, 0x6AA4, t->unkC84);
         }
+        func_0055C030(t, D_0023BF20);
         break;
     }
-    func_0055C030(t, D_0023BF20);
     if (--t->unkC <= 0) {
         func_00659930(t);
     }
@@ -1396,7 +1397,7 @@ void func_00657EE0(Thing *t) {
     if (t->padC83 != 0) {
         t->rot[1] += func_00605690(t, t->unkC44, t->unkBDC, 0xE38, 0);
     } else {
-        t->rot[1] += func_00605690(t, t->unkC44, t->unkBDA, 0x6AA4, 0);
+        t->rot[1] += func_00605690(t, t->unkC44, t->unkBDA, 0x6AA4, t->unkC84);
     }
 }
 #endif
@@ -1608,9 +1609,9 @@ void func_00659040(Thing *t) {
 #define FLINCH(t)                                                               \
     FLINCHED(t);                                                                \
     if (t->unkB1F == 1) {                                                       \
-        func_00658760(t, D_0023ACD8[WORK(t)->hits], 0, 0.0f, 0.0f);             \
+        func_00658760(t, D_0023ACD8[WORK(t)->hits], 1, 0.0f, 0.0f);             \
     } else {                                                                    \
-        func_00658760(t, D_0023ACE0[WORK(t)->hits], 0, 0.0f, 0.0f);             \
+        func_00658760(t, D_0023ACE0[WORK(t)->hits], 1, 0.0f, 0.0f);             \
     }
 
 /* A flinch another console told of. */

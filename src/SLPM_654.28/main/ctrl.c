@@ -24,7 +24,7 @@ typedef struct {
 
 extern Input *D_0023BAB8;
 extern Input *D_0023BABC;
-extern s32 D_0023BB90;          /* players */
+extern s8 D_0023BB90;          /* players */
 extern Ctrl D_003063E0;         /* menus: player 1 with repeat */
 extern Ctrl D_00306410[4];
 extern Ctrl D_003064D0[4];

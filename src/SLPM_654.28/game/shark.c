@@ -731,7 +731,7 @@ s32 func_0069BBE0(Thing *t) {
         t->unk32 = 0xFF;
         ACT4(t, 4, 0, 0xFF, 0)
         func_006352B0(D_0023BFA8);
-        return 1;
+        return 0;
     }
     switch (t->pad140[0]) {
     case 0:

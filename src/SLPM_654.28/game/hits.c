@@ -130,13 +130,13 @@ void func_005A9DB0(void) {
             h = next;
             continue;
         }
-        h->unk2B = 0;
         if (o[0x115] & 2) {
+            h->unk2B = 0;
             h = h->next;
             continue;
         }
-        h->unk2B = 0;
         if (h->active == 0) {
+            h->unk2B = 0;
             h = h->next;
             continue;
         }

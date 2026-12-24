@@ -371,8 +371,7 @@ void func_0055D330(Mark *m);
 void func_0064F8C0(void);
 #ifdef NON_MATCHING   /* first draft */
 void func_0064F8C0(void) {
-    u8 msg[4];
-    u8 body[0x10];
+    u8 msg[0x10];               /* a header of 4 and the mark */
     s32 up = func_001AF0A0();
     u8 *q = D_0070F8B0 + 8;
     u8 *out;
@@ -397,7 +396,7 @@ void func_0064F8C0(void) {
         msg[1] = 9;
         msg[3] = 0;
         msg[2] = D_0048BF60.unk1D | 0x80;
-        func_00107B50(body, q, 5);
+        func_00107B50(msg + 4, q, 5);
         func_001AF000(0xA, (NetMsg *)msg, 0, 4);
         q += 5;
         ((s32 *)D_0070F8B0)[0]--;

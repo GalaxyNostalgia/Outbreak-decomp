@@ -602,8 +602,9 @@ void func_00349B40(void) {
                 n++;
             } else {
                 sprintf((char *)D_0035D350, D_0035BA60, a, t, c);
-                D_0023A148 = fid = func_003418C0((char *)D_0035D350);
+                fid = func_003418C0((char *)D_0035D350);
                 if (fid != -1) {
+                    D_0023A148 = fid;
                     mwPlyEntryAfs(D_0023BC70->ply, 2, fid);
                     n++;
                 }

@@ -124,7 +124,7 @@ s32 func_0065BEC0(u32 *args) {
                 for (i = 0; i < 4; i++) {
                     if (o->unkC84[i] != 0 && kind == D_003967D0[o->unkC84[i]].unk6) {
                         func_00635390(o, o->unkC84[i]);
-                        return 0;
+                        break;
                     }
                 }
             }

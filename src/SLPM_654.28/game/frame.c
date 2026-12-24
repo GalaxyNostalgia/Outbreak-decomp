@@ -781,6 +781,8 @@ void func_00682810(u8 i) {
         e->mtx = *RPART(e->model);
     case 2:
         break;
+    default:
+        return;
     }
     n = D_00306590.unkC != 0 ? 2 : 1;
     vz = &v[2];

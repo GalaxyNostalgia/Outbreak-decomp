@@ -525,6 +525,7 @@ TexSlot *func_001CFF80(s32 id, s16 w, s16 h) {
    same LZ packed (with 0x10000 in mode), 2 a TIM2 already in memory (name is its address), 3
    and 4 a file whose id is its word 2 (these return the id). */
 extern u8 *D_0023BC7C;      /* the load buffer */
+extern u8 *D_0023BC80;      /* its second half */
 
 #ifdef NON_MATCHING   /* the last if's loads are scheduled differently */
 s32 func_001D0020(const char *name, s32 id, s32 mode) {
@@ -872,7 +873,7 @@ void func_001D1010(u32 arg, s32 id) {
     }
     strcpy(dir, list);
     strrchr(dir, '\\')[1] = 0;
-    s = (char *)D_0023BC7C;
+    s = (char *)D_0023BC80;
     size = func_001CFBB0(list, s, 1, 0);
     pos = 0;
     if (size == 0) {

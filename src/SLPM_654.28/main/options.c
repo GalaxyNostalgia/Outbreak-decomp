@@ -769,7 +769,7 @@ void func_001AD740(void) {
     i = 0;
     if (func_001B6980(0xE) == 0) {
         for (j = 0, h = D_0029B0B8; j < 3; j++, h++) {
-            if (h != NULL && (ADXT_GetStat(*h) == 1 || ADXT_GetStat(*h) == 2)) {
+            if (h != NULL && ((vol = ADXT_GetStat(*h)) == 1 || vol == 2)) {
                 D_00306590.adxBusy = 1;
                 break;
             }

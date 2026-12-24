@@ -190,7 +190,7 @@ void func_006A31E0(Obj250L *o) {
         p = o->target;
         PART_AT(v, p)
         if (o->unkC == 0) {
-            if (FIELD(p, f32, 0x218) > D_00239DC0 || FIELD(p, f32, 0x21C) <= D_00239DC0) {
+            if (FIELD(p, f32, 0x218) <= D_00239DC0 || FIELD(p, f32, 0x21C) <= D_00239DC0) {
                 func_001B6FD0(&v, (func_001ADEF0(1) & 1) + 0x39);
                 o->unkC = 4;
             }

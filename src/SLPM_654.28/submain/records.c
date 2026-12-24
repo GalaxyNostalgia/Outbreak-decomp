@@ -108,7 +108,7 @@ typedef struct RecordNode {
     u32 time;           /* 0x08: frames played */
     s16 id;             /* 0x0C */
     s8 used;            /* 0x0E */
-    s8 level;           /* 0x0F */
+    u8 level;           /* 0x0F */
     u16 room;           /* 0x10 */
     s16 a;              /* 0x12: (what the kind of note needs) */
     s16 b;              /* 0x14 */

@@ -1880,7 +1880,7 @@ void func_00544370(SelectWork *s) {
     s->elems[37].visible = 0;
 }
 
-extern s32 D_005593B0[35], D_00559400[35], D_00559450[35], D_005594A0[35];   /* wheel places */
+extern s16 D_005593B0[40], D_00559400[40], D_00559450[40], D_005594A0[40];   /* wheel places */
 
 #ifdef NON_MATCHING   /* first draft from m2c */
 /* Puts the files on the wheel, the current one in front. */

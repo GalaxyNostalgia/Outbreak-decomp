@@ -41,8 +41,8 @@ void func_001D1750(GameWork *w) {
     do {
         memset(ref, 0, sizeof(EnemyModel));
         memset(slot, 0, sizeof(Slot1468));
-        slot->unk0 = slot->unk820;
-        slot->unk4 = slot->unkA20;
+        slot->unk0 = (u32 *)slot->unk820;
+        slot->unk4 = (u32 *)slot->unkA20;
         slot->unk818 = slot->unkC20;
         slot->buf = buf;
         ref->index = i;

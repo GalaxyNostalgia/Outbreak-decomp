@@ -58,8 +58,8 @@ extern s32 D_0023AC94;
 extern Thing D_003FFCA0[];
 extern Vec3 D_006DBDA0;
 extern MotRef D_006DC460[];
-extern s16 D_006DD1A0[];
-extern s16 D_006DD1C0[];
+extern u8 D_006DD1A0[];
+extern u8 D_006DD1C0[];
 extern MotRef D_006DD1E0[];
 extern MotRef D_006DD210[];
 extern MotRef D_006DD270[];
@@ -1385,6 +1385,7 @@ void func_00612EF0(DrawObjFull *o);
 #ifdef NON_MATCHING   /* first draft */
 void func_00612EF0(DrawObjFull *o) {
     f32 v[3];
+    f32 y;
     u8 floor;
     Thing *temp_v0;
     Thing *t;
@@ -1482,7 +1483,8 @@ void func_00612EF0(DrawObjFull *o) {
         func_00619630((DrawObjFull *) t, o->unk38, v);
         break;
     case 6:
-        if ((floor == 3) && (o->unk38[1] <= func_005E5B40(o->unk38, &floor, 3))) {
+        y = func_005E5B40(o->unk38, &floor, 3);     /* (it says which floor: first) */
+        if (floor == 3 && o->unk38[1] <= y) {
             o->act[2]++;
             return;
         }
@@ -1517,6 +1519,7 @@ void func_00613480(DrawObjFull *o);
 #ifdef NON_MATCHING   /* first draft */
 void func_00613480(DrawObjFull *o) {
     f32 v[3];
+    f32 y;
     u8 floor;
     Thing *temp_v0;
     Thing *t;
@@ -1614,7 +1617,8 @@ void func_00613480(DrawObjFull *o) {
         func_00619630((DrawObjFull *) t, o->unk38, v);
         break;
     case 6:
-        if ((floor == 3) && (o->unk38[1] <= func_005E5B40(o->unk38, &floor, 3))) {
+        y = func_005E5B40(o->unk38, &floor, 3);     /* (it says which floor: first) */
+        if (floor == 3 && o->unk38[1] <= y) {
             o->act[2]++;
             return;
         }

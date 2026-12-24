@@ -387,7 +387,7 @@ void func_005868A0(Job *j) {
 
 /* ---- the rest, by kind ---- */
 
-extern s16 D_00473160[2][2];    /* (D_00472F90) what the room's two shutters can still take */
+extern s16 D_00473160[2];    /* (D_00472F90) what the room's two shutters can still take */
 
 typedef struct {
     u8 unk0[4];
@@ -420,8 +420,8 @@ void func_00586F00(Job *j) {
 
     if (j->step == 0) {
         j->step = 1;
-        j->wait = D_00473160[0][0];
-        j->unkE = D_00473160[1][0];
+        j->wait = D_00473160[0];
+        j->unkE = D_00473160[1];
         *(s32 *)&j->unk74[0] = 0;
         *(s32 *)&j->unk74[4] = 0;
     }
@@ -432,14 +432,14 @@ void func_00586F00(Job *j) {
             continue;
         }
         was = &j->wait + i;
-        if (D_00473160[i][0] <= 0) {
+        if (D_00473160[i] <= 0) {
             t = FIELD(a, u8 *, 0x14);
             if (t != NULL && *(s8 *)t == 1 && FIELD(t, Job *, 0x28) == j) {
                 func_005A7A60(t[6]);
                 func_005436F0(t);
             }
             func_005403E0(*(s32 *)a, 1);
-        } else if (D_00473160[i][0] < *was) {
+        } else if (D_00473160[i] < *was) {
             t = FIELD(a, u8 *, 0x14);
             if (t != NULL && *(s8 *)t == 1 && FIELD(t, Job *, 0x28) == j) {
                 func_005A7A60(t[6]);
@@ -456,7 +456,7 @@ void func_00586F00(Job *j) {
                 FIELD(t, s16, 0x10) = 0;
                 FIELD(a, u8 *, 0x14) = t;
             }
-            *was = D_00473160[i][0];
+            *was = D_00473160[i];
         }
     }
     if (gone == 2) {
@@ -624,7 +624,7 @@ void func_00587770(Job *j) {
     DrawObjFull *o = &D_00476DD0[j->player];
 
     if ((D_0048AD90[2] & 0x8000)
-        || (func_001AF4D0() != 1 && ((u8)func_00634640(o, 0) != 0 || (o->unkBA0 & 8)))) {
+        || func_001AF4D0() == 1 || (u8)func_00634640(o, 0) != 0 || (o->unkBA0 & 8)) {
         j->step = 3;
     }
     switch (j->step) {

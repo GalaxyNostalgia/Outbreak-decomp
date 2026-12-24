@@ -321,8 +321,10 @@ void func_00693940(Thing *t) {
         MOTION(t, 0, 0.0f)
         break;
     case 1:
-        if (func_0055C030(t, 1.0f) == 1 && --t->unkE < 0) {
-            func_006973F0(t);
+        if (func_0055C030(t, 1.0f) == 1) {
+            if (--t->unkE < 0) {
+                func_006973F0(t);
+            }
         } else if (SEES(t)) {
             t->act[2]++;
             t->unkC = func_006033A0(t->unkC86);
@@ -1994,7 +1996,7 @@ void func_00697EA0(Thing *t) {
         break;
     case 2:
         t->act[1] = 8;
-        break;
+        /* fall through (as in the original) */
     case 3:
         t->act[1] = 10;
         break;

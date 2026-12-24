@@ -36,7 +36,7 @@ extern u8 D_0023B3C8[];         /* as it turns */
 extern s16 D_0023B3D0[];
 extern s16 D_0023B3D8[];
 extern s16 D_0023B3E0[];        /* how far a hit part turns: up, aside, and for how long */
-extern s32 D_0023C010;          /* it moved */
+extern u8 D_0023C010;           /* it moved */
 extern u8 D_0023C014;           /* it goes the way of unk96, not as it faces */
 extern f32 D_0023C018;          /* a distance */
 extern f32 D_0023C01C;
@@ -44,7 +44,7 @@ extern f32 D_0023C020;
 extern DrawObjFull *D_0023C024; /* who hit it */
 extern DrawObjFull *D_0023C028; /* its target */
 extern u8 D_0023C02C;
-extern s32 D_0023C030;
+extern s8 D_0023C030; 
 extern s16 D_0023C034;          /* (a loop's counter) */
 extern Point D_00394F20[];
 
@@ -1578,7 +1578,7 @@ void func_006D4480(Thing *t) {
         p = &WORK(t)->parts[i];
         switch (p->state) {
         case 0:
-            continue;
+            return;
         case 1:
             if (--p->time == 0) {
                 p->state++;

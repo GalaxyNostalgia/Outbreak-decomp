@@ -354,11 +354,11 @@ void func_0059B810(Thing *t) {
         func_0055C4E0(t);
         break;
     case 1:
-        if (func_0055C030(t, 1.0f) == 2 && --t->unkE <= 0) {
-            func_0059EC50(t);
-            break;
-        }
-        if (func_0059F8D0(t)) {
+        if (func_0055C030(t, 1.0f) == 2) {
+            if (--t->unkE <= 0) {
+                func_0059EC50(t);
+            }
+        } else if (func_0059F8D0(t)) {
             func_0059EDC0(t);
         }
         break;
@@ -1654,7 +1654,7 @@ u8 func_0059F390(Thing *t) {
         FIELD(t, u8, 0x140) = 1;
     }
     if (FIELD(t, u8, 0x140) == 0) {
-        return 0;
+        return 2;           /* (what the original leaves in v0) */
     }
     if (func_001AF4D0() == 1) {
         t->unk199 = func_006BC9D0(t);

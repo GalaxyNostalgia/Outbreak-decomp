@@ -667,7 +667,7 @@ s32 func_001C25F0(HddWork *w) {
         default:
             D_00306646[0] ^= 1;
             SAY_ERROR(w, r)
-            break;
+            goto said;
         }
         w->unk14 = D_0023BA18;
         break;
@@ -698,7 +698,7 @@ s32 func_001C25F0(HddWork *w) {
         default:
             D_00306646[0] ^= 1;
             SAY_ERROR(w, r)
-            break;
+            goto said;
         }
         w->unk14 = D_0023BA18;
         break;
@@ -715,6 +715,7 @@ s32 func_001C25F0(HddWork *w) {
         }
         break;
     }
+said:
     func_001C3150(w);
     func_001C33F0(w);
     return 1;
@@ -830,7 +831,7 @@ s32 func_001C2BC0(HddWork *w) {
                 w->msg = 0x2F;
                 break;
             }
-            break;
+            goto said;
         }
         w->unk14 = D_0023BA18;
         break;
@@ -846,6 +847,7 @@ s32 func_001C2BC0(HddWork *w) {
         }
         break;
     }
+said:
     func_001C3150(w);
     func_001C33F0(w);
     return 1;

@@ -270,10 +270,8 @@ void func_0069D170(Thing *t) {
             t->unkE--;
             if (t->unkE <= 0) {
                 func_0069F060(t);
-                break;
             }
-        }
-        if (SEES(t)) {
+        } else if (SEES(t)) {
             func_0069F120(t);
         }
         break;

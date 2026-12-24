@@ -186,13 +186,14 @@ s32 func_00561B60(u16 room) {
     for (i = 0; i < n; i++, spot += 4) {
         if (*(u16 *)spot != 0xFFFF) {
             e = func_00561720(0, i + 1, 0);
-            if (e != NULL) {
-                e->unk6 = *(u16 *)spot;
-                e->unk24 = (s8)spot[2];
-                e->flags = 0x800;
-                if (e->unk6 == 0x3717) {
-                    e->unk24 = D_00306590.unkC == 0 ? 1200 : 600;
-                }
+            if (e == NULL) {
+                break;
+            }
+            e->unk6 = *(u16 *)spot;
+            e->unk24 = (s8)spot[2];
+            e->flags = 0x800;
+            if (e->unk6 == 0x3717) {
+                e->unk24 = D_00306590.unkC == 0 ? 1200 : 600;
             }
         }
     }
@@ -377,13 +378,14 @@ void func_00562100(void) {
             continue;
         }
         e = func_00561720(0, 0, item);
-        if (e != NULL) {
-            e->flags = 1;
-            e->unk3 = 0;
-            e->unk24 = count;
-            e->owner = i + 1;
-            func_005C1A60(obj, e->index);
+        if (e == NULL) {
+            return;
         }
+        e->flags = 1;
+        e->unk3 = 0;
+        e->unk24 = count;
+        e->owner = i + 1;
+        func_005C1A60(obj, e->index);
     }
 }
 #endif

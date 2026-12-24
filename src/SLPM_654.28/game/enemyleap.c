@@ -181,7 +181,7 @@ typedef struct {
     u8 unk2[6];
 } DirTo;
 extern struct {
-    DirTo to[0x28];
+    DirTo to[0x32];
 } D_00385494[4];
 
 /* The heading from t to player who. */
