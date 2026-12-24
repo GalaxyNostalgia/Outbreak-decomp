@@ -56,7 +56,7 @@ typedef struct {
     u8 unk0[0x820];
     s16 count;          /* 0x820 */
     s16 unk822;
-    s16 ids[1];         /* 0x824 */
+    s16 ids[0x100];     /* 0x824: (its real length matters: the PC compiler takes a loop over ids[1] to end at the first) */
 } EffectModels;
 
 extern EffectModels D_00389750;

@@ -1849,6 +1849,92 @@ u32 func_001997A0(FlPacketGroup *g, u32 code, u32 buf) {
 }
 #endif
 
+extern f32 D_002766FC[3];       /* the second light's direction */
+extern f32 D_00276764[3];       /* the third's */
+
+/* Three directions (rows of four) turned into m's space, made unit length, and turned round: out's
+   rows hold all three x, all three y, all three z. */
+void func_00198D20(f32 *out, const f32 *m, const f32 *l);
+#ifdef NON_MATCHING   /* VU0 in the original */
+void func_00198D20(f32 *out, const f32 *m, const f32 *l) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 3; i++, l += 4) {
+        f32 d[3];
+        f32 len = 0.0f;
+
+        for (j = 0; j < 3; j++) {
+            d[j] = m[j * 4] * l[0] + m[j * 4 + 1] * l[1] + m[j * 4 + 2] * l[2];
+            len += d[j] * d[j];
+        }
+        len = len > 0.0f ? 1.0f / sqrtf(len) : 0.0f;
+        for (j = 0; j < 3; j++) {
+            out[j * 4 + i] = d[j] * len;
+        }
+    }
+    out[3] = out[7] = out[11] = 0.0f;
+}
+#endif
+
+/* The three lights' colours (three rows), and what they add everywhere (their sum times s, at most s; alpha 128). */
+void func_00199080(f32 *out, f32 s);
+#ifdef NON_MATCHING   /* VU0 in the original */
+void func_00199080(f32 *out, f32 s) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        f32 c = (D_00276684[i] + D_002766EC[i] + D_00276754[i]) * s;
+
+        out[i] = D_00276664[i];
+        out[4 + i] = D_002766CC[i];
+        out[8 + i] = D_00276734[i];
+        out[12 + i] = c < s ? c : s;
+    }
+    out[3] = out[7] = out[11] = 0.0f;
+    out[15] = 128.0f;
+}
+#endif
+
+/* The header of the effects lit by three directional lights (VU1 program 7): the base colour, the matrices,
+   the lights and the texture matrix. */
+u32 func_001995D0(FlPacketGroup *g, u32 code, u32 buf);
+#ifdef NON_MATCHING   /* first draft */
+u32 func_001995D0(FlPacketGroup *g, u32 code, u32 buf) {
+    f32 m[16];
+    f32 l[12];
+    u32 *p = (u32 *)func_0018D850(0x160, 0x10);
+    f32 *f = (f32 *)p;
+    f32 s = ((VuProg *)g->unk4C)->unk24;
+    s32 i;
+
+    p[0] = 0x20000015;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6C130000;
+    for (i = 0; i < 3; i++) {
+        f[8 + i] = D_002772B0[i] * s;
+        l[i] = -D_00276694[i];
+        l[4 + i] = -D_002766FC[i];
+        l[8 + i] = -D_00276764[i];
+    }
+    f[11] = D_002772B0[3];
+    func_00198B60(f + 12, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
+    func_00198AE0(f + 28, m, (f32 *)&D_00277160);
+    func_00198D20(f + 44, PS2_SPR(0x70003700), l);
+    func_00199080(f + 56, s);
+    func_00199430(f + 72);
+    p[84] = code | 0x15000000;
+    p[85] = 0;
+    p[86] = 0;
+    p[87] = 0;
+    return (u32)p;
+}
+#endif
+
 /* The same for the unlit programs: the matrices only. */
 u32 func_0019BDE0(FlPacketGroup *g, u32 code, u32 buf);
 #ifdef NON_MATCHING   /* the original keeps p in v0 across its VU0 helpers (asm leaves) */

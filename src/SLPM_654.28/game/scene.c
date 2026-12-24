@@ -1467,6 +1467,26 @@ void func_00681440(void) {
     func_001AE9C0(0x5A, (u32)&l);
 }
 
+/* Sets the renderer's three lights to the effects' own set (mode 2's first one, moved by unk304), for what isn't lit by the
+   room's: each only when it is on. */
+void func_00681FD0(void) {
+    Light l;
+
+    if (D_00305FA0.enable[3] != 0) {
+        memcpy(&l, &D_00305FA0.b[0], sizeof(Light));
+        func_00681340((Vec3 *)&l.w[1], (Vec3 *)&D_00305FA0.b[0].w[1], &D_00305FA0.unk304);
+        func_00681340((Vec3 *)&l.w[9], (Vec3 *)&D_00305FA0.b[0].w[9], &D_00305FA0.unk304);
+        func_001AE9C0(0x5A, (u32)&l);
+    }
+    if (D_00305FA0.enable[1] != 0) {
+        func_001AE9C0(0x5B, (u32)&D_00305FA0.a[1]);
+    }
+    if (D_00305FA0.enable[2] != 0) {
+        func_001AE9C0(0x5C, (u32)&D_00305FA0.a[2]);
+    }
+    D_00305FA0.mode = -1;
+}
+
 extern s8 D_007160F9[];
 extern s8 D_007160FA[];
 extern s8 D_007160FC[];
