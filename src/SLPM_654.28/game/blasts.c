@@ -301,3 +301,17 @@ void func_00548D50(Obj250L *p) {
     func_00621540(p);
     func_00620530(p);
 }
+
+/* Effect id at ofs (or none) from m, turned by ang. */
+void func_005AFD60(s32 id, f32 *m, f32 *ofs, s16 ang) {
+    f32 none[3] = {0.0f, 0.0f, 0.0f};
+    Obj250L *p;
+
+    if (ofs == NULL) {
+        ofs = none;
+    }
+    p = func_00620DA0(m, ofs, D_006DE480[id], id, 0, 0x1A193);
+    if (p != NULL) {
+        *(s16 *)((u8 *)p + 0xC) = ang;
+    }
+}

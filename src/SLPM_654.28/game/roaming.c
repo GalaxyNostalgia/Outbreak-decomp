@@ -1091,7 +1091,7 @@ extern u8 D_0023BE14;               /* players */
 extern DrawObjFull D_00476DD0[];
 
 void *memset(void *p, s32 c, u32 n);
-s32 func_00634640(DrawObjFull *o, s32 a);
+ret_u8 func_00634640(DrawObjFull *o, s32 a);
 u8 func_00585920(u8 room, u16 id);
 u8 func_0059FE80(u8 room, s8 how);
 s32 func_005A01A0(f32 *out, u8 room, s8 i);

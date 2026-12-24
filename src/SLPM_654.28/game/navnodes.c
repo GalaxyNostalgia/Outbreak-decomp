@@ -286,3 +286,82 @@ s8 func_00602480(f32 *out, const f32 *pos, s8 cur, s32 a, s8 group, s16 rot) {
     return r;
 }
 #endif
+
+
+/* A neighbour of the node nearest pos, at random: the one numbered `not` (negative: none) only when nothing else
+   comes, or of4 times out of four. */
+s8 func_00602870(f32 *out, const f32 *pos, s8 not, s8 of4);
+#ifdef NON_MATCHING   /* first draft */
+s8 func_00602870(f32 *out, const f32 *pos, s8 not, s8 of4) {
+    NavNode *nodes;
+    NavNode *n;
+    s8 at = func_00602290(pos);
+    s8 r;
+
+    if (at < 0) {
+        *(Vec3 *)out = *(Vec3 *)pos;
+        return -1;
+    }
+    nodes = func_00602220();
+    n = &nodes[at];
+    if (not < 0) {
+        r = n->links[(s8)((func_001ADEF0(1) & 0xFFFF) % (s8)n->nlinks)];
+    } else if (func_00602170(n) == 1) {
+        r = n->links[0];
+    } else {
+        do {
+            r = n->links[(s8)((func_001ADEF0(1) & 0xFFFF) % (s8)n->nlinks)];
+        } while (r == not && (s8)((s32)(func_001ADEF0(1) & 0xFFFF) % 4) >= of4);
+    }
+    *(Vec3 *)out = *(Vec3 *)nodes[r].pos;
+    return r;
+}
+#endif
+
+/* The next point of thing t's way from `from` to `to` (as func_00602A20, but straight to it, or by the node it is
+   at, when that can be seen). */
+#define NEXT_POINT(t, out, to, from) \
+    NavNode *nodes = func_00602220(); \
+    s8 a = func_00602290(from); \
+    s8 b = func_00602290(to); \
+    f32 at[3]; \
+    s32 hit; \
+    u8 n; \
+\
+    if (a < 0 || b < 0) { \
+        *(Vec3 *)out = *(Vec3 *)to; \
+        return -1; \
+    } \
+    if (a == b) { \
+        if (func_00549860((f32 *)((u8 *)t + 0x38), to, 0x20FFFF, 0, &hit) == 0) { \
+            *(Vec3 *)out = *(Vec3 *)to; \
+        } else { \
+            func_00602250(out, b); \
+        } \
+        return b; \
+    } \
+    n = func_00602230(a, b); \
+    func_00602250(at, n); \
+    if (func_00549860((f32 *)((u8 *)t + 0x38), at, 0x20FFFF, 0, &hit) != 0) { \
+        n = a; \
+    } \
+    if (n == 0xFF) { \
+        *(Vec3 *)out = *(Vec3 *)to; \
+        return -1; \
+    } \
+    *(Vec3 *)out = *(Vec3 *)nodes[n].pos; \
+    return n;
+
+s8 func_00602B40(void *t, u8 who, f32 *out, const f32 *to, const f32 *from);
+#ifdef NON_MATCHING   /* first draft */
+s8 func_00602B40(void *t, u8 who, f32 *out, const f32 *to, const f32 *from) {
+    NEXT_POINT(t, out, to, from)
+}
+#endif
+
+s8 func_00602CF0(void *t, f32 *out, const f32 *to, const f32 *from);
+#ifdef NON_MATCHING   /* first draft */
+s8 func_00602CF0(void *t, f32 *out, const f32 *to, const f32 *from) {
+    NEXT_POINT(t, out, to, from)
+}
+#endif
