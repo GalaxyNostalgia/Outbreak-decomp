@@ -1465,6 +1465,11 @@ void func_003419D0(void) {
 
 f32 func_00191BF0(f32 x);
 
+/* x without its fraction. */
+f32 func_00341850(f32 x) {
+    return (s32)x;
+}
+
 /* sqrt that's 0 for 0. */
 f32 func_00341860(f32 x) {
     if (x == 0.0f) {
