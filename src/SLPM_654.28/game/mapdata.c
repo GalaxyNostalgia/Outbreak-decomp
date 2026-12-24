@@ -4061,6 +4061,28 @@ void func_006A4D10(void) {
     }
 }
 
+void func_001ADC80(s32 n, const char *name);
+void func_001ADD00(s32 n);
+s32 func_001AD190(s32 n);
+
+/* The same for each of the messages that are up, one after another. */
+void func_006A4D90(void) {
+    char file[0x80];
+    char key[0x80];
+    char *name;
+    s32 i;
+
+    for (i = 0; i < D_0048BF60.unk3B; i++) {
+        sprintf(key, D_0070D868, D_0048BF60.msgs[i][0], D_0048BF60.msgs[i][1], D_0048BF60.msgs[i][2]);
+        if ((name = func_006A4E40(key)) != NULL) {
+            sprintf(file, D_0070D878, D_0070D888, name);
+            func_001ADC80(1, file);
+        }
+    }
+    func_001ADD00(1);
+    func_001AD190(1);
+}
+
 /* The demo stream for key in this room (NULL: none). */
 char *func_006A4E40(char *key) {
     DemoRoom *r;
@@ -4435,6 +4457,7 @@ static void mapTextCentred(const char *s, u32 color, s32 w, s32 cw, s32 x, s32 y
     }
 }
 
+#ifdef NON_MATCHING   /* first draft */
 void func_006B72D0(void) {
     f32 scale;
     MapRect2D line;
@@ -4604,6 +4627,7 @@ void func_006B72D0(void) {
     func_001AE9C0(0x6C, 1);
     func_001AE430(4, 5);
 }
+#endif
 #undef MV
 #endif
 

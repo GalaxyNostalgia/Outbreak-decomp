@@ -2,7 +2,7 @@
 
 /* GAME.BIN: enemy kind 0x2B: Thanatos, as he is let loose in scenario 5 (thanatos2.c: later, without an arm). He
    can't be killed: he follows them through the university, from floor to floor by a jump (7) where the hall is
-   open (rooms 80 and 86), and through its doors (8), comes in after them (10), walks (6, 0) or runs (6, 1) at them
+   open (rooms 80 and 86), and through its doors (8), comes in after them (9), walks (6, 0) or runs (6, 1) at them
    and strikes (2). */
 
 extern ThanatosFn D_00707AB0[]; /* the states, by action */
@@ -10,7 +10,7 @@ extern ThanatosFn D_00707AE0[]; /* 1: about, by step */
 extern ThanatosFn D_00707AF8[]; /* 5: stands */
 extern ThanatosFn D_00707B10[]; /* 2: strikes */
 extern ThanatosFn D_00707B20[]; /* 3: hit */
-extern ThanatosFn D_00707B38[]; /* 10: comes in */
+extern ThanatosFn D_00707B38[]; /* 9: comes in */
 extern ThanatosFn D_0023B288[]; /* 6: after them */
 extern ThanatosFn D_0023B290[]; /* 7: jumps */
 extern ThanatosFn D_0023B298[]; /* 0: starts */
@@ -539,7 +539,7 @@ void func_006BF270(Thing *t) {
 }
 #endif
 
-/* ---- 10's second half (it is gone) ---- */
+/* ---- 10: it isn't here ---- */
 
 void func_006BF790(Thing *t) {
     t->visible = 0;
@@ -1780,7 +1780,7 @@ s32 func_006C3270(Thing *t, const f32 *to, u16 heading, u16 frames) {
 }
 #endif
 
-/* ---- 10: comes in ---- */
+/* ---- 9: comes in ---- */
 
 void func_006C3480(Thing *t) {
     t->unk54A = 0xF;

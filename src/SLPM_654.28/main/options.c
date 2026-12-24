@@ -417,6 +417,28 @@ void func_001ADC30(s32 n) {
     }
 }
 
+/* One more file (of partition 3) for stream n to play after the ones before it. */
+void func_001ADC80(s32 n, const char *name) {
+    s32 fid;
+
+    if (func_001B6980(0xE) == 0 && D_0029B0B8[n] != NULL) {
+        fid = func_001AA5C0(name);
+        if (fid >= 0) {
+            func_0012A3F8(D_0029B0B8[n], 3, fid);
+        }
+    }
+}
+
+/* Plays them. */
+void func_001ADD00(s32 n) {
+    if (func_001B6980(0xE) == 0 && D_0029B0B8[n] != NULL) {
+        func_0012A630(D_0029B0B8[n]);
+        func_0012A570(D_0029B0B8[n], 0);
+        func_0012A4C0(D_0029B0B8[n]);
+        func_001AD260(n, D_0029B060[n].target);
+    }
+}
+
 void func_001AD680(s32 n, s32 limit, s32 frames);
 #ifdef NON_MATCHING   /* the original computes n * 0x18 once */
 /* Fades stream n's volume to limit (at most its set volume) over the given frames. */

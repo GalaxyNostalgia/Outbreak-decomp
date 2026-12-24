@@ -19,6 +19,10 @@ void ADXT_SetOutVol(ADXT adxt, s32 vol);
 void ADXT_SetSvrFreq(ADXT adxt, s32 freq);
 void ADXT_SetReloadSct(ADXT adxt, s32 sct);
 void ADXT_Pause(ADXT adxt, s32 on);
+void func_0012A3F8(ADXT adxt, s32 ptid, s32 fid);    /* ADXT_EntryAfs: one more to play after another */
+void func_0012A4C0(ADXT adxt);                       /* ADXT_StartSeamless: plays those */
+void func_0012A570(ADXT adxt, s32 loop);             /* ADXT_SetSeamlessLp */
+s32 func_0012A630(ADXT adxt);                        /* how many there are */
 void ADXT_StartAfs(ADXT adxt, s32 ptid, s32 fid);
 void ADXT_SetWaitPlayStart(ADXT adxt, s32 flag);
 s32 ADXT_IsReadyPlayStart(ADXT adxt);

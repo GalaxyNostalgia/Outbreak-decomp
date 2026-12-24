@@ -512,6 +512,59 @@ void func_00683590(DrawObjFull *o, u8 n) {
     e->unk9 = a[e->step] << 2;
 }
 
+/* Switch n's door breaks down (func_00540A30). */
+void func_006838D0(u8 n);
+#ifdef NON_MATCHING   /* first draft */
+void func_006838D0(u8 n) {
+    RoomSwitch *e = (RoomSwitch *)(D_00470090 + n * 0x60 + 0x4730);
+    SwitchZone *z = func_00551820(n);
+    u8 model;
+    u8 side;
+    u8 type;
+    u8 base;
+    u8 *a;
+
+    if (z == NULL) {
+        return;
+    }
+    switch (z->kind) {
+    case 0:
+        model = z->model0;
+        side = z->dir;
+        base = D_0023A8F0[z->base0];
+        type = z->type0;
+        break;
+    case 2:
+        model = z->model2;
+        side = z->dir;
+        base = D_0023A8F0[z->base2];
+        type = z->type2;
+        break;
+    }
+    switch (type) {
+    case 0:
+        e->anim = base + (side * 2 + 0x1D);
+        break;
+    case 1:
+        e->anim = 0x21;
+        break;
+    case 3:
+        e->anim = 0x22;
+        break;
+    }
+    func_005A79E0(model, &e->mtx);
+    e->model = model;
+    e->state = 1;
+    e->unk4 = 1;
+    a = D_006ED840[e->anim];
+    e->step = 0;
+    e->unkA = a[e->step];
+    e->step++;
+    e->unk1 = D_006ED780[a[e->step]][0];
+    e->unk9 = a[e->step] << 2;
+}
+#endif
+
 #define SWITCH(i) ((RoomSwitch *)(D_00470090 + (i) * 0x60 + 0x4730))
 
 extern u8 D_006ED800[];
