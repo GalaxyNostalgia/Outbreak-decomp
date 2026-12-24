@@ -62,7 +62,7 @@ MotRef *func_005A3E60(DrawObjFull *o, s32 id) {
         return &D_006F2780[D_006F2250[n][cond]];
     }
 }
-s32 func_005A4390(DrawObjFull *o);
+s32 func_005A4390(DrawObjFull *o, s16 m, f32 a, f32 b);
 void func_005A4890(DrawObjFull *o, MotRef *m, f32 a, f32 b);
 
 /* Starts the motion m names directly (its id kept in unk520). */
@@ -78,7 +78,7 @@ void func_005A4490(DrawObjFull *o, s16 id, f32 a, f32 b) {
     s16 alt;
     s32 flags = o->unkBA4;
 
-    if ((o->unkBA0 & 0x80) && func_005A4390(o) != 0) {
+    if ((o->unkBA0 & 0x80) && func_005A4390(o, id, a, b) != 0) {
         return;
     }
     o->unkB9C = o->unkB9B;
