@@ -105,10 +105,10 @@ void func_001AC200(s32 mono) {
     func_001A70F0(mono ^ 1);
 }
 
-void func_00133168(void);
+void func_00133168(s32 mono);     /* ADXT_SetOutputMono */
 
-s32 func_001AD660(s32 unused) {
-    func_00133168();
+s32 func_001AD660(s32 mono) {
+    func_00133168(mono);
     return 0;
 }
 
