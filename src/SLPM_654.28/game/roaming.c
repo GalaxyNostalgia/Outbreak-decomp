@@ -1071,3 +1071,162 @@ s32 func_0069C9C0(EnemySetRoom *e, Mark *m, s32 a, s32 b) {
 s32 func_006A1E40(EnemySetRoom *e, Mark *m, s32 a, s32 b) {
     HANDLER(func_005A0720, func_005A07C0);
 }
+
+/* The man of leeches (type 0x1B, scenario 3) goes through the ducts: from any of some rooms to any other. */
+typedef struct {
+    s8 n;               /* half minutes */
+    s8 of;              /* % */
+} LeechWait;
+
+typedef struct {
+    u8 v[5];
+} LeechWants;
+
+#define FRAMES(n) ((D_00306590.unkC != 0) ? (n) / 2 : (n))
+
+extern s8 D_006FD0A0[];             /* the rooms (0 ends) */
+extern LeechWait D_0023B0D0[4];
+extern LeechWants D_0023B0D8;       /* what to look for in a room, best first: & 1 .., & 2 a player, & 4 a hurt one */
+extern u8 D_0023BE14;               /* players */
+extern DrawObjFull D_00476DD0[];
+
+void *memset(void *p, s32 c, u32 n);
+s32 func_00634640(DrawObjFull *o, s32 a);
+u8 func_00585920(u8 room, u16 id);
+u8 func_0059FE80(u8 room, s8 how);
+s32 func_005A01A0(f32 *out, u8 room, s8 i);
+s32 func_005A0220(u8 room);
+s8 func_005A0260(u8 a, u16 room);
+
+/* Set e is put in a room at pos, by its door (duct), and the others are told. */
+void func_005775E0(EnemySetRoom *e, u8 room, f32 *pos, u8 door) {
+    s8 bit;
+
+    if (func_001AF510() != 0 && e->unk2B != 1) {
+        MSG8(0) = 0x33;
+        MSG8(1) = 0xE;
+        MSG8(3) = e->index;
+        MSG8(4) = room;
+        MSG8(5) = door;
+        bit = 0;
+        func_0060E940(pos, &MSG8(6), 0, &bit);
+        func_001AF000(8, D_0071A000, 0, 4);
+        SET_POS(e, pos);
+        e->room = room;
+        e->door = door;
+        e->unk39 = 0;
+        if (e->obj != 0xFF) {
+            func_00578910(&D_003FFCA0[e->obj], e);
+        }
+    }
+}
+
+/* How long until it goes again. */
+#define LEECH_WAIT(m) \
+    { \
+        s8 left = rnd() % 100; \
+        s32 k; \
+        for (k = 0; k < 4; k++) { \
+            left -= D_0023B0D0[k].of; \
+            if (left < 0) { \
+                (m)->unk14 = (s16)FRAMES(60) * D_0023B0D0[k].n; \
+                break; \
+            } \
+        } \
+    }
+
+#ifdef NON_MATCHING   /* first draft */
+s32 func_0069C3F0(EnemySetRoom *e, Mark *m) {
+    LEECH_WAIT(m)
+    m->unk16 = FRAMES(2400);
+    return 0;
+}
+#endif
+
+#ifdef NON_MATCHING   /* first draft */
+s32 func_0069C4C0(EnemySetRoom *e, Mark *m) {
+    LeechWants wants = D_0023B0D8;
+    f32 pos[4];
+    u8 has[0x20];
+    s8 to[0x20];
+    s8 leeches[0x24];
+    s32 i, n;
+    s32 look;
+    s32 door;
+    u8 room;
+
+    if (D_0048BF60.unk28 != 0) {
+        return 0;
+    }
+    if (e->unk2E == 0) {
+        return 0;
+    }
+    if (m->unk16 > 0) {
+        if (--m->unk16 == 0 && func_005A0220(e->room) != 0) {
+            m->unk16 = FRAMES(2400);
+        }
+    }
+    if (--m->unk14 > 0) {
+        return 0;
+    }
+    memset(leeches, 0, sizeof(leeches));
+    for (i = 0; i < D_0048BF60.unkBE; i++) {
+        EnemySet *s = &D_0071A030[i];
+
+        if (s != e && s->type == 0x1B && (D_0048AC10.flags[s->flag >> 5] & (1 << (s->flag & 0x1F)))
+            && s->room < 0x24) {
+            leeches[s->room]++;
+        }
+    }
+    memset(has, 0, sizeof(has));
+    for (i = 0; D_006FD0A0[i] > 0; i++) {
+        if (func_005A0260(e->flag, D_006FD0A0[i]) == 0 && leeches[D_006FD0A0[i]] < 2) {
+            s8 is = 0;
+
+            if ((s8)func_00585920(D_006FD0A0[i], 0x3200) > 0) {
+                is |= 1;
+            }
+            for (n = 0; n < D_0023BE14; n++) {
+                DrawObjFull *o = &D_00476DD0[n];
+
+                if (o->active != 0 && func_00634640(o, 0) == 0 && o->unk1E2 == D_006FD0A0[i]) {
+                    is |= 2;
+                    if (o->unkBA0 & 2) {
+                        is |= 4;
+                    }
+                }
+            }
+            has[i] = is;
+        }
+    }
+    for (look = 0; look < 5; look++) {
+        n = 0;
+        for (i = 0; D_006FD0A0[i] > 0; i++) {
+            if (func_005A0260(e->flag, D_006FD0A0[i]) == 0 && leeches[D_006FD0A0[i]] < 2
+                && wants.v[look] == (wants.v[look] & has[i])) {
+                to[n++] = D_006FD0A0[i];
+            }
+        }
+        if (n > 0) {
+            LEECH_WAIT(m)
+            room = to[rnd() % n];
+            if (e->room == room || func_005A0260(e->flag, room) != 0 || leeches[room] >= 2) {
+                return 0;
+            }
+            door = func_0059FE80(room, look);
+            if (door < 0 || (s8)func_005A01A0(pos, room, door) == 0) {
+                return 0;
+            }
+            func_005775E0(e, room, pos, door);
+            if (wants.v[look] & 1) {
+                m->unk16 = FRAMES(2400);
+            }
+            if (!(wants.v[look] & 2)) {
+                m->unk14 = FRAMES(1800);
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif

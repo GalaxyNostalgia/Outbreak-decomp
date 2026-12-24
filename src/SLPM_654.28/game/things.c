@@ -831,3 +831,62 @@ Thing *func_006881C0(u8 slot, u8 kind, u8 def, u8 high) {
     }
     return t;
 }
+
+void *memset(void *p, s32 c, u32 n);
+extern u16 D_003065AC[];
+
+/* Set e's thing comes in by its door (roaming.c): what it does first, by its type. */
+void func_00578910(Thing *t, EnemySet *e) {
+    if (t == NULL) {
+        return;
+    }
+    if (e->room == D_003065AC[0]) {
+        t->visible = 0;
+        t->hp = e->hp;
+        t->unkBA3 = e->unk20;
+        memset(t->act, 0, 4);
+        memset(&t->unkC, 0, 8);
+        switch (t->kind) {
+        case 1:
+            t->act[0] = 7;
+            if (e->door >= 0x10) {
+                t->act[1] = 5;
+            } else {
+                t->act[1] = 4;
+            }
+            break;
+        case 0x16:
+            t->act[0] = 7;
+            if (e->door >= 0x10) {
+                t->act[1] = 1;
+            } else {
+                t->act[1] = 0;
+            }
+            break;
+        case 0x1B:
+            t->unkC2B = 2;
+            break;
+        case 0x20:
+            t->unkC2B = 5;
+            break;
+        case 0x21:
+            t->unkC2B = 1;
+            break;
+        case 0x29:
+            t->unkC2B = 1;
+            break;
+        case 0x2B:
+            t->unkC2B = 2;
+            break;
+        case 0x2D:
+            if (e->door >= 0x10) {
+                t->unkC2B = 3;
+            } else {
+                t->unkC2B = 2;
+            }
+            break;
+        }
+    } else {
+        func_00578850(t);
+    }
+}
