@@ -1744,3 +1744,178 @@ void func_0069BDC0(Thing *t, f32 speed) {
         break;
     }
 }
+
+/* 0xA */
+void func_0057EE30(Thing *t, f32 speed) {
+    switch (MOTION(t)) {
+    case 0x6E:
+        if (D_0048BF60.unk18 & 1) {
+            func_00578DB0(0xC, t, 0, 0, speed);
+        } else {
+            func_00578DB0(0xC, t, 1, 0, speed);
+        }
+        func_00578E40(0xC, t, 0, 1, speed);
+        break;
+    case 0x70:
+        func_00578DB0(0, t, 2, 0, speed);
+        break;
+    case 0xC8:
+        func_00578DB0(0x52, t, 3, 2, speed);
+        break;
+    case 0x12E:
+    case 0x12F:
+        func_00578DB0(2, t, 8, 0, speed);
+        func_00578DB0(2, t, 7, 0, speed);
+        break;
+    case 0x132:
+        func_00578DB0(2, t, 8, 0, speed);
+        func_00578DB0(2, t, 7, 0, speed);
+        break;
+    }
+}
+
+/* 0x29 */
+void func_005AFDF0(Thing *t, f32 speed) {
+    switch (MOTION(t)) {
+    case 0xC8:
+        func_00579240(0x36, t, 0, 0x2A, speed);
+        break;
+    case 0x82:
+        if (t->act[0] == 7 || t->act[0] == 8) {
+            func_00579240(0x44, t, 0, 0x3D, speed);
+        } else {
+            func_00579240(0x44, t, 0, 0x2B, speed);
+        }
+        break;
+    }
+}
+
+/* 4 */
+void func_00692000(Thing *t, f32 speed) {
+    switch (MOTION(t)) {
+    case 0x66:
+        if (t->unk520 != MOTION(t)) {
+            t->unk520 = MOTION(t);
+            func_00578DB0(0, t, 2, 3, speed);
+        }
+        func_00578DB0(0xC, t, 0, 2, speed);
+        break;
+    }
+}
+
+/* 6 */
+void func_006999A0(Thing *t, f32 speed) {
+    switch (MOTION(t)) {
+    case 0xA0:
+        func_00578DB0(0x14, t, 0, 2, speed);
+        func_00578DB0(0x1A, t, 0, 2, speed);
+        func_00578DB0(0x26, t, 0, 2, speed);
+        func_00578DB0(0x30, t, 0, 2, speed);
+        func_00578DB0(0x38, t, 0, 2, speed);
+        func_00578DB0(0x40, t, 0, 2, speed);
+        func_00578DB0(0x48, t, 0, 2, speed);
+        break;
+    case 0xA1:
+        func_00578DB0(8, t, 0, 2, speed);
+        func_00578DB0(0x14, t, 0, 2, speed);
+        func_00578DB0(0x1C, t, 0, 2, speed);
+        func_00578DB0(0x28, t, 0, 2, speed);
+        break;
+    case 0xA2:
+        func_00578DB0(2, t, 0, 2, speed);
+        func_00578DB0(0xA, t, 0, 2, speed);
+        func_00578DB0(0x12, t, 0, 2, speed);
+        func_00578DB0(0x1A, t, 0, 2, speed);
+        func_00578DB0(0x22, t, 0, 2, speed);
+        func_00578DB0(0xE, t, 2, 0, speed);
+        func_00578DB0(0x1C, t, 2, 0, speed);
+        break;
+    case 0xA3:
+        func_00578DB0(2, t, 0, 2, speed);
+        func_00578DB0(0xE, t, 0, 2, speed);
+        func_00578DB0(0x16, t, 0, 2, speed);
+        func_00578DB0(0x1E, t, 0, 2, speed);
+        func_00578DB0(0x10, t, 2, 0, speed);
+        break;
+    case 0xC8:
+        func_00578DB0(0x54, t, 0, 2, speed);
+        func_00578DB0(0x5C, t, 0, 2, speed);
+        func_00578DB0(0x64, t, 0, 2, speed);
+        func_00578DB0(0x6C, t, 0, 2, speed);
+        func_00578DB0(0x74, t, 0, 2, speed);
+        func_00578DB0(0x7C, t, 0, 2, speed);
+        func_00578DB0(0x6C, t, 0, 2, speed);
+        break;
+    case 0xFA:
+        func_00578DB0(2, t, 0, 2, speed);
+        func_00578DB0(0xA, t, 0, 2, speed);
+        func_00578DB0(0x12, t, 0, 2, speed);
+        func_00578DB0(0x1A, t, 0, 2, speed);
+        break;
+    case 0xFB:
+        func_00578DB0(2, t, 0, 2, speed);
+        func_00578DB0(0xA, t, 0, 2, speed);
+        func_00578DB0(0x12, t, 0, 2, speed);
+        func_00578DB0(0x1A, t, 0, 2, speed);
+        func_00578DB0(0x22, t, 0, 2, speed);
+        func_00578DB0(0x2A, t, 0, 2, speed);
+        func_00578DB0(0x32, t, 0, 2, speed);
+        func_00578DB0(0x3A, t, 0, 2, speed);
+        func_00578DB0(0x42, t, 0, 2, speed);
+        func_00578DB0(0x4A, t, 0, 2, speed);
+        func_00578DB0(0x52, t, 0, 2, speed);
+        func_00578DB0(0x5A, t, 0, 2, speed);
+        func_00578DB0(0x18, t, 3, 0, speed);
+        break;
+    case 0xFC:
+        func_00578DB0(4, t, 0, 2, speed);
+        func_00578DB0(0xC, t, 0, 2, speed);
+        func_00578DB0(0x14, t, 0, 2, speed);
+        break;
+    case 0x12C:
+        func_00578DB0(2, t, 6, 0, speed);
+        func_00578DB0(6, t, 0, 2, speed);
+        func_00578DB0(0xE, t, 0, 2, speed);
+        func_00578DB0(0x16, t, 0, 2, speed);
+        func_00578DB0(0x1E, t, 0, 2, speed);
+        func_00578DB0(0x26, t, 0, 2, speed);
+        func_00578DB0(0x2E, t, 0, 2, speed);
+        func_00578DB0(0x36, t, 0, 2, speed);
+        break;
+    case 0x12E:
+        func_00578DB0(2, t, 7, 0, speed);
+        func_00578DB0(6, t, 0, 2, speed);
+        func_00578DB0(0xE, t, 0, 2, speed);
+        func_00578DB0(0x16, t, 0, 2, speed);
+        break;
+    case 0x12F:
+        func_00578DB0(2, t, 4, 0, speed);
+        break;
+    case 0x131:
+        func_00578DB0(0x2C, t, 2, 0, speed);
+        func_00578DB0(8, t, 0, 2, speed);
+        func_00578DB0(0x12, t, 0, 2, speed);
+        func_00578DB0(0x1C, t, 0, 2, speed);
+        func_00578DB0(0x24, t, 0, 2, speed);
+        func_00578DB0(0x2C, t, 0, 2, speed);
+        break;
+    case 0x132:
+        func_00578DB0(2, t, 9, 0, speed);
+        func_00578DB0(2, t, 5, 0, speed);
+        break;
+    case 0x133:
+        func_00578DB0(2, t, 7, 0, speed);
+        func_00578DB0(6, t, 0, 2, speed);
+        func_00578DB0(0x10, t, 0, 2, speed);
+        break;
+    case 0x134:
+        if (FIELD(t, s16, 0x544) > 0) {
+            func_00578DB0(2, t, 6, 0, speed);
+        } else {
+            func_00578DB0(2, t, 7, 0, speed);
+        }
+        func_00578DB0(8, t, 0, 2, speed);
+        func_00578DB0(0x10, t, 0, 2, speed);
+        break;
+    }
+}
