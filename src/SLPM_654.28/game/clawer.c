@@ -6,7 +6,7 @@
 #include "enemy.h"
 #include "model.h"
 
-/* GAME.BIN: enemy kind 0xD (D_006D7110; model 9): the clawed one in front of scenario 0x23's turntable. It walks
+/* GAME.BIN: enemy kind 0xD (D_006D7110; model 0x16): the clawed one in front of scenario 0x23's turntable. It walks
    (1, 1), stands and looks about (1, 2), comes for who it sees (1, 3; running 1, 4), leaps (1, 6-7) and strikes
    (action 2). Shot to death it lies for a while and comes back by another way (4, 4). */
 

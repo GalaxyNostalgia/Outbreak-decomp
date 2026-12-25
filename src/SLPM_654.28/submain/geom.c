@@ -713,3 +713,23 @@ u16 func_003413D0(const f32 *m) {
     return func_001918C0(func_00191B50(func_00341890(1.0f - c * c), c));
 }
 #endif
+
+extern Vec3 D_00358BB8;             /* straight ahead */
+void func_00191590(f32 *v, f32 a);
+extern f32 D_00239E18;              /* pi, about */
+
+/* Moves pos by dist along a heading. */
+void func_00347240(f32 *pos, u16 heading, f32 dist);
+#ifdef NON_MATCHING   /* first draft */
+void func_00347240(f32 *pos, u16 heading, f32 dist) {
+    Vec3 v = D_00358BB8;
+
+    func_00191590(&v.x, D_00239E18 * (f32)(s32)heading / 65536.0f);
+    v.x *= dist;
+    v.y *= dist;
+    v.z *= dist;
+    pos[0] += v.x;
+    pos[1] += v.y;
+    pos[2] += v.z;
+}
+#endif

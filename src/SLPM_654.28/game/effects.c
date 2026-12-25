@@ -1,5 +1,6 @@
 #include "common.h"
 #include "options.h"
+#include "game.h"
 #include "object.h"
 #include "effect.h"
 #include "thing.h"
@@ -760,5 +761,52 @@ void func_00556AE0(f32 *pos) {
     p->flags = 0x1A393;
     func_00620C50(p, def[0], def[1], 0);
     p->unk1FF = 1;
+}
+#endif
+
+extern f32 D_006D5720[][2];         /* how much higher, by character: the head, the hands */
+u16 func_005445D0(f32 *p);
+void func_006217F0(Obj250L *p);
+void func_0018FAB0(f32 *out, const f32 *m);
+
+/* One of func_00556BD0's: where its player stands on ground of kind 0x43 or 0x44. */
+#ifdef NON_MATCHING   /* first draft */
+void func_00556CE0(Obj250L *p) {
+    DrawObjFull *o = p->target;
+    s32 room = D_00306590.unk1C;
+    s32 kind;
+    s32 bone;
+    s32 k;
+    f32 v[4];
+
+    if (!(((u32 *)D_0048BF60.unk40)[room >> 5] & (1 << (room & 0x1F)))) {
+        return;
+    }
+    kind = (s32)(func_005445D0(o->unk38) & 0xFFFF) >> 8;
+    if (kind != 0x43 && kind != 0x44) {
+        return;
+    }
+    switch (p->unk5) {
+    case 0:
+        bone = 0x15;
+        k = 0;
+        break;
+    case 1:
+        bone = 0xD;
+        k = 1;
+        break;
+    case 2:
+        bone = 0x11;
+        k = 1;
+        break;
+    default:
+        return;
+    }
+    func_0018FAB0(v, FIELD(FIELD(o, u8 *, 0x34) + bone * 4, f32 *, 0x820));
+    v[1] += D_006D5720[o->unkB98][k];
+    p->ofs[0] = v[0];
+    p->ofs[1] = v[1];
+    p->ofs[2] = v[2];
+    func_006217F0(p);
 }
 #endif

@@ -393,3 +393,50 @@ void func_005BB710(s32 slot, DrawObjFull *obj) {
     }
 }
 #endif
+
+/* An extra character's own values (D_00358F00), for a player's place taken by one. */
+typedef struct {
+    u16 id;             /* 0x0: its model; 999 ends the list */
+    u8 unk2;
+    u8 hp;              /* 0x3: & 7: D_006E6C10 */
+    u8 left;            /* 0x4: & 7: how much of it is left, D_0023AE68 */
+    u8 unk5;
+    u8 unk6;            /* 0x6: & 7: D_006E6BD0 */
+    u8 unk7;
+    f32 unk8;
+} ExtraChar;
+extern ExtraChar D_00358F00[];
+extern s16 D_006E6C10[][2];     /* from, to */
+extern f32 D_0023AE68[];
+extern f32 D_006E6BD0[];
+u16 func_001ADEF0(s32 n);
+
+#ifdef NON_MATCHING   /* first draft */
+void func_00637D30(DrawObjFull *obj, u16 npc) {
+    ExtraChar *e = D_00358F00;
+    u8 *m;
+    s32 id;
+    s32 i;
+    s16 lo;
+
+    if (obj->unkBB4 == 0) {
+        return;
+    }
+    id = obj->unkBB4 - 1;
+    while (e->id != 999 && e->id != id) {
+        e++;
+    }
+    i = e->hp & 7;
+    lo = D_006E6C10[i][0];
+    obj->unk546 = lo + (func_001ADEF0(0) & 0xFFFF) % (D_006E6C10[i][1] - lo + 1);
+    obj->unk544 = (s32)((f32)obj->unk546 * D_0023AE68[e->left & 7]);
+    obj->unkBBE = e->unk5;
+    obj->unkBC0 = D_006E6BD0[e->unk6 & 7];
+    obj->unkBC4 = e->unk8;
+    m = (u8 *)&D_006E2490[id];
+    obj->unkB99 = m[2];
+    obj->unkB9A = m[3];
+    obj->unkAA8 = FIELD(m, f32, 0xC);
+    obj->unkB4[0] = obj->unkB4[1] = obj->unkB4[2] = FIELD(m, f32, 8);
+}
+#endif

@@ -79,6 +79,23 @@ void func_00340560(Vec3 *out, Vec3 *a, Vec3 *b) {
 }
 #endif
 
+void func_00340410(Vec3 *out, const Vec3 *a, const Vec3 *b);
+void func_00191820(Vec3 *out, const Vec3 *a, const Vec3 *b);
+void func_00191750(Vec3 *v);
+f32 func_00191690(const Vec3 *v);
+
+/* The normal of the plane through a, b and c, as seen from c; 0 when the three are on a line. */
+s32 func_003406C0(const Vec3 *a, const Vec3 *b, const Vec3 *c, Vec3 *normal) {
+    Vec3 ac;
+    Vec3 bc;
+
+    func_00340410(&ac, a, c);
+    func_00340410(&bc, b, c);
+    func_00191820(normal, &bc, &ac);
+    func_00191750(normal);
+    return func_00191690(normal) == 0.0f ? 0 : 1;
+}
+
 extern f32 D_00239E88;          /* (the least that counts) */
 f32 func_00191A70(f32 x);
 

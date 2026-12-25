@@ -2118,3 +2118,80 @@ void func_00543B20(EffectTask *k) {
         break;
     }
 }
+
+void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
+
+/* A drop or splinter thrown up (func_005AF150): waits unkC frames, flies off its own way, and fades. */
+void func_00622BC0(Obj250L *p);
+#ifdef NON_MATCHING   /* first draft */
+void func_00622BC0(Obj250L *p) {
+    Mat44 m;
+    s16 *spin = (s16 *)p->unk98;    /* how it tumbles */
+    s16 *rot = p->rot;
+
+    if (STATE(p, 0) == 0) {
+        p->unkC--;
+        if (p->unkC >= 0) {
+            p->unk1 = 0;
+            return;
+        }
+        p->unk1 = 1;
+        STATE(p, 0) = 1;
+        func_00340310(0, func_001ADEF0(1) & 0xFFFF, 0, m.m[0]);
+        func_00191410(p->vel, m.m[0]);
+        func_00191410(p->acc, m.m[0]);
+        rot[0] = spin[1] = func_001ADEF0(1);
+        rot[1] = spin[2] = func_001ADEF0(1);
+        rot[2] = spin[0] = func_001ADEF0(1);
+        func_00621710(p);
+        return;
+    }
+    rot[0] += spin[0];
+    rot[1] += spin[1];
+    rot[2] += spin[2];
+    p->pos.x += p->vel[0];
+    p->pos.y += p->vel[1];
+    p->pos.z += p->vel[2];
+    p->vel[0] += p->acc[0];
+    p->vel[1] += p->acc[1];
+    p->vel[2] += p->acc[2];
+    func_00621710(p);
+    p->unk12--;
+    if (p->unk12 < 0) {
+        p->colour[3] -= p->unkF0;
+        if (p->colour[3] < 0.0f || p->unk12 < -1000) {
+            func_00621540(p);
+            func_00620530(p);
+        }
+    }
+}
+#endif
+
+extern u32 D_0048AD90[];        /* the event flags */
+extern f32 D_00239DB0;
+void func_00622960(Obj250L *p, f32 d);
+
+/* Goes on until the event unk12 has come, then fades over 30 frames. */
+void func_00623C20(Obj250L *p);
+#ifdef NON_MATCHING   /* first draft */
+void func_00623C20(Obj250L *p) {
+    func_006217F0(p);
+    if (STATE(p, 3) == 0) {
+        if (D_0048AD90[p->unk12 >> 5] & (1 << (p->unk12 & 0x1F))) {
+            STATE(p, 3) = 1;
+            p->unk12 = 30;
+            p->unkF0 = D_00239DB0;
+            func_001B6FD0(NULL, 0xC4);
+        }
+    } else if (p->unk12-- != 0) {
+        p->colour[3] -= p->unkF0;
+        p->unkF0 += D_00239DB0;
+        if (p->colour[3] < 0.0f) {
+            func_00621540(p);
+            func_00620530(p);
+        } else {
+            func_00622960(p, -p->unkF0);
+        }
+    }
+}
+#endif

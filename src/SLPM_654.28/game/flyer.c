@@ -6,7 +6,7 @@
 #include "enemy.h"
 #include "model.h"
 
-/* GAME.BIN: enemy kind 8 (D_006D7110; model 0x16): the small winged ones of scenario 0x23. One clings to a wall
+/* GAME.BIN: enemy kind 8 (D_006D7110; model 9): the small winged ones of scenario 0x23. One clings to a wall
    (1, 0-1), flies about once it was scared off (1, 2) until it finds a wall again, goes round the shaft of room
    0x18 and swoops up from below (1, 3), and flies at who is near (2, 0). unkBA3: 0 on a wall, 1 in the air. */
 

@@ -549,8 +549,42 @@ void func_00631290(s32 *f) {
 }
 #endif
 
-void func_00584CF0(u16 scenario);
+s32 func_00584CF0(u16 room);
 
 void func_006B9CC0(u16 scenario) {
     func_00584CF0(scenario);
 }
+
+void func_006B9A20(void *m);
+
+/* Marks on the map each item of a room that lies about with nobody's name on it; how many. */
+s32 func_00584CF0(u16 room);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00584CF0(u16 room) {
+    extern u8 D_003967D0[][0x3C];
+    struct {
+        s8 kind;
+        u8 slot;
+        u16 room;
+        s16 x;
+        s16 z;
+    } m;
+    s32 i;
+    s32 n = 0;
+    u8 *it;
+
+    for (i = 0; i < 0x100; i++) {
+        it = D_003967D0[i];
+        if (it[0] != 0 && FIELD(it, u16, 0x28) == 0 && (FIELD(it, s32, 0x18) & 1) && it[1] == room) {
+            m.kind = 5;
+            m.slot = it[2];
+            m.room = it[1];
+            m.x = (s32)FIELD(it, f32, 8);
+            m.z = (s32)FIELD(it, f32, 0x10);
+            func_006B9A20(&m);
+            n = (s8)(n + 1);
+        }
+    }
+    return n;
+}
+#endif

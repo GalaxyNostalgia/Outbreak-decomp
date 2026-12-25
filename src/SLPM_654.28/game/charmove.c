@@ -10729,3 +10729,44 @@ void func_005A6460(DrawObjFull *o, s32 left, u8 phase) {
     FIELD(b->unk68, f32, 0x74) = FIELD(b->unk60, f32, 0x74);
 }
 #endif
+
+void func_0018FA30(f32 x, f32 y, f32 z, f32 *m);
+f32 func_006826A0(void *keys, s32 frame, s32 n, s32 *end);
+
+/* The matrix of a held weapon's moving part at a frame of its motion: six channels, keys and how many each. */
+#ifdef NON_MATCHING   /* first draft */
+void func_0055D070(void *a, void *b, f32 frame) {
+    f32 v[6];
+    s32 end = 0;
+    s32 at;
+    s32 i;
+    Mat44 *m = (Mat44 *)((u8 *)a + 0x180);
+    s32 *ch = b;
+
+    func_0018F7C0((f32 *)m);
+    at = frame;
+    for (i = 0; i < 6; i++) {
+        v[i] = 0.0f;
+        if (ch[i * 2] != 0 && ch[i * 2 + 1] != 0) {
+            v[i] = func_006826A0((void *)ch[i * 2], at, ch[i * 2 + 1], &end);
+        }
+    }
+    func_0018FCA0(v[3], v[4], v[5], (f32 *)m);
+    func_0018FA30(v[0], v[1], v[2], (f32 *)m);
+}
+#endif
+
+/* The pending hit of o is over (online: told to the others). */
+#ifdef NON_MATCHING   /* first draft */
+void func_0061DF90(DrawObjFull *o, s32 k) {
+    if (func_001AF510() == 1 && o->type == 0) {
+        o->unkC64 = 2;
+        o->unkC65 = 2;
+        o->unkC66 = func_00635120((DrawObjFull *)k);
+        func_0064C620(o, 8);
+    }
+    o->unkC64 = 0;
+    o->unkC65 = 0;
+    o->unkC66 = func_00635120((DrawObjFull *)k);
+}
+#endif

@@ -1288,3 +1288,48 @@ void func_00686F30(void) {
         }
     }
 }
+
+extern s16 D_00717B20[1000][2];     /* the entries said so far: id, how often (-1 free) */
+
+/* The record of entry id, a new one if it has none (NULL when full). */
+s16 *func_00686EA0(s32 id) {
+    s32 i;
+    s16 *p = D_00717B20[0];
+    s16 *r = NULL;
+
+    for (i = 0; i < 1000; i++, p += 2) {
+        if (p[0] == id) {
+            r = p;
+            break;
+        }
+        if (r == NULL && p[0] < 0) {
+            r = p;
+        }
+    }
+    if (r != NULL) {
+        r[0] = id;
+    }
+    return r;
+}
+
+/* The entry of kind 3 to say becomes a if it was said less often than the one picked (or as
+   often, and its number is lower). */
+void func_00686DF0(s32 a) {
+    s16 *p;
+    s16 *q;
+
+    if (D_007194C0.unkE4[0] < 0) {
+        func_00686EA0(a);
+        D_007194C0.unkE4[0] = a;
+        return;
+    }
+    p = func_00686EA0(D_007194C0.unkE4[0]);
+    q = func_00686EA0(a);
+    if (p != NULL && q != NULL) {
+        if (p[1] > q[1]) {
+            D_007194C0.unkE4[0] = a;
+        } else if (p[1] == q[1] && p[0] > q[0]) {
+            D_007194C0.unkE4[0] = a;
+        }
+    }
+}

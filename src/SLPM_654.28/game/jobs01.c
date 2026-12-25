@@ -1761,3 +1761,8 @@ void func_00574AB0(Job *j) {
         break;
     }
 }
+
+void func_005F3C20(DrawObjFull *o, u8 how) {
+    FIELD(o, u8, 0x114C) = 1;
+    FIELD(o, u8, 0x114D) = how;
+}

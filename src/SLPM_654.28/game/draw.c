@@ -90,6 +90,7 @@ void func_001B1460(void (*fn)(void *), void *a, void *b);
 void func_00560D70(void *e);
 void func_001AE9C0(s32 cmd, u32 arg);
 void func_00681440(void);
+void *memcpy(void *d, const void *s, u32 n);
 
 void func_00560B60(void);
 #ifdef NON_MATCHING   /* first draft */
@@ -165,3 +166,34 @@ void func_00543860(void) {
         }
     }
 }
+
+void func_00680EF0(void *e, s32 a);
+
+/* An effect drawn behind the see-through ones: with its own light (flag 0x1000) or the room's. */
+#ifdef NON_MATCHING   /* first draft */
+void func_00560D70(void *e) {
+    Effect *p = FIELD(e, Effect *, 0x18);
+    Light l;
+
+    memcpy(&l, &D_00305FA0.b[0], sizeof(Light));
+    l.w[3] = l.w[2] = l.w[1] = 1.0f;
+    l.w[11] = l.w[10] = l.w[9] = 1.0f;
+    if (FIELD(p, s32, 0x23C) & 0x20000) {
+        func_00681440();
+        func_00680EF0((u8 *)p + 0x200, FIELD(p, u8, 0x241));
+        p->draw(p);
+        return;
+    }
+    if (FIELD(p, s32, 0x23C) & 0x1000) {
+        memcpy(&l.w[13], &D_006D5C00[FIELD(p, s16, 0xE)], sizeof(Vec3));
+        func_001AE9C0(0x5A, (u32)&l);
+    } else {
+        func_00681440();
+    }
+    func_00680EF0((u8 *)p + 0x200, FIELD(p, u8, 0x241));
+    p->draw(p);
+    if (FIELD(p, s32, 0x23C) & 0x1000) {
+        func_00681440();
+    }
+}
+#endif

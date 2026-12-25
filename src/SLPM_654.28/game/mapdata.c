@@ -5464,3 +5464,137 @@ void func_006B9420(void) {
     func_006B9390();
     func_006B5A20();
 }
+
+/* The map's part of a mid-scenario save (submain/midsave.c): the marks list, what is known of each
+   floor and 0x200 bytes more, after a head of where they are. */
+typedef struct {
+    u32 size;               /* 0x00: of the first part, up to 0x5C0 */
+    u8 *part[3];            /* 0x04 */
+    u8 unk10[0x30];
+    u8 data[0x5C0];         /* 0x40 */
+    u8 floors[0x80];        /* 0x600 */
+    u8 last[0x200];         /* 0x680 */
+} MapSave;
+typedef struct {
+    u8 *data;               /* 0x00 */
+    u8 unk4[0x10];
+    u32 size;               /* 0x14 */
+    u8 *floors;             /* 0x18 */
+} MapWork;
+void *memcpy(void *d, const void *s, u32 n);
+extern u8 D_00724030[];
+
+void func_006AB010(MapSave *s);
+#ifdef NON_MATCHING   /* registers */
+void func_006AB010(MapSave *s) {
+    MapWork *w;
+
+    memset(s, 0, 0x800);
+    s->size = ((MapWork *)&D_00720990)->size + 0x80;
+    w = (MapWork *)&D_00720990;
+    if (s->size >= 0x5C0) {
+        s->size = 0x5C0;
+    }
+    s->part[0] = s->data;
+    s->part[1] = s->floors;
+    s->part[2] = s->last;
+    memcpy(s->part[0], w->data, s->size);
+    memcpy(s->part[1], w->floors, 0x80);
+    memcpy(s->part[2], D_00724030, 0x200);
+}
+#endif
+
+/* (The original reads the parts through the head's addresses. In a save of ours those come from
+   another run of the program, where the block may have been somewhere else.) */
+void func_006AB0C0(MapSave *s);
+#ifdef NON_MATCHING   /* on purpose: see above */
+void func_006AB0C0(MapSave *s) {
+    memcpy(((MapWork *)&D_00720990)->data, s->data, s->size);
+    memcpy(((MapWork *)&D_00720990)->floors, s->floors, 0x80);
+    memcpy(D_00724030, s->last, 0x200);
+}
+#endif
+
+s32 func_001AF540(DrawObjFull *o);
+void func_001AF2C0(s32 player);
+void func_001AF240(s32 player);
+void func_005811E0(u8 player);
+void func_0067ECE0(u8 slot);
+s32 func_0067DA50(s8 *item, f32 *p);
+void func_0067D0C0(u8 item);
+void func_0062EBF0(DrawObjFull *o, u8 what);
+void func_005C5A90(DrawObjFull *o, s32 a);
+void func_00635920(DrawObjFull *o);
+void func_0064CF50(DrawObjFull *o, u8 kind);
+extern u32 D_006E6C70[];
+
+/* The player gives up (the options' last line): what it holds is dropped, and it is infected
+   through; in our room it dies as it lies or, if it's still up, falls (4 / 8). */
+#ifdef NON_MATCHING   /* first draft */
+void func_00637ED0(DrawObjFull *o) {
+    s8 item;
+    s32 lying;
+    u8 a;
+
+    if (func_001AF540(o) == 0) {
+        func_001AF2C0(o->kind);
+        func_005811E0(o->kind);
+        if (FIELD(o, u8, 0x54F) == 8 && FIELD(o, u8, 0xCB0) != 0) {
+            u8 *held = (u8 *)&D_00476DD0[D_0048BF60.unk1D] + 0xCB0;
+
+            if (FIELD(o, u8, 0xCB0) == held[0]) {
+                held[0] = 0;
+            }
+            func_0067ECE0(FIELD(o, u8, 0xCB0));
+            FIELD(o, u8, 0xCB0) = 0;
+            o->unkBA0 &= ~0x4000000;
+        }
+        if (o->unkBA0 & 0x4000) {
+            o->unkBA0 &= ~0x4000;
+            FIELD(o, u8, 0xCB0) = 0;
+            if (o->unk1E2 == D_00306590.unk1C && func_0067DA50(&item, o->unk38) != 0) {
+                func_0067D0C0(item);
+            }
+        }
+    }
+    if (o->unkBA0 & 4) {
+        return;
+    }
+    o->unkBA0 &= ~0x18;
+    func_0062EBF0(o, 5);
+    o->unkBA0 &= ~0x80;
+    o->unkBA0 |= 0x40000020;
+    o->unkBA0 |= 4;
+    o->unkBAC = D_006E6C70[o->unkB98];
+    if (func_001AF540(o) == 0) {
+        func_005C5A90(o, 1);
+    }
+    a = o->act[0];
+    if (o->unk1E2 == D_00306590.unk1C) {
+        lying = (o->unkBA4 & 0x100) != 0;
+    } else if (a == 4) {
+        goto told;
+    } else {
+        lying = a == 1 && (o->act[1] <= 0xB || o->act[1] == 0x15);
+    }
+    if (!lying) {
+        o->unkBA0 |= 0x1000;
+    }
+    func_005C5A90(o, 0);
+    FIELD(o, u8, 0x54F) = 0xA0;
+    o->act[0] = 4;
+    o->act[1] = lying ? 0 : 8;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    if (!lying) {
+        o->unkBA0 |= 0x1000;
+    }
+told:
+    if (func_001AF540(o) == 1) {
+        func_001AF240(o->kind);
+        func_0064CF50(o, 1);
+        func_0064CF50(o, 7);
+    }
+}
+#endif

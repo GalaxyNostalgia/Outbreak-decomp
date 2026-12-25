@@ -1771,3 +1771,14 @@ void func_006530F0(ThingRec *t, u8 a, u8 b) {
     }
 }
 #endif
+
+void *memcpy(void *d, const void *s, u32 n);
+
+/* The marks into the mid-scenario save, or out of it. */
+void func_00650000(void *buf, s8 load) {
+    if (load == 0) {
+        memcpy(buf, D_0070F8B0, 0x848);
+    } else {
+        memcpy(D_0070F8B0, buf, 0x848);
+    }
+}

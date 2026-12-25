@@ -1960,3 +1960,233 @@ void func_00652910(Npc *n) {
     func_0058DD50(n);
     func_005F4C10(n);
 }
+
+/* Takes n out of the list and puts it with the free ones; 0 when all ten are free. */
+s32 func_006511E0(Npc *n);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_006511E0(Npc *n) {
+    u8 kind;
+
+    if (D_0023BDFC == 10) {
+        return 0;
+    }
+    kind = n->kind;
+    D_00386BA0[D_0023BDFC] = n;
+    D_0023BDFC++;
+    if (D_0023BE04 == n) {
+        if (n->next == NULL) {
+            D_0023BE00 = NULL;
+            D_0023BE04 = NULL;
+        } else {
+            n->next->prev = NULL;
+            D_0023BE04 = n->next;
+        }
+    } else if (D_0023BE00 == n) {
+        if (n->prev == NULL) {
+            D_0023BE00 = NULL;
+            D_0023BE04 = NULL;
+        } else {
+            n->prev->next = NULL;
+            D_0023BE00 = n->prev;
+        }
+    } else {
+        n->prev->next = n->next;
+        n->next->prev = n->prev;
+    }
+    memset(n, 0, sizeof(Obj1170));
+    n->kind = kind;
+    return 1;
+}
+#endif
+
+extern u8 D_0071A030[];
+void func_00635920(DrawObjFull *o);
+
+/* The enemy t gets up where the character o was. */
+void func_0060DBC0(DrawObjFull *o, DrawObjFull *t);
+#ifdef NON_MATCHING   /* first draft */
+void func_0060DBC0(DrawObjFull *o, DrawObjFull *t) {
+    s32 *at = (s32 *)(D_0071A030 + t->unkB98 * 0x60);
+
+    t->act[1]++;
+    *(Vec3 *)t->unk38 = *(Vec3 *)o->unk38;
+    t->unk90 = o->unk90;
+    t->unk92 = o->unk92;
+    t->unk94 = o->unk94;
+    FIELD(t, s16, 0x96) = FIELD(o, s16, 0x96);
+    at[4] = (s32)t->unk38[0];
+    at[5] = (s32)t->unk38[0];       /* (x three times, as in the original) */
+    at[6] = (s32)t->unk38[0];
+}
+#endif
+
+extern DrawObjFull *D_0023BDF4;     /* the enemies in use */
+
+/* The character of model id becomes the room's enemy that waits for it. */
+void func_00652820(u32 id);
+#ifdef NON_MATCHING   /* first draft */
+void func_00652820(u32 id) {
+    DrawObjFull *o;
+    DrawObjFull *t;
+
+    for (o = (DrawObjFull *)D_0023BE04; o != NULL; o = o->next) {
+        if ((o->active & o->visible) && o->unkB98 == id) {
+            break;
+        }
+    }
+    if (o == NULL || o->unk1E2 != D_00306590.unk1C) {
+        return;
+    }
+    for (t = D_0023BDF4; t != NULL; t = t->next) {
+        if ((t->active & t->visible) && t->unk1E2 == o->unk1E2) {
+            break;
+        }
+    }
+    if (t == NULL) {
+        return;
+    }
+    func_0060DBC0(o, t);
+    func_006511E0((Npc *)o);
+    o->visible = 0;
+    o->act[0] = 7;
+    o->act[1] = 0;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+}
+#endif
+
+extern u32 D_0023BE14;          /* players */
+s32 func_0068AE50(Npc *n, f32 *to);
+s32 func_005CD0B0(s8 room, s8 door);
+
+/* Whether the player that is character 1 is in the NPC's room and up. */
+#ifdef NON_MATCHING   /* first draft */
+s32 func_0068A660(Npc *n) {
+    DrawObjFull *p;
+    u32 i;
+
+    for (i = 0, p = D_00476DD0; i < D_0023BE14; i++, p++) {
+        if (p->active && p->unkB98 == 1 && p->unk1E2 == n->unk1E2 && !(p->unkBA0 & 0x1F0)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
+
+extern NpcSpots D_006FB690;
+extern Vec3 D_006FB6B8;
+
+/* It walks to spot a. */
+#ifdef NON_MATCHING   /* first draft */
+void func_0068AAB0(Npc *n, s32 a) {
+    NpcSpots t = D_006FB690;
+
+    n->goal[0] = t.p[a].x;
+    n->goal[1] = t.p[a].y;
+    n->goal[2] = t.p[a].z;
+    func_0068AE50(n, &t.p[a].x);
+    NPC_MODE(n, 1);
+}
+#endif
+
+/* It turns to heading a (0, 0x4000 or 0x9000), then stands. */
+#ifdef NON_MATCHING   /* first draft */
+void func_0068AB80(Npc *n, s32 a) {
+    switch (n->unkFD0[2]) {
+    case 0:
+        if (a == 0) {
+            n->unkFF4 = 0;
+        } else if (a == 1) {
+            n->unkFF4 = 0x4000;
+        } else if (a == 2) {
+            n->unkFF4 = 0x9000;
+        }
+        n->unkFCC = 1;
+        NPC_MODE(n, 0xD);
+        func_005F4BD0(n, 1);
+        n->unkFD0[2] = 1;
+    case 1:
+        if ((s8)n->unkFCC == 0) {
+            NPC_WAKE(n);
+        }
+        break;
+    }
+}
+#endif
+
+/* Whether it has got there (within 250), or its door's bit 8 is gone. */
+#ifdef NON_MATCHING   /* first draft */
+s32 func_0068ACA0(Npc *n) {
+    Vec3 to = D_006FB6B8;
+
+    if (func_00634380(n, &to.x) < 250.0f) {
+        func_005F4BD0(n, 1);
+        return 1;
+    }
+    if (!(D_0048AFB0[5][0] & 8)) {
+        func_00652B50(n, 1);
+        return 1;
+    }
+    return 0;
+}
+#endif
+
+/* It follows its player (unk1020) through the door, or up what he climbs: whether it goes there. */
+#ifdef NON_MATCHING   /* first draft */
+s32 func_0068B1B0(Npc *n) {
+    DrawObjFull *p = &D_00476DD0[n->unk1020 - 1];
+    u8 other = 0;       /* it leads to another room */
+    u8 room;
+    u8 door;
+    s32 rot;
+    Vec3 to;
+    Vec3 back;
+
+    n->unk1154 = FIELD(p, u8, 0xAD0);
+    if (func_005519C0(n->unk1154, &other, &room, &door) != 1) {
+        return 0;
+    }
+    if (other != 0) {
+        if (func_00652AC0(n->slot, room) < 0) {
+            return 0;
+        }
+        if (func_005CD0B0((s8)n->unk1E2, (s8)n->unk1154) != 1) {
+            return 0;
+        }
+        n->unkFCF = 6;
+        FIELD(n, u8, 0x32) = 0xFF;
+        *(Vec3 *)n->unkFDC = *(Vec3 *)p->unk38;
+        func_00551550(n->unk1154, n, n->unkFDC, &rot, 0);
+        n->unkFF4 = rot;
+        if (other != 0) {
+            func_005F4B70(n->slot, room, 0);
+        }
+    } else {
+        *(Vec3 *)n->unkFDC = *(Vec3 *)p->unk38;
+        func_00551550(n->unk1154, n, n->unkFDC, &rot, FIELD(p, u8, 0xAD1));
+        n->unkFF4 = rot;
+        to = *(Vec3 *)p->unk38;
+        func_00551550(n->unk1154, n, &to.x, &rot, FIELD(p, u8, 0xAD1));
+        back = to;
+        func_00347240(&back.x, n->unkFF4, 160.0f);
+        if (!(func_00634380(n, &to.x) < func_00634380(n, &back.x))) {
+            func_005F4BD0(n, 1);
+            n->unkFCF = 6;
+            n->unkFCA = 0;
+            n->unkBA0 &= ~0x1000000;
+            FIELD(n, u8, 0x32) = 0xFF;
+            return 1;
+        }
+        *(Vec3 *)n->unkFDC = to;
+        n->unkFF4 = rot;
+    }
+    if (n->unkFB7 != 1) {
+        NPC_MODE(n, 1);
+        func_005F4BD0(n, 1);
+    }
+    n->unkBA0 &= ~0x80000;
+    return 1;
+}
+#endif
