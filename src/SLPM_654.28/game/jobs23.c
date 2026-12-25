@@ -1209,3 +1209,8 @@ s32 func_005924E0(ZoneWants *z, DrawObjFull *o) {
     return 1;
 }
 #endif
+
+/* A kind that is nothing: over at once. */
+void func_0058A950(Job *j) {
+    func_00588E30(j);
+}
