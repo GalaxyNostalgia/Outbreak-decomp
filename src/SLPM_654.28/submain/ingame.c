@@ -2017,6 +2017,11 @@ void func_00681F90(f32 *p);
 ret_u16 func_003413D0(const f32 *m);
 void func_00344DB0(f32 *pos, s16 *rot);
 
+/* The same, put off until the see-through things' turn (func_001B1460). */
+void func_003446D0(void *entry) {
+    func_003446E0(*(void **)((u8 *)entry + 0x18));
+}
+
 /* Draws one of a scene's things (a model slot at 0x70, the parts shown at 8). */
 #ifdef NON_MATCHING   /* register allocation */
 void func_003446E0(void *obj) {

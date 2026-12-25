@@ -321,6 +321,42 @@ void func_00675D00(Thing *t) {
     D_006E5720[t->act[2]](t);
 }
 
+extern EnemySet D_0071A030[];
+extern void (*D_006E5320[])(Thing *t);
+extern void (*D_006E53D0[])(Thing *t);
+extern void (*D_006E5600[])(Thing *t);
+extern void (*D_006E5690[])(Thing *t);
+
+/* The same of other actions: (4, 0xC) */
+void func_00667160(Thing *t) {
+    t->unk54A = 5;
+    t->unk32 = 0xFF;
+    t->unkBA5 = 1;
+    t->unkC94 |= 0x201;
+    D_006E5320[t->act[2]](t);
+}
+
+/* (4, 0x16) */
+void func_00668E30(Thing *t) {
+    t->unk54A = 5;
+    t->unk32 = 0xFF;
+    D_006E53D0[t->act[2]](t);
+}
+
+/* (out of a hiding place: its set no longer waits) */
+void func_0066F170(Thing *t) {
+    t->unk54A = 4;
+    t->unkC94 |= 0x201;
+    t->unk32 = 0xFF;
+    t->unkC94 |= 8;
+    D_0071A030[t->set].unk45 &= ~8;
+    D_006E5600[t->act[2]](t);
+}
+
+void func_00673C30(Thing *t) {
+    D_006E5690[t->act[2]](t);
+}
+
 void func_0018D630(void *dst, const void *src, s32 n);
 extern s32 D_0023BE0C;
 extern u8 D_00489810[];

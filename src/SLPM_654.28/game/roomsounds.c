@@ -401,3 +401,43 @@ void func_006A3850(Obj250L *o) {
     }
 }
 #endif
+
+extern u16 D_0023AAE8[4];       /* the parts scenario 1's drips hang from */
+
+/* Drops into the water: a splash each time the part comes down to it, 30 frames apart at least. */
+void func_005D3810(Obj250L *o) {
+    u8 *p;
+    Vec3 v;
+
+    switch (o->unk8[0]) {
+    case 0:
+        FIND_PART(p, D_0023AAE8[o->unk4])
+        if (p == NULL) {
+            o->unk8[0] = 2;
+            break;
+        }
+        o->target = p;
+        o->unkC = 0;
+        o->unk8[0]++;
+        /* fallthrough */
+    case 1:
+        p = o->target;
+        PART_AT(v, p)
+        if (o->unkC == 0) {
+            if (v.y < -199.0f) {
+                if (func_001ADEF0(1) & 1) {
+                    func_001B6FD0(&v, 0x2E);
+                } else {
+                    func_001B6FD0(&v, 0x2F);
+                }
+                o->unkC = 30;
+            }
+        } else {
+            o->unkC--;
+        }
+        break;
+    case 2:
+        func_005436F0(o);
+        break;
+    }
+}

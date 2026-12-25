@@ -1437,10 +1437,12 @@ s16 func_005E7280(CollSweep *s, f32 *push) {
     f32 v[3];
     f32 out[3];
     f32 acc[6];
-    s8 face[8];
-    s8 edge[8];
-    s8 res[8];
-    s8 kind[8];
+    s8 lists[0x100];        /* one after the other as on the original's stack: with many touches the first runs into the
+                               next, an edge once per face (harmless there; as four arrays it broke the PC's stack) */
+    s8 *res = lists;
+    s8 *kind = lists + 8;
+    s8 *edge = lists + 0x10;
+    s8 *face = lists + 0x18;
     s8 nface;
     s8 nedge;
     s8 nres;
