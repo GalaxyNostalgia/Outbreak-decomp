@@ -78,7 +78,9 @@ def livein(ws):
             elif rs==0: fr=[rd]; ww=[rt]
             elif rs==20: fr=[rd]; fwr=[sa]
             elif rs==16: fr=[rd]+([rt] if fn in(0,1,2,3,4,22,24,25,26,28,29,30,31,40,41,50,52,54) else []); fwr=[sa] if fn<24 or fn in(28,29,36,40,41) else []
-        elif op in(28,18,54,62): return L
+        elif op in(54,62): rr=[rs]              # lqc2, sqc2
+        elif op==18: rr=[rt] if rs in(5,6) else []
+        elif op==28: return L
         for r in rr:
             if r in A and r not in wrt: L|=1<<A[r]
         for f in fr:
@@ -168,7 +170,7 @@ def job(a):
     lib.em_reset(); keep=[]
     for a_,b in SEG[ov]+sg: c=ctypes.create_string_buffer(b,len(b)); keep.append(c); lib.em_seg(ctypes.c_uint32(a_),len(b),c)
     for p,x in ovr: lib.em_ov(ctypes.c_uint32(p),ctypes.c_uint32(x))
-    lib.em_argk(ARGK,len(ARGK)); lib.em_ret(RETT,len(RETT)); lib.em_live(LIVE,len(LIVE))
+    lib.em_argk(ARGK,len(ARGK)); lib.em_argz(ARGZ,len(ARGZ)); lib.em_ret(RETT,len(RETT)); lib.em_live(LIVE,len(LIVE))
     exo=None
     for f in want:
         if f not in fn or f not in F: res.append((os.path.basename(path),f,'absent','')); continue
@@ -223,13 +225,14 @@ def constants(ws):
             add=None
     return [x&0xffffffff for x in dict.fromkeys(P)][:256]
 def report(r):
-    K={1:'CALL',2:'ARG',3:'MEM',4:'RET',5:'END',6:'STKARG'}
+    K={1:'CALL',2:'ARG',3:'MEM',4:'RET',5:'END',6:'STKARG',7:'STKBUF'}
     f=lambda u:'%x'%u+('' if u<0x30000000 or 0x7f800000<=(u&0x7fffffff) else '(%.4g)'%struct.unpack('<f',struct.pack('<I',u))[0])
     d=[x for x in r if x[2]=='DIFF']; d.sort(key=lambda x:(-sum(v for k,v in x[3]['bad'].items() if k in '1234'),))
     for x in d:
         q=x[3]; e=q['ex']; k=e[1]
         if k==1: t='#%d orig %x ours %x (%d/%d calls)'%(e[2],e[3],e[4],e[12],e[13])
         elif k in(2,6): t='#%d to %x %s%d orig %s ours %s'%(e[2],e[3],'a' if e[4]<8 else 'f',e[4]%8,f(e[5]),f(e[6]))
+        elif k==7: t='#%d to %x a%d word %d orig %s ours %s'%(e[2],e[3],e[4],e[7],f(e[5]),f(e[6]))
         elif k==3: t='at %x orig %s ours %s'%(e[2],f(e[5]),f(e[6]))
         else: t='orig %s ours %s'%(f(e[5]),f(e[6]))
         print(x[0],x[1],'n%d'%q['n'],'ok%d'%q['ok'],q['bad'],'run %d'%e[0],K.get(k),t)
@@ -256,10 +259,28 @@ if True:
                     if p=='...': LV[v[0]//4]&=0xFF00|((1<<j)-1); break
                     if re.search(r'\bf32\b',p) and '*' not in p or p in('void','') or j>7: continue
                     ARGK[(v[0]//4)*8+j]=0 if '*' in p or '[' in p else KIND.get(p.replace('const ','').split()[0],0); j+=1
-    for a_,k_ in ((0x10A570,2),(0x1A0080,1),(0x1B2600,4),(0x10B4F8,0)): LV[a_//4]=(1<<k_)-1
+    # what a callee only hands on (its own calls, a jump) counts too: by its prototype
+    for o in allF:
+        for k,v in allF[o].items():
+            if k in PROT and '...' not in PROT[k][1]:
+                j=sum(1 for p in PROT[k][1] if p not in('void','') and not(re.search(r'\bf32\b',p) and '*' not in p))
+                if j<=8: LV[v[0]//4]|=(1<<j)-1
+    for a_,k_ in ((0x1AE9C0,2),(0x10A570,2),(0x1A0080,1),(0x1B2600,4),(0x10B4F8,0)): LV[a_//4]=(1<<k_)-1
     # callees that mask a wide parameter themselves
     for a_ in MASKED: 
         for j in MASKED[a_]: ARGK[(a_//4)*8+j]=3
+    # how many words behind a pointer: a matrix 16, a vector 3 (the most any prototype says)
+    ARGZ=(ctypes.c_uint8*(n*8))()
+    for f_ in glob.glob(R+'/src/'+G+'/*/*.c')+glob.glob(R+'/include/*.h'):
+        for m_ in re.finditer(r'\bfunc_([0-9A-F]{6,8})\(([^()]*)\)\s*[;{]',open(f_,errors='replace').read()):
+            a_=int(m_[1],16)//4; j=0
+            for p in m_[2].split(','):
+                p=p.strip()
+                if re.search(r'\bf32\b',p) and '*' not in p or p in('void','','...') or j>7 or a_>=n: continue
+                z=16 if re.search(r'\bMat44 \*|f32 \*\*?(m|mtx|mat|mat2|matrix|world)$',p) else 3 if re.search(r'\bVec3 \*|\bf32 \*\w',p) else 0
+                if '**' in p: z=0
+                if z>ARGZ[a_*8+j]: ARGZ[a_*8+j]=z
+                j+=1
     RETT=(ctypes.c_uint8*n)(*RETT); LIVE=LV
 if __name__=='__main__':
     a=sys.argv[1:]; ns=60; only=None; onef=None; exact='--exact' in a

@@ -382,7 +382,7 @@ void func_00344FF0(void);
 
 /* Draws an item thing: its bones (into world matrices from the room's object model's poses),
    then its model part. */
-#ifdef NON_MATCHING   /* the original keeps the stores of an unused point (p); stack layout */
+#ifdef NON_MATCHING   /* stack layout */
 void func_003424B0(void *obj) {
     ItemObj *o = obj;
     s16 model = o->model;
@@ -393,7 +393,6 @@ void func_003424B0(void *obj) {
     Mat44 b;
     f32 v[4];
     f32 w[4];
-    f32 p[4];
     ModelPart *part;
 
     if (model == -1) {
@@ -407,9 +406,9 @@ void func_003424B0(void *obj) {
         func_0018FAB0(v, (u32)&o->parts[i]);
         v[0] -= o->unk218;
         func_001913A0(w, v, o->mat);
-        p[0] = o->pos[0] + w[0];
-        p[1] = o->pos[1] + w[1];
-        p[2] = o->pos[2] + w[2];
+        m.m[3][0] = o->pos[0] + w[0];
+        m.m[3][1] = o->pos[1] + w[1];
+        m.m[3][2] = o->pos[2] + w[2];
         func_00190C50(&b, &D_0039A3D0.pose[model][i], &m);
         func_001AE9C0((u8)(i + 0x1A), &b);
     }
@@ -1507,11 +1506,10 @@ void func_00343330(DrawCb *cb) {
 /* Draws a character's blob shadow (a draw callback): the shadow model's part scaled to the
    shadow's size and length, turned its way, on the floor under its shadow point. */
 void func_00343340(DrawCb *cb);
-#ifdef NON_MATCHING   /* the original keeps the stores of an unused copy of the point; scheduling */
+#ifdef NON_MATCHING   /* scheduling */
 void func_00343340(DrawCb *cb) {
     DrawObjFull *o = cb->arg;
     Mat44 m;
-    f32 q[4];
     f32 p[3];
     u8 kind;
     s16 size;
@@ -1529,9 +1527,9 @@ void func_00343340(DrawCb *cb) {
     func_0018F9B0(&m, 2.0f * size / 100.0f + D_00239D14, 1.0f,
                   ((f32)(u32)o->unk1A4 + 2.0f * size) / 100.0f + D_00239D14);
     func_00340210(0, o->unk1A6, 0, &m);
-    q[0] = p[0];
-    q[1] = p[1];
-    q[2] = p[2];
+    m.m[3][0] = p[0];
+    m.m[3][1] = p[1];
+    m.m[3][2] = p[2];
     func_00344FF0();
     id = D_0038A774[func_003426E0(5)][0];
     func_001AE9C0(0x1A, &m);

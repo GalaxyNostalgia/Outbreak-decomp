@@ -671,13 +671,12 @@ void func_0055E400(DrawObjFull *o, void *mtx, s32 n);
 void *func_00620DB0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
 void func_00622590(void *e);
 
-#ifdef NON_MATCHING   /* the original keeps the unused offset vector's stores; registers */
+#ifdef NON_MATCHING   /* registers */
 void func_00565DA0(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed) {
     Mat44 **bones = (Mat44 **)((u8 *)o->model + 0x820);
     u8 *obj;
     u32 *e;
     Mat44 m;
-    f32 v[4];
     f32 pos[4];
 
     if (func_00543460(o, 1, frame, speed)) {
@@ -689,9 +688,9 @@ void func_00565DA0(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed) {
             func_0018F7C0(&m);
             c = (u16)c;
             func_0018FCA0(D_006D5C40[c].rx, D_006D5C40[c].ry, 0.0f, &m);
-            v[0] = D_006D5C40[c].ofs[0];
-            v[1] = D_006D5C40[c].ofs[1];
-            v[2] = D_006D5C40[c].ofs[2] + D_006D5C40[c].dy;
+            m.m[3][0] = D_006D5C40[c].ofs[0];
+            m.m[3][1] = D_006D5C40[c].ofs[1];
+            m.m[3][2] = D_006D5C40[c].ofs[2] + D_006D5C40[c].dy;
             func_00190CD0(&m, bones[(u16)b]);
             func_0018FAB0(pos, &m);
             func_0018F830(1.0f, 1.0f, 1.0f, &m);

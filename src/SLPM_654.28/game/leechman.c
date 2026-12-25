@@ -1900,7 +1900,7 @@ s8 func_0059FDB0(Thing *t) {
     }
     o = &D_00476DD0[who];
     if (o->active != 0 && o->unk1E2 != t->scenario && D_006FC010[o->unk1E2] > 0
-        && func_005A0260(t->unkBA9, t->scenario) == 0) {
+        && func_005A0260(t->unkBA9, o->unk1E2) == 0) {
         return who + 1;
     }
     return 0;

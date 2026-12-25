@@ -7,7 +7,7 @@
 typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32; typedef uint64_t u64; typedef int8_t s8; typedef int16_t s16; typedef int32_t s32; typedef int64_t s64;
 typedef struct Page { u32 no; struct Page *next; u8 d[4096], w[4096]; u32 by[1024]; } Page;
 typedef struct { u32 a, n; const u8 *p; } Seg;
-typedef struct { u32 from; u32 target; u32 a[8]; float f[8]; u32 deref[8]; } Call;
+typedef struct { u32 from; u32 target; u32 a[8]; float f[8]; u32 deref[8]; u32 buf[8][26]; u32 bufw[8]; } Call;
 #define HN 4096
 typedef struct {
     Page *h[HN]; Page *last; u32 lastno;
@@ -47,7 +47,11 @@ static u64 rd(M*m,u32 a,int n){ u64 v=0; if((a&4095)+n<=4096){ memcpy(&v,page(m,
 static void wr(M*m,u32 a,u64 v,int n){ for(int i=0;i<n;i++){ Page*p=page(m,(a+i)>>12); p->d[(a+i)&4095]=v>>(8*i); p->w[(a+i)&4095]=1; p->by[((a+i)&4095)/4]=m->cur; } }
 static int isstk(u32 a){ return a>=STKLO&&a<STKHI; }
 u32 em_r32(M*m,u32 a){ return rd(m,a,4); }
-static void stub(M*m,u32 t){ if(m->ncalls>=3000){ m->status=3; return; } Call*c=&m->calls[m->ncalls]; c->target=t; c->from=m->cur; for(int i=0;i<8;i++){ c->a[i]=m->r[4+i][0]; c->f[i]=m->f[12+i].f; c->deref[i]=isstk(c->a[i])?rd(m,c->a[i],4):0; }
+/* how many words an argument points to (by the prototypes): what the original wrote of them is compared too */
+static const u8 *argz; static u32 argzn; void em_argz(const u8*p,u32 n){ argz=p; argzn=n; }
+static int words(M*m,u32 t,int j){ if(t==0x1AE9C0&&j==1){ u32 c=m->r[4][0]&255; return c>=0x19&&c<0x3A?16:c>=0x5A&&c<0x5D?26:0; } return t/4<argzn/8?argz[(t/4)*8+j]:0; }
+static void stub(M*m,u32 t){ if(m->ncalls>=3000){ m->status=3; return; } Call*c=&m->calls[m->ncalls]; c->target=t; c->from=m->cur; for(int i=0;i<8;i++){ c->a[i]=m->r[4+i][0]; c->f[i]=m->f[12+i].f; c->deref[i]=isstk(c->a[i])?rd(m,c->a[i],4):0;
+        c->bufw[i]=0; if(isstk(c->a[i])&&!(c->a[i]&3)){ int nw=words(m,t,i); for(int k=0;k<nw;k++){ u32 a=c->a[i]+4*k; c->buf[i][k]=rd(m,a,4); if(page(m,a>>12)->w[a&4095]) c->bufw[i]|=1u<<k; } } }
     u32 v=rnd(0x5A000000u+m->ncalls*4), k=t/4<rettn?rett[t/4]:0; if((mix(v+seed+m->ncalls)&3)==0) v=v&1;
     s64 x=(s32)v; if(k==1)x=(s8)v; else if(k==2)x=(u8)v; else if(k==3)x=(s16)v; else if(k==4)x=(u16)v; m->r[2][0]=x;
     m->f[0].f=(float)((int)(mix(v+77+m->ncalls)%4001)-2000)*0.05f; m->ncalls++; }
@@ -158,7 +162,7 @@ static int same(M*A,M*B,u32 a,u32 b){ if(a==b) return 1; if(isstk(a)&&isstk(b)) 
    out: [0] verdict: 0 same, 1 differs, 2 not comparable; [1] what: 1 call count/target, 2 call argument, 3 memory, 4 result, 5 end; [2..] details */
 static const u16 *live; static u32 liven; void em_live(const u16*p,u32 n){ live=p; liven=n; }
 static const u8 *argk; static u32 argkn; void em_argk(const u8*p,u32 n){ argk=p; argkn=n; }
-static u32 nrw(u32 t,int j,u32 v){ int k=t/4<argkn?argk[(t/4)*8+j]:0; return k==1||k==2?v&255:k==3||k==4?v&65535:v; }
+static u32 nrw(u32 t,int j,u32 v){ int k=t/4<argkn/8?argk[(t/4)*8+j]:0; return k==1||k==2?v&255:k==3||k==4?v&65535:v; }
 static u32 alias_[64][2]; static int nal; void em_alias(u32 a,u32 b){ alias_[nal][0]=a; alias_[nal++][1]=b; }
 static u32 al(u32 t){ for(int i=0;i<nal;i++) if(alias_[i][0]==t) return alias_[i][1]; return t; }
 void em_pair(u32 sd,u32 fill,u32 pa,u32 lo,u32 hi,u32 pb,const u32*ia,const float*fa,int rk,u32 gp,long cap,u8*cov,u32*out){
@@ -170,6 +174,7 @@ void em_pair(u32 sd,u32 fill,u32 pa,u32 lo,u32 hi,u32 pb,const u32*ia,const floa
     for(int i=0;i<n;i++){ Call*x=&A->calls[i],*y=&B->calls[i]; out[14]=x->from; out[15]=y->from; u32 tx=al(x->target),ty=al(y->target); if(tx!=ty&&!(y->target>=LOCAL)){ out[0]=1; out[1]=1; out[2]=i; out[3]=x->target; out[4]=y->target; goto end; }
         u32 L=x->target/4<liven?live[x->target/4]:0;
         for(int j=0;j<8;j++){ if((L>>j&1)&&nrw(x->target,j,x->a[j])!=nrw(x->target,j,y->a[j])&&!(same(A,B,x->a[j],y->a[j])&&(!isstk(x->a[j])||!isstk(y->a[j])||feq(x->deref[j],y->deref[j])||isstk(x->deref[j])))){ out[0]=1; out[1]=2; out[2]=i; out[3]=x->target; out[4]=j; out[5]=x->a[j]; out[6]=y->a[j]; if(isstk(x->a[j])&&isstk(y->a[j])){ out[1]=6; out[5]=x->deref[j]; out[6]=y->deref[j]; } goto end; }
+            if((L>>j&1)&&isstk(x->a[j])&&isstk(y->a[j])) for(int k=1;k<26;k++) if((x->bufw[j]>>k&1)&&!isstk(x->buf[j][k])&&!same(A,B,x->buf[j][k],y->buf[j][k])){ out[0]=1; out[1]=7; out[2]=i; out[3]=x->target; out[4]=j; out[5]=x->buf[j][k]; out[6]=y->buf[j][k]; out[7]=k; goto end; }
             union{float f;u32 u;}p={x->f[j]},q={y->f[j]}; if((L>>(8+j)&1)&&!feq(p.u,q.u)){ out[0]=1; out[1]=2; out[2]=i; out[3]=x->target; out[4]=8+j; out[5]=p.u; out[6]=q.u; goto end; } } }
     if(A->ncalls!=B->ncalls){ out[14]=A->ncalls>n?A->calls[n].from:0; out[15]=B->ncalls>n?B->calls[n].from:0; out[0]=1; out[1]=1; out[2]=n; out[3]=A->ncalls>n?A->calls[n].target:0; out[4]=B->ncalls>n?B->calls[n].target:0; goto end; }
     if(A->status!=B->status){ out[0]=1; out[1]=5; goto end; }

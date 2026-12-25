@@ -753,7 +753,7 @@ typedef struct {
 } WaitHeadings;
 extern WaitPlaces D_006D5DD0;
 extern WaitHeadings D_0023A814;
-extern Hows D_0023A818;
+extern WaitHeadings D_0023A818; /* the motions */
 
 /* 2: to one of two places (the first for args[0] 0xA). */
 void func_00571900(Job *j, DrawObjFull *o);
@@ -761,7 +761,7 @@ void func_00571900(Job *j, DrawObjFull *o);
 void func_00571900(Job *j, DrawObjFull *o) {
     WaitPlaces at = D_006D5DD0;
     WaitHeadings to = D_0023A814;
-    Hows how = D_0023A818;
+    WaitHeadings how = D_0023A818;
     s32 k;
 
     if ((s8)j->unk5 == 0) {
