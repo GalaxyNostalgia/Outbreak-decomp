@@ -736,7 +736,7 @@ void func_00635780(s32 a) {
 #endif
 
 s32 func_005436F0(void *p);
-void func_001B7210(DrawObjFull *o, s32 a);
+void func_001B7210(DrawObjFull *o, s32 se, s32 flag);
 extern DrawObjFull *D_0023BE04; /* the NPCs in use */
 extern s16 D_0023AAE0[];        /* the NPC models that speak now and then */
 
@@ -767,7 +767,7 @@ void func_005D36F0(DrawObjFull *p) {
         }
         if (--p->unkC < 0) {
             p->unkC = 0x78;
-            func_001B7210(n, 5);
+            func_001B7210(n, 5, 0);     /* (the original leaves whatever a2 holds) */
         }
         break;
     case 2:

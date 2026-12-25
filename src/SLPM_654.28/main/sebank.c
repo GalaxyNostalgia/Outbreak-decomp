@@ -742,6 +742,11 @@ void func_001B7310(DrawObjFull *o, s32 se) {
     }
 }
 
+/* The same bank's sound se at pos (what a player's blow hits). */
+void func_001B73E0(s32 player, f32 *pos, s32 se) {
+    func_001B7A70(player + 8, se, player, pos, 1, 0, 0);
+}
+
 /* An enemy's sound se (bank 0xC) at its position, when it has a sound set (0x554) or 0x33. */
 void func_001B79B0(DrawObjFull *o, s32 se) {
     if (o->unk554[0] != 0 || o->unk31[2] != 0) {
@@ -1350,6 +1355,13 @@ void func_001B8C60(u8 *o, u8 sound) {
 void func_001B71C0(DrawObjFull *o, s32 se) {
     if (o->type == 1) {
         func_001B7A70(0xD, se, 9 - o->kind, o->unk38, 1, 0, 0);
+    }
+}
+
+/* The same with a flag. */
+void func_001B7210(DrawObjFull *o, s32 se, s32 flag) {
+    if (o->type == 1) {
+        func_001B7A70(0xD, se, 9 - o->kind, o->unk38, 1, 0, flag);
     }
 }
 
