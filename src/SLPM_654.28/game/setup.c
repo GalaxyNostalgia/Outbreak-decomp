@@ -674,7 +674,7 @@ void func_006AB120(void) {
 extern u32 D_0048BBC0[];
 void func_0064F710(u8 type, s32 id);
 
-/* Script op: enemy group args[0] back (its bit in D_0048BBC0 cleared; the marks of its enemies
+/* Script op: enemy group args[0] off (its bit in D_0048BBC0 cleared; the marks of its enemies
    gone). */
 s32 func_006623C0(u32 *args) {
     EnemySlot *s = D_0071A030;

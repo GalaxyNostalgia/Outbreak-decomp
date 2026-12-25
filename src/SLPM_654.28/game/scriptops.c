@@ -2336,7 +2336,7 @@ s32 func_0065D990(u32 *args) {
 
 extern u32 D_0048BBC0[];
 
-/* Enemy group args[0] gone (its bit in D_0048BBC0). */
+/* Enemy group args[0] on: its sets are placed from now on (its bit in D_0048BBC0; things.c). */
 s32 func_00662380(u32 *args) {
     u32 n = args[0];
 

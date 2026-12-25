@@ -17,7 +17,7 @@
 #define SCENE_BITS ((u32 *)&D_0048AC10)
 
 /* GAME.BIN: scenario 5's jobs ("decisions, decisions"; D_00708230 lists them by kind): the lift's doors, the
-   manholes, the lamps' board, the water that rises, the lock with four digits, the machine with three valves, the
+   lift's choice of floor, the lamps' board, the water that rises, the lock with four digits, the machine with three valves, the
    dials, the two charges. */
 
 extern Ctrl D_003063E0;         /* player 1's pad */
@@ -537,7 +537,7 @@ void func_006C77D0(Job *j) {
 }
 #endif
 
-/* The seven manholes. */
+/* The lift's seven stops (rooms 36, 76, 78 and 94: B4F, B2F, 1F, 3F; the others repeat 36). */
 typedef struct {
     u16 room;
     u16 zone;
@@ -561,7 +561,7 @@ extern char D_0070E0C0[];       /* the text's start */
 s32 sprintf(char *s, const char *f, ...);
 u32 strlen(const char *s);
 
-/* Kind 1: at a manhole: where to. Flag args[2] when we go, message args[1] when we don't. unk74 lists the open ones,
+/* Kind 1: in the lift: where to. Flag args[2] when we go, message args[1] when we don't. unk74 lists the open ones,
    `wait` is the chosen one. */
 void func_006C7B30(Job *j);
 #ifdef NON_MATCHING   /* first draft */
@@ -2090,7 +2090,7 @@ void func_006CC560(Job *j) {
     }
 }
 
-/* Kind 0x15 (online, the others'): up out of a manhole. */
+/* Kind 0x15 (online, the others'): out of the lift. */
 void func_006CC5D0(Job *j);
 #ifdef NON_MATCHING   /* first draft */
 void func_006CC5D0(Job *j) {

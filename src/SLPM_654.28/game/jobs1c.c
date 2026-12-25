@@ -11,7 +11,7 @@
 #include "jobs.h"
 
 /* GAME.BIN: scenario 0x1C's jobs ("the hive": the hospital; D_006D52D0 lists them by kind): what is where,
-   the numbers' lock, the elevators' questions, the air ducts. */
+   the numbers' lock, the elevators' questions, the lift's choice of floor, the ducts' lids. */
 
 extern Ctrl D_003063E0;         /* player 1's pad */
 extern Ctrl D_003063F8;         /* the same with repeat */
@@ -750,7 +750,7 @@ typedef struct {
     u16 zone;           /* its message zone there */
     u16 model;          /* the first of the plan's parts */
 } Duct;
-extern Duct D_006D5390[6];      /* where one can climb in */
+extern Duct D_006D5390[6];      /* the lift's stops: rooms 30, 25, 6, 22, 9, 34 (B2F to the roof) */
 extern u8 D_0023A7B8[8];        /* the camera set of the plan */
 extern char D_00709640[];
 
@@ -779,7 +779,7 @@ static inline s32 duct_here(void) {
     return i;
 }
 
-/* Kind 6: in the duct: the plan, and where to (the ones whose bits 0x10.. are set); it goes there (flag
+/* Kind 6: in the lift (named Duct here by an earlier mistake): the plan, and where to (the ones whose bits 0x10.. are set); it goes there (flag
    routine args[2]) or back down (args[1] ends). args[0]: which. */
 void func_00546210(Job *j);
 #ifdef NON_MATCHING   /* first draft */
