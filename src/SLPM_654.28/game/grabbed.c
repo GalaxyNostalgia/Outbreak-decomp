@@ -54,7 +54,7 @@ extern f32 D_00239D30;
 extern f32 D_00239DD0;
 extern f32 D_0023AC8C;
 extern s32 D_0023AC90;
-extern s32 D_0023AC94;
+extern f32 D_0023AC94;
 extern Thing D_003FFCA0[];
 extern Vec3 D_006DBDA0;
 extern MotRef D_006DC460[];

@@ -6,6 +6,7 @@
 #include "thing.h"
 #include "zone.h"
 #include "room.h"
+#include "effect.h"
 
 /* GAME.BIN: small functions from all over the overlay, which only a scenario played through reaches:
    doors as enemies see them, items used up, death in a scene, the zombies' climb down. */
@@ -881,5 +882,152 @@ void func_00682CC0(SwitchEntry *e, u8 *anim) {
         o[14] = b[14] + to[2];
         break;
     }
+}
+#endif
+
+s16 func_00346C50(const f32 *a, const f32 *b);
+Obj250L *func_00620DB0(f32 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
+void func_00622660(Obj250L *p);
+s8 *func_005CD060(s8 a, s8 **lists);
+u16 func_001ADEF0(s32 n);
+extern s8 **D_006D8EB0[];       /* the rooms' ways, by scenario */
+
+Obj250L *func_00620B70(s16 id);
+void func_00621600(Obj250L *p, u16 id, s16 variant);
+void func_00621DA0(Obj250L *p);
+void func_00622BC0(Obj250L *p);
+void func_00341EB0(Obj250L *p);
+extern u8 D_00363950[];
+extern s16 D_006F78C0[];
+extern u8 D_0023BF7C;           /* frames per game frame */
+extern f32 D_00239D20;
+extern f32 D_00239E40;
+
+static inline u16 rnd_small(void) {
+    return func_001ADEF0(1);
+}
+
+/* Turns t by d, but no more than step; whether that was all of it. */
+s32 func_00606430(Thing *t, s16 d, s16 step);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00606430(Thing *t, s16 d, s16 step) {
+    if (d <= step && -step <= d) {
+        t->rot[1] += d;
+        return 1;
+    }
+    if (d > 0) {
+        t->rot[1] += step;
+    } else {
+        t->rot[1] -= step;
+    }
+    return 0;
+}
+#endif
+
+/* The same, towards `to`. */
+s32 func_006064A0(Thing *t, const f32 *to, s16 step) {
+    return func_00606430(t, func_00346C50(t->pos, to) - t->rot[1], step);
+}
+
+/* Dust about a winged one (func_005CCD60, and when it is hit): far 0 or 1, 2 three clouds. */
+void func_005AD430(Thing *t, s16 far);
+#ifdef NON_MATCHING   /* first draft */
+void func_005AD430(Thing *t, s16 far) {
+    f32 at[4];
+    s32 big = far >= 2;
+    Obj250L *p;
+    s32 i;
+
+    p = func_00620DB0(NULL, t->pos, 0, 0x82, big, 0x1A193, func_00622660);
+    if (p != NULL) {
+        p->unk23E = 0x100;
+        p->unkA8 = big == 1 ? 0.5f : 1.0f;
+    }
+    if (far == 2) {
+        at[0] = t->pos[0];
+        at[2] = t->pos[2];
+        for (i = 0; i < 2; i++) {
+            at[1] = t->pos[1] + (f32)(rnd_small() & 0x1F);
+            p = func_00620DB0(NULL, at, 0, 0x82, big, 0x1A193, func_00622660);
+            if (p != NULL) {
+                p->unk23E = 0x100;
+                p->unkA8 = 0.5f;
+            }
+        }
+    }
+}
+#endif
+
+/* Whether door b is one of room a's. */
+s32 func_005CD0B0(s8 a, s8 b);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_005CD0B0(s8 a, s8 b) {
+    s8 *p = func_005CD060(a, D_006D8EB0[D_00306590.unk1A]);
+
+    if (p != NULL) {
+        for (; *p != -1; p += 3) {
+            if (p[1] == b) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+#endif
+
+/* Glass breaks (the clawed one gets out of it, func_005E1B00): a cloud and eight bits of what runs out. */
+void func_005AF150(Thing *t);
+#ifdef NON_MATCHING   /* first draft */
+void func_005AF150(Thing *t) {
+    f32 at[4];
+    Obj250L *p;
+    s32 n;
+
+    at[0] = t->pos[0];
+    at[1] = 100.0f + t->pos[1];
+    at[2] = t->pos[2];
+    p = func_00620DB0(NULL, at, 0xC, 0x7D, 0, 0x1A193, func_00621DA0);
+    if (p != NULL) {
+        p->unkC = 0;
+        p->unkF0 = 80.0f;
+    }
+    n = 8;
+    do {
+        p = func_00620B70(0x7E);
+        if (p != NULL) {
+            func_00621600(p, 0x7E, 0);
+            p->unk0 = 1;
+            p->unk1 = 0;
+            p->update = func_00622BC0;
+            p->draw = func_00341EB0;
+            p->kind = 0x24;
+            p->mtx = NULL;
+            p->flags = 0x8193;
+            p->unk1F4 = D_00363950;
+            p->unk30 = 0;
+            p->pos.x = t->pos[0] + (f32)(rnd_small() & 0x3F) - 32.0f;
+            p->pos.y = 120.0f + (t->pos[1] + (f32)(rnd_small() & 0x3F) - 32.0f);
+            p->pos.z = t->pos[2] + (f32)(rnd_small() & 0x3F) - 32.0f;
+            p->vel[1] = 3.0f + (f32)(rnd_small() & 3);
+            p->vel[2] = (f32)(rnd_small() & 0x3F) / 10.0f;
+            p->acc[1] = D_00239D20;
+            p->unkC = (rnd_small() & 7) + 0x1E;
+            p->unk12 = 3;
+            p->unkF0 = D_00239E40;
+        }
+    } while (--n != 0 && p != NULL);
+}
+#endif
+
+/* A time to wait, in game frames (one of eight). */
+s16 func_00603420(u8 n);
+#ifdef NON_MATCHING   /* first draft */
+s16 func_00603420(u8 n) {
+    s16 r = D_006F78C0[rnd_small() & 7] / D_0023BF7C;
+
+    if (r == 0) {
+        r = 1;
+    }
+    return r;
 }
 #endif
