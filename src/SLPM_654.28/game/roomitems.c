@@ -50,12 +50,10 @@ void func_00561640(void) {
 s8 func_00583D60(s16 id);
 
 /* A free item slot (not 0), set up for item id at place. */
-ItemSlot *func_00561720(s8 a, s16 place, s16 id);
-#ifdef NON_MATCHING   /* first draft */
 ItemSlot *func_00561720(s8 a, s16 place, s16 id) {
+    s32 i;
     ItemSlot *found = NULL;
     ItemSlot *e;
-    s8 i;
 
     if (D_0023BE5C >= 0xFF) {
         return NULL;
@@ -78,7 +76,6 @@ ItemSlot *func_00561720(s8 a, s16 place, s16 id) {
     }
     return found;
 }
-#endif
 
 extern char D_00709810[];   /* "%s/item%03d%02d.tbl" */
 extern char D_00709830[];   /* "data/rom/scene/item_set" */
