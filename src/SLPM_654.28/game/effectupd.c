@@ -23,6 +23,7 @@ void func_00340FC0(f32 len, const f32 *dir, const f32 *base, f32 *out);
 ret_u16 func_001ADEF0(s32 a);
 void func_001B2870(const char *fmt, ...);
 void func_00541EC0(DrawObjFull *o, f32 *m, f32 *pos, s32 a, u32 b);
+s32 func_0054D420(const f32 *from, const f32 *to, f32 *hit, f32 *n, s32 a, s32 b, u8 *what);
 s32 func_00620530(Obj250L *p);
 
 /* A key of a curve. */
@@ -368,6 +369,68 @@ void func_00542030(Obj250L *p) {
         func_00620530(p);
         break;
     }
+}
+
+/* What comes off an empty weapon: starts from its place (0xD8), up and to a side at random. */
+void func_0055F890(Obj250L *p);
+#ifdef NON_MATCHING   /* the mask with 0 isn't folded */
+void func_0055F890(Obj250L *p) {
+    extern f32 D_00239D20;
+    extern f32 D_00239D24;
+
+    p->unk1 = 1;
+    STATE(p, 0) = 1;
+    STATE(p, 1) = 0;
+    p->pos = *(Vec3 *)p->unkD8;
+    *(Vec3 *)p->ofs = p->pos;
+    FIELD(p, s16, 0x9A) = rnd() & 0x7FFF;
+    FIELD(p, s16, 0x98) = rnd() & 0x7FFF;
+    FIELD(p, s16, 0x9C) = rnd() & 0;
+    p->vel[0] = (f32)(rnd() & 7) - 3.5f;
+    p->vel[1] = 5.0f;
+    p->vel[2] = (f32)(rnd() & 0xF) / 10.0f;
+    p->vel[2] = 0.0f;
+    p->acc[0] = 0.0f;
+    p->acc[1] = D_00239D20;
+    p->acc[2] = 0.0f;
+    p->unkC = 5;
+    p->unkF0 = D_00239D24;
+}
+#endif
+
+/* It flies, and is gone when it has faded or hits something. */
+void func_0055F9B0(Obj250L *p) {
+    u8 what[4];
+    f32 hit[3];
+    f32 n[3];
+
+    p->rot[0] += FIELD(p, s16, 0x98);
+    p->rot[1] += FIELD(p, s16, 0x9A);
+    p->rot[2] += FIELD(p, s16, 0x9C);
+    *(Vec3 *)p->ofs = p->pos;
+    p->pos.x += p->vel[0];
+    p->pos.y += p->vel[1];
+    p->pos.z += p->vel[2];
+    p->vel[0] += p->acc[0];
+    p->vel[1] += p->acc[1];
+    p->vel[2] += p->acc[2];
+    if (--p->unkC < 0) {
+        p->colour[3] -= p->unkF0;
+        if (p->colour[3] < 0.0f) {
+            p->colour[3] = 0.0f;
+            STATE(p, 0) = 2;
+            p->unk1 = 0;
+        }
+    }
+    if (func_0054D420(p->ofs, &p->pos.x, hit, n, 0, 0, what) != 0) {
+        STATE(p, 0) = 2;
+        p->unk1 = 0;
+    }
+}
+
+void func_0055FAF0(Obj250L *p) {
+    func_00621540(p);
+    func_00620530(p);
 }
 
 /* What comes off an empty weapon: by its step. */
@@ -1440,7 +1503,6 @@ void func_00622590(Obj250L *p) {
 /* ---- a drop from a mouth (dog.c func_005AD890) ---- */
 
 void func_0018FAB0(f32 *out, const f32 *m);
-s32 func_0054D420(const f32 *from, const f32 *to, f32 *hit, f32 *n, s32 a, s32 b, u8 *what);
 
 /* By its step. */
 void func_00547A50(Obj250L *p) {

@@ -1058,6 +1058,10 @@ void func_005903A0(void);
 void func_00681540(void);
 void func_005907A0(void);
 void func_001BA0F0(u32 color);
+/* (Online) after the step of action 7: nothing. */
+void func_0064A660(DrawObjFull *o) {
+}
+
 void func_0064A670(void);
 void func_005BB250(void);
 void func_005BB2D0(u8 room, u8 a, u8 b);

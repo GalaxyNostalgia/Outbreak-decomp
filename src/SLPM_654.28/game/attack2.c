@@ -60,11 +60,12 @@ void func_00622660(Obj250L *p);
     func_00635920(o)
 
 /* Back to standing. */
-#define STAND(o) \
+#define STAND(o) STAND_IN(o, 10.0f)
+#define STAND_IN(o, blend) \
     (o)->unk54F = 0; \
     (o)->unk548 &= ~1; \
     SET_ACT(o, 1, 0, 1); \
-    func_005A4490(o, 0x2050, 0.0f, 10.0f); \
+    func_005A4490(o, 0x2050, 0.0f, blend); \
     func_0055C4E0(o)
 
 /* Back to holding the aim; other players' characters lower it. */
@@ -678,6 +679,39 @@ void func_00600600(DrawObjFull *o) {
         if (!(o->unk1E4 < 40.0f)) {
             SET_ACT(o, 2, 0xF, 0);
         }
+        break;
+    }
+}
+
+/* 2 / 0x18, a character's own action with one motion, then its end. */
+void func_006007F0(DrawObjFull *o) {
+    extern s16 D_006DC4B0[];
+
+    if (func_00635970(o)) {
+        STAND(o);
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        SPECIAL(o);
+        o->unkBC8 = 0;
+    case 1:
+        o->act[2]++;
+        func_0055C520(o);
+        func_005A4880(o, 0.0f, 10.0f, D_006DC4B0);
+        break;
+    case 2:
+        if (func_00543460(o, 0, 16.0f, 1.0f)) {
+            func_005C5560(o, 0);
+            o->act[2] = 10;
+        }
+    case 10:
+        if (func_0055C030(o, 1.0f) == 1) {
+            o->act[2]++;
+        }
+        break;
+    case 11:
+        STAND_IN(o, 20.0f);
         break;
     }
 }

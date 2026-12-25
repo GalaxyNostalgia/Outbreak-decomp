@@ -298,7 +298,34 @@ void func_001913A0(f32 *out, const f32 *v, const f32 *m);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 
-/* (kind 0) Asked (message args[4]) with camera set args[2]: yes: flag args[1]; routine args[0] ends. */
+/* (kind 0) Asked (message args[4]) with camera set args[2], free to move: yes: flag args[1]; routine
+   args[0] ends. */
+void func_00588EA0(Job *j) {
+    func_00589B70(j, 3, 1);
+    switch (j->step) {
+    case 0:
+        if (j->args[2] != 0xFF) {
+            func_0058EB70(j->args[2], 0xFFFF);
+        }
+        func_00574ED0(j, 1);
+        func_00574C10(j->args[4], 1);
+        j->step++;
+        break;
+    case 1:
+        func_00574F30(j, 2, 3);
+        func_00574C10(j->args[4], 1);
+        break;
+    case 2:
+        func_005403E0(j->args[1], 1);
+    case 3:
+        CAMERA_BACK(j->args[2])
+        func_005405F0(j->args[0], 0, j->player);
+        func_00588E30(j);
+        break;
+    }
+}
+
+/* (kind 1) Asked (message args[4]) with camera set args[2]: yes: flag args[1]; routine args[0] ends. */
 void func_00588FC0(Job *j) {
     func_00589B70(j, 3, 1);
     switch (j->step) {
@@ -326,7 +353,7 @@ void func_00588FC0(Job *j) {
     }
 }
 
-/* (kind 1) The same while we move; when another did it, that counts. No: routine args[0] goes on. */
+/* (kind 2) The same while we move; when another did it, that counts. No: routine args[0] goes on. */
 void func_00589170(Job *j);
 #ifdef NON_MATCHING   /* first draft */
 void func_00589170(Job *j) {
@@ -574,3 +601,52 @@ void func_00589770(Job *j) {
     }
 }
 #endif
+
+void func_00574C00(s32 id, s32 timer);
+
+/* (kind 5) Message args[3] for a while (a button passes it), then asked (args[4]) with camera set args[2]:
+   yes: routine args[1], and args[0] ends; no: args[0] goes on. */
+void func_00589CF0(Job *j) {
+    extern u32 D_003064D0[];
+
+    func_00589B70(j, 4, 1);
+    switch (j->step) {
+    case 0:
+        if (j->args[2] != 0xFF) {
+            func_0058EB70(j->args[2], 0xFFFF);
+        }
+        j->unkB = 60;
+        j->step++;
+        break;
+    case 1:
+        if (D_003064D0[0] & 0x20) {
+            func_00574ED0(j, 1);
+            func_00574C10(j->args[4], 1);
+            j->step++;
+            break;
+        }
+        if (--j->unkB == 0) {
+            func_00574ED0(j, 1);
+            func_00574C10(j->args[4], 1);
+            j->step++;
+            break;
+        }
+        func_00574C00(j->args[3], 1);
+        break;
+    case 2:
+        func_00574F30(j, 3, 4);
+        func_00574C10(j->args[4], 1);
+        break;
+    case 3:
+        func_005405F0(j->args[1], 1, j->player);
+        CAMERA_BACK(j->args[2])
+        func_005405F0(j->args[0], 0, j->player);
+        func_00588E30(j);
+        break;
+    case 4:
+        CAMERA_BACK(j->args[2])
+        func_005405F0(j->args[0], 1, j->player);
+        func_00588E30(j);
+        break;
+    }
+}

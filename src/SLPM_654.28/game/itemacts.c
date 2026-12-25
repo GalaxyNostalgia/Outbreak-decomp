@@ -1202,6 +1202,14 @@ s32 func_005C3610(DrawObjFull *o, u8 *slot) {
     return 0;
 }
 
+/* Action 7: sets the item down (a bag of blood). */
+s32 func_005C3900(DrawObjFull *o, u8 *slot) {
+    if (func_005C0F30(o, 7) != 0) {
+        return 1;
+    }
+    return func_005C2470(o, slot);
+}
+
 s32 func_00584150(DrawObjFull *o, u16 slot);
 void func_005843B0(DrawObjFull *o, u16 slot);
 void func_005C1430(DrawObjFull *o, u8 slot);

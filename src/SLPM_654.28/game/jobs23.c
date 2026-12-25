@@ -1214,3 +1214,15 @@ s32 func_005924E0(ZoneWants *z, DrawObjFull *o) {
 void func_0058A950(Job *j) {
     func_00588E30(j);
 }
+
+/* (Another player's, offline) routine args[0] ends. */
+void func_0058A960(Job *j) {
+    func_005405F0(j->args[0], 0, j->player);
+    func_00588E30(j);
+}
+
+/* (Another player's, offline) routine args[0] goes on. */
+void func_0058A9A0(Job *j) {
+    func_005405F0(j->args[0], 1, j->player);
+    func_00588E30(j);
+}

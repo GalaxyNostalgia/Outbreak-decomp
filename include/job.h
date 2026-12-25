@@ -15,7 +15,8 @@ typedef struct Job {
     s8 count;           /* 0x06 */
     s8 told;            /* 0x07: by the action it waits for */
     s8 shown;           /* 0x08 */
-    u8 unk9[3];
+    u8 unk9[2];
+    s8 unkB;            /* 0x0B */
     s16 wait;           /* 0x0C */
     s16 unkE;
     s16 timer;          /* 0x10 */
