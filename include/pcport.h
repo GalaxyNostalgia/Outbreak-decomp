@@ -7,6 +7,8 @@ extern "C" {
 #endif
 
 enum {
+    PC_WIDE,            /* 16:9 */
+    PC_SMOOTH,          /* 60 pictures a second */
     PC_DIRECTION,       /* a held direction outlives a change of camera */
     PC_SHADOWS,         /* shadows end at the ground */
     PC_SCENES,          /* cutscenes begin and end without a broken picture */
