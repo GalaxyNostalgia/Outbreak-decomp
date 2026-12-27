@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef PLATFORM_PC
+#include "pcport.h"
+#endif
 #include "options.h"
 #include "camera.h"
 #include "room.h"
@@ -1181,7 +1184,71 @@ s32 func_00347D60(Vec3 *v) {
             SHADOW_XYZF(p[i]);
         }
     }
+#ifdef PLATFORM_PC
+    /* its lower end closed: the original's is always under the ground, this one can be seen from below */
+    if (pc_improved(PC_SHADOWS) && D_0023BCF8 - D_0023BCF4 < 0x38000) {
+        faces = D_00358D80[lit].faces + 1;
+        for (k = 0; k < tris; k++, faces += 3) {
+            for (i = 0; i < 3; i++) {
+                p[i].x = D_0035CCD0[faces[2 - i]].x;
+                p[i].y = D_0035CCD0[faces[2 - i]].y;
+                p[i].z = D_0035CCD0[faces[2 - i]].z;
+            }
+            SHADOW_SIDE(p);
+            for (i = 0; i < 3; i++) {
+                SHADOW_XYZF(p[i]);
+            }
+        }
+    }
+#endif
     return 1;
+}
+#endif
+
+#ifdef PLATFORM_PC
+f32 func_005E5B40(const f32 *p, u8 *kind, s32 want);
+
+/* Where o's shadow is to end: just below the lowest floor it can fall on, a step or two down from the feet at most.
+   Always 200 below the hips, as in the original, it goes through stairs and shows on the wall below them. */
+static f32 shadow_end(DrawObjFull *o, f32 h) {
+    f32 *root = &(*(f32 **)((u8 *)o->model + 0x820))[12];
+    f32 y = o->unk38[1];
+    f32 low;
+    f32 up;
+    f32 p[3];
+    f32 f;
+    u8 kind;
+    s32 i;
+
+    p[0] = o->unk38[0];
+    p[1] = 50.0f + y;
+    p[2] = o->unk38[2];
+    low = func_005E5B40(p, &kind, 0xFF);
+    if (low > y + 60.0f || low < y - 60.0f || D_0035C8C0[1] <= 0.05f) {
+        return h;               /* in the air, on a ladder; a light from the side */
+    }
+    for (i = 1; i <= 8; i++) {  /* up the body, a little more than its height */
+        up = 25.0f * i;
+        p[0] = root[0] - D_0035C8C0[0] / D_0035C8C0[1] * up;
+        p[1] = 50.0f + y;
+        p[2] = root[2] - D_0035C8C0[2] / D_0035C8C0[1] * up;
+        f = func_005E5B40(p, &kind, 0xFF);
+        if (f < low && f > low - 60.0f) {
+            low = f;
+        }
+    }
+    up = 4.0f;
+    for (i = 0; i < 4; i++) {   /* on stairs that floor is a slope, and the steps lie up to one step's height below it */
+        p[0] = o->unk38[0] + (i == 0 ? 25.0f : i == 1 ? -25.0f : 0.0f);
+        p[1] = 50.0f + y;
+        p[2] = o->unk38[2] + (i == 2 ? 25.0f : i == 3 ? -25.0f : 0.0f);
+        f = func_005E5B40(p, &kind, 0xFF) - y;
+        if ((f > 3.0f || f < -3.0f) && f < 40.0f && f > -40.0f) {
+            up = 24.0f;
+        }
+    }
+    low -= up;
+    return low > h ? low : h;
 }
 #endif
 
@@ -1200,6 +1267,11 @@ s32 func_00347BB0(DrawObjFull *o) {
     GSREG(0x42, FIX80 | 0x68);
     GSREG(1, 0x383838);
     h = (*(f32 **)((u8 *)o->model + 0x820))[13] - 200.0f;
+#ifdef PLATFORM_PC
+    if (pc_improved(PC_SHADOWS)) {
+        h = shadow_end(o, h);
+    }
+#endif
     if (h == 0.0f) {
         h = D_00239E0C;
     }

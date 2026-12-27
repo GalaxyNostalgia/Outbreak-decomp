@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef PLATFORM_PC
+#include "pcport.h"
+#endif
 #include "options.h"
 #include "game.h"
 #include "object.h"
@@ -3901,6 +3904,11 @@ void func_006307E0(DrawObjFull *o) {
         walk = 1;
     }
     if (o->ctrl.rmag < 0x10) {
+#ifdef PLATFORM_PC
+        if (func_001AF540(o) == 1) {
+            pc_stick_released();
+        }
+#endif
         o->unkFAA = 0;
         o->unkBA0 &= ~0x2000;
         if ((o->unkBA0 & 0x80) && (o->ctrl.cur & 2)) {
@@ -3975,8 +3983,23 @@ void func_006307E0(DrawObjFull *o) {
         o->unkFAA = 1;
         o->unkFA8 = o->ctrl.rangle;
     }
+#ifdef PLATFORM_PC
+    if (func_001AF540(o) == 1) {
+        a = pc_stick_heading((s16)func_00346C50(D_00306338, D_00306344) & 0xFFF0, o->ctrl.rangle & 0xFFF0, o->unk92,
+                             D_003AEF54[0], D_00306590.unk1C);
+        if (pc_improved(PC_DIRECTION)) {
+            o->unkFAA = 0;
+        } else {
+            a = (s16)((s16)func_00346C50(D_00306338, D_00306344) & 0xFFF0) + (s16)(o->ctrl.rangle & 0xFFF0);
+        }
+    } else {
+        a = (s16)((s16)func_00346C50(D_00306338, D_00306344) & 0xFFF0) + (s16)(o->ctrl.rangle & 0xFFF0);
+    }
+    D_003AEF54[0] = 0;
+#else
     D_003AEF54[0] = 0;
     a = (s16)((s16)func_00346C50(D_00306338, D_00306344) & 0xFFF0) + (s16)(o->ctrl.rangle & 0xFFF0);
+#endif
     o->unkBCE = a;
     d = a - o->unk92;
     for (i = 0; i < 5; i++) {

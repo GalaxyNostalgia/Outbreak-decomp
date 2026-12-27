@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef PLATFORM_PC
+#include "pcport.h"
+#endif
 #include "options.h"
 #include "game.h"
 #include "object.h"
@@ -220,6 +223,15 @@ void func_0034B260(void) {
     u8 *done;
     s32 i;
 
+#ifdef PLATFORM_PC
+    /* hellfire's bell: event 25 waits for our flag 112, which nothing sets. The question about zone 96 (flags 96, 111)
+       was ours, and then it rings (event flag 298). */
+    if (D_00359AC0[D_00306590.unk1A] == 1 &&
+        pc_bell_rung(D_00306590.unk1C == 35 && BIT(D_0048AC10, 96) && BIT(D_0048AC10, 111), BIT(D_0048AD90, 298) != 0) &&
+        pc_improved(PC_BELL)) {
+        D_0048AC10[112 >> 5] |= 1 << (112 & 0x1F);
+    }
+#endif
     for (i = 0; e->cond[0] != 0xFF; e++, i++) {
         done = &D_0035D430[i];
         if (*done == 0 && func_0034B410(e, e->cond[0]) == 1 && func_0034B410(e, e->cond[1]) == 1) {

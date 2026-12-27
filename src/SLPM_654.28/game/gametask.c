@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef PLATFORM_PC
+#include "pcport.h"
+#endif
 #include "options.h"
 #include "task.h"
 #include "game.h"
@@ -1692,6 +1695,11 @@ void func_005BD690(void) {
             break;
         }
         if (D_0023BE7C->kind == 0) {
+#ifdef PLATFORM_PC
+            if (pc_improved(PC_SCENES)) {
+                pc_hide_picture(6);     /* its first picture has the characters, but not the camera and the room yet */
+            }
+#endif
             D_0023BE7C->sub = 3;
             func_001ADC30(1);
             func_001B9C30(1, 0xFF000000);
@@ -1728,6 +1736,11 @@ void func_005BD690(void) {
             end |= D_0023BE7C->done;
         }
         if (func_005C0C60() != 0) {
+#ifdef PLATFORM_PC
+            if (D_0023BE7C->kind == 0 && pc_improved(PC_SCENES)) {
+                pc_hide_picture(10);
+            }
+#endif
             D_0023BE7C->step++;
             D_0023BE7C->sub = 0;
             D_0023BE7C->sub2 = 0;
@@ -1745,6 +1758,11 @@ void func_005BD690(void) {
                 func_005C0E10();
             }
         } else if (end != 0) {
+#ifdef PLATFORM_PC
+            if (D_0023BE7C->kind == 0 && pc_improved(PC_SCENES)) {
+                pc_hide_picture(10);    /* until the fade: the characters move on, the things in their hands don't */
+            }
+#endif
             if (D_0023BE7C->kind != 0) {
                 func_00349DE0();
                 func_005BBF20();
