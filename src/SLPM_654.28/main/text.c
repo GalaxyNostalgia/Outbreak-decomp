@@ -7,7 +7,21 @@ extern char **D_00217900[];         /* description lines of each save file */
 extern char *D_0023A078[2];
 extern u8 *D_00306650[];            /* (Options) the event list (evelist.dat) */
 extern char D_00308F30[];           /* converted text */
-void func_001BFFB0(u8 *src, char *dst);
+u32 strlen(const char *s);
+
+/* Text as the disc has it (every byte turned over) made readable. */
+void func_001BFFB0(char *src, char *dst) {
+    s32 n = strlen(src);
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        if (*src == 0) {
+            break;
+        }
+        *dst++ = *src++ ^ 0xFF;
+    }
+    *dst = 0;
+}
 
 char *func_001C0240(s32 n) {
     return D_00217870[n];
@@ -30,7 +44,7 @@ char *func_001C02A0(s32 file, s32 item) {
     }
     p += file * 0x1000;
     p += item * 0x40;
-    func_001BFFB0(p, D_00308F30);
+    func_001BFFB0((char *)p, D_00308F30);
     return D_00308F30;
 }
 
