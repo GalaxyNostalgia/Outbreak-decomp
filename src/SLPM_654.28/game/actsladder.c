@@ -9,6 +9,35 @@
 #include "vu0.h"
 #include "vecinl.h"
 #include "actions.h"
+#ifdef PLATFORM_PC
+#include "pcport.h"
+static s32 door_steps(DrawObjFull *o, s32 arriving) {
+    s32 func_001AF540(DrawObjFull *o);
+    return pc_door_steps(func_001AF540(o) == 1, o->ctrl.cur & 0x10, o->ctrl.pressed & 0x20, arriving);
+}
+/* The time until the next room is over, or our player is in a hurry. */
+#define DOOR_TIME(o) (door_steps(o, 0) == 1 && (f32)(o)->unkC++ < D_006E78F0[(o)->unkAB9].unkC)
+/* An action of ours that takes several steps in one while we are in a hurry; the original's follows as `step`. */
+#define IN_STEPS(name, step, arriving) \
+    static void step(DrawObjFull *o); \
+    void name(DrawObjFull *o) { \
+        s32 n = (arriving) || o->unkABA != 0 ? door_steps(o, arriving) : 1; \
+        s32 act = o->act[1], i; \
+        f32 way[3] = {0, 0, 0};     /* a step's movement is done after the action, once: all of theirs */ \
+        do { \
+            step(o); \
+            for (i = 0; i < 3; i++) { \
+                way[i] += o->unk4E4[i]; \
+            } \
+        } while (--n > 0 && o->act[0] == 1 && o->act[1] == act); \
+        for (i = 0; i < 3; i++) { \
+            o->unk4E4[i] = way[i]; \
+        } \
+    } \
+    static void step(DrawObjFull *o)
+#else
+#define DOOR_TIME(o) ((f32)(o)->unkC++ < D_006E78F0[(o)->unkAB9].unkC)
+#endif
 
 /* GAME.BIN: what each of a character's actions (act[1]) does every frame, part 1: going through
    doors, ladders, climbing, crawling, stepping, falling and getting up. act[2] is its step. */
@@ -253,7 +282,11 @@ void func_0063D0B0(DrawObjFull *o) {
 /* Action 0x5F: coming in with a motion of the door's own (D_006E78F0). */
 void func_0063D300(DrawObjFull *o);
 #ifdef NON_MATCHING   /* close */
+#ifdef PLATFORM_PC
+IN_STEPS(func_0063D300, coming_in_5F, 1) {
+#else
 void func_0063D300(DrawObjFull *o) {
+#endif
     Vec3 v;
     Vec3 d;
     Mat44 m;
@@ -907,7 +940,7 @@ void func_0063F060(DrawObjFull *o) {
         break;
     case 2:
         if (o->type == 0 && o->unkABA != 0) {
-            if (!((f32)o->unkC++ < D_006E78F0[o->unkAB9].unkC)) {
+            if (!DOOR_TIME(o)) {
                 o->act[3]++;
                 func_00637B90(o);
             }
@@ -936,7 +969,7 @@ void func_0063F060(DrawObjFull *o) {
     case 4:
         if (o->type == 0) {
             if (o->unkABA != 0) {
-                if (!((f32)o->unkC++ < D_006E78F0[o->unkAB9].unkC)) {
+                if (!DOOR_TIME(o)) {
                     o->act[3]++;
                     func_00637B90(o);
                 }
@@ -978,7 +1011,11 @@ void func_0063F060(DrawObjFull *o) {
 #endif
 
 /* Action 0x2B. */
+#ifdef PLATFORM_PC
+IN_STEPS(func_0063F5D0, leaving_2B, 0) {
+#else
 void func_0063F5D0(DrawObjFull *o) {
+#endif
     o->unk54A |= 0x1F;
     o->unkBA4 |= 0x10000;
     o->unk31[1] = 0xFF;
@@ -1034,7 +1071,11 @@ void func_0063F5D0(DrawObjFull *o) {
 }
 
 /* Actions 0x42, 0x65: stairs or steps to another room: walking there, then up or down them. */
+#ifdef PLATFORM_PC
+IN_STEPS(func_0063F820, leaving_42, 0) {
+#else
 void func_0063F820(DrawObjFull *o) {
+#endif
     o->unk54A |= 0x1D;
     o->unkBA4 |= 0x10000;
     o->unk31[1] = 0xFF;
@@ -1121,7 +1162,7 @@ void func_0063F820(DrawObjFull *o) {
         break;
     case 5:
         if (o->type == 0 && o->unkABA != 0) {
-            if (!((f32)o->unkC++ < D_006E78F0[o->unkAB9].unkC)) {
+            if (!DOOR_TIME(o)) {
                 o->act[2]++;
                 func_00637B90(o);
             }
@@ -1189,6 +1230,11 @@ void func_0063FC40(DrawObjFull *o) {
         break;
     case 2:
         func_0055C030(o, o->unkBA8);
+#ifdef PLATFORM_PC
+        if (door_steps(o, 0) != 1 && o->unkC > 1) {
+            o->unkC = 1;
+        }
+#endif
         if (o->unkC != 0) {
             o->unkC--;
             if (o->unkC == 0) {
@@ -1217,7 +1263,11 @@ void func_0063FC40(DrawObjFull *o) {
    stands and walks in while the screen fades up. */
 void func_0063FED0(DrawObjFull *o);
 #ifdef NON_MATCHING   /* close */
+#ifdef PLATFORM_PC
+IN_STEPS(func_0063FED0, coming_in_2C, 1) {
+#else
 void func_0063FED0(DrawObjFull *o) {
+#endif
     Vec3 v;
     Vec3 was;
 
@@ -1348,7 +1398,11 @@ void func_0063FED0(DrawObjFull *o) {
 /* Action 0x2D. */
 void func_00640580(DrawObjFull *o);
 #ifdef NON_MATCHING   /* close */
+#ifdef PLATFORM_PC
+IN_STEPS(func_00640580, coming_in_2D, 1) {
+#else
 void func_00640580(DrawObjFull *o) {
+#endif
     o->unk54A |= 0x1F;
     o->unkBA4 |= 0x10000;
     o->unk31[1] = 0xFF;
@@ -1393,7 +1447,11 @@ void func_00640580(DrawObjFull *o) {
 /* Actions 0x43, 0x66: the same, on stairs. */
 void func_006407B0(DrawObjFull *o);
 #ifdef NON_MATCHING   /* close */
+#ifdef PLATFORM_PC
+IN_STEPS(func_006407B0, coming_in_43, 1) {
+#else
 void func_006407B0(DrawObjFull *o) {
+#endif
     Vec3 v;
 
 
@@ -1480,7 +1538,11 @@ void func_006407B0(DrawObjFull *o) {
 #endif
 
 /* Actions 0x45, 0x5C: coming in on a ladder. */
+#ifdef PLATFORM_PC
+IN_STEPS(func_00640BB0, coming_in_45, 1) {
+#else
 void func_00640BB0(DrawObjFull *o) {
+#endif
     o->unk54A |= 0x1F;
     o->unkBA4 |= 0x10000;
     o->unk31[1] = 0xFF;
@@ -2520,7 +2582,7 @@ void func_00645C10(DrawObjFull *o) {
     case 4:
         if (o->type == 0) {
             if (o->unkABA != 0) {
-                if (!((f32)o->unkC++ < D_006E78F0[o->unkAB9].unkC)) {
+                if (!DOOR_TIME(o)) {
                     o->act[3]++;
                     func_00637B90(o);
                 }
@@ -2543,7 +2605,7 @@ void func_00645C10(DrawObjFull *o) {
     case 6:
         if (o->type == 0) {
             if (o->unkABA != 0) {
-                if (!((f32)o->unkC++ < D_006E78F0[o->unkAB9].unkC)) {
+                if (!DOOR_TIME(o)) {
                     o->act[3]++;
                     func_00637B90(o);
                 }

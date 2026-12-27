@@ -252,7 +252,11 @@ void func_005CE080(void) {
     case 0:
         func_001B3960();
         func_00685470();
+#ifdef PLATFORM_PC
+        func_001B9BA0(pc_door_hurry() ? 0xA : 0x20, 0xFF000000);
+#else
         func_001B9BA0(0x20, 0xFF000000);
+#endif
         g->step++;
         func_001AD680(0, 0, 0xA);
         func_001AD680(1, 0, 0xA);
@@ -298,7 +302,11 @@ void func_005CE080(void) {
         break;
     case 7:
         func_001B7100(1);
+#ifdef PLATFORM_PC
+        func_001B9C30(pc_door_hurry() ? 0x1E : 0x78, 0xFF000000);
+#else
         func_001B9C30(0x78, 0xFF000000);
+#endif
         func_005CE710(2);
         D_00306590.unk18 = 0;
         func_00341AB0();

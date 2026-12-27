@@ -7288,7 +7288,18 @@ void func_00633D00(DrawObjFull *o, s32 a, s32 b);
    then standing. */
 void func_0063CAD0(DrawObjFull *o);
 #ifdef NON_MATCHING   /* first draft (358 vs 376) */
+#ifdef PLATFORM_PC   /* in a hurry it takes several steps in one */
+static void through_door(DrawObjFull *o);
 void func_0063CAD0(DrawObjFull *o) {
+    s32 n = o->unkABA != 0 ? pc_door_steps(func_001AF540(o) == 1, o->ctrl.cur & 0x10, o->ctrl.pressed & 0x20, 0) : 1;
+    do {
+        through_door(o);
+    } while (--n > 0 && o->act[0] == 1 && o->act[1] == 0x17);
+}
+static void through_door(DrawObjFull *o) {
+#else
+void func_0063CAD0(DrawObjFull *o) {
+#endif
     f32 m[16];
     f32 v[4];
 

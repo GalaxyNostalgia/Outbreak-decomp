@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef PLATFORM_PC
+#include "pcport.h"
+#endif
 #include "game.h"
 #include "object.h"
 #include "options.h"
@@ -785,6 +788,11 @@ void func_00682810(u8 i) {
         return;
     }
     n = D_00306590.unkC != 0 ? 2 : 1;
+#ifdef PLATFORM_PC
+    if (pc_door_hurry() == 2) {
+        n *= 3;
+    }
+#endif
     vz = &v[2];
     vy = &v[1];
     oz = &out[2];

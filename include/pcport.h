@@ -14,6 +14,7 @@ enum {
     PC_SCENES,          /* cutscenes begin and end without a broken picture */
     PC_MOVIES,          /* movies cleaned and enlarged better */
     PC_BELL,            /* hellfire's bell counts as an event */
+    PC_DOORS,           /* doors go faster while one is in a hurry */
     PC_IMPROVEMENTS
 };
 
@@ -27,6 +28,12 @@ void pc_stick_released(void);
 
 /* The picture stays black for this many v-blanks. */
 void pc_hide_picture(int vblanks);
+
+/* Going through a door: how many steps to take of it in one. own: our own player; run held, confirm pressed (Ctrl.cur, .pressed);
+   arriving: the part in the next room, in as much of a hurry as the part before it. */
+int pc_door_steps(int own, int run, int confirm, int arriving);
+/* Whether our own player is in a hurry through a door: 2 at this moment, 1 between its two halves. */
+int pc_door_hurry(void);
 
 /* 1 at the moment our own player has rung hellfire's bell: asked is on while we are at it, rung once it rings. */
 int pc_bell_rung(int asked, int rung);
