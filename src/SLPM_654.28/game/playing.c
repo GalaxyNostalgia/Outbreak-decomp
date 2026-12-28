@@ -1,3 +1,6 @@
+#ifdef PLATFORM_PC
+#include "pcport.h"
+#endif
 #include "common.h"
 #include "options.h"
 #include "game.h"
@@ -11,6 +14,10 @@ extern s16 D_0023BB98;
 extern s16 D_0023BB94;
 extern DrawObjFull D_00476DD0[];
 extern u8 D_002F88D0[];
+#ifdef PLATFORM_PC
+#include "mapmenu.h"
+extern u8 D_00389740[0x10];     /* [5]: a step of an item's action */
+#endif
 s32 func_001AF4D0(void);
 s32 func_001AF500(void);
 s32 func_001B6980(s32 flag);
@@ -175,6 +182,17 @@ void func_001AEE30(void);
 void func_005CDB90(void);
 #ifdef NON_MATCHING   /* first draft */
 void func_005CDB90(void) {
+#ifdef PLATFORM_PC   /* as after a typewriter */
+    if (pc_quick_leave()) {
+        func_005CDAD0();
+        func_001AD470();
+        func_001AC210();
+        func_001AEC00();
+        func_001B9140(3);
+        func_005CE710(0xF);
+        return;
+    }
+#endif
     if (D_0048BF60.unkC4 != 0) {
         func_006AE420(4, D_0048BF60.unk1D);
         func_006AC510();
@@ -187,6 +205,13 @@ void func_005CDB90(void) {
         }
         goto map;
     }
+#ifdef PLATFORM_PC   /* The item page and the map stop the game too, but not what our player does with an item. */
+    if (pc_pages_pause() && (D_00720BE0.open == 1 || D_00720BE0.open == 2) && D_00389740[5] == 0
+        && D_00476DD0[D_0048BF60.unk1D].act[0] == 1 && D_00476DD0[D_0048BF60.unk1D].act[1] < 12) {
+        func_006AC510();
+        goto map;
+    }
+#endif
     func_005CDE40();
     if (func_005CDFA0() != 0) {
         func_00650050();

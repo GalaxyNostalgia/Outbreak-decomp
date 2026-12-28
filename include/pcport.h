@@ -36,6 +36,13 @@ int pc_text_size(void);
 /* Where a point beside a message line is, with the lines that big (main/font.c). */
 void pc_text_point(short *x, short *y);
 
+/* Loading a quicksave: the scenario is to be left (asked once); at the title: go on with it (what it needs is in D_002F88B0 and D_002FAD60 then). */
+int pc_quick_leave(void);
+int pc_quick_start(void);
+
+/* 1: the item page and the map stop the game while they are up (offline). */
+int pc_pages_pause(void);
+
 /* Going through a door: how many steps to take of it in one. own: our own player; run held, confirm pressed (Ctrl.cur, .pressed);
    arriving: the part in the next room, in as much of a hurry as the part before it. */
 int pc_door_steps(int own, int run, int confirm, int arriving);

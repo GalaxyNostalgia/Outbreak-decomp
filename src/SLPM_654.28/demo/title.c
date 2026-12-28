@@ -1,3 +1,6 @@
+#ifdef PLATFORM_PC
+#include "pcport.h"
+#endif
 #include "common.h"
 #include "options.h"
 #include "task.h"
@@ -163,6 +166,13 @@ void func_005412A0(TitleWork *w);
 void func_001BA7A0(s16 id);
 void func_001BA870(void);
 
+#ifdef PLATFORM_PC
+void func_00349E20(void);
+void func_001B9140(s32 frames);
+void func_00542F70(TitleWork *w);
+void func_00540B10(TitleWork *w);
+#endif
+
 void func_00540220(Task *t) {
     D_0023BE34->held = D_003064D8[0];
     D_0023BE34->pressed = D_003064D0[0];
@@ -170,6 +180,18 @@ void func_00540220(Task *t) {
     D_0023BE34->heldStick = (u16)((u32)(D_003064D8[0] & 0xF0000) >> 16) | D_0023BE34->held;
     D_0023BE34->pressedStick = (u16)((u32)(D_003064D0[0] & 0xF0000) >> 16) | D_0023BE34->pressed;
     D_0023BE34->any = D_0023BE34->repeat | ((u16)((u32)(D_003064E8[0] & 0xF0000) >> 16) | D_0023BE34->pressedStick);
+#ifdef PLATFORM_PC   /* a quicksave: as at the end of going on with a typewriter's (func_00542F70 and what follows) */
+    if (pc_quick_start()) {
+        func_00349E20();
+        func_001B9140(3);
+        func_001BA870();
+        func_00542F70(D_0023BE34);
+        D_0023BE34->unk64 = 0;
+        D_0023BE34->unk68 = D_002F88D1[0];
+        func_00540B10(D_0023BE34);
+        return;
+    }
+#endif
     switch (D_0023BE34->state) {
     case 0:
         func_00540340(D_0023BE34);
