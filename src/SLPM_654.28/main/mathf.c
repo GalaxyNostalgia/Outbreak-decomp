@@ -232,3 +232,23 @@ void func_00191D30(const f32 *a, const f32 *b, f32 *out) {
     out[1] = a[3] * b[1] + a[1] * b[3] + a[2] * b[0] - a[0] * b[2];
     out[2] = a[3] * b[2] + a[2] * b[3] + a[0] * b[1] - a[1] * b[0];
 }
+
+/* atoi (newlib's) */
+s32 func_00103820(const char *s);
+#ifdef NON_MATCHING   /* a libc function, written anew */
+s32 func_00103820(const char *s) {
+    s32 n = 0;
+    s32 minus = 0;
+
+    while (*s == ' ' || (*s >= 9 && *s <= 13)) {
+        s++;
+    }
+    if (*s == '-' || *s == '+') {
+        minus = *s++ == '-';
+    }
+    while (*s >= '0' && *s <= '9') {
+        n = n * 10 + (*s++ - '0');
+    }
+    return minus ? -n : n;
+}
+#endif

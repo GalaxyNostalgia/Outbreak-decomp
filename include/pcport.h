@@ -55,6 +55,9 @@ int pc_third_walk(int push, short way, int hurt, float *frame, float *share, flo
 /* A shot from the muzzle: its place and axes, so that it flies along the middle of the picture (0: as it is). */
 int pc_third_shot(float *muzzle, float *m);
 
+/* Sleeps for so many lines of the screen (15,734 a second): while the network is waited for. */
+void pc_rest(int lines);
+
 /* 1: the item page and the map stop the game while they are up (offline). */
 int pc_pages_pause(void);
 
