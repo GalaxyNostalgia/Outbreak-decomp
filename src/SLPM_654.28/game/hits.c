@@ -1281,11 +1281,22 @@ void func_005ACBE0(Hit *h, f32 *wall, f32 *normal, f32 *wallNormal, u8 what);
 #ifdef PLATFORM_PC
 #include "pcport.h"
 s32 func_001AF540();
-/* With a crosshair our own shots are as thin as what it is on; a flame or a jet stays as wide as it is. */
+/* With a crosshair our own shots are as thin as what it is on, with the mouse just a line; a flame or a jet stays as wide as it is. */
 static f32 shot_width(ShotShape *s, u8 *shot) {
     u8 *who = FIELD(shot, u8 *, 0x28);
 
-    return shot[2] == 9 && s->length >= 1000 && who != NULL && pc_third_person() && func_001AF540(who) == 1 ? 8.0f : s->radius;
+    if (shot[2] != 9 || s->length < 1000 || who == NULL || !pc_third_person() || func_001AF540(who) != 1) {
+        return s->radius;
+    }
+    return pc_exact_shots() ? 1.0f : 8.0f;
+}
+
+/* A bullet (Shot.kind 1) that hit nobody goes on as a cone, 200 wide at 1000: the original's help with aiming. Not with the mouse, where one
+   aims exactly; then it only shows where it meets the wall. The shotguns' cone (their line is but 100 long) is their spread, and stays. */
+static s32 no_help(ShotShape *s, u8 *shot) {
+    u8 *who = FIELD(shot, u8 *, 0x28);
+
+    return shot[2] == 9 && shot[4] == 1 && s->length >= 1000 && who != NULL && func_001AF540(who) == 1 && pc_exact_shots();
 }
 #endif
 
@@ -1666,7 +1677,11 @@ s32 func_005AB3C0(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done) {
         len = func_001916E0(&from.x, &end.x);
         wide *= len / s->length;
     }
+#ifdef PLATFORM_PC
+    if (!no_help(s, o) && func_0054B5C0(wide, len, h, &from.x, &dir.x)) {
+#else
     if (func_0054B5C0(wide, len, h, &from.x, &dir.x)) {
+#endif
         h->result = 0;
         r = 0;
         *done = 1;

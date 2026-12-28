@@ -56,6 +56,9 @@ int pc_third_walk(int push, short way, int hurt, float *frame, float *share, flo
 /* A shot from the muzzle: its place and axes, so that it flies along the middle of the picture (0: as it is). */
 int pc_third_shot(float *muzzle, float *m);
 
+/* 1: that camera is on and he aims with the mouse: a gun's shot hits only what the crosshair is on. */
+int pc_exact_shots(void);
+
 /* Sleeps for so many lines of the screen (15,734 a second): while the network is waited for. */
 void pc_rest(int lines);
 
