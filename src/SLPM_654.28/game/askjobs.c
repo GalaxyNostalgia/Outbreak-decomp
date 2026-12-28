@@ -1,3 +1,6 @@
+#ifdef PLATFORM_PC
+#include "pcport.h"
+#endif
 #include "common.h"
 #include "options.h"
 #include "game.h"
@@ -65,6 +68,10 @@ void func_005750B0(s16 x, s16 y, s16 w, s16 h, u32 color) {
     r.x1 = x + w * 24 + 5;
     r.y1 = y + h * 24 + 3;
     r.color = color;
+#ifdef PLATFORM_PC
+    pc_text_point(&r.x0, &r.y0);
+    pc_text_point(&r.x1, &r.y1);
+#endif
     func_001AAE10(&r);
 }
 

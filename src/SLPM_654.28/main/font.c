@@ -1,3 +1,8 @@
+#ifdef PLATFORM_PC
+#include "pcport.h"
+char *strchr(const char *s, int c);
+char *strstr(const char *s, const char *t);
+#endif
 #include "system.h"
 #include "sce.h"
 #include "drawlist.h"
@@ -671,6 +676,60 @@ void func_001B3350(void) {
 void func_001B3000(s32 x, s32 y, s32 size, u8 *text, u8 color);
 extern u8 D_48C024[];   /* (SUBMAIN.BIN) */
 
+#ifdef PLATFORM_PC
+/* The lines drawn bigger (func_001B58E0): about the middle of the screen, and the lower ones up from the bottom of the lowest,
+   the upper ones down from the top of the highest. As big as is asked for, or as the widest line has room for. */
+s32 func_001B2EA0(u8 *s);
+static f32 pc_text = 1.0f;
+static s32 pc_text_y;
+
+static f32 pc_line_room(f32 k) {
+    TextLine *l = D_002F7440.line;
+    u8 *s;
+    s32 i, w;
+
+    for (i = 0; i < 32; i++, l++) {
+        if (l->used != 0 && l->color != 0) {
+            for (s = l->text; s != NULL; s = (u8 *)strchr((char *)s, '\n')) {
+                s += *s == '\n';
+                w = func_001B2EA0(s) * (l->size / 2);
+                w = strstr((char *)l->text, "<p") != NULL ? w / 2     /* (centred) */
+                    : l->x + w - 320 > 320 - l->x ? l->x + w - 320 : 320 - l->x;        /* how far it goes from the middle */
+                if (w * k > 306.0f) {
+                    k = 306.0f / w;
+                }
+            }
+        }
+    }
+    return k > 1.0f ? k : 1.0f;
+}
+
+static void pc_line_edge(s32 y) {
+    TextLine *l = D_002F7440.line;
+    s32 low = y >= 0xE0, i;
+
+    pc_text_y = y;
+    for (i = 0; i < 32; i++, l++) {
+        if (l->used == 0 || (l->y >= 0xE0) != low) {
+            continue;
+        }
+        if (low ? l->y + l->size > pc_text_y : l->y < pc_text_y) {
+            pc_text_y = low ? l->y + l->size : l->y;
+        }
+    }
+}
+
+void pc_text_point(s16 *x, s16 *y) {
+    f32 k = pc_line_room(pc_text_size() / 100.0f);
+
+    if (k != 1.0f) {
+        pc_line_edge(*y);
+        *x = (s16)(320.0f + (*x - 320.0f) * k);
+        *y = (s16)(pc_text_y + (*y - pc_text_y) * k);
+    }
+}
+#endif
+
 void func_001B3400(void) {
     TextLine *l;
     s32 i;
@@ -682,7 +741,14 @@ void func_001B3400(void) {
         i = 0;
         do {
             if (l->used != 0) {
+#ifdef PLATFORM_PC
+                pc_text = pc_line_room(pc_text_size() / 100.0f);
+                pc_line_edge(l->y);
+#endif
                 func_001B3000(l->x, l->y, l->size, l->text, l->color);
+#ifdef PLATFORM_PC
+                pc_text = 1.0f;
+#endif
             }
             i++;
             l++;
@@ -1083,6 +1149,14 @@ u32 *func_001B58E0(DrawList *dl, u32 *p, u8 *glyph, s32 half) {
     h = dl->height * 16;
     w = (u32)(16.0f * (adv * sx));
     x = ox * 16 + (s32)(16.0f * (dl->x * sx));
+#ifdef PLATFORM_PC
+    if (pc_text != 1.0f) {
+        w = (u32)(16.0f * (adv * sx * pc_text));
+        h = (s32)(h * pc_text);
+        x = ox * 16 + (s32)(16.0f * ((320.0f + (dl->x - 320.0f) * pc_text) * sx));
+        y = (s32)(16.0f * (pc_text_y + (dl->y - pc_text_y) * pc_text));
+    }
+#endif
     if (D_00281DB0.field == 0) {
         y >>= 1;
         h >>= 1;

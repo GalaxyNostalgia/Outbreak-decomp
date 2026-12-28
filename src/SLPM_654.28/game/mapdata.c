@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef PLATFORM_PC
+#include "pcport.h"
+#endif
 #include "options.h"
 #include "game.h"
 #include "object.h"
@@ -2993,6 +2996,16 @@ s32 func_006A7360(f32 zoom, s32 floor, s32 ox, s32 oy, f32 scale) {
                         if (r->id == MV->room[i] && MV->timer[i] != 0) {
                             MV->shown[i] = 1;
                         }
+#ifdef PLATFORM_PC   /* wherever they are, among the rooms the map has */
+                        if (i != D_0048BF7D[0] && pc_improved(PC_KEYS) && D_00476DD0[i].active != 0 && r->id == D_00476DD0[i].unk1E2) {
+                            MV->shown[i] = 1;
+                            if (D_00476DD0[i].unkBA0 & 0x4A0) {
+                                MV->pstate[i] = 1;
+                            } else if (D_00476DD0[i].unkBA0 & 0x18) {
+                                MV->pstate[i] = 2;
+                            }
+                        }
+#endif
                     }
                 }
             } else {
@@ -4446,6 +4459,20 @@ static void mapTileSprite(MapSprite2D *sp, s32 *h, MapTile *t) {
     sp->v1 = sp->v0 + sp->h;
 }
 
+#ifdef PLATFORM_PC
+/* Whether player i carries one of the scenario's own items (keys and the like: their ids start at 10000). */
+static s32 pc_carries_key(s32 i) {
+    s32 k;
+
+    for (k = 0; k < 0x100; k++) {
+        if (D_003967D0[k].active != 0 && D_003967D0[k].owner == D_00476DD0[i].unkB98 + 1 && D_003967D0[k].unk6 >= 10000) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
+
 static void mapTextCentred(const char *s, u32 color, s32 w, s32 cw, s32 x, s32 y) {
     s32 n;
 
@@ -4589,6 +4616,25 @@ void func_006B72D0(void) {
         if (marks[k].x < 0x280 && marks[k].x + marks[k].w > 0 &&
             marks[k].y < 0x1C0 && marks[k].y + marks[k].h > 0) {
             func_001AAB10(&marks[k]);
+#ifdef PLATFORM_PC
+            if (pc_improved(PC_KEYS) && pc_carries_key(i)) {    /* the map's mark of such an item, at its upper right */
+                MapTile *t = &D_006FE570[D_0023B230[3]];
+                MapSprite2D key;
+                s32 tex;
+
+                mapTileSprite(&key, &tex, t);
+                if (MV->zoomStep == 2) {
+                    key.w = (s32)(key.w * scale);
+                    key.h = (s32)(key.h * scale);
+                }
+                key.x = marks[k].x + marks[k].w * 3 / 4;
+                key.y = marks[k].y - key.h / 2;
+                tex = D_00720BE0.tex[t->tex];
+                func_0019CD60(1, &tex);
+                func_001AE9C0(4, tex);
+                func_001AAB10(&key);
+            }
+#endif
         }
     }
 

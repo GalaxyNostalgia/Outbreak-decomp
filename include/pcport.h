@@ -16,6 +16,7 @@ enum {
     PC_BELL,            /* hellfire's bell counts as an event */
     PC_DOORS,           /* doors go faster while one is in a hurry */
     PC_PARTNERS,        /* partners keep with our player and do as he asks */
+    PC_KEYS,            /* the map shows the partners, and who carries an item that the scenario needs */
     PC_IMPROVEMENTS
 };
 
@@ -29,6 +30,11 @@ void pc_stick_released(void);
 
 /* The picture stays black for this many v-blanks. */
 void pc_hide_picture(int vblanks);
+
+/* How big the message lines and subtitles are drawn, in percent (100: as in the original). */
+int pc_text_size(void);
+/* Where a point beside a message line is, with the lines that big (main/font.c). */
+void pc_text_point(short *x, short *y);
 
 /* Going through a door: how many steps to take of it in one. own: our own player; run held, confirm pressed (Ctrl.cur, .pressed);
    arriving: the part in the next room, in as much of a hurry as the part before it. */
