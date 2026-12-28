@@ -59,3 +59,21 @@ Only the Japanese games work online. US/EU used a different service (SNAP) that 
    Wireshark: this is the reference for every PC test.
 3. Replay and compare: the PC build's lobby and game packets must match PCSX2's byte-for-byte for the same inputs.
 4. Mixed PC + PCSX2 rooms on the local server; then ask the Obsrv admins (Discord / forum) before testing live.
+
+## What runs when (File 1, found 2026-12-28)
+
+- **Lobby:** overlay `netwk` (login, rooms, chat; more than 2,381 functions, none in C) lies where `game` lies. So it is *not* there during a match.
+- **Match:** `game` (0x540000) with `netaq` (0x820000; 68 functions, 4,432 instructions, none in C) and the network library in main (0x1C3CA0 to 0x1CEE40; netaq reaches 181 functions, 5,912 instructions, many of
+  them four instructions long). In `game`, the online states 0x5CE820 to 0x5D2390 (about 3,500 instructions) aren't in C either.
+- The library's layers, from below:
+
+| Where | What | State |
+|---|---|---|
+| IOP | the TCP/IP module, reached by SIF RPC: 7 connect, 0xB / 0x16 close, 0xD shut down, 0xF state / room to send / bytes waiting, 0x10 send, 0x13 receive, 0x25 line, 0x3D-0x3F look a name up; states 2, 3 connecting, 4 up, 5 the other side closed, -1 gone | PC: `src/net.cpp` of the port |
+| 0x1C3CA0 | a wrapper for each call | main/avetcp.c |
+| 0x1C5430 | connection manager: one connection, its state and address | read, not written |
+| 0x1C6980 | sockets of the game's own (socket, connect, send, recv, gethostbyname) | main/netsock.c |
+| 0x1C7A10 | sessions and messages | not read |
+
+- The plan: these layers upwards, then netaq, then the game's states, against a relay of our own on the same computer. A relay is enough for that, since the server only copies match packets to the others.
+- Open: the lobby. Either decompile netwk (large), or a lobby screen of our own that speaks the documented protocol and then starts the match. BioServer is AGPL: to read and to run, nothing of it may be copied.
