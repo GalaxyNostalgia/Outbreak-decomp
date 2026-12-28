@@ -497,9 +497,9 @@ void func_00344FA0(f32 *v) {
 /* In third person, who stands between the camera and our player is seen through: drawn after everybody else, so that they are behind him. */
 static DrawObjFull *pc_late[16];
 static s32 pc_nlate;
-static u8 pc_last;              /* it's their turn */
+static u8 pc_last;              /* it's their turn: 1 only their depth, so that no surface shows through another of the same body, 2 their picture */
 
-#define SEEN(o, color) pc_seen_color((o)->unk38, (o)->type, o, color, 0)
+#define SEEN(o, color) (pc_last == 1 ? 0x02FFFFFF : pc_seen_color((o)->unk38, (o)->type, o, color, 0))      /* (what has no alpha at all leaves no depth) */
 #define SEEN_HAIR(o, color) pc_seen_color((o)->unk38, (o)->type, o, color, 1)
 #else
 #define SEEN(o, color) (color)
@@ -611,6 +611,11 @@ void func_003435F0(void *obj, u8 *shown, AnimEntry *anim, void (*extra)(void *, 
         if (part->group == -1 || part->group == 0 || shown[i] == 0) {
             continue;
         }
+#ifdef PLATFORM_PC
+        if (pc_last == 1 && anim != NULL && ((i >= anim->alpha && i < anim->alpha + anim->nalpha) || (i >= anim->glow && i < anim->glow + anim->nglow))) {
+            continue;
+        }
+#endif
         if (anim != NULL && i >= anim->alpha && i < anim->alpha + anim->nalpha) {
             if (D_0023BCC8 >= 0x100) {
                 continue;
@@ -794,13 +799,16 @@ static void pc_draw_late(void) {
     if (pc_nlate == 0) {
         return;
     }
-    pc_last = 1;
     func_0067F290(2);
     for (i = 0; i < pc_nlate; i++) {
-        func_001AE9C0(0x63, (void *)0);
-        func_001AE9C0(0x6C, (void *)1);
-        func_00341EB0(pc_late[i]);
+        for (pc_last = 1; pc_last <= 2; pc_last++) {
+            func_001AE9C0(0x63, (void *)0);
+            func_001AE9C0(0x6C, (void *)1);
+            func_001AE9C0(0x6D, (void *)(pc_last == 2 ? 3 : 1));    /* as near as the depth that is there now; else nearer only */
+            func_00341EB0(pc_late[i]);
+        }
     }
+    func_001AE9C0(0x6D, (void *)1);
     pc_last = 0;
     pc_nlate = 0;
     func_001AE9C0(0x67, (void *)-1);
