@@ -104,6 +104,7 @@ void func_005ABAC0(void);
 void func_005ABB40(void);
 void func_005ABB80(void);
 void func_0058E420(void);
+void func_0058E7B0(void);
 void func_00588C30(void);
 void func_005A78C0(void);
 void func_00560AF0(void);
@@ -206,6 +207,13 @@ void func_005CDB90(void) {
         }
         goto map;
     }
+#ifdef PLATFORM_PC   /* The options window shows the third-person camera while one sets it. */
+    if (D_0048BF60.unkC4 == 0 && D_00720BE0.open == 0 && pc_camera_preview()) {
+        func_001AFC60(&D_00476DD0[D_0048BF60.unk1D]);
+        func_0058E7B0();
+        return;
+    }
+#endif
 #ifdef PLATFORM_PC   /* The item page and the map stop the game too, but not what our player does with an item. */
     if (pc_pages_pause() && (D_00720BE0.open == 1 || D_00720BE0.open == 2) && D_00389740[5] == 0
         && D_00476DD0[D_0048BF60.unk1D].act[0] == 1 && D_00476DD0[D_0048BF60.unk1D].act[1] < 12) {

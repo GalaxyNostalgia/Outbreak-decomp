@@ -44,6 +44,7 @@ int pc_quick_start(void);
    or the game's own is kept (0). */
 int pc_camera_step(const float *feet, const float *eyes, float *pos, float *target, float *fov, int *roll);
 int pc_third_person(void);      /* 1: that camera is on now */
+int pc_camera_preview(void);    /* 1: everything stands still but that camera (the options window shows what it changes) */
 /* Who (a character or an enemy: its place, type and address) is drawn with this colour then: seen through in front of the camera;
    layers: what lies in many layers, like hair. */
 unsigned int pc_seen_color(const float *feet, int type, const void *who, unsigned int color, int layers);
