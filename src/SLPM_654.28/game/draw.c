@@ -122,7 +122,7 @@ void func_00560B60(void) {
                 o = &D_00476DD0[p];
                 if (o->kind == D_003AEF74 || func_005902F0(o->unk38, 1) == 0) {
 #ifdef PLATFORM_PC   /* (what someone holds who stands before the camera) */
-                    func_001AE9C0(0x67, pc_seen_color(o->unk38, o->type, o, o->unkCE8));
+                    func_001AE9C0(0x67, pc_seen_color(o->unk38, o->type, o, o->unkCE8, 0));
 #else
                     func_001AE9C0(0x67, o->unkCE8);
 #endif

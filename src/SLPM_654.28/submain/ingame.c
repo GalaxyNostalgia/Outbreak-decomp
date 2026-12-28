@@ -499,9 +499,11 @@ static DrawObjFull *pc_late[16];
 static s32 pc_nlate;
 static u8 pc_last;              /* it's their turn */
 
-#define SEEN(o, color) pc_seen_color((o)->unk38, (o)->type, o, color)
+#define SEEN(o, color) pc_seen_color((o)->unk38, (o)->type, o, color, 0)
+#define SEEN_HAIR(o, color) pc_seen_color((o)->unk38, (o)->type, o, color, 1)
 #else
 #define SEEN(o, color) (color)
+#define SEEN_HAIR(o, color) (color)
 #endif
 
 /* The lights where the thing o is, then part p's own ones or none. */
@@ -525,7 +527,7 @@ static u8 pc_last;              /* it's their turn */
     } else { \
         func_00344A40(); \
     } \
-    func_001AE9C0(0x67, (void *)SEEN(o, -1)); \
+    func_001AE9C0(0x67, (void *)SEEN_HAIR(o, -1)); \
     if ((q)->env != 0) { \
         func_001AE9C0(0x5E, (void *)0x12); \
     } else { \

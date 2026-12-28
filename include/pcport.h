@@ -44,8 +44,9 @@ int pc_quick_start(void);
    or the game's own is kept (0). */
 int pc_camera_step(const float *feet, const float *eyes, float *pos, float *target, float *fov, int *roll);
 int pc_third_person(void);      /* 1: that camera is on now */
-/* Who (a character or an enemy: its place, type and address) is drawn with this colour then: seen through in front of the camera. */
-unsigned int pc_seen_color(const float *feet, int type, const void *who, unsigned int color);
+/* Who (a character or an enemy: its place, type and address) is drawn with this colour then: seen through in front of the camera;
+   layers: what lies in many layers, like hair. */
+unsigned int pc_seen_color(const float *feet, int type, const void *who, unsigned int color, int layers);
 /* Aiming then: our player's heading a step further to where the camera looks, and how high he points. */
 void pc_third_aim(short *heading, short *pitch);
 /* Walking while aiming: the left stick (how far 0-0x7F and more, which way: 0 ahead), hurt: 1 slowly. The walk's frame and how much of it
