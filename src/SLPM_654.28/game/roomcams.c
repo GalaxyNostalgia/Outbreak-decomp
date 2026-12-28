@@ -567,6 +567,40 @@ void func_0058F230(RoomCam *c) {
 #endif
 void func_00345740(void);
 
+#ifdef PLATFORM_PC
+#include "model.h"
+#include "object.h"
+#include "pcport.h"
+/* The third-person camera takes the place of a camera that nothing holds; all of the room that any camera shows is shown then. */
+static void show_camera(RoomCams *t) {
+    DrawObjFull *p = (DrawObjFull *)D_00476DD0 + t->unk24;
+    static u8 was;
+    u16 i;
+    u16 k;
+
+    if (t->unk6 == 0 && t->unk3 != 0xFF && p->model != NULL
+        && pc_camera_step(p->unk38, ((f32 **)((u8 *)p->model + 0x820))[0xB] + 12, &D_00306320.pos.x, &D_00306320.target.x, &D_00306320.fov, &D_00306320.roll)) {
+        for (k = 0; k < D_00470090.nParts; k++) {
+            for (i = 0; i < t->count; i++) {
+                if (((s32 *)t->cams[i].unk154)[k >> 5] & (1 << (k & 0x1F))) {
+                    D_00470090.partFlags[k] |= 1;
+                }
+            }
+        }
+        memset(&D_0048AC10[0x290], 0, 4);
+        t->unk4 = 0;            /* (no cut) */
+        was = 1;
+    } else if (was) {
+        was = 0;
+        t->unk3 = 0xFF;         /* (the fixed camera's parts and lights again) */
+    }
+    func_00345740();
+}
+#define SHOW_CAMERA() show_camera(t)
+#else
+#define SHOW_CAMERA() func_00345740()
+#endif
+
 /* Once a frame: picks the camera (the one held by unk6, else the highest-priority one whose
    zone our player is in, keeping the current one among equals); a new camera waits up to 8
    frames when it ranks below the old one, then gets its lights, the room parts it shows and its
@@ -610,7 +644,7 @@ void func_0058E7B0(void) {
     if (sel == 0xFF) {
         sel = 0;
         if (t->unk3 != 0xFF) {
-            func_00345740();
+            SHOW_CAMERA();
             return;
         }
     }
@@ -622,7 +656,7 @@ void func_0058E7B0(void) {
         if (t->unk3 != 0xFF) {
             if (t->cams[sel].unk167 < t->cams[t->unk3].unk167 && t->unk26 < 8) {
                 t->unk26++;
-                func_00345740();
+                SHOW_CAMERA();
                 return;
             }
             t->unk4 = 1;
@@ -658,7 +692,7 @@ void func_0058E7B0(void) {
         func_0058ED80(c);
         break;
     }
-    func_00345740();
+    SHOW_CAMERA();
 }
 #endif
 

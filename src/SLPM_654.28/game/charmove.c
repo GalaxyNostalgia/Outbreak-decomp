@@ -60,6 +60,7 @@ extern f32 D_00239E18;          /* 2 pi */
 
 #include "model.h"
 #include "vu0.h"
+s32 func_001AF540(DrawObjFull *o);
 void func_00340310(s16 rx, s16 ry, s16 rz, Mat44 *m);
 f32 func_00191A70(f32 x);
 
@@ -147,6 +148,14 @@ Thing *func_0062D3B0(DrawObjFull *o, f32 range) {
     Relation *rel;
     u8 *list;
     u8 i;
+
+#ifdef PLATFORM_PC   /* nothing is picked for him: he aims at what the camera looks at */
+    if (func_001AF540(o) == 1 && pc_third_person()) {
+        o->unkCD4 = 0;
+        o->unkCDC = 0xFF;
+        return NULL;
+    }
+#endif
 
     if (func_001AF4D0() == 1 && o->type == 0 && o->isNpc != 0 && o->unk1068 != NULL) {
         t = o->unk1068;
@@ -3984,7 +3993,10 @@ void func_006307E0(DrawObjFull *o) {
         o->unkFA8 = o->ctrl.rangle;
     }
 #ifdef PLATFORM_PC
-    if (func_001AF540(o) == 1) {
+    if (func_001AF540(o) == 1 && pc_third_person()) {
+        a = (s16)((s16)func_00346C50(D_00306338, D_00306344) & 0xFFF0) + (s16)(o->ctrl.rangle & 0xFFF0);
+        o->unkFAA = 0;
+    } else if (func_001AF540(o) == 1) {
         a = pc_stick_heading((s16)func_00346C50(D_00306338, D_00306344) & 0xFFF0, o->ctrl.rangle & 0xFFF0, o->unk92,
                              D_003AEF54[0], D_00306590.unk1C);
         if (pc_improved(PC_DIRECTION)) {
@@ -8304,6 +8316,14 @@ extern void (*D_006DF100[])(DrawObjFull *o);
 /* An action's kinds (flag 0x100 set): act[1]'s function. */
 void func_00646570(DrawObjFull *o) {
     o->unkBA4 |= 0x100;
+#ifdef PLATFORM_PC
+    if (func_001AF540(o) == 1 && pc_third_person() && (o->act[1] <= 6 || o->act[1] == 9 || o->act[1] == 0xC)) {
+        s16 pitch;
+
+        pc_third_aim(&o->unk92, &pitch);
+        o->unkBC8 = pitch - o->unkCD4;
+    }
+#endif
     D_006DF100[o->act[1]](o);
 }
 
@@ -8748,6 +8768,11 @@ s32 func_005C13D0(DrawObjFull *o, u8 slot);
    func_00556800. 1 when the action changed. */
 #ifdef NON_MATCHING   /* the item slot masked again; the timer's and the half-rate test's branch layout */
 s32 func_00555210(DrawObjFull *o) {
+#ifdef PLATFORM_PC   /* the camera turns him, not the stick */
+    if (func_001AF540(o) == 1 && pc_third_person()) {
+        o->ctrl.cur &= ~0xF;
+    }
+#endif
     if (o->act[1] == 1 && o->type == 0 && func_0061D9A0(o)) {
         return 1;
     }
@@ -8855,6 +8880,12 @@ void func_00346BB0(s16 *v, s16 to, s16 step);
 void func_00556800(DrawObjFull *o, s32 smooth) {
     s16 ang[4];
     Thing *t;
+
+#ifdef PLATFORM_PC
+    if (func_001AF540(o) == 1 && pc_third_person()) {
+        return;
+    }
+#endif
 
     if (o->type != 1 && o->kind == D_0048BF60.unk1D) {
         if (func_001AF4D0() == 1 && o->isNpc != 0) {

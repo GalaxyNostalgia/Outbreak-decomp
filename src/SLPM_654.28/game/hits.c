@@ -1278,6 +1278,17 @@ s32 func_005494C0(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mas
 void func_00341250(f32 *from, f32 *to);
 void func_005ACBE0(Hit *h, f32 *wall, f32 *normal, f32 *wallNormal, u8 what);
 
+#ifdef PLATFORM_PC
+#include "pcport.h"
+s32 func_001AF540();
+/* With a crosshair our own shots are as thin as what it is on; a flame or a jet stays as wide as it is. */
+static f32 shot_width(ShotShape *s, u8 *shot) {
+    u8 *who = FIELD(shot, u8 *, 0x28);
+
+    return shot[2] == 9 && s->length >= 1000 && who != NULL && pc_third_person() && func_001AF540(who) == 1 ? 8.0f : s->radius;
+}
+#endif
+
 /* A shot (HitDef kind 3): its line is cut at the first thing it can't go through (flag 0x10: the
    room's things and doors, which may take the damage themselves: 1 a door, 2 another, *k which)
    and at the walls; then the targets on it (func_00549EA0), else what the wall shows
@@ -1340,7 +1351,11 @@ s32 func_005AAE60(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done) {
             o[0x188] = 1;
         }
     }
+#ifdef PLATFORM_PC
+    if (func_00549EA0(shot_width(s, o), h, &from.x, &to.x, &at.x)) {
+#else
     if (func_00549EA0(s->radius, h, &from.x, &to.x, &at.x)) {
+#endif
         h->result = 0;
         *done = 1;
         to = at;

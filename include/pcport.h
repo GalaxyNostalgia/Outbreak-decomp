@@ -40,6 +40,15 @@ void pc_text_point(short *x, short *y);
 int pc_quick_leave(void);
 int pc_quick_start(void);
 
+/* Third person: the camera's place, what it looks at, lens and roll for this step, from where our player's feet and eyes are (1),
+   or the game's own is kept (0). */
+int pc_camera_step(const float *feet, const float *eyes, float *pos, float *target, float *fov, int *roll);
+int pc_third_person(void);      /* 1: that camera is on now */
+/* Aiming then: our player's heading a step further to where the camera looks, and how high he points. */
+void pc_third_aim(short *heading, short *pitch);
+/* A shot from the muzzle: its place and axes, so that it flies along the middle of the picture (0: as it is). */
+int pc_third_shot(float *muzzle, float *m);
+
 /* 1: the item page and the map stop the game while they are up (offline). */
 int pc_pages_pause(void);
 

@@ -6,6 +6,7 @@
 #include "weapon.h"
 #include "effect.h"
 #include "shot.h"
+#include "pcport.h"
 
 /* Firing the weapon in hand: its rounds, the shot, the muzzle's flash, smoke and light; and the
    items an NPC carries. */
@@ -888,6 +889,11 @@ void func_0062CF10(DrawObjFull *o, u8 item) {
                     func_00682090(o, 0);
                 }
             } else {
+#ifdef PLATFORM_PC
+                if (func_001AF540(o) == 1 && pc_third_person() && o->act[0] == 2) {
+                    pc_third_shot(&pos.x, flat);
+                }
+#endif
                 dir.z = D_006E6D30[D_006E5940[(u16)o->unkCA8].hold][o->unkB98];
                 func_00191410(&dir.x, flat);
                 pos.x += dir.x;

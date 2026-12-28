@@ -17,6 +17,7 @@ extern u8 D_002F88D0[];
 #ifdef PLATFORM_PC
 #include "mapmenu.h"
 extern u8 D_00389740[0x10];     /* [5]: a step of an item's action */
+void func_001AFC60(DrawObjFull *p);
 #endif
 s32 func_001AF4D0(void);
 s32 func_001AF500(void);
@@ -208,6 +209,7 @@ void func_005CDB90(void) {
 #ifdef PLATFORM_PC   /* The item page and the map stop the game too, but not what our player does with an item. */
     if (pc_pages_pause() && (D_00720BE0.open == 1 || D_00720BE0.open == 2) && D_00389740[5] == 0
         && D_00476DD0[D_0048BF60.unk1D].act[0] == 1 && D_00476DD0[D_0048BF60.unk1D].act[1] < 12) {
+        func_001AFC60(&D_00476DD0[D_0048BF60.unk1D]);   /* (the button that closes a page isn't news to him afterwards) */
         func_006AC510();
         goto map;
     }
