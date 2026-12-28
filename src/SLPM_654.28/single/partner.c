@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef PLATFORM_PC
+#include "pcport.h"
+#endif
 #include "object.h"
 #include "options.h"
 #include "game.h"
@@ -2118,6 +2121,69 @@ ret_u8 func_005C14C0(DrawObjFull *obj, u16 a);
 /* A partner's look at the scene each frame: where it waits, whether it is stuck, how it
    stands to us and the other partner, its wishes (unk10C8: mode's + reaction's + danger's),
    the nearest dangerous enemy, and what to say (func_00823090). */
+#ifdef PLATFORM_PC
+/* The port's improvement: what our player last called to each partner (Player.unk1075, while unk1084 lasts), and the room
+   he was in when the partner last looked. */
+enum { CALL_GO = 2, CALL_COME = 4, CALL_HELP = 5, CALL_WAIT = 8 };
+static u8 pc_call[4];
+static u16 pc_room[4];
+
+/* Without a call a partner goes where our player goes instead of anywhere it likes; a call that it took on counts more than its
+   mood. Fighting (3) and what the scenario wants of it (unk109C) go on as they are. */
+static void pc_wishes(DrawObjFull *obj, DrawObjFull *me) {
+    u8 *w = obj->unk10C8;
+    u8 top = w[0] >= w[1] ? w[0] : w[1];
+    s32 kind = obj->kind & 3;
+    s32 call = obj->unk1084 != 0 ? pc_call[kind] : 0;
+    s32 hurt = obj->unk544 * 2 < obj->unk546;       /* it looks after itself, as in the original, unless it's called */
+
+    if (w[2] > top) {
+        top = w[2];
+    }
+    if (obj->unk109C == -1 && top != 0) {
+        switch (call) {
+        case CALL_COME:
+        case CALL_HELP:
+            w[0] = top + 2;
+            break;
+        case CALL_WAIT:
+            w[4] = top + 2;
+            break;
+        case CALL_GO:
+            w[2] = top + 2;
+            break;
+        default:
+            if (!hurt) {
+                w[1] = top + 2;
+            }
+            break;
+        }
+    }
+    /* he has gone to another room: what it is at (standing, moving about) is thought over again */
+    if (pc_room[kind] != me->unk1E2) {
+        pc_room[kind] = me->unk1E2;
+        if (call != CALL_WAIT && call != CALL_GO && (call != 0 || !hurt) && (obj->unkFF4 == 1 || obj->unkFF4 == 2 || obj->unkFF4 == 4)) {
+            func_0082A690(obj, 0);
+            func_00823340(obj, 0);
+        }
+    }
+}
+
+/* It does as it was asked: at once. */
+static void pc_called(DrawObjFull *obj, s32 call) {
+    pc_call[obj->kind & 3] = call;
+    if (obj->unkFF4 == 1 || obj->unkFF4 == 2 || obj->unkFF4 == 3 || obj->unkFF4 == 4) {
+        func_0082A690(obj, 0);
+        func_00823340(obj, 0);
+    }
+}
+#define NEAREST(o) ((o)->unk1081 == 0 || pc_improved(PC_PARTNERS))
+#define CALLED(o, c) pc_called(o, c)
+#else
+#define NEAREST(o) ((o)->unk1081 == 0)
+#define CALLED(o, c)
+#endif
+
 void func_00822520(DrawObjFull *obj) {
     s32 say = -1;
     DrawObjFull *me = &D_00476DD0[0];
@@ -2204,7 +2270,14 @@ void func_00822520(DrawObjFull *obj) {
     if (me->unkBA0 & 8) {
         obj->unk10C0[0] = 0x32;
     }
-    if (D_00386110[obj->kind][me->kind].dist < 1000.0f && obj->unk1086 == 0 && me->unk1082 != 0) {
+    if (
+#ifdef PLATFORM_PC   /* heard from anywhere */
+        (D_00386110[obj->kind][me->kind].dist < 1000.0f ||
+         (pc_improved(PC_PARTNERS) && (me->unk1075 == CALL_COME || me->unk1075 == CALL_HELP)))
+#else
+        D_00386110[obj->kind][me->kind].dist < 1000.0f
+#endif
+        && obj->unk1086 == 0 && me->unk1082 != 0) {
         switch (me->unk1075) {
         case 1:
             if (!(obj->unkBA0 & 8)) {
@@ -2222,7 +2295,7 @@ void func_00822520(DrawObjFull *obj) {
             if (obj->unk1081 == 2) {
                 break;
             }
-            if (obj->unk1081 == 0) {
+            if (NEAREST(obj)) {
                 if (!(obj->unkBA0 & 8)) {
                     say = 5;
                 }
@@ -2230,6 +2303,7 @@ void func_00822520(DrawObjFull *obj) {
                     obj->unk1084 = D_00838CC0[obj->unkB98];
                     obj->unk1083 = 1;
                     func_00107B50(obj->unk10B8, (u8 *)obj->modeInfo + 0x8, 8);
+                    CALLED(obj, CALL_GO);
                 }
             }
             obj->unk1086 = 90;
@@ -2238,12 +2312,13 @@ void func_00822520(DrawObjFull *obj) {
             if (obj->unk1081 == 2) {
                 break;
             }
-            if (obj->unk1081 == 0) {
+            if (NEAREST(obj)) {
                 say = 6;
                 if (func_00822EC0(obj, me, 0) != 0) {
                     obj->unk1084 = D_00838CC0[obj->unkB98];
                     obj->unk1083 = 1;
                     func_00107B50(obj->unk10B8, (u8 *)obj->modeInfo + 0x18, 8);
+                    CALLED(obj, CALL_COME);
                 }
             }
             obj->unk1086 = 90;
@@ -2258,13 +2333,14 @@ void func_00822520(DrawObjFull *obj) {
             obj->unk1084 = D_00838CC0[obj->unkB98];
             obj->unk1083 = 1;
             func_00107B50(obj->unk10B8, (u8 *)obj->modeInfo + 0x10, 8);
+            CALLED(obj, CALL_HELP);
             obj->unk1086 = 90;
             break;
         case 8:
             if (obj->unk1081 == 2) {
                 break;
             }
-            if (obj->unk1081 == 0) {
+            if (NEAREST(obj)) {
                 if (!(obj->unkBA0 & 8)) {
                     say = 8;
                 }
@@ -2272,6 +2348,7 @@ void func_00822520(DrawObjFull *obj) {
                     obj->unk1084 = D_00838CC0[obj->unkB98];
                     obj->unk1083 = 1;
                     func_00107B50(obj->unk10B8, (u8 *)obj->modeInfo + 0x20, 8);
+                    CALLED(obj, CALL_WAIT);
                 }
             }
             obj->unk1086 = 90;
@@ -2342,6 +2419,11 @@ void func_00822520(DrawObjFull *obj) {
             obj->unk10C8[obj->unk109C] = 0xFF;
         }
     }
+#ifdef PLATFORM_PC
+    if (pc_improved(PC_PARTNERS)) {
+        pc_wishes(obj, me);
+    }
+#endif
     if (me->unk54F == 0x15 && me->act[2] == 10 && me->unk1E2 == obj->unk1E2) {
         if (obj->unk1081 == 0 && other->unkFF4 != 11 && obj->unk1080 == 0) {
             obj->unk1080 = 1;
@@ -3620,6 +3702,11 @@ s32 func_00822EC0(DrawObjFull *obj, DrawObjFull *player, s32 a) {
     s32 r;
     s32 stay;
 
+#ifdef PLATFORM_PC   /* always, but for standing still among enemies */
+    if (pc_improved(PC_PARTNERS)) {
+        return a == 0 || obj->unk107E == 0;
+    }
+#endif
     if (a == 0) {
         c = D_0023B908[obj->unkB98];
         if (player->unk1077) {

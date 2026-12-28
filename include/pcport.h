@@ -15,6 +15,7 @@ enum {
     PC_MOVIES,          /* movies cleaned and enlarged better */
     PC_BELL,            /* hellfire's bell counts as an event */
     PC_DOORS,           /* doors go faster while one is in a hurry */
+    PC_PARTNERS,        /* partners keep with our player and do as he asks */
     PC_IMPROVEMENTS
 };
 
