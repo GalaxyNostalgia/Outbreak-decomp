@@ -2427,8 +2427,12 @@ MotionSet *func_005A3FB0(DrawObjFull *o, s32 set);
 void *memcpy(void *d, const void *s, u32 n);
 
 /* Third person: our character walks while he aims. The aim's motions go on as they are; its legs (layer 0) get the walk's pose laid over
-   them, share of it, and he moves ahead and to the side by that much this step. */
-void pc_walk_aiming(DrawObjFull *o, f32 frame, f32 share, f32 side, f32 ahead) {
+   them, share of it, and he moves ahead and to the side by that much this step. There is only a walk ahead: for the other ways the hips
+   (bone 3, the legs' parent; the back hangs on bone 2) are turned under him. */
+#define HIPS 3
+f32 sinf(f32 x);
+f32 cosf(f32 x);
+void pc_walk_aiming(DrawObjFull *o, f32 frame, f32 share, f32 side, f32 ahead, f32 turn) {
     static FlBone keep[24];
     FlBone **bones = (FlBone **)((u8 *)o->model + 0x820);
     FlBone *b;
@@ -2444,7 +2448,7 @@ void pc_walk_aiming(DrawObjFull *o, f32 frame, f32 share, f32 side, f32 ahead) {
     R(o)[0] = side;
     R(o)[1] = 0.0f;
     R(o)[2] = ahead;
-    func_005A3D10(o, &info, func_005A3E60(o, 0x2051));
+    func_005A3D10(o, &info, func_005A3E60(o, 0x2003));
     ms = func_005A3FB0(o, info.set);
     if (ms == NULL || share <= 0.0f) {
         return;
@@ -2484,6 +2488,19 @@ void pc_walk_aiming(DrawObjFull *o, f32 frame, f32 share, f32 side, f32 ahead) {
             }
         }
         *b = keep[n++];
+    }
+    b = bones[HIPS];
+    if (b != NULL && b->layer == 0) {
+        f32 s = sinf(turn * share);
+        f32 c = cosf(turn * share);
+
+        for (j = 0; j < 4; j++) {
+            f32 x = b->local[j][0];
+            f32 z = b->local[j][2];
+
+            b->local[j][0] = x * c + z * s;
+            b->local[j][2] = z * c - x * s;
+        }
     }
 }
 #endif

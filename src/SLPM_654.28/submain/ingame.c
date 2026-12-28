@@ -251,6 +251,9 @@ void func_001B17C0(void);
 void func_003419D0(void);
 void func_001BAB90(void);
 void func_001B9CC0(void);
+#ifdef PLATFORM_PC
+static void pc_draw_late(void);
+#endif
 
 #ifdef NON_MATCHING   /* a constant add is folded and registers differ */
 void func_00341B80(void) {
@@ -310,6 +313,9 @@ void func_00341B80(void) {
     func_00552030();
     func_00543860();
     func_001AE9C0(0x6C, (void *)1);
+#ifdef PLATFORM_PC
+    pc_draw_late();
+#endif
     if (D_0048BF88[0] != 0) {
         p = D_00360104[0];
         if (p != NULL) {
@@ -487,6 +493,17 @@ void func_00344FA0(f32 *v) {
 }
 #endif
 
+#ifdef PLATFORM_PC
+/* In third person, who stands between the camera and our player is seen through: drawn after everybody else, so that they are behind him. */
+static DrawObjFull *pc_late[16];
+static s32 pc_nlate;
+static u8 pc_last;              /* it's their turn */
+
+#define SEEN(o, color) pc_seen_color((o)->unk38, (o)->type, o, color)
+#else
+#define SEEN(o, color) (color)
+#endif
+
 /* The lights where the thing o is, then part p's own ones or none. */
 #define SORTED_LIGHTS(q, o, model) \
     switch ((o)->type) { \
@@ -508,7 +525,7 @@ void func_00344FA0(f32 *v) {
     } else { \
         func_00344A40(); \
     } \
-    func_001AE9C0(0x67, (void *)-1); \
+    func_001AE9C0(0x67, (void *)SEEN(o, -1)); \
     if ((q)->env != 0) { \
         func_001AE9C0(0x5E, (void *)0x12); \
     } else { \
@@ -693,6 +710,12 @@ void func_00341EB0(void *obj) {
     AnimEntry *anim = NULL;
     AnimEntry *tbl;
 
+#ifdef PLATFORM_PC
+    if (o->type <= 2 && !pc_last && pc_nlate < 16 && SEEN(o, 0xFFFFFFFF) != 0xFFFFFFFF) {
+        pc_late[pc_nlate++] = o;
+        return;
+    }
+#endif
     switch (o->type) {
     case 0:
         func_0018FAB0(m, o->model->unk82C);
@@ -700,7 +723,7 @@ void func_00341EB0(void *obj) {
         if (o->unk54D == 1) {
             anim = &D_003559A0[o->unkB98];
         }
-        func_003435F0(o, o->unkF4, anim, NULL, o->unkCE8);
+        func_003435F0(o, o->unkF4, anim, NULL, SEEN(o, o->unkCE8));
         break;
     case 1:
         func_0018FAB0(m, o->model->unk82C);
@@ -708,7 +731,7 @@ void func_00341EB0(void *obj) {
         if (o->unk54D == 1) {
             anim = &D_00355A40[o->unkBB4];
         }
-        func_003435F0(o, o->unkF4, anim, NULL, -1);
+        func_003435F0(o, o->unkF4, anim, NULL, SEEN(o, -1));
         break;
     case 2:
         func_0018FAB0(m, o->model->unk828);
@@ -736,7 +759,7 @@ void func_00341EB0(void *obj) {
             func_00663DC0(o, o->unkBBA, anim);
             break;
         default:
-            func_003435F0(o, o->unkF4, anim, NULL, OBJ_COLOR(o));
+            func_003435F0(o, o->unkF4, anim, NULL, SEEN(o, OBJ_COLOR(o)));
             break;
         }
         break;
@@ -759,6 +782,26 @@ void func_00341EB0(void *obj) {
     case 13:
         break;
     }
+}
+#endif
+
+#ifdef PLATFORM_PC
+static void pc_draw_late(void) {
+    s32 i;
+
+    if (pc_nlate == 0) {
+        return;
+    }
+    pc_last = 1;
+    func_0067F290(2);
+    for (i = 0; i < pc_nlate; i++) {
+        func_001AE9C0(0x63, (void *)0);
+        func_001AE9C0(0x6C, (void *)1);
+        func_00341EB0(pc_late[i]);
+    }
+    pc_last = 0;
+    pc_nlate = 0;
+    func_001AE9C0(0x67, (void *)-1);
 }
 #endif
 
