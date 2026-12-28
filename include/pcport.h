@@ -46,6 +46,9 @@ int pc_camera_step(const float *feet, const float *eyes, float *pos, float *targ
 int pc_third_person(void);      /* 1: that camera is on now */
 /* Aiming then: our player's heading a step further to where the camera looks, and how high he points. */
 void pc_third_aim(short *heading, short *pitch);
+/* Walking while aiming: the left stick (how far 0-0x7F and more, which way: 0 ahead), hurt: 1 slowly. The walk's frame and how much of it
+   the legs have, and the step to the side and ahead; 0: he stands. */
+int pc_third_walk(int push, short way, int hurt, float *frame, float *share, float *side, float *ahead);
 /* A shot from the muzzle: its place and axes, so that it flies along the middle of the picture (0: as it is). */
 int pc_third_shot(float *muzzle, float *m);
 

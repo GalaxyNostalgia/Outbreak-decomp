@@ -2405,3 +2405,85 @@ s8 func_005A1AD0(DrawObjFull *o, f32 speed) {
     return func_0055BE60(o, ms->first, speed);
 }
 #endif
+
+#ifdef PLATFORM_PC
+#include "model.h"
+#include "pcport.h"
+
+typedef struct {
+    s16 v[4];
+} MotRef8;
+
+typedef struct {
+    s8 set;
+    u8 unk1[7];
+    s16 frame1;
+    s16 frame0;         /* layer 0's motion */
+} MotInfo12;
+
+MotRef8 *func_005A3E60(DrawObjFull *o, s32 id);
+void func_005A3D10(DrawObjFull *o, MotInfo12 *info, MotRef8 *m);
+MotionSet *func_005A3FB0(DrawObjFull *o, s32 set);
+void *memcpy(void *d, const void *s, u32 n);
+
+/* Third person: our character walks while he aims. The aim's motions go on as they are; its legs (layer 0) get the walk's pose laid over
+   them, share of it, and he moves ahead and to the side by that much this step. */
+void pc_walk_aiming(DrawObjFull *o, f32 frame, f32 share, f32 side, f32 ahead) {
+    static FlBone keep[24];
+    FlBone **bones = (FlBone **)((u8 *)o->model + 0x820);
+    FlBone *b;
+    ObjAnim *a = *(ObjAnim **)o->model;
+    MotInfo12 info;
+    MotionSet *ms;
+    u32 id;
+    s32 n;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    R(o)[0] = side;
+    R(o)[1] = 0.0f;
+    R(o)[2] = ahead;
+    func_005A3D10(o, &info, func_005A3E60(o, 0x2051));
+    ms = func_005A3FB0(o, info.set);
+    if (ms == NULL || share <= 0.0f) {
+        return;
+    }
+    if (ms->kind == 1) {
+        id = ms->ids[ms->ids[0x7D0 + (info.frame0 & 0x7FFF)]];
+    } else {
+        id = ms->ids[-ms->first + info.frame0 / 100 * 200 + info.frame0 % 100 * ms->nlayers];
+    }
+    if (id == 0) {
+        return;
+    }
+    for (i = 0, n = 0; i < 0x40 && bones[i] != NULL; i++) {
+        if (bones[i]->layer == 0 && n < 24) {
+            keep[n++] = *bones[i];
+        }
+    }
+    frame -= (s32)(frame / func_00192740(id)) * func_00192740(id);
+    func_001925C0(a->anim, id, 0);
+    func_00192BD0(frame, a->anim, 0);
+    a->root->delta.x = 0.0f;
+    a->root->delta.y = 0.0f;
+    a->root->delta.z = 0.0f;
+    for (i = 0, n = 0; i < 0x40 && bones[i] != NULL; i++) {
+        b = bones[i];
+        if (b->layer != 0 || n >= 24) {
+            continue;
+        }
+        for (j = 0; j < 4; j++) {
+            for (k = 0; k < 4; k++) {
+                keep[n].local[j][k] += (b->local[j][k] - keep[n].local[j][k]) * share;
+            }
+        }
+        for (j = 0; j < 3; j++) {
+            for (k = 0; k < 3; k++) {
+                keep[n].cur[j][k] += (b->cur[j][k] - keep[n].cur[j][k]) * share;
+            }
+        }
+        *b = keep[n++];
+    }
+}
+#endif

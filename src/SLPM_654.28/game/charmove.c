@@ -8312,6 +8312,9 @@ s32 func_0062D6A0(DrawObjFull *o) {
 }
 
 extern void (*D_006DF100[])(DrawObjFull *o);
+#ifdef PLATFORM_PC
+void pc_walk_aiming(DrawObjFull *o, f32 frame, f32 share, f32 side, f32 ahead);     /* (objmot.c) */
+#endif
 
 /* An action's kinds (flag 0x100 set): act[1]'s function. */
 void func_00646570(DrawObjFull *o) {
@@ -8325,6 +8328,19 @@ void func_00646570(DrawObjFull *o) {
     }
 #endif
     D_006DF100[o->act[1]](o);
+#ifdef PLATFORM_PC
+    if (func_001AF540(o) == 1 && pc_third_person()) {
+        f32 frame;
+        f32 share;
+        f32 side;
+        f32 ahead;
+        s32 can = o->act[0] == 2 && (o->act[1] <= 2 || o->act[1] == 9 || o->act[1] == 0xC) && !(o->unkBA0 & 0x1F0);
+
+        if (pc_third_walk(can ? o->ctrl.rmag : 0, o->ctrl.rangle, o->unkB9B >= 2, &frame, &share, &side, &ahead) && can) {
+            pc_walk_aiming(o, frame, share, side, ahead);
+        }
+    }
+#endif
 }
 
 extern EnemySet D_0071A030[];
