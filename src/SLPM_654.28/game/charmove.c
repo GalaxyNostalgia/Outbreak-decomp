@@ -67,6 +67,9 @@ f32 func_00191A70(f32 x);
 #include "model.h"
 #include "thing.h"
 #include "relation.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+s32 func_0061E8B0(DrawObjFull *o);
+#endif
 
 /* A character's skeleton: its bones by number (0x14 the neck, 0x15 the head); none when [0] is. */
 #define OBJ_BONES(o) ((FlBone **)((u8 *)(o)->model + 0x820))

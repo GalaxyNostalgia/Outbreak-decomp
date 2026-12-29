@@ -4,6 +4,10 @@
 #include "options.h"
 #include "game.h"
 #include "enemy.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+void func_0018F7C0(f32 *m);
+s32 func_001AF540(DrawObjFull *o);
+#endif
 
 /* GAME.BIN: the per-frame update of one enemy kind: bookkeeping around its state handler
    (D_006E49E0, by action). */

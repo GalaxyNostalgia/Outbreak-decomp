@@ -2,6 +2,9 @@
 #include "options.h"
 #include "model.h"
 #include "enemy.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+void *memset(void *p, int v, __SIZE_TYPE__ n);
+#endif
 
 
 

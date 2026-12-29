@@ -1,5 +1,8 @@
 #include "fltex.h"
 #include "sce.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+void func_0018D600(void *p, u8 value, s32 size);
+#endif
 
 /* Capcom's flPS2 texture manager (the error messages name it): loading TIM2 pictures into
    textures and palettes, VRAM allocation and the GS upload packets. */

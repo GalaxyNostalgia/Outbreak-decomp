@@ -3,6 +3,9 @@
 #include "game.h"
 #include "object.h"
 #include "item.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+void *memset(void *p, int v, __SIZE_TYPE__ n);
+#endif
 
 /* GAME.BIN: telling the others (online the other players, offline the partners' code) about a
    character's state: one message kind per call, not the same kind twice in a row. */

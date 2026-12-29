@@ -1,6 +1,9 @@
 #include "sce.h"
 #include "kernel.h"
 #include "ps2mem.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+s32 FlushCache(s32 op);
+#endif
 
 /* Patches for the overlays: a block of {overlay, address, bytes} records that is written over an
    overlay's code or data right after it loads. The block is checked against this executable's key. */

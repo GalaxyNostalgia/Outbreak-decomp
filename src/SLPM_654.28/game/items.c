@@ -66,6 +66,10 @@ ItemInfo *func_00583E30(u8 i) {
 
 #include "object.h"
 #include "options.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+s32 func_001AF510(void);
+void func_001AF000(s32 to, void *msg, s32 kind, s32 a3);
+#endif
 
 s32 func_00584440(DrawObjFull *o, u8 slot);
 void func_00585370(u8 slot, s32 player, s32 a);

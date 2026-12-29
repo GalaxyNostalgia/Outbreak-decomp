@@ -2,6 +2,9 @@
 #include "options.h"
 #include "game.h"
 #include "object.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+void *memset(void *p, int v, __SIZE_TYPE__ n);
+#endif
 
 /* GAME.BIN: the game's object pools. Most are an array of objects, a table of pointers to them and
    three counters (in use, free, and a third) that start empty. */

@@ -2,6 +2,9 @@
 #include "options.h"
 #include "game.h"
 #include "object.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+void *memset(void *p, int v, __SIZE_TYPE__ n);
+#endif
 
 /* GAME.BIN: setting up a game from what the select screens chose (D_002F88B0). */
 

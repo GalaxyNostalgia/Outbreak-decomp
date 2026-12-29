@@ -2,6 +2,9 @@
 #include "ps2mem.h"
 #include "drawlist.h"
 #include "options.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+s32 FlushCache(s32 op);
+#endif
 
 /* Sending the frame's packet lists. */
 

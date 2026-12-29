@@ -1,6 +1,10 @@
 #include "common.h"
 #include "item.h"
 #include "options.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+s32 func_001AF510(void);
+void func_001AF000(s32 to, void *msg, s32 kind, s32 a3);
+#endif
 
 /* GAME.BIN: the room's trigger areas (0xC4 bytes, 0x80 of them in pool D_003B2290 with free
    stack D_00386410), set up from the room data; each has a type (0-13) and 0x80 bytes of

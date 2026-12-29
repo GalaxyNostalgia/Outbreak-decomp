@@ -1,6 +1,10 @@
 #include "common.h"
 #include "options.h"
 #include "item.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+s32 func_001AF510(void);
+void *func_0067B7A0(void *r);
+#endif
 
 /* GAME.BIN: four room data records of 0x34-byte entries (kind unknown yet), and the tables reset
    with them. */

@@ -1,5 +1,8 @@
 #include "common.h"
 #include "system.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+u32 func_00189500(LinearHeap *heap, u32 size, s32 fromTop);
+#endif
 
 /* Model files: a header {flags, count, ?} and count chunks {u8 type, ..., count at 4, size at 8,
    data at 0xC}. Type 0 holds the bone tree's roots, the others bones ({?, ?, child, sibling, ...})

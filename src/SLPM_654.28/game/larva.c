@@ -5,6 +5,9 @@
 #include "game.h"
 #include "enemy.h"
 #include "vecinl.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+u16 func_001ADEF0(s32 which);
+#endif
 
 /* GAME.BIN: enemy kind 9 (D_006D7110; model 0xA): the moth's young in scenario 0x23 (room 0x13). They wait, drop
    down once their set's flag comes (6), crawl about (1), come to who they notice (5) and spit poison (2). */

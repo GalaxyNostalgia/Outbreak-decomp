@@ -1217,11 +1217,7 @@ static s32 limb_on(u8 *o, f32 *from, f32 *to, f32 *at) {
         if (b->parent != NULL) {
             const f32 *me = (const f32 *)b->world + 12, *up = (const f32 *)b->parent->world + 12;
 
-            len = 0.0f;
-            for (i = 0; i < 3; i++) {
-                len += (me[i] - up[i]) * (me[i] - up[i]);
-            }
-            len = sqrtf(len);
+            len = func_001916E0(me, up);
             /* a hand or a foot goes on after its joint */
             more = b->child != NULL || len < 1.0f ? 0.0f : len < 25.0f ? 0.6f : 15.0f / len;
             for (i = 0; i < 3; i++) {

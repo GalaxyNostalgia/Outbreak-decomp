@@ -7,6 +7,7 @@
 #include "enemy.h"
 #include "thing.h"
 #include "effect.h"
+s32 func_005C5560(DrawObjFull *o, u8 who);
 
 /* The rest of action 2's kinds (D_006DF100, from 0xA; the others are in attack.c): the turn to a
    target, throwing knives and the like, three shots, the run of blows, and the characters' own:

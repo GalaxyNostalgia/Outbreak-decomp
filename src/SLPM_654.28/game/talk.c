@@ -20,6 +20,11 @@ void func_00685CF0(void);
 /* Whether our player p asks for an ad-lib this frame (L2 or a right-stick direction), and
    which (the second set while R1 is held; online, not the 0x82 one). */
 #include "ctrl.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+s32 func_00687130(DrawObjFull *p);
+void *memset(void *p, int v, __SIZE_TYPE__ n);
+void *memcpy(void *d, const void *s, __SIZE_TYPE__ n);
+#endif
 extern Ctrl D_003063E0;
 extern u8 D_0023AFA8[8];
 extern u8 D_0023AFB0[8];

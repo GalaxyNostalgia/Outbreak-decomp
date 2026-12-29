@@ -5,6 +5,10 @@
 #include "thing.h"
 #include "model.h"
 #include "scene.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+void *memset(void *p, int v, __SIZE_TYPE__ n);
+void *memcpy(void *d, const void *s, __SIZE_TYPE__ n);
+#endif
 
 /* GAME.BIN: the horde behind the barricade of scenario 1's main street, far off: enemy kinds 0x11 (rows that sway; a
    thing is a group of 4) and 0x25 (12 single figures of six parts that wander about). A thing here only keeps which ones

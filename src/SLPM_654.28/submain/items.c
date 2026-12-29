@@ -1,5 +1,8 @@
 #include "common.h"
 #include "options.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+void *memset(void *p, int v, __SIZE_TYPE__ n);
+#endif
 
 /* SUBMAIN.BIN: the scenario's item pool and counting its kinds. */
 

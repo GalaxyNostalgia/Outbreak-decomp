@@ -10,6 +10,10 @@
 #include "zone.h"
 #include "sgl.h"
 #include "item.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+s32 func_00826EB0(DrawObjFull *obj);
+s32 func_00828FC0(DrawObjFull *obj, s32 from, s32 to, s32 id);
+#endif
 
 typedef struct {
     f32 v[3];

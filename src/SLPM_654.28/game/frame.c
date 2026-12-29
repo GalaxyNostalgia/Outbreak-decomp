@@ -67,6 +67,9 @@ void func_005ABB80(void) {
 
 /* Per player, ten timed jobs (offline: players 1 and 2's too, each as "us"). */
 #include "job.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+int sprintf(char *s, const char *f, ...);
+#endif
 s32 func_001AF4D0(void);
 
 void func_00588C30(void) {

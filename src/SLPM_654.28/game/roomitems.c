@@ -4,6 +4,9 @@
 #include "object.h"
 #include "item.h"
 #include "model.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+void func_00584740(ItemSlot *e, s16 id);
+#endif
 
 /* The room's items: placements (item%03d%02d.tbl, by difficulty and a random pick), the item
    types and spots (item%03d.dat) and what the NPCs carry. */

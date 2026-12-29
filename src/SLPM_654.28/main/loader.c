@@ -2,6 +2,9 @@
 #include "sce.h"
 #include "fs.h"
 #include "options.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+void func_001D11E0(s32 id, void *m, void *motion);
+#endif
 
 /* Loading files by name from ROMDATA.AFS or the current room's archive. */
 

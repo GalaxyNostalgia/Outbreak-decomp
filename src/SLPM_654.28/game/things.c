@@ -4,6 +4,10 @@
 #include "model.h"
 #include "enemy.h"
 #include "thing.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+void func_0018F7C0(f32 *m);
+void func_0062CA30(void *o);
+#endif
 
 /* The room's things: the enemies (and such) its enemy sets place, from the pool D_003FFCA0. */
 

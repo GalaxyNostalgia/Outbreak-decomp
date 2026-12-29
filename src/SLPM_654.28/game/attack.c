@@ -911,6 +911,129 @@ s32 func_005C4FB0(DrawObjFull *o, u8 who) {
 }
 #endif
 
+s8 func_00584800(u8 i);
+void func_00581320(u8 slot);
+void *func_00560E80(u16 id, s32 a);
+void func_006313A0(DrawObjFull *o, u8 item, s32 bone);
+void func_001B7250(DrawObjFull *o, s32 se);
+u8 func_005C14C0(DrawObjFull *o, u16 id);
+
+/* Takes the thing in slot out of its place, to be thrown: it gets a thing in the room when it has none (returned). */
+#ifdef NON_MATCHING   /* first draft */
+void *func_005814A0(u8 slot) {
+    ItemSlot *e = &D_003967D0[slot];
+
+    if (e->active == 0) {
+        return NULL;
+    }
+    func_00581320(slot);
+    e->flags &= ~0x20000;
+    if (e->obj == NULL) {
+        e->flags |= 0x20000;
+        e->obj = func_00560E80(e->unk6, 0);
+        if (e->obj != NULL) {
+            FIELD(e->obj, s32, 0x23C) = e->flags;
+            FIELD(e->obj, u8, 0x240) = e->index;
+        }
+    }
+    return e->obj;
+}
+#endif
+
+/* A character's own throw (action 2 / 0x18): item 0x198 of his flies, from the pocket. who as in the general one:
+   0 only our own player, 1 only the others. */
+#ifdef NON_MATCHING   /* first draft */
+s32 func_005C5560(DrawObjFull *o, u8 who) {
+    extern DrawObjFull D_00476DD0[];
+    Vec3 v;
+    Turn turn;
+    ItemObj *obj;
+    u8 slot;
+
+    v = *(Vec3 *)&o->unkA8;
+    slot = func_005C14C0(o, 0x198);
+    if (slot == 0) {
+        return 0;
+    }
+    if (o->type != 1) {
+        switch (who) {
+        case 0:
+            if (o->kind != D_0048BF60.unk1D) {
+                return -1;
+            }
+            break;
+        case 1:
+            if (o->kind == D_0048BF60.unk1D) {
+                return -1;
+            }
+            break;
+        }
+    }
+    if (D_003967D0[slot].active == 0 || D_003967D0[slot].unk24 <= 0) {
+        func_005C13D0(o, slot);
+        func_005C15E0(o);
+        return 0;
+    }
+    if (who == 1 && o->unk1E2 != D_00476DD0[D_0048BF60.unk1D].unk1E2) {
+        switch ((s8)func_00581A00(slot, o, o->unk1E2)) {
+        case 0:
+        case 1:
+            break;
+        case 2:
+            func_005C13D0(o, slot);
+            func_005C15E0(o);
+            break;
+        case 3:
+            return 1;
+        }
+        return 1;
+    }
+    func_005814A0(slot);
+    if (((s8 *)o)[1] != 0) {
+        func_006313A0(o, slot, 0xF);
+    }
+    obj = (ItemObj *)D_003967D0[slot].obj;
+    if (obj != NULL) {
+        obj->pos[1] += 10.0f;
+    }
+    if (func_00191A70(o->unkCD4 + o->unkBC8) <= 0xAAB) {
+        o->unkBCD = 1;
+    } else if (o->unkCD4 + o->unkBC8 > 0) {
+        o->unkBCD = 0;
+    } else {
+        o->unkBCD = 2;
+    }
+    turn = D_006E6A90[D_006E5940[func_00584800(slot)].unk9].turn;
+    v.x *= D_006E6A90[D_006E5940[func_00584800(slot)].unk9].speed;
+    v.y *= D_006E6A90[D_006E5940[func_00584800(slot)].unk9].speed;
+    v.z *= D_006E6A90[D_006E5940[func_00584800(slot)].unk9].speed;
+    v.y = D_006E6A90[D_006E5940[func_00584800(slot)].unk9].up[o->unkBCD];
+    switch ((s8)func_00583550(slot, &v.x, turn.v)) {
+    case 0:
+        break;
+    case 1:
+        func_005521B0(o, (f32 *)((u8 *)o + 0x50), &v.x, slot);
+        func_001B7250(o, 0x10);
+        func_005C13D0(o, slot);
+        func_005C15E0(o);
+        break;
+    case 2:
+        func_005521B0(o, (f32 *)((u8 *)o + 0x50), &v.x, slot);
+        func_001B7250(o, 0x10);
+        break;
+    }
+    if (who == 1) {
+        return 0;
+    }
+    if (func_001AF540(o) == 1) {
+        D_00389650.fought = 1;
+        D_00389650.throws++;
+    }
+    o->unkD92 |= 0x400;
+    return 0;
+}
+#endif
+
 s32 func_0061D9A0(DrawObjFull *o);
 s32 func_00555210(DrawObjFull *o);
 s32 func_00556680(DrawObjFull *o);

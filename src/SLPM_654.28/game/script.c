@@ -2,6 +2,9 @@
 #include "options.h"
 #include "script.h"
 #include "game.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+void *memset(void *p, int v, __SIZE_TYPE__ n);
+#endif
 
 /* GAME.BIN: the room script (r%03d.evb): its header is 0x20 offsets, made pointers when it is
    loaded; entries 0x10-0x17 are tables of offsets ending with 0. */

@@ -57,6 +57,9 @@ void func_00688010(void) {
 /* Drawing the effects (0x250-byte objects). Some are lit by a white copy of the first light. */
 
 #include "scene.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+unsigned int pc_seen_color(const float *feet, int type, const void *who, unsigned int color, int layers);
+#endif
 
 typedef struct Effect {
     s8 active;          /* 0x000 */

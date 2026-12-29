@@ -4,6 +4,9 @@
 /* SINGLE.BIN: the offline game's code (loaded at 0x820000; NETAQ.BIN takes its place online). */
 
 #include "sgl.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+void *memset(void *p, int v, __SIZE_TYPE__ n);
+#endif
 void *memcpy(void *dst, const void *src, u32 n);
 
 void func_00825DF0(void) {

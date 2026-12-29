@@ -1,5 +1,8 @@
 #include "sce.h"
 #include "mcjob.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+s32 sceCdReadClock(void *c);
+#endif
 
 /* Memory cards (libmc2). */
 

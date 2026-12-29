@@ -9,6 +9,10 @@
 #include "system.h"
 #include "ps2mem.h"
 #include "drawcb.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+void *memset(void *p, int v, __SIZE_TYPE__ n);
+void *memcpy(void *d, const void *s, __SIZE_TYPE__ n);
+#endif
 
 /* SUBMAIN.BIN: setting up the in-game screen. */
 

@@ -1,6 +1,9 @@
 #include "common.h"
 #include "enemy.h"
 #include "thing.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+void *memset(void *p, int v, __SIZE_TYPE__ n);
+#endif
 
 /* A thing's entry in its type's table. */
 

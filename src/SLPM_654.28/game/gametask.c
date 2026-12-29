@@ -5,6 +5,12 @@
 #include "options.h"
 #include "task.h"
 #include "game.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+void *memset(void *p, int v, __SIZE_TYPE__ n);
+s32 func_005BCEA0(s32 mode);
+void func_001AF000(s32 to, void *msg, s32 kind, s32 a3);
+void func_001AEC00(void);
+#endif
 
 /* GAME.BIN: the game's main task (slot 4) and its top-level states. */
 

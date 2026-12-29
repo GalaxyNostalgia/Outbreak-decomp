@@ -4,6 +4,9 @@
 #include "object.h"
 #include "model.h"
 #include "enemy.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+void *memcpy(void *d, const void *s, __SIZE_TYPE__ n);
+#endif
 
 void *memset(void *p, s32 c, u32 n);
 

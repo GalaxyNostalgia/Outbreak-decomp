@@ -7,6 +7,12 @@
 #include "effect.h"
 #include "shot.h"
 #include "pcport.h"
+#ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
+u16 func_001ADEF0(s32 which);
+void func_001B7A70(s32 bank, s32 id, s32 unused, f32 *pos, s32 k, s32 once, s32 flag);
+void func_001B71C0(DrawObjFull *o, s32 se);
+s32 func_00620530(Obj250L *p);
+#endif
 
 /* Firing the weapon in hand: its rounds, the shot, the muzzle's flash, smoke and light; and the
    items an NPC carries. */
