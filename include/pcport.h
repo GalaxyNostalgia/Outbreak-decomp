@@ -61,6 +61,7 @@ int pc_exact_shots(void);
 
 /* Sleeps for so many lines of the screen (15,734 a second): while the network is waited for. */
 void pc_rest(int lines);
+float pc_seconds(void);         /* since the program began */
 
 /* 1: the item page and the map stop the game while they are up (offline). */
 int pc_pages_pause(void);

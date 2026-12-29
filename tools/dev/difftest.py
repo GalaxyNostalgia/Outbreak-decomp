@@ -32,10 +32,10 @@ def seg_main():
         t,of,v,pp,fs,ms,fl,al=struct.unpack_from('<8I',d,ph+i*32)
         if t==1 and fs: o.append((v,d[of:of+fs]))
     return o
-BASE={'submain':(0x340000,'SUBMAIN.BIN'),'game':(0x540000,'GAME.BIN'),'demo':(0x540000,'DEMO.BIN'),'single':(0x820000,'SINGLE.BIN')}
+BASE={'submain':(0x340000,'SUBMAIN.BIN'),'game':(0x540000,'GAME.BIN'),'demo':(0x540000,'DEMO.BIN'),'single':(0x820000,'SINGLE.BIN'),'netaq':(0x820000,'NETAQ.BIN')}
 def segs(ov):
     o=seg_main()
-    for k in {'main':['submain','game','single'],'submain':['submain','game','single'],'game':['submain','game','single'],'single':['submain','game','single'],'demo':['submain','demo','single']}[ov]:
+    for k in {'main':['submain','game','single'],'submain':['submain','game','single'],'game':['submain','game','single'],'single':['submain','game','single'],'demo':['submain','demo','single'],'netaq':['submain','game','netaq']}[ov]:
         a,f=BASE[k]; d=open(f'orig/{G}/PROG/{f}','rb').read(); o.append((a+0x40,d[0x40:]))
     return o
 def nm(n):
@@ -241,7 +241,7 @@ def report(r):
         if x[2] not in('ok','DIFF'): print(x[0],x[1],x[2],x[3] if isinstance(x[3],str) else x[3]['bad'])
 if True:
     PROT=protos(); SYM=syms(); SEG={}; allF={}
-    for o in ('main','submain','game','single','demo'):
+    for o in ('main','submain','game','single','demo','netaq'):
         SEG[o]=segs(o)
         for k,v in funcs(o).items():
             if v[0]: SYM.setdefault(k,v[0]); allF.setdefault(o,{})[k]=v
