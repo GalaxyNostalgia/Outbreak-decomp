@@ -1163,6 +1163,101 @@ s32 func_005785B0(f32 f, u8 *t, u8 *a, HitDef2 *d, u8 *k) {
 s8 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 void func_005419D0(f32 *pos, f32 *dir);
 
+#ifdef PLATFORM_PC
+/* An enemy is a few balls for a shot, on his head and trunk; legs, lower arms and hands have none, which the original's cone made up for. A shot
+   without that help (no_help) which meets no ball is tested against the limbs too: a line from each bone to its parent, as thick as an arm. */
+#define LIMB(e) ((e)[3] == 0x2B ? 13.0f : 7.0f)       /* (Thanatos's are thicker) */
+static s32 pc_limbs;            /* this shot is one of those */
+
+/* Does the line from-to come within r of the line a-b? at: where on from-to. */
+static s32 near_line(const f32 *from, const f32 *to, const f32 *a, const f32 *b, f32 r, f32 *at) {
+    f32 d[3], e[3], w[3];
+    f32 dd = 0.0f, ee = 0.0f, de = 0.0f, dw = 0.0f, ew = 0.0f, n, s, t, q, far = 0.0f;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        d[i] = to[i] - from[i];
+        e[i] = b[i] - a[i];
+        w[i] = from[i] - a[i];
+        dd += d[i] * d[i];
+        ee += e[i] * e[i];
+        de += d[i] * e[i];
+        dw += d[i] * w[i];
+        ew += e[i] * w[i];
+    }
+    if (dd < 1.0f || ee < 0.01f) {
+        return 0;
+    }
+    n = dd * ee - de * de;
+    s = n > 0.001f * dd * ee ? (de * ew - ee * dw) / n : 0.0f;
+    s = s < 0.0f ? 0.0f : s > 1.0f ? 1.0f : s;
+    t = (de * s + ew) / ee;
+    if (t < 0.0f || t > 1.0f) {
+        t = t < 0.0f ? 0.0f : 1.0f;
+        s = (de * t - dw) / dd;
+        s = s < 0.0f ? 0.0f : s > 1.0f ? 1.0f : s;
+    }
+    for (i = 0; i < 3; i++) {
+        at[i] = from[i] + d[i] * s;
+        q = at[i] - (a[i] + e[i] * t);
+        far += q * q;
+    }
+    return far <= r * r;
+}
+
+/* The first limb of the enemy o on the line: where (at), and the ball that is nearest to it (what the game takes as hit); -1: none. */
+static s32 limb_on(u8 *o, f32 *from, f32 *to, f32 *at) {
+    FlBone *b = FIELD(FIELD(o, u8 *, 0x34), FlBone *, 0x820);
+    f32 *c = FIELD(o, f32 *, 0x1DC);
+    f32 here[4], end[3];
+    f32 best = 0.0f, d, more, len;
+    s32 r = -1, found = 0, i, n;
+
+    for (n = 0; b != NULL && n < 128; n++) {
+        if (b->parent != NULL) {
+            const f32 *me = (const f32 *)b->world + 12, *up = (const f32 *)b->parent->world + 12;
+
+            len = 0.0f;
+            for (i = 0; i < 3; i++) {
+                len += (me[i] - up[i]) * (me[i] - up[i]);
+            }
+            len = sqrtf(len);
+            /* a hand or a foot goes on after its joint */
+            more = b->child != NULL || len < 1.0f ? 0.0f : len < 25.0f ? 0.6f : 15.0f / len;
+            for (i = 0; i < 3; i++) {
+                end[i] = me[i] + (me[i] - up[i]) * more;
+            }
+            if (len < 200.0f && near_line(from, to, up, end, LIMB(o), here)) {
+                d = func_001916E0(from, here);
+                if (!found || d < best) {
+                    found = 1;
+                    best = d;
+                    *(Vec3 *)at = *(Vec3 *)here;
+                }
+            }
+        }
+        if (b->child != NULL) {
+            b = b->child;
+            continue;
+        }
+        while (b != NULL && b->next == NULL) {
+            b = b->parent;
+        }
+        if (b != NULL) {
+            b = b->next;
+        }
+    }
+    for (i = 0; found && i < o[0x1E0]; i++, c += 3) {
+        d = func_001916E0(at, c);
+        if (r < 0 || d < best) {
+            r = i;
+            best = d;
+        }
+    }
+    return r;
+}
+#endif
+
 /* A shot from from to to (radius r, 0 a line) against this frame's targets: each it goes through
    (def2 unkD & 1), or only the nearest, takes its damage (as in func_0054AB30); def2's 0x20: only
    what nothing hides. out gets where. A bullet that goes on leaves blood behind them
@@ -1238,6 +1333,41 @@ s32 func_00549EA0(f32 r, Hit *h, f32 *from, f32 *to, f32 *out) {
             }
         }
     }
+#ifdef PLATFORM_PC
+    if (n == 0 && pc_limbs) {
+        for (i = 0; i < (u16)D_0023BE08; i++) {
+            u8 *e = D_003937A0[i];
+            s32 ball;
+
+            if (e[2] != 2 || e[0x1E0] == 0 || FIELD(e, u8 *, 0x34) == NULL || !REACHES(h, e, m)) {
+                continue;
+            }
+            ball = limb_on(e, from, to, at);
+            if (ball < 0 || ((h->def2->noHit & 0x20) && func_00549860(from, at, 0x2FFFF, 0, &wall) == 1)) {
+                continue;
+            }
+            if (h->def2->unkD & 1) {        /* (it goes on through him) */
+                HIT_DAMAGE(e, a, k, f);
+                FIELD(e, s32, 0x138) = CLAMP16(FIELD(e, s32, 0x138));
+                if (e[0x13C] < h->def2->power) {
+                    TAKE_HIT(e, h, k, f, at, ball, 0);
+                }
+                *(Vec3 *)best_at = *(Vec3 *)at;
+                bo = e;
+                n++;
+                continue;
+            }
+            d = func_00191A70(func_001916E0(from, at));
+            if (n == 0 || d < best) {
+                best = d;
+                bestj = ball;
+                bo = o = e;
+                *(Vec3 *)best_at = *(Vec3 *)at;
+            }
+            n = 1;
+        }
+    }
+#endif
     if (n != 0 && !(h->def2->unkD & 1)) {
         HIT_DAMAGE(bo, a, k, f);
         /* (the original clamps the last target looked at, not this one) */
@@ -1363,7 +1493,10 @@ s32 func_005AAE60(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done) {
         }
     }
 #ifdef PLATFORM_PC
-    if (func_00549EA0(shot_width(s, o), h, &from.x, &to.x, &at.x)) {
+    pc_limbs = no_help(s, o);
+    kind = func_00549EA0(shot_width(s, o), h, &from.x, &to.x, &at.x);
+    pc_limbs = 0;
+    if (kind) {
 #else
     if (func_00549EA0(s->radius, h, &from.x, &to.x, &at.x)) {
 #endif
