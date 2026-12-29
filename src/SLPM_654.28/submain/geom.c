@@ -719,8 +719,6 @@ void func_00191590(f32 *v, f32 a);
 extern f32 D_00239E18;              /* pi, about */
 
 /* Moves pos by dist along a heading. */
-void func_00347240(f32 *pos, u16 heading, f32 dist);
-#ifdef NON_MATCHING   /* first draft */
 void func_00347240(f32 *pos, u16 heading, f32 dist) {
     Vec3 v = D_00358BB8;
 
@@ -731,5 +729,17 @@ void func_00347240(f32 *pos, u16 heading, f32 dist) {
     pos[0] += v.x;
     pos[1] += v.y;
     pos[2] += v.z;
+}
+
+/* 1: b lies to the one side of a, else -1. */
+s16 func_00346EF0(s16 a, s16 b);
+#ifdef NON_MATCHING   /* first draft */
+s16 func_00346EF0(s16 a, s16 b) {
+    s16 r = -1;
+
+    if (((b - a) & 0x8000) == 0) {
+        r = 1;
+    }
+    return r;
 }
 #endif

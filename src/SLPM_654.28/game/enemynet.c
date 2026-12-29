@@ -1033,7 +1033,7 @@ Thing *func_0060D670(EnemySet *e) {
 s32 func_0060F1E0(Thing *t);
 void func_0060F200(Thing *t);
 void func_0060D780(Thing *t, u8 v);
-void func_00605A10(Thing *t);
+s32 func_00605A10(Thing *t);
 void *func_00605D80(Thing *t);
 void func_00577EE0(Thing *t);
 void func_00602250(f32 *out, u8 i);

@@ -3012,6 +3012,10 @@ void func_005CD880(void) {
 }
 
 /* State 15: everything is let go, and the title (offline) or the network menus come next. */
+#ifdef PLATFORM_PC
+#include "pcport.h"
+void func_001AEE30(void);
+#endif
 void func_005CD7F0(void) {
     func_001AE7E0();
     func_001B9E90();
@@ -3019,6 +3023,14 @@ void func_005CD7F0(void) {
     func_001BA0F0(0);
     func_001BA0B0(1, 1);
     func_005CD880();
+#ifdef PLATFORM_PC   /* the port's lobby is part of the title */
+    if (D_00306590.online == 1) {
+        func_001AEE30();
+        pc_online_end();
+        func_005CD790();
+        D_00306590.online = 0;
+    }
+#endif
     if (D_00306590.online == 1) {
         func_005CD790();
         func_001AE600();

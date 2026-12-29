@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef PLATFORM_PC
+#include "pcport.h"
+#endif
 #include "options.h"
 #include "game.h"
 
@@ -78,6 +81,9 @@ void func_005CE900(void) {
     switch (D_0023BEA0[0]->step) {
     case 0:
         func_00822300();
+#ifdef PLATFORM_PC
+        pc_online_names();
+#endif
         D_0023BEA0[0]->step++;
         D_0023BEA0[0]->step2 = 0;
         break;

@@ -349,6 +349,7 @@ void func_00650050(void) {
     struct {
         u8 type;
         u8 len;
+        u8 unk2[2];     /* (who sends it is written here) */
     } m;
 
     if (func_001AF510() == 1) {

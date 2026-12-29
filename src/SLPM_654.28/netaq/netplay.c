@@ -1399,6 +1399,7 @@ s32 func_00822940(void) {
     for (; i < 4; i++) {
         A.here[i] = 0;
     }
+    return n;
 }
 #endif
 

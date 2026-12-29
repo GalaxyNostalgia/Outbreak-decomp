@@ -64,6 +64,7 @@ void pc_rest(int lines);
 float pc_seconds(void);         /* since the program began */
 /* The port's own lobby (Outbreak-PC, src/lobby.cpp). The title asks: does a match begin? (then all it needs is set) */
 int pc_online_start(void);
+void pc_online_names(void);      /* NETAQ.BIN's list of the players, once it is there */
 /* The match is over and its results have been shown: back to the title. */
 void pc_online_end(void);
 
