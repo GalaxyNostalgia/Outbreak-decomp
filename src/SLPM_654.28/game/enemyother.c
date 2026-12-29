@@ -213,3 +213,90 @@ void func_00585490(u16 i, u8 who, u8 what, u8 *data) {
     }
 }
 
+
+f32 func_00191690(const f32 *v);
+void func_00340560(void *d, const void *a, const void *b);
+
+/* Another console has it elsewhere: whether it's to be slid there, and what it does then (kind 0, then kind 0x24). */
+s32 func_005F3840(Thing *t);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_005F3840(Thing *t) {
+    f32 d;
+
+    if (t->unkBA3 != 0 || FIELD(t, u8, 0xCCB) != 0 || t->pull.act[0] != 1) {
+        return 0;
+    }
+    switch (t->pull.act[1]) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 18:
+    case 19:
+    case 20:
+        func_00340560(t->pull.step, t->pull.pos, t->pos);
+        d = func_00191690(t->pull.step);
+        t->pull.turn = t->pull.rot - t->rot[1];
+        if (d <= 10.0f || !(d < 500.0f)) {
+            return 0;
+        }
+        if (d <= 200.0f) {
+            t->pull.walk = 0;
+        } else {
+            t->pull.walk = 1;
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
+
+void func_005F3930(Thing *t) {
+    t->act[0] = 1;
+    t->act[1] = 0x15;
+    t->act[2] = 0;
+    t->act[3] = 0;
+}
+
+s32 func_0062C240(Thing *t);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_0062C240(Thing *t) {
+    f32 d;
+
+    if (t->unkBA3 != 0 || FIELD(t, u8, 0xCCB) != 0 || t->pull.act[0] != 1) {
+        return 0;
+    }
+    if (t->pull.act[1] < 12) {
+        func_00340560(t->pull.step, t->pull.pos, t->pos);
+        d = func_00191690(t->pull.step);
+        t->pull.turn = t->pull.rot - t->rot[1];
+        if (!(d < 500.0f)) {
+            return 0;
+        }
+        if (d <= 200.0f) {
+            t->pull.walk = 0;
+        } else {
+            t->pull.walk = 1;
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
+
+void func_0062C320(Thing *t) {
+    t->act[0] = 1;
+    t->act[1] = 0x13;
+    t->act[2] = 0;
+    t->act[3] = 0;
+}
