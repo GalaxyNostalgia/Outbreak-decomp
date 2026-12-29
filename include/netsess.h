@@ -43,6 +43,10 @@ typedef struct {
     u8 from;            /* 0xB: whose (its low five bits) */
     u8 data[4];         /* 0xC */
 } NetMsg;
+typedef struct {
+    NetMsg m;
+    u8 more[0xF0];      /* the longest message's bytes */
+} NetMsgRoom;
 
 typedef struct {
     NetBuf in;          /* 0x000 */
@@ -51,10 +55,13 @@ typedef struct {
     u8 *pool;           /* 0x1A8: the messages to send, slots of one size */
     u8 *next;           /* 0x1AC */
     u16 poolSize;       /* 0x1B0 */
+    u16 unk1B2;
     u16 slot;           /* 0x1B4 */
+    u16 unk1B6;
     u8 *pack;           /* 0x1B8: them in one packet */
     u8 *packEnd;        /* 0x1BC */
     u16 packSize;       /* 0x1C0 */
+    u16 unk1C2;
     u8 count;           /* 0x1C4 */
     s32 bytes;          /* 0x1C8 */
     u16 unk1CC;

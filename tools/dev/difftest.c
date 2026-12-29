@@ -165,8 +165,11 @@ static const u8 *argk; static u32 argkn; void em_argk(const u8*p,u32 n){ argk=p;
 static u32 nrw(u32 t,int j,u32 v){ int k=t/4<argkn/8?argk[(t/4)*8+j]:0; return k==1||k==2?v&255:k==3||k==4?v&65535:v; }
 static u32 alias_[64][2]; static int nal; void em_alias(u32 a,u32 b){ alias_[nal][0]=a; alias_[nal++][1]=b; }
 static u32 al(u32 t){ for(int i=0;i<nal;i++) if(alias_[i][0]==t) return alias_[i][1]; return t; }
+/* what the memory holds in places, for a function that wants a certain state (--set) */
+static u32 sets[64][3]; static int nset; void em_set(const u32*p,int n){ nset=n>64?64:n; memcpy(sets,p,nset*12); }
 void em_pair(u32 sd,u32 fill,u32 pa,u32 lo,u32 hi,u32 pb,const u32*ia,const float*fa,int rk,u32 gp,long cap,u8*cov,u32*out){
     seed=sd; memset(out,0,16*4); M*A=mk(fill),*B=mk(fill); M*mm[2]={A,B};
+    for(int k=0;k<2;k++) for(int i=0;i<nset;i++) for(u32 j=0;j<sets[i][1];j++) page(mm[k],(sets[i][0]+j)>>12)->d[(sets[i][0]+j)&4095]=sets[i][2]>>(8*j);
     for(int k=0;k<2;k++){ M*m=mm[k]; for(int i=0;i<8;i++){ S(4+i)=(s64)(s32)ia[i]; m->f[12+i].f=fa[i]; } S(28)=gp; S(29)=STACK; S(31)=RA; for(int i=16;i<24;i++) S(i)=0x11110000+i; S(30)=0x1111001e; run(m,k?pb:pa,lo,k?lo:hi,cap,k?0:cov); }
     out[8]=A->status; out[9]=B->status; out[10]=A->bad; out[11]=B->bad; out[12]=A->ncalls; out[13]=B->ncalls;
     if(A->status>=3||B->status>=6||(A->status==2&&B->status==2)){ out[0]=2; if(!(A->status==2)) goto end; if(A->status==2) goto end; }

@@ -149,7 +149,7 @@ char *strcpy(char *d, const char *s);
 s32 strncmp(const char *a, const char *b, u32 n);
 char *func_001C0160(s32 i);
 char *func_001C02A0(s32 a, s32 room);
-s32 func_0034D120(s32 a, s32 *p);
+void func_0034D120(u8 who, s32 *p);
 char *func_00599C80(u16 place);       /* (NETWK.BIN: the screens after a match) */
 char *func_00599D00(u16 item);
 

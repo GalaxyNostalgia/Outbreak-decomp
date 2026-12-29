@@ -171,6 +171,11 @@ void func_00349E20(void);
 void func_001B9140(s32 frames);
 void func_00542F70(TitleWork *w);
 void func_00540B10(TitleWork *w);
+void func_001D54D0(void);
+void func_001AEC00(void);
+void func_001B6880(void);
+extern u8 D_003065C2[];
+extern s16 D_0023BB98;
 #endif
 
 void func_00540220(Task *t) {
@@ -189,6 +194,17 @@ void func_00540220(Task *t) {
         D_0023BE34->unk64 = 0;
         D_0023BE34->unk68 = D_002F88D1[0];
         func_00540B10(D_0023BE34);
+        return;
+    }
+    if (pc_online_start()) {        /* a match: as after the choice of a character */
+        func_00349E20();
+        func_001B9140(3);
+        func_001BA870();
+        func_001D54D0();
+        func_001AEC00();
+        D_003065C2[0] = 1;
+        D_0023BB98 = 0;
+        func_001B6880();
         return;
     }
 #endif

@@ -14,6 +14,8 @@ adds the instructions that made it. `TRC=func_X:seed` prints every step of that 
 A difference isn't always a mistake: the memory is random, so a value that the game never has, an
 uninitialised local or a pointer that is never NULL show up too. Read the asm. The other way round, a
 branch that no run took isn't tested (cov in the .json: the part of the original's instructions that ran).
+--set "OFFSET:SIZE=V|V|V;..." puts one of these values there before each run (OFFSET: from the first argument, or an address, or a0 to a7: that argument itself; a value with a
+dot is a float): for a function that only does something in a certain state. --cov prints how much of each function ran.
 --below takes only
 the functions an earlier --json shows less covered than that, for a run with more seeds (-n 4000).
 Needs orig/ and asm/; everything it writes goes to build/difftest (it holds game code: never commit it)."""
@@ -162,6 +164,13 @@ SO=W+'/difftest.so'; CS=R+'/tools/dev/difftest.c'
 if not os.path.exists(SO) or os.path.getmtime(SO)<os.path.getmtime(CS): subprocess.run(['gcc','-O2','-shared','-fPIC','-w','-fno-strict-aliasing','-o',SO,CS,'-lm'],check=True)
 lib=ctypes.CDLL(SO)
 ONE=int(sys.argv[sys.argv.index('--run')+1]) if '--run' in sys.argv else None
+def sets():
+    if '--set' not in sys.argv: return []
+    o=[]
+    for t in sys.argv[sys.argv.index('--set')+1].split(';'):
+        k,v=t.split('='); at,n=k.split(':'); o.append((-1-int(at[1:]) if at[0]=='a' else int(at,0),int(n),[struct.unpack('<I',struct.pack('<f',float(x)))[0] if '.' in x else int(x,0) for x in v.split('|')]))
+    return o
+SETS=sets()
 def job(a):
     ov,path,want,ns=a; res=[]
     F=funcs(ov); P=PROT; d=compile_(ov,path)
@@ -186,6 +195,13 @@ def job(a):
                 else:
                     ty=p.split()[0]; v=ia[ii]
                     ia[ii]={'s8':((v&255)^128)-128,'u8':v&255,'s16':((v&65535)^32768)-32768,'u16':v&65535}.get(ty,v if rg.random()<.8 else -v); ii+=1
+            if SETS:
+                l=[]
+                for at,size,vals in SETS:
+                    if at<0: ia[-1-at]=rg.choice(vals)
+                for at,size,vals in SETS:
+                    if at>=0: l+=[at if at>=0x100000 else ia[0]+at&0xffffffff,size,rg.choice(vals)&0xffffffff]
+                lib.em_set((ctypes.c_uint32*len(l))(*l),len(l)//3)
             out=(ctypes.c_uint32*16)()
             lib.em_trc(1 if os.environ.get('TRC')==f+':'+str(s) else 0)
             lib.em_pair(s*31+1,[0,0x41414141,0x01010101,0x43434343][s&3],lo,lo,hi,fn[f][0],(ctypes.c_int32*8)(*ia),(ctypes.c_float*8)(*fa),rk,GP,ctypes.c_long(60000),cov,out)
@@ -237,6 +253,9 @@ def report(r):
         else: t='orig %s ours %s'%(f(e[5]),f(e[6]))
         print(x[0],x[1],'n%d'%q['n'],'ok%d'%q['ok'],q['bad'],'run %d'%e[0],K.get(k),t)
         if q['lz']: print('  orig:',q['lz'][0]); print('  ours:',q['lz'][1])
+    if '--cov' in sys.argv:
+        for x in r:
+            if isinstance(x[3],dict): print(x[1],'%d%% ran'%(100*x[3]['cov']))
     for x in r:
         if x[2] not in('ok','DIFF'): print(x[0],x[1],x[2],x[3] if isinstance(x[3],str) else x[3]['bad'])
 if True:
@@ -286,6 +305,7 @@ if __name__=='__main__':
     a=sys.argv[1:]; ns=60; only=None; onef=None; exact='--exact' in a
     js=None
     if '--run' in a: i=a.index('--run'); del a[i:i+2]
+    if '--set' in a: i=a.index('--set'); del a[i:i+2]
     low=None
     if '--below' in a: i=a.index('--below'); low={x[1] for x in json.load(open(a[i+1])) if isinstance(x[3],dict) and x[3]['cov']<float(a[i+2])}; del a[i:i+3]
     if '--json' in a: i=a.index('--json'); js=a[i+1]; del a[i:i+2]

@@ -1354,8 +1354,7 @@ void func_00822760(void) {
 /* A message for the match: kind 1: a question to its first console. */
 #ifdef NON_MATCHING   /* first draft */
 void func_00822800(s32 to, u8 *m, s32 kind, s32 prio) {
-    NetMsg n;
-    u8 room[0xF0];
+    NetMsgRoom n;
 
     if (to <= 0 || to >= 10) {
         return;
@@ -1364,32 +1363,33 @@ void func_00822800(s32 to, u8 *m, s32 kind, s32 prio) {
         func_001B2600(13, 5, 0xFFFF0000, D_008248C0);
         return;
     }
-    n.prio = prio;
-    n.len = m[1];
-    n.time = A.tick;
-    n.unkA = m[0];
+    n.m.prio = prio;
+    n.m.len = m[1];
+    n.m.time = A.tick;
+    n.m.unkA = m[0];
     switch (kind) {
     case 0:
-        n.id = to;
-        n.num = n.id;
-        n.from = 0;
+        n.m.id = to;
+        n.m.num = n.m.id;
+        n.m.from = 0;
         break;
     case 1:
-        n.id = 7;
-        n.num = ME + 1;
-        n.from = 0x80;
+        n.m.id = 7;
+        n.m.num = ME + 1;
+        n.m.from = 0x80;
         break;
     }
-    memcpy(n.data, m, n.len);
+    memcpy(n.m.data, m, n.m.len);
     A.sent++;
-    A.bytes += n.len + 0x10;
-    func_001C7FB0(D_0023B9B8, &n);
+    A.bytes += n.m.len + 0x10;
+    func_001C7FB0(D_0023B9B8, &n.m);
 }
 #endif
 
-void func_00822940(void);
+s32 func_00822940(void);
 #ifdef NON_MATCHING   /* first draft */
-void func_00822940(void) {
+/* Notes who is there: how many. */
+s32 func_00822940(void) {
     s32 n = func_001C8710(D_0023B9B8);
     s32 i;
 

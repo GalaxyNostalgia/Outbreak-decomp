@@ -99,11 +99,15 @@ s16 func_001C3E60(void) {
 #endif
 
 void func_001C3E90(void) {
+#ifndef PLATFORM_PC     /* (one thread, and nothing starts the IOP's side) */
     WaitSema(D_00309030[0]);
+#endif
 }
 
 void func_001C3EA0(void) {
+#ifndef PLATFORM_PC
     SignalSema(D_00309030[0]);
+#endif
 }
 
 /* A call without data. */
