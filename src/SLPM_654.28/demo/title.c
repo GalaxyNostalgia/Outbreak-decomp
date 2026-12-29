@@ -645,6 +645,11 @@ void func_00540450(TitleWork *w) {
             w->sub = 8;
             w->unk8 = 0x14;
             func_001BA7A0(7);
+#ifdef PLATFORM_PC
+        } else if ((w->pressed & 0x20) && w->unkC == 1 && pc_online_page()) {
+            func_001B6EF0(0x11);
+            w->unk8 = 0;
+#endif
         } else if (w->pressed & 0x20) {
             w->unk64 = w->unkC;
             if (w->unkC == 0) {
