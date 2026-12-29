@@ -60,6 +60,11 @@ Only the Japanese games work online. US/EU used a different service (SNAP) that 
 3. Replay and compare: the PC build's lobby and game packets must match PCSX2's byte-for-byte for the same inputs.
 4. Mixed PC + PCSX2 rooms on the local server; then ask the Obsrv admins (Discord / forum) before testing live.
 
+## State (2026-12-30)
+
+Everything a match needs is in C: the connection manager, the session layer, overlay netaq, the game's online states up to the results. The port has a lobby of its own (Outbreak-PC, src/lobby.cpp) with a server of
+its own (src/server.cpp) and plays all five scenarios with it, two to four players. Overlay netwk (the original's lobby, which Obsrv speaks) isn't in C yet.
+
 ## What runs when (File 1, found 2026-12-28)
 
 - **Lobby:** overlay `netwk` (login, rooms, chat; more than 2,381 functions, none in C) lies where `game` lies. So it is *not* there during a match.
