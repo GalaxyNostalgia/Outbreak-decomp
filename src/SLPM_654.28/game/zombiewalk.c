@@ -546,7 +546,7 @@ void func_006699E0(Thing *t) {
         func_00677260(t);
         return;
     }
-    if (!(FIELD(o, s32, 0xBA0) & 0x20000000)) {
+    if (!(FIELD(o, s32, 0xBA0) & GAME(0x20000000, 0x800))) {
         func_00677260(t);
         return;
     }
@@ -570,7 +570,7 @@ void func_00669AB0(Thing *t) {
         func_00677260(t);
         return;
     }
-    if (!(FIELD(o, s32, 0xBA0) & 0x20000000)) {
+    if (!(FIELD(o, s32, 0xBA0) & GAME(0x20000000, 0x800))) {
         func_00677260(t);
         return;
     }
@@ -589,7 +589,7 @@ void func_00669B80(Thing *t) {
         func_00677260(t);
         return;
     }
-    if (!(FIELD(o, s32, 0xBA0) & 0x20000000)) {
+    if (!(FIELD(o, s32, 0xBA0) & GAME(0x20000000, 0x800))) {
         func_00677260(t);
         return;
     }
@@ -766,7 +766,7 @@ void func_0066A3D0(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        func_00678E60(t, 0x33, 0);
+        func_00678E60(t, GAME(0x33, 0x13), 0);
         break;
     case 1:
         func_0055C030(t, 0.0f);
@@ -800,7 +800,7 @@ void func_0066A550(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        func_00678E60(t, 0x32, 0);
+        func_00678E60(t, GAME(0x32, 0x12), 0);
         break;
     case 1:
         func_0055C030(t, 0.0f);

@@ -51,8 +51,8 @@ u8 func_0034D610(u8 n) {
         return 0;
     }
     found = 0;
-    for (i = 0; i < D_00301D60[n + 0x69C]; i++) {
-        if (((s32 *)(D_00301D60 + n * 8 + 0x51C))[i >> 5] & (1 << (i & 0x1F))) {
+    for (i = 0; i < D_00301D60[n + GAME(0x69C, 0xD0)]; i++) {
+        if (((s32 *)(D_00301D60 + n * 8 + GAME(0x51C, 0x50)))[i >> 5] & (1 << (i & 0x1F))) {
             found = (u8)(found + 1);
         }
     }

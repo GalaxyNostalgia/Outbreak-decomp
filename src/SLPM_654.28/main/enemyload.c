@@ -1089,7 +1089,7 @@ void func_001D6700(s32 unused, u8 type, u8 variant) {
     }
     buf = (u8 *)D_00306590.unk4C;
     k = defs[variant].unk2;
-    if (k < 50) {
+    if (k < GAME(50, 27)) {
         size = func_001CFBB0(D_00358110[k], buf, 1, 0);
         if (size > 0) {
             func_001D4B50((u16 *)buf, &D_0048E620[i], size);

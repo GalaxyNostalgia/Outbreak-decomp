@@ -535,7 +535,7 @@ void func_005534E0(Shot *t) {
             func_005A9960(t, 0x50, 1);
             t->rot[1] = 0;
         } else {
-            r = ((u8 *)t->owner)[0xCF2];
+            r = ((u8 *)t->owner)[GAME(0xCF2, 0xD0A)];
             t->vel[0] = D_006D5530[r % 4];
             t->vel[1] = D_006D5550[r % 4];
             t->vel[2] = D_006D5578[r % 6];

@@ -586,7 +586,7 @@ void func_005BF4C0(EventMsg *m) {
 s32 func_0065D090(u32 *args) {
     EventMsg m;
 
-    if (D_00476DD0[D_0048BF60.unk1D].unkBA0 & 0x80) {
+    if (D_00476DD0[D_0048BF60.unk1D].unkBA0 & GAME(0x80, 0x20)) {
         if (D_0048BF60.unk28 == 0) {
             args = D_006E3510;
             D_0048BF60.unkA7 = 1;
@@ -595,7 +595,7 @@ s32 func_0065D090(u32 *args) {
         }
     }
     D_0048BF60.unk28 = 1;
-    if (D_00476DD0[D_0048BF60.unk1D].unkBA0 & 0x120) {
+    if (D_00476DD0[D_0048BF60.unk1D].unkBA0 & GAME(0x120, 0x140)) {
         D_0048BF60.unkA7 = 1;
     } else {
         D_0048BF60.unk28 = 1;

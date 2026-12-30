@@ -958,7 +958,7 @@ void func_005883E0(Job *j) {
 
     for (i = 0; i < 4; i++) {
         o = &D_00476DD0[i];
-        if (o->unk1E2 != D_00306590.unk1C || (o->unkBA0 & 0x160)) {
+        if (o->unk1E2 != D_00306590.unk1C || (o->unkBA0 & GAME(0x160, 0x1C0))) {
             continue;
         }
         left = &j->wait + i;

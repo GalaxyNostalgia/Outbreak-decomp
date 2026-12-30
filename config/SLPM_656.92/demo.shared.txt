@@ -6,6 +6,7 @@ func_00540B10 func_00543B10
 func_00540C10 func_00543C10
 func_00540C40 func_0054F230
 func_00540C60 func_0054F1E0
+func_00540C90 func_0054F210
 func_00540CB0 func_0054F250
 func_00540CD0 func_0054F270
 func_005411F0 func_0054FA50
@@ -16,6 +17,7 @@ func_00541FA0 func_00550C10
 func_00541FB0 func_00550C20
 func_00542F70 func_00552630
 func_005440C0 func_0055A8A0
+func_00545840 func_0055B870
 # and the other names in them, with their addresses in File 2:
 @213 = 0x0056B9B0
 D_00239CB8 = 0x002491B4

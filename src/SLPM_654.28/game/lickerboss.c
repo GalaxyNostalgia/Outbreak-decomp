@@ -671,7 +671,7 @@ void func_005805D0(Thing *t) {
     if (t->unkC != 0) {
         t->act[0] = 2;
         t->act[1] = 3;
-    } else if ((who->unkBA0 & 0x2000000) || MOUTH(t)->world[3][1] < who->unk38[1]) {
+    } else if ((who->unkBA0 & GAME(0x2000000, 0x8000)) || MOUTH(t)->world[3][1] < who->unk38[1]) {
         t->act[0] = 1;
         t->act[1] = 0;
     } else if (t->unkBD8 < 0x2000 && t->unkBD8 > -0x2000) {

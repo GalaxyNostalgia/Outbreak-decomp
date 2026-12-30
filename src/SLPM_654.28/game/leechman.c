@@ -798,7 +798,7 @@ void func_0059C970(Thing *t) {
 }
 #endif
 
-/* (1, 0xE): beats at what stands between him and someone (unkBA0 & 0x20000000), left and right. */
+/* (1, 0xE): beats at what stands between him and someone (unkBA0 & GAME(0x20000000, 0x800)), left and right. */
 void func_0059CBC0(Thing *t);
 #ifdef NON_MATCHING   /* first draft */
 void func_0059CBC0(Thing *t) {
@@ -831,7 +831,7 @@ void func_0059CBC0(Thing *t) {
         }
         break;
     case 1:
-        if (who == NULL || !(who->unkBA0 & 0x20000000)) {
+        if (who == NULL || !(who->unkBA0 & GAME(0x20000000, 0x800))) {
             func_0059EE40(t);
             break;
         }
@@ -1520,7 +1520,7 @@ void func_0059EE40(Thing *t) {
     if (t->act[0] == 1 && t->act[1] == 8) {
         return;
     }
-    if ((who->unkBA0 & 0x20000000) && t->unkBD4 <= 350.0f
+    if ((who->unkBA0 & GAME(0x20000000, 0x800)) && t->unkBD4 <= 350.0f
         && func_005E6200(t, &ofs.x, func_00579590(t, who->kind), hit, n) == 2) {
         func_0059F150(t, 1, 0xE);
         return;

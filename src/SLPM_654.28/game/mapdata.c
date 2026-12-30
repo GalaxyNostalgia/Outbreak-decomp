@@ -2021,7 +2021,7 @@ void func_006AE930(void);
 void func_006AE930(void) {
     u8 *p = (u8 *)&D_00476DD0[D_0048BF60.unk1D];
 
-    FIELD(p, u32, 0xBA0) &= ~0x8000;
+    FIELD(p, u32, 0xBA0) &= ~GAME(0x8000, 0x40000000);
     switch (D_00720BE0.open) {
     case 0:
         return;
@@ -2194,7 +2194,7 @@ s32 func_005C1060(DrawObjFull *p) {
     if (D_0048BF60.unkB9 & 1) {
         return 0;
     }
-    if (p->unkBA0 & 0x160) {
+    if (p->unkBA0 & GAME(0x160, 0x1C0)) {
         return 0;
     }
     if (p->act[0] != 1) {
@@ -2212,7 +2212,7 @@ s32 func_005C1060(DrawObjFull *p) {
     case 0xA3:
     case 0xC5:
     case 0xCD:
-        return (p->unkBA0 & 0x480) != 0 ? 2 : 1;
+        return (p->unkBA0 & GAME(0x480, 0x30)) != 0 ? 2 : 1;
     }
     return 0;
 }
@@ -2999,9 +2999,9 @@ s32 func_006A7360(f32 zoom, s32 floor, s32 ox, s32 oy, f32 scale) {
 #ifdef PLATFORM_PC   /* wherever they are, among the rooms the map has */
                         if (i != D_0048BF7D[0] && pc_improved(PC_KEYS) && D_00476DD0[i].active != 0 && r->id == D_00476DD0[i].unk1E2) {
                             MV->shown[i] = 1;
-                            if (D_00476DD0[i].unkBA0 & 0x4A0) {
+                            if (D_00476DD0[i].unkBA0 & GAME(0x4A0, 0x70)) {
                                 MV->pstate[i] = 1;
-                            } else if (D_00476DD0[i].unkBA0 & 0x18) {
+                            } else if (D_00476DD0[i].unkBA0 & GAME(0x18, 0x8)) {
                                 MV->pstate[i] = 2;
                             }
                         }
@@ -3478,7 +3478,7 @@ void func_006B38E0(void) {
                 func_006B95C0();
             }
         } else {
-            D_00476DD0[D_0048BF60.unk1D].unkBA0 |= 0x8000;
+            D_00476DD0[D_0048BF60.unk1D].unkBA0 |= GAME(0x8000, 0x40000000);
             MV->hold = 0;
             MV->wait = 0;
             MV->state = 0;
@@ -5079,7 +5079,7 @@ void func_006AD960(void *mp, u8 player, s32 init) {
     }
     *(s16 *)(m + 0x304C + player * 2) = -1;
     e = (MenuItem *)(m + 0x20 + player * 0x720);
-    if (player != D_0048BF7D[0] && (o->unkBA0 & 0x4A0)) {
+    if (player != D_0048BF7D[0] && (o->unkBA0 & GAME(0x4A0, 0x70))) {
         D_00720BD5[player] = 1;
         D_0023BFBC[0x3109 + player] = 8;
         for (i = 0; i < D_0023BFBC[0x3109 + player]; i++, e++) {
@@ -5228,7 +5228,7 @@ void func_006AD7A0(void) {
             continue;
         }
         if (func_001AF500() == 1) {
-            if (o->unkBA0 & 0x4A0) {
+            if (o->unkBA0 & GAME(0x4A0, 0x70)) {
                 if (o->unk1E2 != D_00306590.unk1C) {
                     continue;
                 }
@@ -5259,7 +5259,7 @@ s32 func_006AEF40(void) {
         return 0;
     }
     o = &D_00476DD0[D_0023BFBC[5]];
-    if (o->unkBA0 & 0x120) {
+    if (o->unkBA0 & GAME(0x120, 0x140)) {
         func_006AE930();
         return 1;
     }
@@ -5401,7 +5401,7 @@ u8 *func_006A92A0(MapState *st, u8 *p, u8 *src, s32 clut) {
     f32 sx = D_00281DB0.width / 640.0f;
     s32 x0 = ((0x1000 - D_00281DB0.width) / 2 << 4) + (s32)(16.0f * (256.0f * sx));
     s32 x1 = x0 + (u32)(16.0f * (128.0f * sx));
-    s32 dy = 0xB80;
+    s32 dy = GAME(0xB80, 0x980);
     u32 h = 0x800;
     s32 y0;
     s32 y1;
@@ -5593,24 +5593,24 @@ void func_00637ED0(DrawObjFull *o) {
             }
             func_0067ECE0(FIELD(o, u8, 0xCB0));
             FIELD(o, u8, 0xCB0) = 0;
-            o->unkBA0 &= ~0x4000000;
+            o->unkBA0 &= ~GAME(0x4000000, 0x20000000);
         }
-        if (o->unkBA0 & 0x4000) {
-            o->unkBA0 &= ~0x4000;
+        if (o->unkBA0 & GAME(0x4000, 0x1000000)) {
+            o->unkBA0 &= ~GAME(0x4000, 0x1000000);
             FIELD(o, u8, 0xCB0) = 0;
             if (o->unk1E2 == D_00306590.unk1C && func_0067DA50(&item, o->unk38) != 0) {
                 func_0067D0C0(item);
             }
         }
     }
-    if (o->unkBA0 & 4) {
+    if (o->unkBA0 & GAME(4, 0x200)) {
         return;
     }
-    o->unkBA0 &= ~0x18;
+    o->unkBA0 &= ~GAME(0x18, 0x8);
     func_0062EBF0(o, 5);
-    o->unkBA0 &= ~0x80;
-    o->unkBA0 |= 0x40000020;
-    o->unkBA0 |= 4;
+    o->unkBA0 &= ~GAME(0x80, 0x20);
+    o->unkBA0 |= GAME(0x40000020, 0x10040);
+    o->unkBA0 |= GAME(4, 0x200);
     o->unkBAC = D_006E6C70[o->unkB98];
     if (func_001AF540(o) == 0) {
         func_005C5A90(o, 1);
@@ -5624,7 +5624,7 @@ void func_00637ED0(DrawObjFull *o) {
         lying = a == 1 && (o->act[1] <= 0xB || o->act[1] == 0x15);
     }
     if (!lying) {
-        o->unkBA0 |= 0x1000;
+        o->unkBA0 |= GAME(0x1000, 0x400000);
     }
     func_005C5A90(o, 0);
     FIELD(o, u8, 0x54F) = 0xA0;
@@ -5634,7 +5634,7 @@ void func_00637ED0(DrawObjFull *o) {
     o->act[3] = 0;
     func_00635920(o);
     if (!lying) {
-        o->unkBA0 |= 0x1000;
+        o->unkBA0 |= GAME(0x1000, 0x400000);
     }
 told:
     if (func_001AF540(o) == 1) {

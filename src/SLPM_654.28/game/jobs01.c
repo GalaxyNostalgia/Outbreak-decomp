@@ -695,7 +695,7 @@ extern void (*D_006D5DB0[])(Job *j, DrawObjFull *o);
 void func_00571760(Job *j) {
     DrawObjFull *o = &D_00476DD0[j->player];
 
-    if (o->unkBA0 & 0x20000) {
+    if (o->unkBA0 & GAME(0x20000, 0x4000000)) {
         j->step = 4;
         j->wait = 0;
     }
@@ -986,7 +986,7 @@ void func_00572670(Job *j);
 void func_00572670(Job *j) {
     s32 n;
 
-    if ((US->unkBA0 & 0x20000) || func_00589C90() != 0) {
+    if ((US->unkBA0 & GAME(0x20000, 0x4000000)) || func_00589C90() != 0) {
         j->step = 6;
     }
     switch (j->step) {
@@ -1240,7 +1240,7 @@ void func_00573120(Job *j) {
     u16 a;
     u16 b;
 
-    if (US->unkBA0 & 0x20000) {
+    if (US->unkBA0 & GAME(0x20000, 0x4000000)) {
         j->step = 7;
     }
     if (D_0048AD90[15] & 0x8000) {
@@ -1573,7 +1573,7 @@ void func_00574210(Job *j) {
     s16 k;
     s32 i;
 
-    if ((US->unkBA0 & 0x20000) || func_00589C90() != 0) {
+    if ((US->unkBA0 & GAME(0x20000, 0x4000000)) || func_00589C90() != 0) {
         j->step = 6;
     }
     switch (j->step) {

@@ -32,7 +32,7 @@ void func_001B11C0(void *p) {
 }
 
 void func_001B11D0(void *p) {
-    memset(p, 0, 0x1F44);
+    memset(p, 0, GAME(0x1F44, 0x1F48));
 }
 
 void func_001B11E0(void *p) {

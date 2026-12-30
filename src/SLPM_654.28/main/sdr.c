@@ -207,7 +207,7 @@ void func_001AC9F0(void) {
     u8 *p = D_00295B40;
 
     if (D_00295C44[0] != 0) {
-        ADXF_Close(*(s32 *)(p + 0x104));
+        ADXF_Close(*(s32 *)(p + GAME(0x104, 0x1C4)));
     }
     func_001AC860();
 }

@@ -473,7 +473,7 @@ s32 func_006862A0(DrawObjFull *p) {
         if (e == NULL) {
             continue;
         }
-        if (p->unkDC7 < 0 && (D_00476DD0[p->unkDC2].unkBA0 & 0x20)) {
+        if (p->unkDC7 < 0 && (D_00476DD0[p->unkDC2].unkBA0 & GAME(0x20, 0x40))) {
             continue;
         }
         if (e->kind != 4) {

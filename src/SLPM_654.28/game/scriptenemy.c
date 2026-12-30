@@ -289,7 +289,7 @@ s32 func_006626A0(u32 *args) {
         }
         for (i = 0, o = D_00476DD0; i < D_0023BE14; i++, o++) {
             if (o->active != 0 && func_00634640(o, 0) != 0 && o->unkB98 == id - 0x10) {
-                o->unkBA0 |= 0x1000;
+                o->unkBA0 |= GAME(0x1000, 0x400000);
                 break;
             }
         }

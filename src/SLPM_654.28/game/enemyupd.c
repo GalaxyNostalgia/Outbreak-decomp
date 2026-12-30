@@ -1150,7 +1150,7 @@ void func_00604870(Thing *t, f32 a, f32 b, s32 c, u8 d) {
     }
     for (j = 0; j < 10; j++) {
         n = &D_003E8230[j];
-        if (n->active == 0 || (n->unkBA0 & 0x80)) {
+        if (n->active == 0 || (n->unkBA0 & GAME(0x80, 0x20))) {
             t->unkBF8[10 + j] = 0;
         } else if (n->unk1E2 != t->scenario || n->visible == 0) {
             if (t->unkB9A != 0) {
@@ -1290,7 +1290,7 @@ void func_00604D40(Thing *t, DrawObjFull *o, u32 c, f32 *pos, s32 npc, u8 i, f32
         }
     }
     if (func_005797A0(t, o->kind) != 0 || a < d || (u8)func_00636F60(o) != 0 ||
-        (o->unkBA0 & 0x20000000)) {
+        (o->unkBA0 & GAME(0x20000000, 0x800))) {
         func_006054B0(t, d, t->unkC8A, npc, i);
         return;
     }
@@ -1373,7 +1373,7 @@ void func_00604220(Thing *t, s16 a) {
             if (func_005794A0(t, p) - (f32)D_006FB590[t->kind] > 100.0f) {
                 continue;
             }
-            if (pl->unkBA0 & 0x20000000) {
+            if (pl->unkBA0 & GAME(0x20000000, 0x800)) {
                 continue;
             }
             D_0023BEEC = 0;
@@ -1952,7 +1952,7 @@ s32 func_00679F30(Thing *t) {
         return 0;
     }
     r = 0;
-    if (!(p->unkBA0 & 0x22000178)) {
+    if (!(p->unkBA0 & GAME(0x22000178, 0x89C8))) {
         r = 1;
         if (p->act[0] == 5) {
             r = 0;
@@ -3812,7 +3812,7 @@ s32 func_00603640(Thing *t, DrawObjFull *o, s32 a, f32 r, u8 n) {
     }
     if (!(r < d)) {
         if (func_006055F0(t, o->unk38, a)) {
-            if (!(d > 300.0f) && (o->unkBA0 & 0x20000000)) {
+            if (!(d > 300.0f) && (o->unkBA0 & GAME(0x20000000, 0x800))) {
                 return 1;
             } else if (!(func_005797A0(t, o->kind) & 0xFF)) {
                 return 1;
@@ -3905,7 +3905,7 @@ void func_00677320(Thing *t) {
         func_00678180(t, 1, 0);
         return;
     }
-    if ((o->unkBA0 & 0x20000000) && t->unkBD4 <= 150.0f) {
+    if ((o->unkBA0 & GAME(0x20000000, 0x800)) && t->unkBD4 <= 150.0f) {
         ofs[1] = 110.0f;
         ofs[0] = 0.0f;
         ofs[2] = 120.0f;

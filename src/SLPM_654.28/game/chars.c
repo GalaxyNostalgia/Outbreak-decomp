@@ -358,7 +358,7 @@ u8 func_006BC9D0(DrawObjFull *obj) {
         }
         return t[obj->unkB98];
     case 1:
-        return 30;
+        return GAME(30, 90);
     case 2:
         if (func_001AF4D0() == 1) {
             return D_00700040[obj->kind];

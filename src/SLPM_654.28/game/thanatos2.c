@@ -1418,7 +1418,7 @@ s32 func_006D3DD0(Thing *t) {
     far = !(t->unkBD4 <= 120.0f);
     D_0023C02C = rnd() & 0xF;
     if (D_007093F0[t->unk4][far][D_0023C02C][0] == 0xFF) {
-        WORK(t)->calm = 180 / SKIP;
+        WORK(t)->calm = GAME(180, 60) / SKIP;
         return 0;
     }
     WORK(t)->calm = 0;
@@ -1440,7 +1440,7 @@ s32 func_006D3F80(Thing *t) {
 
     BACK(t)
     for (K = 0; K < 4; K++, o++) {
-        if (func_006035C0(t, o, 0x5550, 500.0f, 0x14) != 0) {
+        if (func_006035C0(t, o, 0x5550, 500.0f, GAME(0x14, 0xD)) != 0) {
             BACK(t)
             return (s8)K;
         }

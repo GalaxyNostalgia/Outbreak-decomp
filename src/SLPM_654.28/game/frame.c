@@ -57,7 +57,7 @@ void func_005ABB80(void) {
 
     for (t = D_0023BDF4; t != NULL; t = t->next) {
         func_005ABA30(t);
-        if (FIELD(t, s32, 0xC94) & 2) {
+        if (FIELD(t, s32, GAME(0xC94, 0xCB0)) & 2) {
             func_005AB930(t);
         } else {
             func_005AB840(t);
@@ -422,7 +422,7 @@ void func_00683A80(u8 n) {
     if (!(D_0048AFB4[D_00306590.unk1C][0] & (1 << n))) {
         return;
     }
-    e = (RoomSwitch *)(D_00470090 + n * 0x60 + 0x4730);
+    e = (RoomSwitch *)(D_00470090 + n * 0x60 + GAME(0x4730, 0x4F40));
     z = func_00551820(n);
     if (z == NULL) {
         return;
@@ -522,7 +522,7 @@ void func_00683590(DrawObjFull *o, u8 n) {
 void func_006838D0(u8 n);
 #ifdef NON_MATCHING   /* first draft */
 void func_006838D0(u8 n) {
-    RoomSwitch *e = (RoomSwitch *)(D_00470090 + n * 0x60 + 0x4730);
+    RoomSwitch *e = (RoomSwitch *)(D_00470090 + n * 0x60 + GAME(0x4730, 0x4F40));
     SwitchZone *z = func_00551820(n);
     u8 model;
     u8 side;
@@ -762,7 +762,7 @@ void func_00683D50(f32 *pos, u8 a, u16 b);
 #ifdef NON_MATCHING   /* s-register numbering and add.s operand order */
 void func_00682810(u8 i) {
     u8 *r = D_00470090;
-    RoomSwitch *e = (RoomSwitch *)(r + i * 0x60 + 0x4730);
+    RoomSwitch *e = (RoomSwitch *)(r + i * 0x60 + GAME(0x4730, 0x4F40));
     SwitchKey *k;
     SwitchEv *ev;
     SwitchEv *evs;
@@ -924,7 +924,7 @@ void func_00682230(ItemObj *o) {
     }
     w = D_003967D0[o->index].owner;
     if (w != 0 && (w & 0xFFFF) < 5) {
-        if (D_00476DD0[w - 1].unkBA0 & 0x200) {
+        if (D_00476DD0[w - 1].unkBA0 & GAME(0x200, 0x400)) {
             for (b = 0; b < D_0039A3D0.count[o->model]; b++) {
                 o->partOn[b] = 1;
                 o->parts[b] = D_0039A3D0.world[o->model][b];

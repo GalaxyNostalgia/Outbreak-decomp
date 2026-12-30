@@ -326,14 +326,14 @@ void func_0064C620(DrawObjFull *o, u8 kind) {
         }
         break;
     case 1:
-        if (!(o->unkBA0 & 0x10000000)) {
+        if (!(o->unkBA0 & GAME(0x10000000, 0x80000))) {
             return;
         }
         break;
     default:
         return;
     }
-    if (o->unkBA0 & 4) {
+    if (o->unkBA0 & GAME(4, 0x200)) {
         return;
     }
     if (D_0023BF0C == kind) {
@@ -347,9 +347,9 @@ void func_0064C620(DrawObjFull *o, u8 kind) {
     case 1:
         pri = 4;
         if (func_006332D0(o)) {
-            o->unkBA0 |= 0x8000000;
+            o->unkBA0 |= GAME(0x8000000, 0x20000);
         } else {
-            o->unkBA0 &= ~0x8000000;
+            o->unkBA0 &= ~GAME(0x8000000, 0x20000);
         }
         m.kind = kind;
         m.len = 0x2C;
@@ -387,13 +387,13 @@ void func_0064C620(DrawObjFull *o, u8 kind) {
     case 2:
         pri = 2;
         if (func_006332D0(o)) {
-            o->unkBA0 |= 0x8000000;
+            o->unkBA0 |= GAME(0x8000000, 0x20000);
         } else {
-            o->unkBA0 &= ~0x8000000;
+            o->unkBA0 &= ~GAME(0x8000000, 0x20000);
         }
 #ifdef PLATFORM_PC
         if (o->act[0] == 2) {           /* (only when he walks while aiming: they are to walk him there, not to put him there) */
-            o->unkBA0 |= 0x8000000;
+            o->unkBA0 |= GAME(0x8000000, 0x20000);
         }
 #endif
         m.kind = kind;
@@ -1621,7 +1621,7 @@ s16 func_005C80F0(u8 *c, DrawObjFull *p) {
 
 /* The same of its 0xD33. */
 s16 func_005C89B0(u8 *c, DrawObjFull *p) {
-    if (((u8 *)p)[0xD33] == *(s32 *)(c + 4)) {
+    if (((u8 *)p)[GAME(0xD33, 0xD37)] == *(s32 *)(c + 4)) {
         return c[1] == 0;
     }
     return c[1] == 1;
@@ -1709,7 +1709,7 @@ s16 func_005C6DA0(u8 *c, DrawObjFull *p) {
 
 #ifdef NON_MATCHING   /* the equality tests' operands the other way round */
 s16 func_005C6E50(u8 *c, DrawObjFull *p) {
-    COMPARE(c, ((u16 *)((u8 *)p + 0xD18))[*(u16 *)(c + 2)], s32);
+    COMPARE(c, ((u16 *)((u8 *)p + GAME(0xD18, 0xD1C)))[*(u16 *)(c + 2)], s32);
 }
 #endif
 
@@ -1925,19 +1925,19 @@ s16 func_005C8540(u8 *c, DrawObjFull *p) {
 
 #ifdef NON_MATCHING   /* the equality tests' operands the other way round */
 s16 func_005C8650(u8 *c, DrawObjFull *p) {
-    COMPARE(c, *(u8 *)(*(u16 *)(c + 2) + (s32)p + 0xFB0), s32);
+    COMPARE(c, *(u8 *)(*(u16 *)(c + 2) + (s32)p + GAME(0xFB0, 0xFCC)), s32);
 }
 #endif
 
 #ifdef NON_MATCHING   /* the equality tests' operands the other way round */
 s16 func_005C8730(u8 *c, DrawObjFull *p) {
-    COMPARE(c, ((u32 *)((u8 *)p + 0xD34))[*(u16 *)(c + 2)], u32);
+    COMPARE(c, ((u32 *)((u8 *)p + GAME(0xD34, 0xD38)))[*(u16 *)(c + 2)], u32);
 }
 #endif
 
 #ifdef NON_MATCHING   /* the equality tests' operands the other way round */
 s16 func_005C8820(u8 *c, DrawObjFull *p) {
-    COMPARE(c, ((u32 *)((u8 *)p + 0xD54))[*(u16 *)(c + 2)], u32);
+    COMPARE(c, ((u32 *)((u8 *)p + GAME(0xD54, 0xD58)))[*(u16 *)(c + 2)], u32);
 }
 #endif
 
@@ -2187,7 +2187,7 @@ void func_0064CF50(DrawObjFull *o, u8 kind) {
     case 0:
         return;
     case 1:
-        o->unkBA0 &= ~0x08000000;
+        o->unkBA0 &= ~GAME(0x08000000, 0x20000);
         m.kind = kind;
         m.len = 0x2C;
         m.u.all.act[0] = o->act[0];

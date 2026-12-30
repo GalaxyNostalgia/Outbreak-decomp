@@ -111,7 +111,7 @@ def moved(text):
             if off >= start:
                 d = by
         return off + d
-    kinds = {"DrawObjFull": "char", "Npc": "char", "Thing": "thing"}
+    kinds = {"DrawObjFull": "char", "Npc": "npc", "Thing": "thing"}
     out = []
     for piece in re.split(r"(?m)(?<=^\})", text):                       # a function at a time: what its pointers are
         is_a = {n: kinds[t] for t, n in re.findall(r"\b(DrawObjFull|Npc|Thing) \*\s*(\w+)\b", piece)}

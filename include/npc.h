@@ -51,7 +51,7 @@ typedef struct {
 /* Unless held (0xBA0 & 0x80000): its mode 0xFB7 becomes m (restarting its actions if it changes),
    and it's shown. */
 #define NPC_MODE(n, m)                      \
-    if (!((n)->unkBA0 & 0x80000)) {         \
+    if (!((n)->unkBA0 & GAME(0x80000, 0x8000000))) {         \
         if ((n)->unkFB7 != (m)) {           \
             (n)->act[0] = 0;                \
             (n)->act[1] = 0;                \

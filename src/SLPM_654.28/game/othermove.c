@@ -137,7 +137,7 @@ void func_006321D0(DrawObjFull *o) {
         STAND
     }
     if (len < 0.5f) {
-        lim = o->unkBA0 & 0x80 ? 0x40 : 0x100;
+        lim = o->unkBA0 & GAME(0x80, 0x20) ? 0x40 : 0x100;
         if (func_00191A70(o->unkD8E) < lim) {
             STAND
         }
@@ -148,7 +148,7 @@ void func_006321D0(DrawObjFull *o) {
     }
     if (len < 3.5f) {
         a = func_00346C50(o->unk38, o->unkD74);
-        if (BEHIND(a) && !BEHIND(o->unkD8C) && !(o->unkBA0 & 0x80)) {
+        if (BEHIND(a) && !BEHIND(o->unkD8C) && !(o->unkBA0 & GAME(0x80, 0x20))) {
             STEP(9)
         }
         STEP(3)

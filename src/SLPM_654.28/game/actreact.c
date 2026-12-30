@@ -246,13 +246,13 @@ void func_0054E720(DrawObjFull *o) {
 
 /* 0x24 */
 void func_005F5260(DrawObjFull *o) {
-    o->unkBA0 |= 0x200000;
+    o->unkBA0 |= GAME(0x200000, 0x1000);
 }
 
 /* 0x25 */
 void func_005F5280(DrawObjFull *o) {
-    o->unkBA0 &= ~0xA8;
-    o->unkBA0 |= 0x18;
+    o->unkBA0 &= ~GAME(0xA8, 0x68);
+    o->unkBA0 |= GAME(0x18, 0x8);
     o->unkB9C = 3;
     o->unkB9B = 3;
     o->unk544 = 0;
@@ -268,14 +268,14 @@ void func_005F53B0(DrawObjFull *o) {
 
 /* 0x28 */
 void func_005F5400(DrawObjFull *o) {
-    o->unkBA0 |= 0x200000;
+    o->unkBA0 |= GAME(0x200000, 0x1000);
     o->unkBD0 = 1;
 }
 
 /* 0x29 */
 void func_005F5420(DrawObjFull *o) {
     GO_ON(o, 0);
-    o->unkBA0 |= 0x200000;
+    o->unkBA0 |= GAME(0x200000, 0x1000);
     o->unkBD0 = 1;
     func_0064C620(o, 1);
 }

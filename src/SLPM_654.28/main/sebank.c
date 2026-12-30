@@ -89,11 +89,11 @@ extern char *D_00215CF0[];  /* partition 3's names */
 
 /* (the movie player's copy) */
 s32 func_001AA5C0(const char *name) {
-    return func_001AA320(D_00215CF0, 420, name);
+    return func_001AA320(D_00215CF0, GAME(420, 1853), name);
 }
 
 s32 func_001AA5E0(const char *name) {
-    return func_001AA320(D_00215CF0, 420, name);
+    return func_001AA320(D_00215CF0, GAME(420, 1397), name);
 }
 
 typedef struct {
@@ -1258,12 +1258,12 @@ s32 func_001B8BA0(u8 *o) {
     switch (c[2]) {
     case 0:
     case 1:
-        if (FIELD(c, u32, 0xBA0) & 8) {
+        if (FIELD(c, u32, GAME(0xBA0, 0xBB8)) & 8) {
             return 0;
         }
         break;
     case 2:
-        if (FIELD(c, u32, 0xC94) & 0x400) {
+        if (FIELD(c, u32, GAME(0xC94, 0xCB0)) & 0x400) {
             return 0;
         }
         break;
@@ -1297,7 +1297,7 @@ void func_001B7880(u8 *o, s32 se, s32 flag) {
         return;
     case 2:
     case 3:
-        from = o[0x554];
+        from = o[GAME(0x554, 0x550)];
         bank = 12;
         id = o[0x33];
         break;

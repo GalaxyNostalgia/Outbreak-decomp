@@ -1043,7 +1043,7 @@ void func_00562F10(ItemObj *o) {
         } else {
             h = func_00651300(c - 4);
         }
-        if (h == NULL || h->active == 0 || (h->unkBA0 & 0x5E0)) {
+        if (h == NULL || h->active == 0 || (h->unkBA0 & GAME(0x5E0, 0x1F0))) {
             func_00581560(o->index);
             return;
         }

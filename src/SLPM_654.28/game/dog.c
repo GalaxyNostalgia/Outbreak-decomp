@@ -216,7 +216,7 @@ void func_005D4430(Thing *t) {
     t->unk32 = 0;
     t->unkC36 = 0;
     t->unkC38 = t->unkC26;
-    t->unkC94 &= ~0x100;
+    t->unkC94 &= ~GAME(0x100, 0x2100);
     func_00579A40(t, t->target);
     func_0060EB00(t);
     if (t->unk13F != 0 && (hit = func_005D8920(t)) != 0) {
@@ -1522,7 +1522,7 @@ void func_005D7DD0(Thing *t) {
     if (who == NULL) {
         return;
     }
-    if (who->unkBA0 & 0x2000000) {
+    if (who->unkBA0 & GAME(0x2000000, 0x8000)) {
         t->act[0] = 1;
         if (rnd() & 1) {
             t->act[1] = 0xA;
@@ -1626,10 +1626,10 @@ void func_005D8060(Thing *t) {
         }
         break;
     case 3:
-        if (!(who->unkBA0 & 0x2000000)) {
+        if (!(who->unkBA0 & GAME(0x2000000, 0x8000))) {
             side = (u16)func_005796E0(t, who->kind) - who->unk92;
             if (t->unkBD4 < 200.0f && func_00191A70(who->unk38[1] - t->pos[1]) < 20.0f
-                && !(who->unkBA0 & 0x800000) && func_00579C60(t) != 0 && IN_FRONT(t, 0x4000) && (side > -0x4000 && side < 0x4000)) {
+                && !(who->unkBA0 & GAME(0x800000, 0x2000)) && func_00579C60(t) != 0 && IN_FRONT(t, 0x4000) && (side > -0x4000 && side < 0x4000)) {
                 t->act[0] = 2;
                 t->act[1] = 1;
             } else if (t->unkBD4 < 500.0f && IN_FRONT(t, 0x3000)) {
@@ -2357,5 +2357,5 @@ s32 func_005DA2E0(Thing *t) {
 #endif
 
 void func_005DA3A0(Thing *t) {
-    ACT(t, 1, 0xF)
+    ACT(t, 1, GAME(0xF, 0x8))
 }

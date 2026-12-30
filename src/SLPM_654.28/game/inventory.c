@@ -271,7 +271,7 @@ void func_005C5E20(DrawObjFull *o, u8 from, u8 slot) {
 
     if (from != 0) {
         p = &D_00476DD0[from - 1];
-        if (p->unkBA0 & 0x5E4) {
+        if (p->unkBA0 & GAME(0x5E4, 0x3F0)) {
             return;
         }
         if (func_001AF540(o) == 1) {
@@ -318,7 +318,7 @@ s8 func_005C4900(DrawObjFull *o, u8 mode, u8 from, u8 slot) {
         return 0;
     case 1:
         if (from != 0) {
-            if (D_00476DD0[from - 1].unkBA0 & 0x5E4) {
+            if (D_00476DD0[from - 1].unkBA0 & GAME(0x5E4, 0x3F0)) {
                 func_00585C20(from - 1, slot);
                 func_00585DA0(from - 1);
             } else {
@@ -741,7 +741,7 @@ s8 func_005C4B00(DrawObjFull *o, u8 mode, u8 from, u8 slot, u8 drop) {
     case 1:
         if (from) {
             if (func_001AF0A0() != 0) {
-                if (D_00476DD0[from - 1].unkBA0 & 0x5E4) {
+                if (D_00476DD0[from - 1].unkBA0 & GAME(0x5E4, 0x3F0)) {
                     func_005810E0(slot, from - 1);
                 } else {
                     func_005810A0(slot, from - 1);

@@ -86,7 +86,7 @@ void func_0066C370(Thing *t) {
     if (func_0055C030(t, 1.0f) > 0) {
         t->act[2]++;
         t->rot[1] += -0x8000;
-        func_00679370(t, 0x72, 0);
+        func_00679370(t, GAME(0x72, 0x41), 0);
     }
 }
 
@@ -94,7 +94,7 @@ void func_0066C3E0(Thing *t) {
     func_0055C030(t, 1.0f);
     if (!(t->layers[0].unk0 < 12.0f)) {
         t->act[2]++;
-        func_00678E60(t, 0x3D, 0);
+        func_00678E60(t, GAME(0x3D, 0x1C), 0);
     }
 }
 
@@ -149,7 +149,7 @@ void func_0066D1F0(Thing *t) {
     if (func_0055C030(t, 1.0f) > 0) {
         t->act[2]++;
         t->rot[1] += -0x8000;
-        func_00679370(t, 0x72, 0);
+        func_00679370(t, GAME(0x72, 0x41), 0);
     }
 }
 
@@ -157,7 +157,7 @@ void func_0066D260(Thing *t) {
     func_0055C030(t, 1.0f);
     if (!(t->layers[0].unk0 < 12.0f)) {
         t->act[2]++;
-        func_00678E60(t, 0x6D, 0);
+        func_00678E60(t, GAME(0x6D, 0x1A), 0);
     }
 }
 
@@ -192,7 +192,7 @@ void func_0066D6B0(Thing *t) {
     if (func_0055C030(t, 1.0f) > 0) {
         t->act[2]++;
         t->rot[1] += -0x8000;
-        func_00679370(t, 0x72, 0);
+        func_00679370(t, GAME(0x72, 0x41), 0);
     }
 }
 
@@ -200,7 +200,7 @@ void func_0066D720(Thing *t) {
     func_0055C030(t, 1.0f);
     if (!(t->layers[0].unk0 < 12.0f)) {
         t->act[2]++;
-        func_00678E60(t, 0x73, 0);
+        func_00678E60(t, GAME(0x73, 0x1B), 0);
     }
 }
 

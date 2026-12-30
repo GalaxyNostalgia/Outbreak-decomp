@@ -78,7 +78,7 @@ void func_005A4490(DrawObjFull *o, s16 id, f32 a, f32 b) {
     s16 alt;
     s32 flags = o->unkBA4;
 
-    if ((o->unkBA0 & 0x80) && func_005A4390(o, id, a, b) != 0) {
+    if ((o->unkBA0 & GAME(0x80, 0x20)) && func_005A4390(o, id, a, b) != 0) {
         return;
     }
     o->unkB9C = o->unkB9B;
@@ -5427,10 +5427,10 @@ void func_005A69B0(DrawObjFull *o, u8 a) {
     MotRef *m;
     s8 set;
 
-    if (o->unkBA0 & 0x18) {
+    if (o->unkBA0 & GAME(0x18, 0x8)) {
         cond = 3;
     }
-    if (o->unkBA0 & 0xA0) {
+    if (o->unkBA0 & GAME(0xA0, 0x60)) {
         cond = 0;
     }
     hold = D_006E5944[(u16)o->unkCA8].unk1[0];

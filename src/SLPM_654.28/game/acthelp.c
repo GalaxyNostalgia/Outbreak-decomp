@@ -196,7 +196,7 @@ void func_00683D90(ActTask *t) {
     s32 n;
     s32 i;
 
-    if (t->how == 1 && (o->unkBA0 & 0x20000)) {
+    if (t->how == 1 && (o->unkBA0 & GAME(0x20000, 0x4000000))) {
         t->step = 2;
     }
     switch (t->step) {

@@ -59,12 +59,12 @@ void func_006391E0(DrawObjFull *p) {
             p->unkBA4 |= 4;
             return;
         }
-        if (p->unkBA0 & 0x40000) {
+        if (p->unkBA0 & GAME(0x40000, 0x100000)) {
             func_00635780(0);
             func_0064C620(p, 1);
             return;
         }
-        if (p->unkBA0 & 0x4A0) {
+        if (p->unkBA0 & GAME(0x4A0, 0x70)) {
             func_005C5A90(p, 0);
             p->unk54F = 0xA0;
             p->act[0] = 4;
@@ -72,11 +72,11 @@ void func_006391E0(DrawObjFull *p) {
             p->act[2] = 0;
             p->act[3] = 0;
             func_00635920(p);
-            p->unkBA0 |= 0x1000;
+            p->unkBA0 |= GAME(0x1000, 0x400000);
             func_0064C620(p, 1);
             return;
         }
-        if (p->unk544 == 0 && !(p->unkBA0 & 0x18)) {
+        if (p->unk544 == 0 && !(p->unkBA0 & GAME(0x18, 0x8))) {
             func_0062E1E0(p, 0);
             return;
         }
@@ -115,7 +115,7 @@ void func_00639400(DrawObjFull *p) {
         return;
     }
     if (func_001AF4D0() == 1 && p->isNpc != 0) {
-        if (p->unkBA0 & 0x40) {
+        if (p->unkBA0 & GAME(0x40, 0x80)) {
             p->unkBA4 |= 4;
             return;
         }
@@ -129,8 +129,8 @@ void func_00639400(DrawObjFull *p) {
             return;
         }
     }
-    if (p->unkBA0 & 0x120) {
-        p->unkBA0 |= 0x40;
+    if (p->unkBA0 & GAME(0x120, 0x140)) {
+        p->unkBA0 |= GAME(0x40, 0x80);
     }
     if (p->unk1E2 == D_00306590.unk1C) {
         if (p->act[0] == 1 && p->act[1] == 0xD7) {
@@ -162,7 +162,7 @@ void func_00639400(DrawObjFull *p) {
             return;
         }
     }
-    if (p->unkBA0 & 0x40) {
+    if (p->unkBA0 & GAME(0x40, 0x80)) {
         p->unkBA4 &= ~1;
     } else {
         p->unkBA4 &= ~0x81;
@@ -179,7 +179,7 @@ void func_00639650(DrawObjFull *p) {
     if (p->active == 0) {
         return;
     }
-    p->unkBA0 &= ~0x10000;
+    p->unkBA0 &= ~GAME(0x10000, 0x2000000);
     p->unkD32 = 0;
     func_001924A0(*(void **)((u8 *)p->model + 0x820));
     p->unk4E4[0] = 0;
@@ -194,7 +194,7 @@ void func_00639650(DrawObjFull *p) {
     p->unkCEC = 0;
     p->unkCF0 = 0;
     p->unkBA4 &= ~0xC000;
-    p->unkBA0 &= 0xDBD7FFFF;
+    p->unkBA0 &= GAME(0xDBD7FFFF, 0xD7FFE7FF);
     p->unk548 &= ~1;
     p->unkB90 = 0;
     p->unk520 = 0;
@@ -303,7 +303,7 @@ void func_006383E0(void) {
         p->unk54A = 0;
         FIELD(p, s16, 0xBDC) = 0;
         FIELD(p, s16, 0xBDE) = 0;
-        p->unkBA0 &= 0xDDFDFFFF;
+        p->unkBA0 &= GAME(0xDDFDFFFF, 0xFBFF77FF);
         p->unkBA4 &= ~0x40;
         p->unk553 = 1;
         if (p->unk31[1] == 0xFF) {
@@ -322,8 +322,8 @@ void func_006383E0(void) {
                     func_00637B40(p);
                 }
                 FIELD(p, s8, 0xC53) = 0;
-                p->unkBA0 &= 0xFF7FFFFF;
-                p->unkBA0 &= ~0x4000;
+                p->unkBA0 &= GAME(0xFF7FFFFF, 0xFFFFDFFF);
+                p->unkBA0 &= ~GAME(0x4000, 0x1000000);
                 p->unkBA4 &= 0xFA9CFEFF;
                 continue;
             }
@@ -353,7 +353,7 @@ void func_006383E0(void) {
             func_00346B90(p);
         }
         if (func_0067DA50(&area, p->unk38) != 0) {
-            p->unkBA0 |= 0x4000;
+            p->unkBA0 |= GAME(0x4000, 0x1000000);
             if (FIELD(p, u8, 0xCB0) != area) {
                 func_0067D7C0(area, FIELD(p, s8, 0xCB0));
                 FIELD(p, u8, 0xCB0) = area;
@@ -361,11 +361,11 @@ void func_006383E0(void) {
             FIELD(p, f32, 0x170) += func_0067DAF0(FIELD(p, u8, 0xCB0));
             p->unk54A |= 1;
         } else {
-            if ((p->unkBA0 & 0x4000) && !(p->unk54A & 2)) {
+            if ((p->unkBA0 & GAME(0x4000, 0x1000000)) && !(p->unk54A & 2)) {
                 func_0067D7C0(-1, FIELD(p, s8, 0xCB0));
                 FIELD(p, u8, 0xCB0) = 0;
             }
-            p->unkBA0 &= ~0x4000;
+            p->unkBA0 &= ~GAME(0x4000, 0x1000000);
         }
         func_00633BC0(p);
         if (FIELD(p, u16, 0xD92) != 0) {
@@ -374,7 +374,7 @@ void func_006383E0(void) {
         }
         FIELD(p, s8, 0xC53) = 0;
         FIELD(p, s8, 0x10A9) = 0;
-        p->unkBA0 &= 0xFFBFFFFF;
+        p->unkBA0 &= GAME(0xFFBFFFFF, 0xEFFFFFFF);
         if (p->kind == D_0048BF60.unk1D) {
             FIELD(&D_0048BF60, s8, 0xB9) = 0;
         }
@@ -432,7 +432,7 @@ void func_00638850(void) {
         func_005516D0(p);
         func_00634670(p);
         if (p->type == 0) {
-            if (p->act[0] == 1 && !(p->unkBA0 & 0x80)) {
+            if (p->act[0] == 1 && !(p->unkBA0 & GAME(0x80, 0x20))) {
                 switch (p->unk54F) {
                 case 0:
                     if (p->act[1] != 0) {
@@ -466,7 +466,7 @@ void func_00638850(void) {
             }
         }
         func_005E9390(p);
-        if (func_001AF540(p) == 1 && !(p->unkBA0 & 4)) {
+        if (func_001AF540(p) == 1 && !(p->unkBA0 & GAME(4, 0x200))) {
             D_00389650.dist += func_00191A70(*(f32 *)&p->unk4E4[2]);
             if (p->unkBA0 & 1) {
                 D_00389650.status1++;
@@ -534,7 +534,7 @@ void func_00631290(s32 *f) {
     for (i = 0; i < n; i++) {
         p = &D_00476DD0[i];
         if (p->active != 0 && ((ScenePlaces *)&D_0048AC10)->place[i].placed == 0 &&
-            !(p->unkBA0 & 0x5E0)) {
+            !(p->unkBA0 & GAME(0x5E0, 0x1F0))) {
             s = &D_00489C10[((ScenePlaces *)&D_0048AC10)->place[i].point];
             p->unk38[0] = s->x;
             p->unk38[1] = s->y;

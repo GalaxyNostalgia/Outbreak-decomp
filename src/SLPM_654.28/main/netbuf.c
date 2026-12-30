@@ -169,7 +169,7 @@ void func_001CC220(NetBuf *q, const void *p, s32 n) {
 #ifdef NON_MATCHING   /* first draft */
 void func_001CC290(NetBuf *q, void *p, s32 n) {
     if (q->pos + n > q->len) {
-        func_001CAB10(4);
+        func_001CAB10(GAME(4, 3));
     }
     memcpy(p, q->data + q->pos, n);
     q->pos += n;

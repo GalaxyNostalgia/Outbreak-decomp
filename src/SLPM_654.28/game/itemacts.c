@@ -671,7 +671,7 @@ s32 func_005C2470(DrawObjFull *o, u8 *slot) {
     if (func_00583EA0(*slot, 4) == 0) {
         ACT[5] = 1;
     }
-    if (o->unkBA0 & 0x18) {
+    if (o->unkBA0 & GAME(0x18, 0x8)) {
         if (ACT[5] != 0 || ACT[2] != 0) {
             return 1;
         }
@@ -981,7 +981,7 @@ s32 func_005C3150(DrawObjFull *o, u8 *slot) {
     switch (ACT[5]) {
     case 0:
         if (o->ctrl.pressed & 0x20) {
-            if (o->unkBA0 & 0x80) {
+            if (o->unkBA0 & GAME(0x80, 0x20)) {
                 func_001B6ED0();
                 return 1;
             }

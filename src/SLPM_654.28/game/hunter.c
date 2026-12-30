@@ -1237,8 +1237,8 @@ void func_0057D240(Thing *t) {
 }
 
 /* Being held, or the like: not to be caught. */
-#define CAUGHT(o) ((o)->unkBA0 & 0x800000)
-#define SAFE(o)   ((o)->unkBA0 & 0x2000000)
+#define CAUGHT(o) ((o)->unkBA0 & GAME(0x800000, 0x2000))
+#define SAFE(o)   ((o)->unkBA0 & GAME(0x2000000, 0x8000))
 #define NOTICES(t) (((s16 (*)[10])(t)->unkBF8)[(u8)(t)->unkC25][(t)->unkC26])
 
 /* Someone is: by where they are, and what both are in. */
@@ -1873,5 +1873,5 @@ s32 func_0057ED50(Thing *t) {
 
 /* and does. */
 void func_0057EE10(Thing *t) {
-    ACT(t, 1, 8)
+    ACT(t, 1, GAME(8, 7))
 }

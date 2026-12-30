@@ -507,17 +507,17 @@ typedef struct Npc {
     u8 unkFE8[12];
     u16 unkFF4;         /* 0xFF4: the heading in mode 3 or 0xD */
     u8 unkFF6;          /* 0xFF6: what it looks for (a player number, character, NPC model...) */
-    u8 unkFF7[0x101F - 0xFF7];
+    u8 unkFF7[0x101F - 0xFF7 - GAME(0, 2)];
     u8 unk101F;         /* 0x101F */
     u8 unk1020;         /* 0x1020 */
-    u8 unk1021[3];
+    u8 unk1021[GAME(3, 1)];
     DrawObjFull *unk1024; /* 0x1024: the player it found */
     u8 unk1028[0x102C - 0x1028];
     s8 unk102C;         /* 0x102C */
     u8 unk102D[0x1040 - 0x102D];
     s32 unk1040[3];     /* 0x1040 */
     u8 unk104C[0x10A4 - 0x104C];
-    u8 unk10A4[0x1124 - 0x10A4]; /* 0x10A4: (NpcCycle) */
+    u8 unk10A4[0x1124 - 0x10A4 - GAME(0, 4)]; /* 0x10A4: (NpcCycle) */
     f32 goal[3];        /* 0x1124: where its kind sends it */
     u8 unk1130[4];
     u8 unk1134[4];      /* 0x1134 */
@@ -531,7 +531,7 @@ typedef struct Npc {
     u8 unk1155;         /* 0x1155 */
     u8 unk1156[0x1162 - 0x1156];
     s8 unk1162;         /* 0x1162 */
-    u8 unk1163[0x1170 - 0x1163];
+    u8 unk1163[0x1170 - 0x1163 - GAME(0, 8)];
 } Npc;                  /* 0x1170 */
 
 #endif

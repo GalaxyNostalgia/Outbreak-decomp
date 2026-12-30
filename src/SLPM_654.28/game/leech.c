@@ -168,8 +168,8 @@ u8 func_00585620(f32 *pos, f32 *out) {
     f32 d;
 
     for (o = D_0023BDB8; o != NULL; o = o->prev) {
-        if (o->active != 0 && (s8)o->unk1 != 0 && o->id == 0x3200 && D_003967D0[o->index].active != 0
-            && func_00191A70(pos[1] - o->pos[1]) < 100.0f) {
+        if (o->active != 0 && (s8)o->unk1 != 0 && o->id == GAME(0x3200, 0x2B01) && D_003967D0[o->index].active != 0
+            && func_00191A70(pos[1] - o->pos[1]) < GAME(100.0f, 200.0f)) {
             d = func_001916E0(pos, o->pos);
             if (d < near) {
                 near = d;
@@ -588,7 +588,7 @@ void func_005B5CE0(Thing *t) {
         t->act[2]++;
         t->unk12 = 0;
         func_005B8390(t, 6, 0.0f);
-        t->unk194 = 0x848;
+        t->unk194 = GAME(0x848, 0x48);
         break;
     case 3:
         t->unkBA5 = 1;
@@ -1607,5 +1607,5 @@ s32 func_005B8ED0(Thing *t) {
 #endif
 
 void func_005B8F90(Thing *t) {
-    ACT(t, 1, 9)
+    ACT(t, 1, GAME(9, 7))
 }

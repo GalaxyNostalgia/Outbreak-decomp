@@ -357,7 +357,7 @@ void func_00349E20(void);   /* SUBMAIN: stop it */
 f32 func_00191B60(f32 x);   /* sin */
 
 void func_00540C90(TitleWork *w) {
-    w->sub = 1;
+    w->sub = GAME(1, 2);
     w->step = 0;
     w->unk3 = 0;
     w->unk8 = 0;
@@ -2935,7 +2935,7 @@ void func_00545780(TitleWork *w, SelectWork *s) {
 
 /* The character wheel's arrows (pictures 0x17, 0x18): fade in, hold, fade out. */
 void func_00545840(UiElem *e, s32 n) {
-    if (n == 0x17 || n == 0x18) {
+    if (n == GAME(0x17, 0x18) || n == GAME(0x18, 0x19)) {
         switch (e->anim) {
         case 0:
             e->visible = 1;

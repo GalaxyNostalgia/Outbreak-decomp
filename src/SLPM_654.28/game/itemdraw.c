@@ -182,7 +182,7 @@ s32 func_006B4B80(MenuItem *a, MenuItem *b) {
     if ((a->id == 0x136 || a->id == 0x137 || (a->id >= 0x13A && a->id < 0x13E)) && a->id == b->id) {
         return 1;
     }
-    if (a->id >= 0x9C && a->id < 0xA0 && a->id == b->id) {
+    if (a->id >= GAME(0x9C, 0x9B) && a->id < 0xA0 && a->id == b->id) {
         return 1;
     }
     if (a->id == 0x72 && a->id == b->id) {

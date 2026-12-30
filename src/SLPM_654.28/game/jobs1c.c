@@ -213,7 +213,7 @@ void func_00544BC0(Job *j) {
     s32 say;
     s32 n;
 
-    if (US->unkBA0 & 0x20000) {
+    if (US->unkBA0 & GAME(0x20000, 0x4000000)) {
         j->step = 5;
         func_0058EBC0();
     }
@@ -942,7 +942,7 @@ void func_00546980(Job *j) {
     f32 at[4];
     s32 i;
 
-    if (o->unkBA0 & 0x20000) {
+    if (o->unkBA0 & GAME(0x20000, 0x4000000)) {
         j->step = 2;
     }
     o->unkBA4 |= 0x4000000;

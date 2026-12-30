@@ -1360,7 +1360,7 @@ void func_006531C0(NpcMsg *msg) {
             n->unk544 = t->unk16;
             n->unkB9B = b->b7;
             if (n->unkFCF == 5 && t->unk30 != 5) {
-                n->unkBA0 &= ~0x01000000;
+                n->unkBA0 &= ~GAME(0x01000000, 0x4000);
             }
             n->unk1150 = t->unk28;
             n->unkFCF = t->unk30;
@@ -1392,7 +1392,7 @@ void func_006531C0(NpcMsg *msg) {
                     n->unk38[1] = t->pos.y;
                     n->unk38[2] = t->pos.z;
                     n->unk92 = t->unk14;
-                } else if (!(n->unkBA0 & 0x80000)) {
+                } else if (!(n->unkBA0 & GAME(0x80000, 0x8000000))) {
                     if (kind == 5) {
                         n->unk38[0] = t->pos.x;
                         n->unk38[1] = t->pos.y;
@@ -1405,7 +1405,7 @@ void func_006531C0(NpcMsg *msg) {
                     }
                 }
                 if (n->unkFCF == 5 && t->unk30 != 5) {
-                    n->unkBA0 &= ~0x01000000;
+                    n->unkBA0 &= ~GAME(0x01000000, 0x4000);
                 }
                 n->unk1020 = t->unk24;
                 n->unk101F = t->unk25;
@@ -1441,7 +1441,7 @@ void func_006531C0(NpcMsg *msg) {
             n->unkFD0[2] = 0;
             n->unkFD0[3] = 0;
             n->unkFB7 = 0x10;
-            n->unkBA0 &= ~0x80000;
+            n->unkBA0 &= ~GAME(0x80000, 0x8000000);
             break;
         case 3:
             if (from == D_0048BF60.unk1D) {
@@ -1460,7 +1460,7 @@ void func_006531C0(NpcMsg *msg) {
                 n->visible = 1;
             }
             if (n->unkFCF == 5 && t->unk30 != 5) {
-                n->unkBA0 &= ~0x01000000;
+                n->unkBA0 &= ~GAME(0x01000000, 0x4000);
                 n->unkFCF = t->unk30;
                 n->unkFD0[0] = 0;
                 n->unkFD0[1] = 0;
@@ -1529,7 +1529,7 @@ void func_006531C0(NpcMsg *msg) {
                 n->unk38[1] = t->pos.y;
                 n->unk38[2] = t->pos.z;
                 n->unk92 = t->unk14;
-            } else if (!(n->unkBA0 & 0x80000)) {
+            } else if (!(n->unkBA0 & GAME(0x80000, 0x8000000))) {
                 func_0058DBD0(n, &t->pos, 15);
                 n->unkD8C = t->unk14;
                 n->unk92 = t->unk14;
@@ -1539,7 +1539,7 @@ void func_006531C0(NpcMsg *msg) {
             n->unkB9B = b->b7;
             n->unk113C = b->u.k6.b;
             if (n->unkFCF == 5 && t->unk30 != 5) {
-                n->unkBA0 &= ~0x01000000;
+                n->unkBA0 &= ~GAME(0x01000000, 0x4000);
             }
             if (n->unk1150 != t->unk28) {
                 n->unk1150 = t->unk28;
@@ -1608,12 +1608,12 @@ s32 func_006A2080(EnemySetRoom *e) {
 
 /* n heads for to (its 0xD90: a, or 1). */
 void func_0058DBD0(Npc *n, Vec3 *to, s32 a) {
-    *(u16 *)((u8 *)n + 0xD90) = a ? a & 0xFFFF : 1;
-    *(Vec3 *)((u8 *)n + 0xD74) = *to;
-    *(f32 *)((u8 *)n + 0xD80) = 0.0f;
-    *(f32 *)((u8 *)n + 0xD84) = 0.0f;
-    *(f32 *)((u8 *)n + 0xD88) = 0.0f;
-    *(s16 *)((u8 *)n + 0xD8E) = 0;
+    *(u16 *)((u8 *)n + GAME(0xD90, 0xD94)) = a ? a & 0xFFFF : 1;
+    *(Vec3 *)((u8 *)n + GAME(0xD74, 0xD78)) = *to;
+    *(f32 *)((u8 *)n + GAME(0xD80, 0xD84)) = 0.0f;
+    *(f32 *)((u8 *)n + GAME(0xD84, 0xD88)) = 0.0f;
+    *(f32 *)((u8 *)n + GAME(0xD88, 0xD8C)) = 0.0f;
+    *(s16 *)((u8 *)n + GAME(0xD8E, 0xD92)) = 0;
 }
 
 #ifdef NON_MATCHING   /* the result's sign extension */

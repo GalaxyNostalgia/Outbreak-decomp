@@ -783,7 +783,7 @@ void func_006C8560(Job *j) {
     u16 a;
     u16 b;
 
-    if (US->unkBA0 & 0x20000) {
+    if (US->unkBA0 & GAME(0x20000, 0x4000000)) {
         j->step = 7;
     }
     if (D_0048AD90[2] & 0x40000000) {
@@ -1130,7 +1130,7 @@ void func_006C9530(Job *j);
 void func_006C9530(Job *j) {
     s32 n;
 
-    if ((US->unkBA0 & 0x20000) || func_00589C90() != 0) {
+    if ((US->unkBA0 & GAME(0x20000, 0x4000000)) || func_00589C90() != 0) {
         j->step = 7;
         if (D_003AEF55[0] == 9) {
             func_0058EBC0();
@@ -1523,7 +1523,7 @@ void func_006CA940(Job *j) {
     RoomTask *t;
     s16 k;
 
-    if ((US->unkBA0 & 0x20000) || func_00589C90() != 0) {
+    if ((US->unkBA0 & GAME(0x20000, 0x4000000)) || func_00589C90() != 0) {
         j->step = j->step < 4 ? 14 : 7;
     }
     if ((D_0048AD90[4] & 0x80) && !(SCENE_BITS[2] & 0x80)) {
@@ -1714,7 +1714,7 @@ void func_006CB420(Job *j);
 void func_006CB420(Job *j) {
     RoomTask *t;
 
-    if ((US->unkBA0 & 0x20000) || func_00589C90() != 0) {
+    if ((US->unkBA0 & GAME(0x20000, 0x4000000)) || func_00589C90() != 0) {
         j->step = 6;
     }
     switch (j->step) {
@@ -1911,7 +1911,7 @@ void func_006CBB10(Job *j) {
         func_00588E30(j);
         break;
     }
-    if ((US->unkBA0 & 0x20000) || func_00589C90() != 0) {
+    if ((US->unkBA0 & GAME(0x20000, 0x4000000)) || func_00589C90() != 0) {
         j->step = 7;
         j->unkE = 0xFF;
     }
@@ -1958,7 +1958,7 @@ void func_006CBF00(Job *j) {
         }
         if (n == 0) {
             for (i = 0; (u32)i < (u32)D_0023BE14; i++) {
-                if ((D_00476DD0[i].unkBA0 & 0x5E0) || D_00476DD0[i].active == 0) {
+                if ((D_00476DD0[i].unkBA0 & GAME(0x5E0, 0x1F0)) || D_00476DD0[i].active == 0) {
                     here[(s8)D_00476DD0[i].unkB98] = 0;
                 } else {
                     here[(s8)D_00476DD0[i].unkB98] = 1;
@@ -2099,7 +2099,7 @@ void func_006CC5D0(Job *j) {
     Zone *z;
     s32 i;
 
-    if (us->unkBA0 & 0x20000) {
+    if (us->unkBA0 & GAME(0x20000, 0x4000000)) {
         j->step = 2;
     }
     us->unkBA4 |= 0x04000000;

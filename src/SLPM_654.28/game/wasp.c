@@ -1726,7 +1726,7 @@ void func_006974E0(Thing *t) {
 
 #define NOTICES(t) (((s16 (*)[10])(t)->unkBF8)[(u8)(t)->unkC25][(t)->unkC26])
 /* Held, lying or the like: not to be stung. */
-#define SAFE(o) (((o)->unkBA0 & 0x2000178) || (o)->act[0] == 5)
+#define SAFE(o) (((o)->unkBA0 & GAME(0x2000178, 0x81C8)) || (o)->act[0] == 5)
 
 /* Someone is: it takes off. */
 void func_00697530(Thing *t) {

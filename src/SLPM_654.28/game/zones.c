@@ -1016,7 +1016,7 @@ void func_00595530(Zone *z) {
     DrawObjFull *o = z->who;
 
     if (func_0067D110(z->u.thing.item) != 0) {
-        if (!(o->unkBA0 & 0x4000) || o->unkCB0 != z->u.thing.item) {
+        if (!(o->unkBA0 & GAME(0x4000, 0x1000000)) || o->unkCB0 != z->u.thing.item) {
             o->unkC74 = 1;
             o->unkC75 = 1;
             o->unkC76 = z->u.thing.side;
@@ -1169,7 +1169,7 @@ void func_005955B0(Zone *z) {
     f32 to[4];
     u8 side;
 
-    if (!(o->unkBA0 & 0x4000) && o->unkCB0 == z->u.thing.item) {
+    if (!(o->unkBA0 & GAME(0x4000, 0x1000000)) && o->unkCB0 == z->u.thing.item) {
         return;
     }
     side = func_0054D5A0(o->unk38, o->unk92, z, to);

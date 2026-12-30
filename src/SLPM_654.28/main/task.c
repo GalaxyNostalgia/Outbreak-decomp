@@ -109,13 +109,13 @@ void func_001B6880(void) {
 void func_001B68E0(void) {
     func_001AF500();
     func_001B6630(D_599570, 4);
-    func_001B67C0(3, 7);
+    func_001B67C0(3, GAME(7, 9));
 }
 
 void func_001B6920(void) {
     func_001AF500();
     func_001B6630(D_599730, 4);
-    func_001B67C0(3, 7);
+    func_001B67C0(3, GAME(7, 9));
 }
 
 extern u8 D_003063A0[];   /* (in a structure not mapped yet) */

@@ -157,14 +157,14 @@ u8 func_00631110(DrawObjFull *o) {
 u8 func_00630FC0(DrawObjFull *o) {
     u8 n = 0;
 
-    if (o->type == 0 && func_001AF4D0() == 1 && o->isNpc != 0) {
+    if (o->type == 0 && func_001AF4D0() == GAME(1, 2) && o->isNpc != 0) {
         return func_00631110(o);
     }
     if (o->ctrl.pressed & 0xF) {
         n++;
     }
     if (o->ctrl.pressed & 0x230) {
-        n += 2;
+        n += GAME(2, 1);
     }
     return n;
 }
@@ -212,7 +212,7 @@ s8 func_00631060(DrawObjFull *o) {
 
 /* From walking to turning on the spot (left / right held). */
 s32 func_0061CD90(DrawObjFull *o, u8 set) {
-    if (!(o->unkBA0 & 0x2000)) {
+    if (!(o->unkBA0 & GAME(0x2000, 0x800000))) {
         return 0;
     }
     if (o->ctrl.cur & 8) {

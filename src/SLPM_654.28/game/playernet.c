@@ -272,7 +272,7 @@ void func_0064D140(s32 to, u8 *m, s32 own) {
     p = &m[4];
     o->unkD92 = 0;
     q = o;
-    if (D_00476DD0[D_0048BF60.unk1D].unkBA0 & 4) {
+    if (D_00476DD0[D_0048BF60.unk1D].unkBA0 & GAME(4, 0x200)) {
         return;
     }
     switch (m[0]) {
@@ -298,8 +298,8 @@ void func_0064D140(s32 to, u8 *m, s32 own) {
         if (B(0x26) != 0) {
             q->unkBA4 |= 0x20000000;
         }
-        if (q->unk1E2 == D_00306590.unk1C && (q->unkBA0 & 0x08000000)) {
-            q->unkBA0 &= ~0x08000000;
+        if (q->unk1E2 == D_00306590.unk1C && (q->unkBA0 & GAME(0x08000000, 0x20000))) {
+            q->unkBA0 &= ~GAME(0x08000000, 0x20000);
             q->unkD90 = 15;
             func_00632D80(q, &F(4), func_00631F50(q));
             q->unkD8C = H(0x10);
@@ -348,8 +348,8 @@ void func_0064D140(s32 to, u8 *m, s32 own) {
             }
             TAKE_STOP_IN(o, 0.0f);
         }
-        if (o->unk1E2 == D_00306590.unk1C && (o->unkBA0 & 0x08000000)) {
-            o->unkBA0 &= ~0x08000000;
+        if (o->unk1E2 == D_00306590.unk1C && (o->unkBA0 & GAME(0x08000000, 0x20000))) {
+            o->unkBA0 &= ~GAME(0x08000000, 0x20000);
             o->unkD90 = 15;
             func_00632D80(o, &F(0), func_00631F50(o));
             o->unkD8C = H(0x10);

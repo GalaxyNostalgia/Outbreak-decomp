@@ -59,7 +59,7 @@ s8 func_00827430(DrawObjFull *obj, s32 id, s32 room, s32 from, s32 to, s8 *na, s
     if (obj->unkBA0 & 8) {
         return -1;
     }
-    if (obj->unkBA0 & 0x80) {
+    if (obj->unkBA0 & GAME(0x80, 0x20)) {
         return -1;
     }
     skip = func_00829480(obj->kind);

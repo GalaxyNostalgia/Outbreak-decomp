@@ -48,7 +48,7 @@ typedef struct {
 #define ANG(r)      ((s16)(0.5f + 65536.0f * (r) / D_00239E18) & 0xFFFF)
 #define RAD(a)      (D_00239E18 * (f32)((a) & 0xFFFF) / 65536.0f)
 #define NOTICES(t)  (((s16 (*)[10])(t)->unkBF8)[(u8)(t)->unkC25][(t)->unkC26])
-#define UNFIT(o)    (FIELD(o, s32, 0xBA0) & 0x02000178)    /* they can't be gone for now */
+#define UNFIT(o)    (FIELD(o, s32, 0xBA0) & GAME(0x02000178, 0x81C8))    /* they can't be gone for now */
 #define SPHERE(t, n) \
     (t)->unkC70 = *D_006F4CD8[0][n]; \
     (t)->unk1AC = (t)->unkC70; \
@@ -1018,7 +1018,7 @@ void func_005E0B50(Thing *t) {
 void func_005E0DF0(Thing *t);
 #ifdef NON_MATCHING   /* first draft */
 void func_005E0DF0(Thing *t) {
-    t->unkC94 |= 1;
+    t->unkC94 |= GAME(1, 513);
     t->unk54A = 4;
     switch (t->act[2]) {
     case 0:

@@ -1490,7 +1490,7 @@ void func_005B4030(Thing *t) {
     if (t->unk12 != 0) {
         t->act[0] = 1;
         t->act[1] = 10;
-    } else if ((who->unkBA0 & 0x02000178) || FIELD(who, u8, 8) == 5) {
+    } else if ((who->unkBA0 & GAME(0x02000178, 0x81C8)) || FIELD(who, u8, 8) == 5) {
         t->act[0] = 1;
         t->act[1] = 8;
     } else if (func_00603640(t, who, 0x10000, 800.0f, 10) == 0) {

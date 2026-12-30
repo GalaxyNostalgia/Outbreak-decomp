@@ -1607,7 +1607,7 @@ s32 func_00831760(DrawObjFull *obj, u32 what) {
         return 0;
     }
     if (what & 4) {
-        if (obj->unkBA0 & 0x200) {
+        if (obj->unkBA0 & GAME(0x200, 0x400)) {
             r = 1;
         }
     }
@@ -1637,7 +1637,7 @@ s32 func_00831760(DrawObjFull *obj, u32 what) {
         }
     }
     if (what & 0x100) {
-        if (OUR.unkBA0 & 0x200) {
+        if (OUR.unkBA0 & GAME(0x200, 0x400)) {
             r = 1;
         }
     }
@@ -1657,7 +1657,7 @@ s32 func_00831760(DrawObjFull *obj, u32 what) {
         }
     }
     if (what & 0x1000) {
-        if (OUR.unkBA0 & 0x200) {
+        if (OUR.unkBA0 & GAME(0x200, 0x400)) {
             r = 1;
         }
         if (OUR.unkB9C < 2 && OUR.unkB9B == 2) {
@@ -1761,7 +1761,7 @@ s32 func_00831C80(DrawObjFull *obj, s32 n) {
 
 s32 func_00831CA0(DrawObjFull *obj, s32 n) {
     if (obj->fight & 0x10) {
-        obj->unkBA0 |= 0x2000000;
+        obj->unkBA0 |= GAME(0x2000000, 0x8000);
     }
     return D_00839C70[n](obj);
 }
@@ -2161,7 +2161,7 @@ s32 func_00832B20(DrawObjFull *obj, s32 a) {
     if (obj->unk108A != 0) {
         return 1;
     }
-    if (obj->unkBA0 & 0x200) {
+    if (obj->unkBA0 & GAME(0x200, 0x400)) {
         return 1;
     }
     if (obj->unk1070 != 0) {

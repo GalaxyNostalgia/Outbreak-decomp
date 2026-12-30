@@ -535,7 +535,7 @@ s32 func_0065CB40(u32 *args) {
                 func_00593FA0(z);
                 z->on = 1;
                 z->unk50 = a;
-                FIELD(z, u8, 0x58) = b;
+                FIELD(z, u8, GAME(0x58, 0x6C)) = b;
                 FIELD(z, u16, 0x56) = c;
             }
             z = z->next;
@@ -632,7 +632,7 @@ void func_006382B0(DrawObjFull *o) {
     u16 room;
 
     if (func_001AF540(o) != 0) {
-        o->unkBA0 |= 4;
+        o->unkBA0 |= GAME(4, 512);
         o->unkBA4 |= 0x20000000;
         func_001AF240(o->kind);
         ba0 = o->unkBA0;
@@ -2420,7 +2420,7 @@ s32 func_00660780(u32 *args);
 s32 func_00660780(u32 *args) {
     u32 n = args[0];
 
-    if (n > 3) {
+    if (n > GAME(3, 7)) {
         return 0;
     }
     (&D_0048BE70.unkC8)[n] += args[1];
@@ -2433,7 +2433,7 @@ s32 func_006607C0(u32 *args);
 s32 func_006607C0(u32 *args) {
     u32 n = args[0];
 
-    if (n > 3) {
+    if (n > GAME(3, 7)) {
         return 0;
     }
     (&D_0048BE70.unkC8)[n] -= args[1];
@@ -2449,7 +2449,7 @@ s32 func_00660800(u32 *args) {
     u32 v = args[1];
     u32 op = args[2];
 
-    if (n >= 4) {
+    if (n >= GAME(4, 8)) {
         return 0;
     }
     IF_BEGINS();
@@ -2788,7 +2788,7 @@ s32 func_00661930(u32 *args) {
             break;
         case 6:
             if (func_001AF4D0() == 1) {
-                if (o->unkBA0 & 0x20) {
+                if (o->unkBA0 & GAME(0x20, 0x40)) {
                     is = 1;
                 }
             } else if (o->unkBA0 & 0x100) {
@@ -2876,7 +2876,7 @@ s32 func_00661E90(u32 *args);
 s32 func_00661E90(u32 *args) {
     IF_BEGINS();
     if (args[0] == 0) {
-        if (D_00476DD0[D_0048BF60.unk1D].unkBA0 & 0x80) {
+        if (D_00476DD0[D_0048BF60.unk1D].unkBA0 & GAME(0x80, 0x20)) {
             SKIP();
         }
     }

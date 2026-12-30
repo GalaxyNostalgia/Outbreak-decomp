@@ -287,7 +287,7 @@ s32 func_00651EF0(void) {
             r->flags |= 0x10;
         }
         if (r->flags & 8) {
-            n->unkBA0 |= 0x1000000;
+            n->unkBA0 |= GAME(0x1000000, 0x4000);
         }
         if (r->unk30 < 0) {
             n->unkFCF = 0;
@@ -501,7 +501,7 @@ void func_00651340(void) {
         n->unk54A = 0;
         FIELD(n, s16, 0xBDC) = 0;
         FIELD(n, s16, 0xBDE) = 0;
-        n->unkBA0 &= 0xDDBDFFFF;
+        n->unkBA0 &= GAME(0xDDBDFFFF, 0xEBFF77FF);
         n->unkBA4 &= ~0x40;
         n->unk553 = 1;
         if (n->unk31[1] == 0xFF) {
@@ -515,7 +515,7 @@ void func_00651340(void) {
             n->unk54A |= 4;
         }
         if (r->flags2 & 8) {
-            n->unkBA0 |= 0x400000;
+            n->unkBA0 |= GAME(0x400000, 0x10000000);
         }
         if (r->flags2 & 0x10) {
             n->unk31[1] = 0xFF;
@@ -548,7 +548,7 @@ void func_00651340(void) {
             func_00346B90(n);
         }
         if (func_0067DA50(&area, n->unk38) != 0) {
-            n->unkBA0 |= 0x4000;
+            n->unkBA0 |= GAME(0x4000, 0x1000000);
             if (FIELD(n, u8, 0xCB0) != area) {
                 func_0067D7C0(area, FIELD(n, s8, 0xCB0));
                 FIELD(n, u8, 0xCB0) = area;
@@ -556,11 +556,11 @@ void func_00651340(void) {
             FIELD(n, f32, 0x170) += func_0067DAF0(FIELD(n, u8, 0xCB0));
             n->unk54A |= 1;
         } else {
-            if ((n->unkBA0 & 0x4000) && !(n->unk54A & 2)) {
+            if ((n->unkBA0 & GAME(0x4000, 0x1000000)) && !(n->unk54A & 2)) {
                 func_0067D7C0(-1, FIELD(n, s8, 0xCB0));
                 FIELD(n, u8, 0xCB0) = 0;
             }
-            n->unkBA0 &= ~0x4000;
+            n->unkBA0 &= ~GAME(0x4000, 0x1000000);
         }
         FIELD(n, s8, 0x102A) = 0;
         FIELD(n, s8, 0x1112) = 0;
@@ -751,7 +751,7 @@ void func_005F41F0(Npc *n, NpcCycle *b) {
         b->timer = 0;
         m = func_00686150(1, n->unkBB4, 3);
         if (m != NULL) {
-            b->timer = FIELD(m, s16, 0xDBC) / 2 + 0x10;
+            b->timer = FIELD(m, s16, GAME(0xDBC, 0xDCC)) / 2 + GAME(0x10, 0x1E);
             b->state = 1;
         } else if (b->wait == 0) {
             if (n->visible != 0) {
@@ -768,7 +768,7 @@ void func_005F41F0(Npc *n, NpcCycle *b) {
             b->state = 0;
             m = func_00686150(1, n->unkBB4, 3);
             if (m != NULL) {
-                b->timer = FIELD(m, s16, 0xDBC) + 0x10;
+                b->timer = FIELD(m, s16, GAME(0xDBC, 0xDCC)) + GAME(0x10, 0x1E);
                 b->state = 2;
             }
         } else {
@@ -850,7 +850,7 @@ s32 func_005F3C30(Npc *n, DrawObjFull *p);
 s32 func_005F3C30(Npc *n, DrawObjFull *p) {
     if (p->active) {
         if (p->visible) {
-            if (n->unkBA0 & 0x80000) {
+            if (n->unkBA0 & GAME(0x80000, 0x8000000)) {
                 return 1;
             }
             return (p->unkBA0 & 0x1E0) ? 2 : 0;
@@ -1051,7 +1051,7 @@ s32 func_0068B4E0(Npc *n) {
 u8 func_0068AF60(Npc *n) {
     u8 i;
 
-    if (n->unkBA0 & 0x80000) {
+    if (n->unkBA0 & GAME(0x80000, 0x8000000)) {
         s32 v = (u16)n->unkC66 + 1;
 
         if (n->unk1020 == v) {
@@ -1094,7 +1094,7 @@ void func_0068B150(Npc *n) {
         func_00652B50(n, 3);
     }
     n->unk1020 = 0;
-    n->unkBA0 &= ~0x80000;
+    n->unkBA0 &= ~GAME(0x80000, 0x8000000);
 }
 s32 func_0068B1B0(Npc *n);
 ret_s8 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
@@ -1182,7 +1182,7 @@ void func_0068A780(Npc *n) {
             if (d > 300.0f) {
                 func_0068B150(n);
                 NPC_WAKE(n);
-            } else if (!(p->unkBA0 & 0x10000) || !func_0068B1B0(n)) {
+            } else if (!(p->unkBA0 & GAME(0x10000, 0x2000000)) || !func_0068B1B0(n)) {
                 if (d > 100.0f) {
                     NPC_MODE(n, 1);
                     func_0068AD40(n, p);
@@ -1326,12 +1326,12 @@ void func_0058DD50(Npc *n) {
     u8 k = n->kind;
     s32 t = f % 30;
 
-    if (t == k + 15) {
+    if (t == k + GAME(15, 12)) {
         func_00652B50(n, 3);
         return;
     }
     if (t == k) {
-        if (n->unkBA0 & 0x80000) {
+        if (n->unkBA0 & GAME(0x80000, 0x8000000)) {
             func_00652B50(n, 5);
         } else {
             switch (n->act[0]) {
@@ -1422,7 +1422,7 @@ void func_00689F40(Npc *n) {
     n->unkFB8[0] = 0;
     n->unkFB7 = 0;
     n->unkFCF = 1;
-    if (!(n->unkBA0 & 0x80000)) {
+    if (!(n->unkBA0 & GAME(0x80000, 0x8000000))) {
         if (n->unkFB7 != 0) {
             n->act[0] = 0;
             n->act[1] = 0;
@@ -1485,7 +1485,7 @@ void func_0068A0C0(Npc *n) {
 }
 
 void func_0068A0D0(Npc *n) {
-    func_005F41F0(n, (NpcCycle *)((u8 *)n + 0x10A4));
+    func_005F41F0(n, (NpcCycle *)((u8 *)n + GAME(0x10A4, 0x10C0)));
 }
 
 void func_0068A0E0(Npc *n) {
@@ -1600,7 +1600,7 @@ void func_005F40C0(Npc *n) {
         case 0:
             FIELD(n, s8, 0x1140) = 0;
             n->unkFCF = 2;
-            if (!(n->unkBA0 & 0x80000)) {
+            if (!(n->unkBA0 & GAME(0x80000, 0x8000000))) {
                 if (n->unkFB7 != 0) {
                     n->act[0] = 0;
                     n->act[1] = 0;
@@ -1745,8 +1745,8 @@ void func_005F4380(Npc *n) {
         n->visible = 0;
         n->unkFD0[0]++;
         FIELD(n, s8, 0x102C) = 0;
-        n->unkBA0 |= 0x1000000;
-        n->unkBA0 &= ~0x80000;
+        n->unkBA0 |= GAME(0x1000000, 0x4000);
+        n->unkBA0 &= ~GAME(0x80000, 0x8000000);
         NPC_WAKE(n)
         func_00551AB0(n->unk1154, n);
         *(Vec3 *)n->unk38 = *(Vec3 *)n->unkABC;
@@ -1761,7 +1761,7 @@ void func_005F4380(Npc *n) {
         n->unkFD0[0]++;
         /* fallthrough */
     case 2:
-        n->unkBA0 &= ~0x80000;
+        n->unkBA0 &= ~GAME(0x80000, 0x8000000);
         if (n->unkFC4[0] != 0) {
             n->unkFC4[0]--;
             break;
@@ -1772,9 +1772,9 @@ void func_005F4380(Npc *n) {
         /* fallthrough */
     case 3:
         d = func_006343D0(n, n->unkFDC);
-        if (!(n->unkBA0 & 0x80000)) {
+        if (!(n->unkBA0 & GAME(0x80000, 0x8000000))) {
             if (d < 20.0f) {
-                n->unkBA0 &= ~0x1000000;
+                n->unkBA0 &= ~GAME(0x1000000, 0x4000);
                 n->unkFD0[0]++;
                 func_00652B50(n, 1);
                 break;
@@ -1786,7 +1786,7 @@ void func_005F4380(Npc *n) {
         func_00652B50(n, 1);
         /* fallthrough */
     case 4:
-        n->unkBA0 &= ~0x1000000;
+        n->unkBA0 &= ~GAME(0x1000000, 0x4000);
         n->unkFCF = 2;
         NPC_STEPS0(n)
         memset(&FIELD(n, u8, 0xFF8), 0, 0x10);
@@ -1812,7 +1812,7 @@ void func_005F46A0(Npc *n) {
     u8 room;
     u8 door;
 
-    n->unkBA0 |= 0x1000000;
+    n->unkBA0 |= GAME(0x1000000, 0x4000);
     n->unk54A |= 5;
     FIELD(n, u8, 0x32) = 0xFF;
     switch (n->unkFD0[0]) {
@@ -1826,13 +1826,13 @@ void func_005F46A0(Npc *n) {
         }
         /* fallthrough */
     case 1:
-        if (n->unkBA0 & 0x80000) {
+        if (n->unkBA0 & GAME(0x80000, 0x8000000)) {
             n->unk1020 = 0;
             func_005F4BD0(n, 1);
             func_005F4BB0(n, 2);
             break;
         }
-        n->unkBA0 &= ~0x80000;
+        n->unkBA0 &= ~GAME(0x80000, 0x8000000);
         if (n->unk1154 < 0x10) {
             if (!(func_00634380(n, n->unkFDC) >= 20.0f) || n->unk1E2 != FOLLOWED(n)->unk1E2) {
                 if (n->unkFB7 != 1) {
@@ -1870,8 +1870,8 @@ void func_005F46A0(Npc *n) {
                     func_005F4BD0(n, 1);
                     func_005F4BB0(n, 2);
                 }
-                n->unkBA0 &= ~0x1000000;
-                n->unkBA0 &= ~0x80000;
+                n->unkBA0 &= ~GAME(0x1000000, 0x4000);
+                n->unkBA0 &= ~GAME(0x80000, 0x8000000);
             }
         }
         break;
@@ -2067,7 +2067,7 @@ s32 func_0068A660(Npc *n) {
     u32 i;
 
     for (i = 0, p = D_00476DD0; i < D_0023BE14; i++, p++) {
-        if (p->active && p->unkB98 == 1 && p->unk1E2 == n->unk1E2 && !(p->unkBA0 & 0x1F0)) {
+        if (p->active && p->unkB98 == 1 && p->unk1E2 == n->unk1E2 && !(p->unkBA0 & GAME(0x1F0, 0x1E8))) {
             return 1;
         }
     }
@@ -2175,7 +2175,7 @@ s32 func_0068B1B0(Npc *n) {
             func_005F4BD0(n, 1);
             n->unkFCF = 6;
             n->unkFCA = 0;
-            n->unkBA0 &= ~0x1000000;
+            n->unkBA0 &= ~GAME(0x1000000, 0x4000);
             FIELD(n, u8, 0x32) = 0xFF;
             return 1;
         }
@@ -2186,7 +2186,7 @@ s32 func_0068B1B0(Npc *n) {
         NPC_MODE(n, 1);
         func_005F4BD0(n, 1);
     }
-    n->unkBA0 &= ~0x80000;
+    n->unkBA0 &= ~GAME(0x80000, 0x8000000);
     return 1;
 }
 #endif

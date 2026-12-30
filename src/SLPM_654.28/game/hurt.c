@@ -221,8 +221,8 @@ void func_006319F0(DrawObjFull *o) {
 #ifdef NON_MATCHING   /* each case its own call in the original */
 void func_005961F0(DrawObjFull *o) {
     o->unkBD0 = 0;
-    o->unkBA0 |= 0x20000;
-    o->unkBA0 |= 0x200;
+    o->unkBA0 |= GAME(0x20000, 0x4000000);
+    o->unkBA0 |= GAME(0x200, 0x400);
     o->unk54A |= 0x4000;
     if (o->act[2] == 0) {
         o->unkBA4 |= 0x200000;
@@ -572,9 +572,9 @@ void func_00597310(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->unkBA0 |= 0x40000800;
+        o->unkBA0 |= GAME(0x40000800, 0x210000);
         o->unk544 = 0;
-        o->unkBA0 |= 0x20;
+        o->unkBA0 |= GAME(0x20, 0x40);
         func_005C5A90(o, 0);
         o->unk54F = 0xA0;
         NEW_ACT(o, 4, 0, 0, 0);
@@ -601,7 +601,7 @@ void func_00597440(DrawObjFull *o) {
     if (func_00635970(o) != 0) {
         o->act[2] = 0;
     }
-    o->unkBA0 |= 0x02000000;
+    o->unkBA0 |= GAME(0x02000000, 0x8000);
     switch (o->act[2]) {
     case 0:
         o->unk54F = 0x1F;
@@ -808,7 +808,7 @@ void func_00597990(DrawObjFull *o) {
 
 void func_00597C60(DrawObjFull *o) {
     o->unk54A |= 0x1F;
-    o->unkBA0 |= 0x800000;
+    o->unkBA0 |= GAME(0x800000, 0x2000);
     o->unkBA4 |= 0x40;
     o->unk31[1] = 0xFF;
     if (func_00635970(o) != 0) {
@@ -991,12 +991,12 @@ void func_00597DD0(DrawObjFull *o) {
             return;
         }
         NO_STEP(o);
-        o->unkBA0 |= 0x120;
+        o->unkBA0 |= GAME(0x120, 0x140);
         o->unk544 = 0;
         func_005C5A90(o, 0);
         o->unk54F = 0xA0;
         NEW_ACT(o, 4, 5, 0, 0);
-        o->unkBA0 |= 0x1000;
+        o->unkBA0 |= GAME(0x1000, 0x400000);
         func_0064C620(o, 1);
         break;
     }
@@ -1130,7 +1130,7 @@ void func_005988F0(DrawObjFull *o) {
         }
         break;
     case 2:
-        o->unkBA0 |= 0x120;
+        o->unkBA0 |= GAME(0x120, 0x140);
         o->unk544 = 0;
         func_005C5A90(o, 0);
         o->unk54F = 0xA0;
@@ -1510,7 +1510,7 @@ void func_005998D0(DrawObjFull *o) {
         }
         break;
     case 2:
-        o->unkBA0 |= 0x120;
+        o->unkBA0 |= GAME(0x120, 0x140);
         o->unk544 = 0;
         func_005C5A90(o, 0);
         o->unk54F = 0xA0;

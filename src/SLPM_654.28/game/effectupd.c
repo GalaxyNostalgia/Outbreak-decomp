@@ -686,8 +686,8 @@ void func_001B71C0(void *o, s32 se);
 
 /* Sound se at pos by what thing o is on. */
 void func_00623520(u8 *o, s32 se, f32 *pos) {
-    if (o[0x554] != 0 || o[0x33] != 0) {
-        func_001B7A70(0xC, se, o[0x554], pos, 1, 0, o[0x33]);
+    if (o[GAME(0x554, 0x550)] != 0 || o[0x33] != 0) {
+        func_001B7A70(0xC, se, o[GAME(0x554, 0x550)], pos, 1, 0, o[0x33]);
     }
 }
 

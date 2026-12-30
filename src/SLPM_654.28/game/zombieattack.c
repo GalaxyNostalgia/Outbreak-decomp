@@ -269,7 +269,7 @@ void func_0066AE30(Thing *t) {
     if (func_0055C030(t, 1.0f) > 0) {
         t->act[2]++;
         t->unkE = 4;
-        func_00678E60(t, 0x5F, 0);
+        func_00678E60(t, GAME(0x5F, 0x29), 0);
         func_0055C4E0(t);
     }
 }
@@ -335,7 +335,7 @@ void func_0066B120(Thing *t) {
     STAND(t, o, v);
     if (func_0055C030(t, 1.0f) == 1) {
         t->act[2] = 6;
-        func_00678E60(t, 0x52, 0);
+        func_00678E60(t, GAME(0x52, 0x2E), 0);
     }
 }
 
@@ -437,7 +437,7 @@ void func_0066B680(Thing *t) {
     if (func_0055C030(t, 1.0f) > 0) {
         t->act[2]++;
         t->unkE = 4;
-        func_00678E60(t, 0x5F, 0);
+        func_00678E60(t, GAME(0x5F, 0x29), 0);
         func_0055C4E0(t);
     }
 }
@@ -503,7 +503,7 @@ void func_0066B970(Thing *t) {
     STAND(t, o, v);
     if (func_0055C030(t, 1.0f) == 1) {
         t->act[2] = 6;
-        func_00678E60(t, 0x52, 0);
+        func_00678E60(t, GAME(0x52, 0x2E), 0);
     }
 }
 
@@ -570,7 +570,7 @@ void func_0066BD10(Thing *t) {
     if (func_0055C030(t, 1.0f) > 0) {
         t->act[2]++;
         t->unkE = 4;
-        func_00678E60(t, 0x63, 0);
+        func_00678E60(t, GAME(0x63, 0x25), 0);
         func_0055C4E0(t);
     }
 }

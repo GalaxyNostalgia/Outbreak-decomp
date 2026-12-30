@@ -675,7 +675,7 @@ void func_0068D5F0(Thing *t) {
             mouth[1] += 90.0f;
             mouth[2] -= 90.0f;
             for (i = 0; i < 4; i++) {
-                func_005524F0(t, t->mtx, mouth, t->rot, 0xB, i);
+                func_005524F0(t, t->mtx, mouth, t->rot, GAME(0xB, 0x6), i);
             }
             WORK(t)->spits++;
             WORK(t)->spits &= 0x7F;

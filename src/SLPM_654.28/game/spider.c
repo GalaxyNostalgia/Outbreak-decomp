@@ -961,7 +961,7 @@ void func_0069F060(Thing *t) {
 }
 
 /* Lying on the floor, held or the like: not to be hurt. */
-#define SAFE(o) ((o)->unkBA0 & 0x2000000)
+#define SAFE(o) ((o)->unkBA0 & GAME(0x2000000, 0x8000))
 #define NOTICES(t) (((s16 (*)[10])(t)->unkBF8)[(u8)(t)->unkC25][(t)->unkC26])
 
 /* Someone is: by where they are and what it is on. */

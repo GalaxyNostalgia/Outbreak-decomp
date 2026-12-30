@@ -296,7 +296,7 @@ s32 func_0062C240(Thing *t) {
 
 void func_0062C320(Thing *t) {
     t->act[0] = 1;
-    t->act[1] = 0x13;
+    t->act[1] = GAME(0x13, 0xC);
     t->act[2] = 0;
     t->act[3] = 0;
 }

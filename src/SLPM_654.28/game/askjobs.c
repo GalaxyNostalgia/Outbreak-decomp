@@ -431,7 +431,7 @@ void func_00589320(Job *j) {
     }
     o = US;
     z = ZONE_OF(j);
-    if ((o->unkBA0 & 0x20000) && j->step != 6 && j->step != 7) {
+    if ((o->unkBA0 & GAME(0x20000, 0x4000000)) && j->step != 6 && j->step != 7) {
         j->step = 7;
         func_00540CC0(o, 0);
     }
@@ -549,7 +549,7 @@ void func_00589770(Job *j) {
         func_00540CC0(o, 5);
         break;
     case 1:
-        if (o->unkBA0 & 0x20000) {
+        if (o->unkBA0 & GAME(0x20000, 0x4000000)) {
             j->step = 5;
             func_00540CC0(o, 0);
             break;
@@ -567,7 +567,7 @@ void func_00589770(Job *j) {
         }
         break;
     case 2:
-        if (o->unkBA0 & 0x20000) {
+        if (o->unkBA0 & GAME(0x20000, 0x4000000)) {
             j->step = 5;
             func_00540CC0(o, 0);
             break;
@@ -582,7 +582,7 @@ void func_00589770(Job *j) {
         }
         break;
     case 3:
-        if (o->unkBA0 & 0x20000) {
+        if (o->unkBA0 & GAME(0x20000, 0x4000000)) {
             j->step = 5;
             func_00540CC0(o, 0);
             break;

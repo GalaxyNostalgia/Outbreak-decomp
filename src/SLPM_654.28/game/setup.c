@@ -500,7 +500,7 @@ u16 func_00577730(s8 type, s16 room);
 u16 func_00577730(s8 type, s16 room) {
     s8 i;
 
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < GAME(2, 3); i++) {
         if (type == D_0048B9B0[i]) {
             return D_0048B7B0[i][room];
         }

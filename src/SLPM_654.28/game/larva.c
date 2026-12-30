@@ -787,7 +787,7 @@ s32 func_005A37F0(DrawObjFull *o) {
 
 #ifdef NON_MATCHING   /* first draft */
 s32 func_005A3890(DrawObjFull *o) {
-    u8 a = FIELD(o, u8, 0xCC2);
+    u8 a = FIELD(o, u8, GAME(0xCC2, 0xCDA));
 
     return a == 1 || a == 5;
 }

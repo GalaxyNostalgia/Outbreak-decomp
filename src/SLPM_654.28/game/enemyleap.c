@@ -203,10 +203,10 @@ s32 func_005765B0(Thing *t, DrawObjFull *o, s32 a, f32 r, u8 n) {
     if (t->act[0] == 2) {
         return 0;
     }
-    if (o->unkBA0 & 0x2000000) {
+    if (o->unkBA0 & GAME(0x2000000, 0x8000)) {
         return 0;
     }
-    if (o->unkBA0 & 0x178) {
+    if (o->unkBA0 & GAME(0x178, 0x1C8)) {
         t->unkBF8[o->kind] = 0;
         return 0;
     }
@@ -230,7 +230,7 @@ s32 func_00636E80(DrawObjFull *o) {
     if (o->visible == 0) {
         return 1;
     }
-    if (o->unkBA0 & 0x178) {
+    if (o->unkBA0 & GAME(0x178, 0x1C8)) {
         return 1;
     }
     if (o->act[0] != 1) {
@@ -1126,7 +1126,7 @@ void func_005DD110(Thing *t) {
         break;
     case 2:
         if (--t->unkE < 0) {
-            if (func_00604000(t, 0xFA) != 0 && o != NULL && !(o->unkBA0 & 0x2000000)) {
+            if (func_00604000(t, 0xFA) != 0 && o != NULL && !(o->unkBA0 & GAME(0x2000000, 0x8000))) {
                 func_005DD5C0(t, 2, 2);
             } else {
                 func_005DD5C0(t, 1, 0);

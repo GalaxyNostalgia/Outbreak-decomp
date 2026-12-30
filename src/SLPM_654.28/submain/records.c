@@ -95,7 +95,7 @@ s32 func_0034B410(RoomEvent *e, u8 cond) {
         break;
     case 15:
         if (func_00634640(&D_00476DD0[D_0048BF60.unk1D], 0) == 0 &&
-            !(D_00476DD0[D_0048BF60.unk1D].unkBA0 & 0x80)) {
+            !(D_00476DD0[D_0048BF60.unk1D].unkBA0 & GAME(0x80, 0x20))) {
             return 1;
         }
         break;

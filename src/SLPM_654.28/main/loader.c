@@ -119,7 +119,7 @@ void func_001AEF20(void) {
 #ifdef NON_MATCHING   /* first draft */
 /* Read a whole file into buf; returns its size (sectors * 2048), 0 if it isn't there. */
 s32 func_001A9270(RoomPart *pt, const char *name, void *buf, s32 byNumber) {
-    s32 online = func_001A8AD0(7, 1);
+    s32 online = func_001A8AD0(GAME(7, 9), 1);
     s32 fid;
     s32 n;
 

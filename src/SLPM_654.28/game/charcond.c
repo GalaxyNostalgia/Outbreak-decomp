@@ -44,7 +44,7 @@ s8 func_0062E4F0(DrawObjFull *o, s32 n, s8 how);
 s8 func_0062E4F0(DrawObjFull *o, s32 n, s8 how) {
     switch (how) {
     case 0:
-        if (o->unkBA0 & 0x400000) {
+        if (o->unkBA0 & GAME(0x400000, 0x10000000)) {
             return 0;
         }
         o->unk544 -= (s16)n;
@@ -117,7 +117,7 @@ s32 func_0062E6A0(DrawObjFull *o, u16 n, s8 how) {
         if (o->unkBA4 & 0x1000) {
             return 0;
         }
-        if (o->unkBA0 & 0x400000) {
+        if (o->unkBA0 & GAME(0x400000, 0x10000000)) {
             return 0;
         }
         func_00636440(o, o->unkBAC, o->unkBAC + n);
@@ -249,16 +249,16 @@ s32 func_0062EFC0(DrawObjFull *o) {
 /* o falls (action 0x60, down but alive), or dies when the hit killed outright (hit flag 8, or
    0xBA0 & 0x800). */
 void func_0062E1E0(DrawObjFull *o, s32 a) {
-    if ((o->unkBA0 & 0x800) || (HIT(o, 0x143, u8) & 8)) {
-        o->unkBA0 |= 0x40000800;
+    if ((o->unkBA0 & GAME(0x800, 0x200000)) || (HIT(o, 0x143, u8) & 8)) {
+        o->unkBA0 |= GAME(0x40000800, 0x210000);
         func_005C5A90(o, 0);
         o->unk54F = 0xA0;
         SET_ACT(o, 4, 0, a, 0)
         func_0064C620(o, 1);
         func_005C5A90(o, 0);
     } else {
-        o->unkBA0 &= ~0xA8;
-        o->unkBA0 |= 0x18;
+        o->unkBA0 &= ~GAME(0xA8, 0x68);
+        o->unkBA0 |= GAME(0x18, 0x8);
         SET_ACT(o, 1, 0x60, a, 0)
         func_0064C620(o, 1);
     }
@@ -272,8 +272,8 @@ void func_0062E2D0(DrawObjFull *o) {
 /* o goes down (0xBA0 0x80) with a minute to live: from its feet (0, 1) or in place; online, the
    server's players die at once. */
 void func_0062E2F0(DrawObjFull *o, u8 how) {
-    o->unkBA0 &= ~0x38;
-    o->unkBA0 |= 0x80;
+    o->unkBA0 &= ~GAME(0x38, 0x48);
+    o->unkBA0 |= GAME(0x80, 0x20);
     o->unkC5E = D_00306590.unkC ? 3600 : 7200;
     func_0062EBF0(o, 5);
     func_0062EBF0(o, 8);
@@ -281,8 +281,8 @@ void func_0062E2F0(DrawObjFull *o, u8 how) {
         func_005C4260();
     }
     if (func_001AF4D0() == 1) {
-        o->unkBA0 &= ~0x80;
-        o->unkBA0 |= 0x40000000;
+        o->unkBA0 &= ~GAME(0x80, 0x20);
+        o->unkBA0 |= GAME(0x40000000, 0x10000);
         func_005C5A90(o, 0);
         o->unk54F = 0xA0;
         SET_ACT(o, 4, 0, 0, 0)

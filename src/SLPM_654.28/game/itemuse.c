@@ -185,7 +185,7 @@ void func_0058E420(void) {
             if (f->timer != 0xFFFF && f->timer != 0xFFFE) {
                 D_003AEF50.timer--;
             }
-            if (f->timer != 0xFFFE && (p->unkBA0 & 0x20000)) {
+            if (f->timer != 0xFFFE && (p->unkBA0 & GAME(0x20000, 0x4000000))) {
                 f->timer = 0;
             }
             if (f->timer == 0) {

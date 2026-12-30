@@ -992,7 +992,7 @@ void func_005CBF30(Thing *t) {
 }
 
 #define THEN(a, b)  { t->act[0] = a; t->act[1] = b; }
-#define UNFIT(o)    (FIELD(o, s32, 0xBA0) & 0x02000178)    /* it can't be gone for now */
+#define UNFIT(o)    (FIELD(o, s32, 0xBA0) & GAME(0x02000178, 0x81C8))    /* it can't be gone for now */
 
 /* What it does next in the air. */
 void func_005CBF40(Thing *t);

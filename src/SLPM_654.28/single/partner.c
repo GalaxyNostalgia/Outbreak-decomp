@@ -1483,7 +1483,7 @@ s32 func_00823980(DrawObjFull *obj, s32 mask) {
     if ((mask & 0x400) && obj->unk108A != 0) {
         return 1;
     }
-    if ((mask & 0x800) && (obj->unkBA0 & 0x200)) {
+    if ((mask & 0x800) && (obj->unkBA0 & GAME(0x200, 0x400))) {
         return 1;
     }
     if (obj->unk1070 != 0) {
@@ -2023,7 +2023,7 @@ void func_00822440(DrawObjFull *obj) {
     obj->unkFF2[1] = 0;
     obj->unk1098 = 0;
     if (D_00306590.unk10[2] == 0 && !obj->unkFF1 && !obj->unkBD0 && !D_0048C01D[0] &&
-        !(obj->unkBA0 & 0x20)) {
+        !(obj->unkBA0 & GAME(0x20, 0x40))) {
         func_00822520(obj);
         func_008232F0(obj);
         if (obj->unk105B) {
@@ -3055,7 +3055,7 @@ s32 func_008291D0(DrawObjFull *obj, s32 n, s32 id) {
         case 37:
         case 38:
         case 39:
-        case 40:
+        case GAME(40, 44):
             break;
         }
         break;
@@ -3118,7 +3118,7 @@ s32 func_00828FC0(DrawObjFull *obj, s32 from, s32 to, s32 id) {
                 return 0;
             }
             sw = 1;
-            if (obj->unkBA0 & 0x80) {
+            if (obj->unkBA0 & GAME(0x80, 0x20)) {
                 return 0;
             }
             break;
@@ -3127,7 +3127,7 @@ s32 func_00828FC0(DrawObjFull *obj, s32 from, s32 to, s32 id) {
                 return 0;
             }
             sw = 1;
-            if (obj->unkBA0 & 0x80) {
+            if (obj->unkBA0 & GAME(0x80, 0x20)) {
                 return 0;
             }
             goto check;
@@ -3532,7 +3532,7 @@ s32 func_00823B90(DrawObjFull *obj) {
     if (obj->unkBA4 & 0x4030000) {
         return 1;
     }
-    return (obj->unkBA0 & 0x200) != 0;
+    return (obj->unkBA0 & GAME(0x200, 0x400)) != 0;
 }
 
 
@@ -3606,7 +3606,7 @@ void func_00822150(DrawObjFull *obj, s32 mode) {
         obj->unk105B = 1;
         if (old == 0) {
             FIELD(obj, s32, 0x1060) = 0x1C2;
-            if (!(obj->unkBA0 & 0x20)) {
+            if (!(obj->unkBA0 & GAME(0x20, 0x40))) {
                 func_0082C640(obj);
             }
             func_0082BE00(obj);
@@ -3615,7 +3615,7 @@ void func_00822150(DrawObjFull *obj, s32 mode) {
         obj->unk105B = 0;
         if (old == 1) {
             if (mode == 0) {
-                if (!(obj->unkBA0 & 0x20)) {
+                if (!(obj->unkBA0 & GAME(0x20, 0x40))) {
                     func_0082C640(obj);
                 }
                 func_00637240(obj, obj->unk54F);
@@ -3633,7 +3633,7 @@ void func_00822150(DrawObjFull *obj, s32 mode) {
     obj->unk1064 = 1;
     obj->unk103A = 0;
     obj->unkBD0 = 0;
-    obj->unkBA0 &= 0xDBD7FFFF;
+    obj->unkBA0 &= GAME(0xDBD7FFFF, 0xD7FFE7FF);
     obj->unk548 &= ~1;
     obj->unkB90 = 0.0f;
     obj->unk520 = 0;
@@ -3889,7 +3889,7 @@ s32 func_00833130(DrawObjFull *obj) {
         if (obj->unkBA4 & 0x30000) {
             return 1;
         }
-        return (obj->unkBA0 & 0x200) != 0;
+        return (obj->unkBA0 & GAME(0x200, 0x400)) != 0;
     }
 }
 
@@ -4510,7 +4510,7 @@ s32 func_00829830(DrawObjFull *obj, s32 go) {
     if (obj->unkBA0 & 8) {
         return -1;
     }
-    if (obj->unkBA0 & 0x80) {
+    if (obj->unkBA0 & GAME(0x80, 0x20)) {
         return -1;
     }
     switch (func_00829690(obj->unk1E2, func_00827190(obj->unk38, obj->unk1E2)) & 0xFF) {
@@ -5228,7 +5228,7 @@ s32 func_00823C70(DrawObjFull *obj, DrawObjFull *player) {
     if (player->unkBA4 & 0x4030000) {
         return 1;
     }
-    return (player->unkBA0 & 0x200) != 0;
+    return (player->unkBA0 & GAME(0x200, 0x400)) != 0;
 }
 
 /* 12: brings our player what it asked for (unk108C). */

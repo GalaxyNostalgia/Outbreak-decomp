@@ -794,7 +794,7 @@ void func_00548E40(u8 *t, Hit *h) {
 
     t[0x150] = h->kind;
     if (h->owner[2] == 2) {
-        r[0x2D] = h->owner[0xB98];
+        r[0x2D] = h->owner[GAME(0xB98, 0xBB0)];
         r[0x2C] = h->owner[2];
     } else {
         r[0x2D] = h->owner[6];
@@ -806,7 +806,7 @@ void func_00548E40(u8 *t, Hit *h) {
         c = h->owner;
     } else {
         if (w[2] == 2) {
-            r[0x2F] = w[0xB98];
+            r[0x2F] = w[GAME(0xB98, 0xBB0)];
             r[0x2E] = w[2];
         } else {
             r[0x2F] = w[6];
@@ -818,7 +818,7 @@ void func_00548E40(u8 *t, Hit *h) {
     c[0x116]++;
     q = c + 0x114;
     if (t[2] == 2) {
-        q[4] = t[0xB98];
+        q[4] = t[GAME(0xB98, 0xBB0)];
         q[3] = t[2];
     } else {
         q[4] = t[6];
@@ -829,7 +829,7 @@ void func_00548E40(u8 *t, Hit *h) {
         q[5] = 0xFF;
     } else if (FIELD(t, u8 *, 0x28)[2] == 2) {
         /* (the original reads c here, not t's holder) */
-        q[6] = c[0xB98];
+        q[6] = c[GAME(0xB98, 0xBB0)];
         q[5] = c[2];
     } else {
         q[6] = c[6];
@@ -913,7 +913,7 @@ s32 func_0054AB30(f32 r, Hit *h, f32 *from, f32 *to) {
         if ((D_0048BF60.unkC6 & 2) && (h->unk19 & 2)) {
             if (o[2] == 0) {
                 m = h->unk19 | 5;
-                if (FIELD(o, u32, 0xBA0) & 0x80) {
+                if (FIELD(o, u32, 0xBA0) & GAME(0x80, 0x20)) {
                     if (!(m & 2)) {
                         continue;
                     }
@@ -924,7 +924,7 @@ s32 func_0054AB30(f32 r, Hit *h, f32 *from, f32 *to) {
                 continue;
             }
         } else if (o[2] == 0) {
-            if (FIELD(o, u32, 0xBA0) & 0x80) {
+            if (FIELD(o, u32, 0xBA0) & GAME(0x80, 0x20)) {
                 if (!(h->unk19 & 2)) {
                     continue;
                 }
@@ -1125,9 +1125,9 @@ s32 func_005785B0(f32 f, u8 *t, u8 *a, HitDef2 *d, u8 *k) {
    count as enemies). */
 #define REACHES(h, o, m)                                                                      \
     ((D_0048BF60.unkC6 & 2) && ((h)->unk19 & 2)                                               \
-         ? ((o)[2] == 0 ? ((m) = (h)->unk19 | 5, (FIELD(o, u32, 0xBA0) & 0x80) ? (m) & 2 : (m) & 1) \
+         ? ((o)[2] == 0 ? ((m) = (h)->unk19 | 5, (FIELD(o, u32, 0xBA0) & GAME(0x80, 0x20)) ? (m) & 2 : (m) & 1) \
                         : ((h)->unk19 | 1) & D_0023A7CC[(o)[2]])                               \
-         : ((o)[2] == 0 ? ((FIELD(o, u32, 0xBA0) & 0x80) ? (h)->unk19 & 2 : (h)->unk19 & 1)    \
+         : ((o)[2] == 0 ? ((FIELD(o, u32, 0xBA0) & GAME(0x80, 0x20)) ? (h)->unk19 & 2 : (h)->unk19 & 1)    \
                         : (h)->unk19 & D_0023A7CC[(o)[2]]))
 
 /* What the attack h that hit o at p leaves there: as in func_0054AB30, but the direction is the

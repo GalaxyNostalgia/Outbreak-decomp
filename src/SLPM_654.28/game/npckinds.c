@@ -228,16 +228,16 @@ void func_0068B8F0(Npc *n) {
             func_0068BD30(n);
             break;
         case 20:
-            n->unkBA0 |= 0x400000;
+            n->unkBA0 |= GAME(0x400000, 0x10000000);
             func_0068BEB0(n);
             break;
         case 21:
-            n->unkBA0 |= 0x400000;
+            n->unkBA0 |= GAME(0x400000, 0x10000000);
             func_0068BFA0(n);
             break;
         }
     } else {
-        n->unkBA0 |= 0x400000;
+        n->unkBA0 |= GAME(0x400000, 0x10000000);
         n->unk31[1] = 0xFF;
         func_0068C160(n);
     }
@@ -505,7 +505,7 @@ void func_0068FFA0(Npc *n) {
     NPC_GOAL(n, door)
     func_0068AE50(n, &door.x);
     NPC_MODE(n, 1)
-    if (!(50.0f <= func_00634380(n, n->goal)) || (D_00476DD0[D_0048BF60.unk1D].unkBA0 & 0x10000)) {
+    if (!(50.0f <= func_00634380(n, n->goal)) || (D_00476DD0[D_0048BF60.unk1D].unkBA0 & GAME(0x10000, 0x2000000))) {
         n->visible = 0;
         n->unk1E2 = 2;
         NPC_PUT(n, in)
@@ -918,7 +918,7 @@ void func_00692820(Npc *n) {
         func_00540370(3);
         /* fallthrough */
     case 1:
-        if (!(D_00476DD0[D_0048BF60.unk1D].unkBA0 & 0x10000)) {
+        if (!(D_00476DD0[D_0048BF60.unk1D].unkBA0 & GAME(0x10000, 0x2000000))) {
             if (NPC_DONE(n)) {
                 NPC_NEXT(n);
                 n->visible = 0;

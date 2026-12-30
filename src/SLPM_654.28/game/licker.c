@@ -962,12 +962,12 @@ void func_005ECFA0(Thing *t) {
             }
             t->unkE = d / 0x200;
         } else {
-            func_005F06E0(t, 1, 0x11);
+            func_005F06E0(t, 1, GAME(0x11, 0xE));
         }
         break;
     case 1:
         if (--t->unkE < 0) {
-            func_005F06E0(t, 1, 0x11);
+            func_005F06E0(t, 1, GAME(0x11, 0xE));
         } else {
             t->unkC82 = 1;
             t->rot[1] += t->unk9A;
@@ -1975,7 +1975,7 @@ void func_005EFDD0(Thing *t) {
     if (who == NULL) {
         return;
     }
-    if ((who->unkBA0 & 0x2000000) || !(func_00191A70(who->unk38[1] - t->pos[1]) <= 310.0f)) {
+    if ((who->unkBA0 & GAME(0x2000000, 0x8000)) || !(func_00191A70(who->unk38[1] - t->pos[1]) <= 310.0f)) {
         ACT12(t, 1, 0xD)
         return;
     }
@@ -2405,7 +2405,7 @@ void func_005F0EF0(Thing *t) {
     if (t->unkBA3 == 0) {
         func_0018F7C0(m);
         func_00340310(t->rot[0], t->rot[1], t->rot[2], m);
-    } else if (t->act[0] == 1 && t->act[1] == 0xF) {
+    } else if (t->act[0] == 1 && t->act[1] == GAME(0xF, 0xC)) {
         func_00190ED0(m, t->mtx);
     } else if (t->unkBA3 == 1) {
         func_0018F7C0(m);

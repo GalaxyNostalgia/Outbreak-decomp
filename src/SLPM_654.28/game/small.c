@@ -706,9 +706,9 @@ void func_00635780(s32 a) {
         act[3] = o->act[3];
         how = o->unk54F;
     }
-    o->unkBA0 |= 0x40000000;
+    o->unkBA0 |= GAME(0x40000000, 0x10000);
     o->unk544 = 0;
-    o->unkBA0 |= 0x120;
+    o->unkBA0 |= GAME(0x120, 0x140);
     o->unkD92 = 0;
     func_005C5A90(o, 0);
     o->unk54F = 0xA0;
@@ -717,7 +717,7 @@ void func_00635780(s32 a) {
     o->act[2] = 0;
     o->act[3] = 0;
     func_00635920(o);
-    o->unkBA0 |= 0x1000;
+    o->unkBA0 |= GAME(0x1000, 0x400000);
     func_0064CF50(o, 1);
     if (o->unkD92 != 0) {
         func_0064CF50(o, 7);

@@ -1022,7 +1022,7 @@ void func_001C36A0(SaveHead *h) {
 }
 
 void func_001C3700(SaveBody *b) {
-    memcpy(D_00301D60, b, 0x4234);
+    memcpy(D_00301D60, b, GAME(0x4234, 0x1474));
 }
 
 void func_001C3720(SaveBody *b) {
