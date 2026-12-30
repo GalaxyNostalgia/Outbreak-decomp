@@ -546,20 +546,24 @@ void func_001BA0F0(u32 color) {
     D_002F884C.y0 = 0;
 }
 
+F2_ONLY(extern s8 D_0048BF88;)
+
 void func_001B9CC0(void) {
     if (func_001B6980(0x58) != 0) {
         return;
     }
-    if (D_00306590.unk0 != 0 && *(s8 *)PS2_RAM(0x48BF88) != 0 && (D_002F884C.color & 0xFF000000)) {
+    if (D_00306590.unk0 != 0 && *(s8 *)GAME(PS2_RAM(0x48BF88), &D_0048BF88) != 0 && (D_002F884C.color & 0xFF000000)) {
+        F2_ONLY(func_001AE9C0(0xD, 0); func_001AE9C0(0x5F, 5); func_001AE9C0(0x60, 0);)
         func_001AE9C0(0x6C, 0);
         func_001AE430(4, 5);
-        func_001AE9C0(0x5E, 0x32);
+        F1_ONLY(func_001AE9C0(0x5E, 0x32);)
         func_001AAE10(&D_002F884C);
     }
     if (D_002F8860.mode != 0) {
+        F2_ONLY(func_001AE9C0(0xD, 0); func_001AE9C0(0x5F, 5); func_001AE9C0(0x60, 0);)
         func_001AE9C0(0x6C, 0);
         func_001AE430(4, 5);
-        func_001AE9C0(0x5E, 0x32);
+        F1_ONLY(func_001AE9C0(0x5E, 0x32);)
         func_001AAE10((Rect2D *)&D_002F8860.x0);
         func_001AAE10((Rect2D *)&D_002F8860.bx0);
     }

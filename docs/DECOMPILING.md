@@ -53,3 +53,6 @@ What differs is said in the source, never in a copy:
 - `python3 -I tools/dev/f2diff.py game`: functions that differ only in numbers, and which numbers became which, the most frequent first. A pair that many functions agree on is a field that moved or a flag that
   got another bit. `--func func_X` shows one. `tools/dev/f2rec.py [D_X]` shows the same for a record at a fixed address.
 - What `share.py -v` calls "disagrees" needs a name at another address than the other functions do: often a wrong twin (tiny functions look alike), sometimes a field that moved.
+- `F2_func_X`, `F2_D_X`: a function or data that only File 2 has, by its address there (include/f2names.h); its own functions stand in `main/f2boot.c`, `main/f2main.c`, inside `#ifdef VERSION_F2`.
+- For the PC build a function needn't match, only be right: `tools/f2map.py` finds every function's twin and the data's places from both originals (`<target>.map.txt`), `tools/dev/f2tested.py` runs our C beside
+  File 2's original (`<target>.tested.txt`), `tools/f2use.py` puts the answer together (`<target>.use.txt`). `tools/dev/f2num.py` writes `GAME()` round changed numbers by itself.

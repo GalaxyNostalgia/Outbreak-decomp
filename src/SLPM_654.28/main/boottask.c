@@ -47,11 +47,13 @@ void func_001BB190(void);
 void func_001D5320(void);
 extern s32 D_0023BBB0;      /* the update check's answer */
 
+#ifndef VERSION_F2       /* (File 2's: f2boot.c) */
 void func_001BAE50(void) {
     if (D_0023BBB0 == 0) {
         D_0023BBB0 = func_001D99C0();
     }
 }
+#endif
 
 void func_001BAE20(void) {
     func_001A8B40();
@@ -64,6 +66,7 @@ void func_001BAD20(void) {
 }
 
 s32 func_001AFB10(void);
+F2_ONLY(void F2_func_001BC2A0(Task *t);)
 s32 func_001BB210(Task *t);
 void func_001C0940(s32 a, s32 b);
 s32 func_001C0C20(void);
@@ -80,6 +83,9 @@ void func_001B66A0(s16 slot);
 #ifdef NON_MATCHING   /* the original reads the step into a2 */
 /* The boot sequence: controllers, memory card, hard disk, then the logos, then the title (DEMO.BIN). */
 void func_001BAE80(Task *t) {
+#ifdef VERSION_F2
+    F2_func_001BC2A0(t);
+#else
     switch (t->sub) {
     case 0:
         if ((s8)func_001AFB10() != -1) {
@@ -174,6 +180,7 @@ void func_001BAE80(Task *t) {
     if (t->sub >= 7 && t->sub < 10) {
         func_001BAE50();
     }
+#endif
 }
 #endif
 

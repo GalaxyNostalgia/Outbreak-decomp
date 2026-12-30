@@ -424,5 +424,10 @@ s32 func_001AFB10(void) {
         }
     }
     func_001A1300(1);
+#ifdef VERSION_F2       /* -2: not the kind of controller it needs */
+    if (D_0023BAB8->type == 0 || !(D_0023BAB8->type == 1 && D_0023BAB8->flags == 0x73)) {
+        return -2;
+    }
+#endif
     return (s8)func_001A12A0();
 }

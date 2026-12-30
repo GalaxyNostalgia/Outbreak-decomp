@@ -276,6 +276,67 @@ TexSlot *func_001CFE20(s32 id, u32 addr) {
 
 extern u8 *D_003065DC[];    /* (Options) work memory */
 
+#ifdef VERSION_F2
+/* Packed pictures one after another in a file. */
+typedef struct {
+    u32 unk0;
+    s32 n;
+    struct {
+        s32 at;
+        s32 size;
+    } part[1];
+} PicPack;
+
+extern char F2_D_00247810[], F2_D_002478B0[];    /* the file's name */
+
+/* The last of them is texture 0. */
+void func_001D5170(void) {
+    char name[0x100];
+    PicPack *pack;
+    u32 out;
+    s32 i;
+
+    if (func_001D04D0(0) == 0) {
+        pack = (PicPack *)D_003065DC[0];
+        out = (u32)pack + 0x100000;
+        strcpy(name, F2_D_00247810);
+        if (func_001CFBB0(name, pack, 1, 0) != 0) {
+            i = pack->n - 1;
+            if (i < 0) {
+                i = 0;
+            }
+            func_001AE810((u16 *)((u8 *)pack + pack->part[i].at), (u16 *)out);
+            func_001CFE20(0, out);
+        }
+    }
+}
+
+/* The others: textures 1 to 3, and the last (of four at most) 10, the picture behind the start. */
+void func_001D5320(void) {
+    char name[0x100];
+    PicPack *pack = (PicPack *)D_003065DC[0];
+    u32 out = (u32)pack + 0x100000;
+    s32 n;
+    s32 id;
+    s32 i;
+
+    strcpy(name, F2_D_002478B0);
+    if (func_001CFBB0(name, pack, 1, 0) != 0) {
+        n = pack->n;
+        if (n >= 5) {
+            n = 4;
+        }
+        id = 1;
+        for (i = 0; i < n; i++) {
+            func_001AE810((u16 *)((u8 *)pack + pack->part[i].at), (u16 *)out);
+            if (i == n - 1) {
+                id = 10;
+            }
+            func_001CFE20(id++, out);
+        }
+    }
+}
+#else
 /* Loads the textures shared by the demo screens (texture 0) unless they're loaded. */
 void func_001D5170(void) {
     char name[0x100];
@@ -293,6 +354,8 @@ void func_001D5170(void) {
     }
 }
 
+#endif
+
 /* System start after the save check. */
 void func_001BB190(void) {
     func_001B1360();
@@ -307,6 +370,7 @@ void func_001BB190(void) {
     func_001B2C90();
 }
 
+#ifndef VERSION_F2
 /* The demo screens' shared textures: three pictures in demo_com.tex. */
 extern s32 D_00218E60[3];   /* offsets in the file */
 extern s32 D_00218E70[3];   /* texture ids */
@@ -328,6 +392,7 @@ void func_001D5320(void) {
     }
 }
 
+#endif
 extern s8 D_0023BCA8, D_0023BCAC, D_0023BCB0, D_0023BCB4;
 
 void func_001D99A0(void) {

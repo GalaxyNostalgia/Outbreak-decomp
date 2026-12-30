@@ -69,7 +69,7 @@ func_001A0C20 func_001A1310 right 49 0.91
 func_001A0D50 func_001A1440 right 60 0.88
 func_001A0F00 func_001A15F0 right 60 0.9
 func_001A1050 func_001A1740 right 60 0.93
-func_001A10F0 func_001A17E0 right 60 0.95
+func_001A10F0 func_001A17E0 right 100 0.95
 func_001A12B0 func_001A19A0 right 60 0.9
 func_001A1320 func_001A1A10 right 55 0.9
 func_001A1440 func_001A1B30 right 32 1.0
@@ -109,12 +109,12 @@ func_001A4E60 func_001A5550 right 55 0.95
 func_001A4F40 func_001A5630 right 60 0.97
 func_001A5060 func_001A5750 right 54 0.53
 func_001A51A0 func_001A5890 right 60 0.57
-func_001A5420 func_001A5B10 right 60 0.94
-func_001A5550 func_001A5C40 right 60 0.93
-func_001A5600 func_001A5CF0 right 60 0.54
-func_001A5940 func_001A6030 right 60 0.96
-func_001A5C20 func_001A6310 right 60 0.62
-func_001A6450 func_001A6B40 right 60 0.86
+func_001A5420 func_001A5B10 right 100 0.94
+func_001A5550 func_001A5C40 right 100 0.93
+func_001A5600 func_001A5CF0 right 100 0.54
+func_001A5940 func_001A6030 right 100 0.96
+func_001A5C20 func_001A6310 right 100 0.7
+func_001A6450 func_001A6B40 right 100 0.86
 func_001A67B0 func_001A6E60 right 60 0.97
 func_001A68D0 func_001A6F70 right 58 0.94
 func_001A69F0 func_001A7070 wrong {'3': 1} (File 1: {'2': 51})
@@ -157,7 +157,7 @@ func_001AF540 func_001AFB80 right 60 0.91
 func_001AF5C0 func_001AFC00 right 60 0.96
 func_001AF620 func_001AFC60 wrong {'2': 2} (File 1: {})
 func_001AF820 func_001B0430 right 60 1.0
-func_001AFB10 func_001B0720 wrong {'1': 58} (File 1: {})
+func_001AFB10 func_001B0720 right 100 0.77
 func_001AFC60 func_001B08B0 right 60 0.98
 func_001AFE90 func_001B0AE0 right 60 0.98
 func_001B0D50 func_001B1A20 wrong {'1': 1} (File 1: {})
@@ -204,15 +204,15 @@ func_001B8F90 func_001BA0F0 right 60 0.94
 func_001B9410 func_001BA590 right 60 0.98
 func_001B94E0 func_001BA660 right 60 0.99
 func_001B98A0 func_001BAA30 right 60 0.97
-func_001B9CC0 func_001BAE50 wrong {'2': 11, '1': 1} (File 1: {})
-func_001B9DA0 func_001BAF60 right 60 1.0
-func_001B9ED0 func_001BB0A0 right 60 0.96
-func_001BA060 func_001BB230 right 60 1.0
+func_001B9CC0 func_001BAE50 right 100 0.97
+func_001B9DA0 func_001BAF60 right 100 1.0
+func_001B9ED0 func_001BB0A0 right 100 0.96
+func_001BA060 func_001BB230 right 100 1.0
 func_001BA180 func_001BB350 wrong {'3': 39} (File 1: {'3': 2})
-func_001BA570 func_001BB740 right 60 0.75
-func_001BA7A0 func_001BB9E0 right 60 1.0
+func_001BA570 func_001BB740 right 100 0.85
+func_001BA7A0 func_001BB9E0 right 100 1.0
 func_001BAE50 func_001BC1B0 right 40 1.0
-func_001BAE80 func_001BC6C0 wrong {'1': 60} (File 1: {})
+func_001BAE80 func_001BC6C0 right 100 0.5
 func_001BB200 func_001BC740 wrong {'1': 60} (File 1: {})
 func_001BB210 func_001BC750 right 60 0.61
 func_001BDBB0 func_001BF010 wrong {'1': 1} (File 1: {})
@@ -336,10 +336,10 @@ func_001CC840 func_001D03A0 right 60 0.93
 func_001CC930 func_001D0490 right 60 0.63
 func_001CFBB0 func_001D3390 right 60 0.95
 func_001CFE20 func_001D3600 right 48 0.93
-func_001D0020 func_001D3800 right 60 0.75
-func_001D0300 func_001D3AE0 right 48 0.95
-func_001D0960 func_001D4140 right 60 0.16
-func_001D1010 func_001D4AB0 right 60 0.98
+func_001D0020 func_001D3800 right 100 0.75
+func_001D0300 func_001D3AE0 right 75 0.95
+func_001D0960 func_001D4140 right 100 0.19
+func_001D1010 func_001D4AB0 right 100 0.98
 func_001D1310 func_001D4DB0 right 60 0.98
 func_001D15D0 func_001D5070 right 60 0.99
 func_001D1750 func_001D51F0 right 60 0.97
@@ -365,7 +365,7 @@ func_001D4CD0 func_001D8950 right 60 0.89
 func_001D4E80 func_001D8B10 right 60 0.99
 func_001D5170 func_001D8E00 wrong {'2': 4, '1': 8} (File 1: {})
 func_001D5200 func_001D8EC0 wrong {'1': 38} (File 1: {})
-func_001D5320 func_001D9040 wrong {'2': 26, '1': 11} (File 1: {})
+func_001D5320 func_001D9040 right 100 0.95
 func_001D5500 func_001D9290 wrong {'1': 16, '2': 6} (File 1: {})
 func_001D5920 func_001D96B0 right 20 0.99
 func_001D5DE0 func_001D9B70 right 33 0.97
