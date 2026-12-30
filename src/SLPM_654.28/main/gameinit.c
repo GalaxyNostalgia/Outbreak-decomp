@@ -19,7 +19,7 @@ void func_001ADEA0(void) {
     D_0023BB24 = 0;
 }
 
-extern u8 D_00306590[0xE0];
+extern u8 D_00306590[GAME(0xE0, 0x100)];
 
 void func_001ADE70(void) {
     memset(D_00306590, 0, sizeof(D_00306590));
@@ -292,10 +292,59 @@ typedef struct {
     u32 a306640;
 } GameAreas;
 
-extern GameAreas D_003065D8;   /* addresses of the game's memory areas */
+F1_ONLY(extern GameAreas D_003065D8;)   /* addresses of the game's memory areas */
 void func_001A02A0(s32 wait);
 void func_001A02B0(s32 value);
 
+#if defined(VERSION_F2) && defined(NON_MATCHING)   /* first draft (each area by its own name: File 2 has them in another order) */
+extern u32 D_003065D8[], D_003065DC[], D_003065E0[], D_003065F0[], D_003065F4[], D_003065F8[], D_003065FC[], D_00306600[], D_00306604[], D_00306608[], D_0030660C[], D_00306614[], D_00306618[], D_0030661C[], D_00306624[], D_00306628[], D_0030662C[], D_00306630[], D_00306634[], D_00306638[], D_0030663C[], D_00306640[];
+extern u32 F2_D_00313840[], F2_D_0031383C[], F2_D_0031388C[];
+void F2_func_001AEFE0(s32 a);
+void func_001B94E0(void) {
+    func_001A85B0(0);
+    D_0023BBA4 = 0;
+    func_001AFB80();
+    func_001ADE70();
+    D_0023BB94 = 0;
+    func_001AEB40();
+    F2_func_001AEFE0(1);
+    func_001AE9E0(D_0023BB68);
+    D_003065E0[0] = func_001AE950(0x5C0000);
+    memset((void *)D_003065E0[0], 0, 0x5C0000);
+    D_003065D8[0] = D_003065E0[0];
+    D_003065DC[0] = D_003065E0[0] + 0x240000;
+    func_001AEB50(D_003065D8[0], 0x240000);
+    D_00306624[0] = func_001AEBB0(0x3C000);
+    func_001A02B0(D_00306624[0]);
+    D_00306618[0] = func_001AEBB0(0xC000);
+    D_0030661C[0] = func_001AEBB0(0xC000);
+    D_003065F4[0] = func_001AEBB0(0x18000);
+    D_003065FC[0] = func_001AEBB0(0x20000);
+    D_0030662C[0] = func_001AEBB0(0x18000);
+    D_0030663C[0] = func_001AEBB0(0x10000);
+    D_0030660C[0] = func_001AEBB0(0x10000);
+    D_003065F8[0] = func_001AEBB0(0x80000);
+    D_00306614[0] = func_001AEBB0(0x10000);
+    D_00306640[0] = func_001AEBB0(0x18000);
+    D_00306608[0] = func_001AEBB0(0x90000);
+    D_00306628[0] = func_001AEBB0(0x4000);
+    D_00306634[0] = func_001AEBB0(0xC000);
+    D_00306638[0] = func_001AEBB0(0x5400);
+    F2_D_00313840[0] = 0x20000;
+    F2_D_0031383C[0] = func_001AEBB0(F2_D_00313840[0]);
+    F2_D_0031388C[0] = F2_D_0031383C[0];
+    D_003065F0[0] = D_003065DC[0];
+    D_00306604[0] = D_003065F4[0] + 0x8000;
+    D_00306600[0] = D_003065F0[0] + 0x180000;
+    D_00306630[0] = ((u32)malloc(0x110000 + 0x3F) + 0x3F) & ~0x3F;
+    F2_func_001AE830();
+    func_001B98A0();
+    func_001D9790();
+    F2_func_001AC0C0();
+}
+#endif
+
+#ifndef VERSION_F2
 /* Not matching yet: constant and register order near the end (11 instructions). */
 #ifdef NON_MATCHING
 void func_001B94E0(void) {
@@ -338,4 +387,5 @@ void func_001B94E0(void) {
     func_001B98A0();
     func_001D9790();
 }
+#endif
 #endif

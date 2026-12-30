@@ -716,9 +716,9 @@ extern char D_00238150[];   /* "%se%02d_%03d.bin" */
 extern char D_00238170[];   /* "..\\data\\rom\\motion\\enemy\\" */
 
 /* Loads type's motion file kind into a free buffer. */
-void func_001D2B90(u16 type, s16 sub, u8 kind);
+void func_001D2B90(u16 type, s16 sub, GAME_T(u8, u16) kind);
 #ifdef NON_MATCHING   /* first draft (registers) */
-void func_001D2B90(u16 type, s16 sub, u8 kind) {
+void func_001D2B90(u16 type, s16 sub, GAME_T(u8, u16) kind) {
     char name[0x100];
     EnemyMotionSlot *s;
     s32 size;

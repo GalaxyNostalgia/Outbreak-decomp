@@ -86,7 +86,7 @@ void func_001AA830(void) {
     }
     for (m = D_00216380; m->index != -1; m++) {
         if (m->index == 9) {
-            ADXPS2_SetupVoice(2, 1);   /* 2 stereo, 1 mono voices */
+            ADXPS2_SetupVoice(GAME(2, 1), GAME(1, 2));   /* 2 stereo, 1 mono voices */
         }
         func_001AA7D0(drive, m->index, m->argLen, m->args);
     }
@@ -158,6 +158,7 @@ s32 func_0019EA50(void) {
     D_0023BAD0 = free;
     D_0023BA28 = 0;
     D_0023BA94 = 100;
+    F2_ONLY(F2_D_0024AC1C = 0;)
     D_00281DB0.unk3EC = -1;
     D_0023BA90 = 0x202;
     D_0023BA8C = 0x0138B032;

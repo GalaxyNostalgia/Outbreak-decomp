@@ -173,9 +173,11 @@ void func_001BAB90(void) {
     r.y1 = 448;
     r.x0 = 0;
     r.color = c | (c << 8 | (b << 24 | c << 16));
+    F2_ONLY(func_001AE9C0(0xD, 0);)
     func_001AE9C0(0x5F, 5);
     func_001AE9C0(0x60, 0);
     func_001AE9C0(0x6C, 0);
+    F2_ONLY(func_001AE430(4, 5);)
     func_001AAE10(&r);
 }
 
@@ -528,9 +530,14 @@ void func_001B9DA0(void) {
         a = 255.0f * D_002F8890.level;
         if (a != 0) {
             func_001AE9C0(0x6C, 0);
+#ifdef VERSION_F2
+            func_001AE9C0(0xD, 0);
+            func_001AE9C0(0x5F, 5);
+            func_001AE9C0(0x60, 0);
+#endif
             *(u32 *)&D_002F8890.pad1C = (D_002F8890.color & 0xFFFFFF) | ((a & 0xFF) << 24);
             func_001AE430(4, 5);
-            func_001AE9C0(0x5E, 0x32);
+            F1_ONLY(func_001AE9C0(0x5E, 0x32);)
             func_001AAE10((Rect2D *)&D_002F8890.x);
         }
     }

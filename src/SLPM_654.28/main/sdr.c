@@ -82,7 +82,7 @@ void func_001A6550(s32 id, u16 time, void *thread) {
 /* SdrDelayThread: sleep for `hsync` horizontal blanks */
 s32 func_001A6580(s32 hsync) {
     if (SetAlarm(hsync & 0xFFFF, func_001A6550, (void *)GetThreadId()) < 0) {
-        printf(D_00223BB0);
+        F1_ONLY(printf(D_00223BB0);)
         return -2;
     }
     return SleepThread();
@@ -113,11 +113,11 @@ s32 func_001A66A0(void) {
     }
     func_001A65E0();
     if (func_001A6630(&D_00292F70, SDR_DEV) < 0) {
-        printf(D_00223BE0);
+        F1_ONLY(printf(D_00223BE0);)
         return -1;
     }
     if (func_001A6630(&D_00292F40, SDR_GET) < 0) {
-        printf(D_00223C20);
+        F1_ONLY(printf(D_00223C20);)
         return -1;
     }
     sp.initCount = 1;
@@ -125,14 +125,14 @@ s32 func_001A66A0(void) {
     sp.option = 0;
     if (D_00239F18 < 0) {
         if ((id = CreateSema(&sp)) <= 0) {
-            printf(D_00223C60);
+            F1_ONLY(printf(D_00223C60);)
             return -1;
         }
         D_00239F18 = id;
     }
     if (D_00239F1C < 0) {
         if ((id = CreateSema(&sp)) <= 0) {
-            printf(D_00223C90);
+            F1_ONLY(printf(D_00223C90);)
             return -1;
         }
         D_00239F1C = id;
@@ -152,7 +152,7 @@ s32 func_001A7440(u32 cmd, s32 arg) {
     WaitSema(D_00239F1C);
     D_00292FC0[0] = arg;
     if (sceSifCallRpc(&D_00292F40, cmd, 1, D_00292FC0, 16, D_00292FC0, 16, func_001A7430, (void *)D_00239F1C) < 0) {
-        printf(D_002240C0);
+        F1_ONLY(printf(D_002240C0);)
         SignalSema(D_00239F1C);
         return -9;
     }
@@ -171,7 +171,7 @@ void func_001AB9D0(void) {
     func_001AB980();
 }
 
-extern u8 D_00295B40[0x108];
+extern u8 D_00295B40[GAME(0x108, 0x1C8)];
 extern s32 D_00295B48[];
 extern s32 D_003065DC[];
 
@@ -237,7 +237,7 @@ s32 func_001A67B0(u32 key, s8 vol, s8 pan, s16 pitch, s8 flag) {
     s32 w = D_00292DB0[0];
 
     if (D_00292DC0[w].id >= 0) {
-        printf(D_00223D00);
+        F1_ONLY(printf(D_00223D00);)
         return -1;
     }
     D_00292DC0[w].id = ((s8)((vol >= 0) | ((pan >= 0) << 1) | ((pitch >= 0) << 2)) << 24) | ((key << 8) >> 8);
@@ -272,7 +272,7 @@ s32 func_001A68D0(u32 key) {
     }
     s = &D_00292DC0[w];
     if (s->id >= 0) {
-        printf(D_00223D30);
+        F1_ONLY(printf(D_00223D30);)
         return -1;
     }
     s->id = ((key << 8) >> 8) | 0x08000000;
@@ -290,7 +290,7 @@ s32 func_001A69F0(u32 key, s8 vol, s8 pan, s16 pitch) {
     s8 op;
 
     if (D_00292DC0[w].id >= 0) {
-        printf(D_00223D60);
+        F1_ONLY(printf(D_00223D60);)
         return -1;
     }
     op = (vol >= 0) | 8 | ((pan >= 0) << 1) | ((pitch >= 0) << 2);
@@ -312,7 +312,7 @@ s32 func_001A6B30(u16 vol) {
     SdrSlot *s = &D_00292DC0[D_00292DB0[0]];
 
     if (s->id >= 0) {
-        printf(D_00223D90);
+        F1_ONLY(printf(D_00223D90);)
         return -1;
     }
     s->id = 0x29000000 | ((u32)(vol << 8) & 0xFFFFFF);
@@ -325,7 +325,7 @@ s32 func_001A6BD0(u8 ch, u16 vol) {
     SdrSlot *s = &D_00292DC0[D_00292DB0[0]];
 
     if (s->id >= 0) {
-        printf(D_00223DC0);
+        F1_ONLY(printf(D_00223DC0);)
         return -1;
     }
     s->id = 0x4C000000 | ((u32)((ch << 16) | vol) & 0xFFFFFF);
@@ -340,7 +340,7 @@ s32 func_001A6F20(void) {
     SdrSlot *s = &D_00292DC0[D_00292DB0[0]];
 
     if (s->id >= 0) {
-        printf(D_00223F00);
+        F1_ONLY(printf(D_00223F00);)
         return -1;
     }
     s->id = 0x40000000;
@@ -353,7 +353,7 @@ s32 func_001A7050(s32 mute) {
     SdrSlot *s = &D_00292DC0[D_00292DB0[0]];
 
     if (s->id >= 0) {
-        printf(D_00223F30);
+        F1_ONLY(printf(D_00223F30);)
         return -1;
     }
     s->id = 0x41000000 | ((u32)((mute != 0) << 16) & 0xFFFFFF);
@@ -368,7 +368,7 @@ s32 func_001A70F0(s32 stereo) {
     SdrSlot *s = &D_00292DC0[D_00292DB0[0]];
 
     if (s->id >= 0) {
-        printf(D_00223F60);
+        F1_ONLY(printf(D_00223F60);)
         return -1;
     }
     s->id = 0x42000000 | ((u32)((stereo != 0) << 16) & 0xFFFFFF);
@@ -472,7 +472,7 @@ s32 func_001A7730(u32 cmd, s32 len, u8 b0, u8 b1, u8 b2, u8 b3) {
     s32 n;
 
     if (len > 8) {
-        printf(D_002240F0);
+        F1_ONLY(printf(D_002240F0);)
         return -1;
     }
     if (D_00292DA8[0] + len >= 0x200) {
@@ -502,7 +502,7 @@ s32 func_001A78D0(u32 cmd, s32 len) {
     s32 sh;
 
     if (len > 4) {
-        printf(D_00224120);
+        F1_ONLY(printf(D_00224120);)
         return -1;
     }
     if (D_00292DA8[0] + len >= 0x200) {
@@ -522,7 +522,7 @@ s32 func_001A7980(u32 cmd, s32 len, s32 total) {
     s32 sh;
 
     if (len >= total || len > 4) {
-        printf(D_00224150);
+        F1_ONLY(printf(D_00224150);)
         return -1;
     }
     if (D_00292DA8[0] + total >= 0x200) {
@@ -612,7 +612,7 @@ s32 func_001A7A20(SdrSlot *s) {
     case 0x50:
         return func_001A78D0(cmd, 2);
     default:
-        printf(D_00224190);
+        F1_ONLY(printf(D_00224190);)
         return -1;
     }
 }
@@ -637,7 +637,7 @@ s32 func_001A7280(s32 nowait) {
     i = D_00292DB8[0];
     while ((s = &D_00292DC0[i])->id >= 0) {
         if (func_001A7A20(s) < 0) {
-            printf(D_00224030);
+            F1_ONLY(printf(D_00224030);)
             break;
         }
         s->id = -1;
@@ -651,7 +651,7 @@ s32 func_001A7280(s32 nowait) {
         }
         if (sceSifCallRpc(&D_00292F70, SDR_DEV, nowait, D_00293000, size, D_00293000, 0,
                           func_001A7430, (void *)D_00239F18) < 0) {
-            printf(D_00224090);
+            F1_ONLY(printf(D_00224090);)
             SignalSema(D_00239F18);
             return -1;
         }
@@ -673,7 +673,9 @@ s32 func_001A6FB0(s32 port) {
     SdrSlot *s = &D_00292DC0[D_00292DB0[0]];
 
     if (s->id >= 0) {
+#ifndef VERSION_F2
         printf(D_00223ED0, s);
+#endif
         return -1;
     }
     s->id = 0x4A000000 | ((u32)((port & 0xFF) << 16) & 0xFFFFFF);
@@ -716,20 +718,20 @@ s32 func_001A6DA0(u32 bank, u32 a0, s32 n0, u32 a1, s32 n1, u32 a2, s32 n2) {
     s32 n;
 
     if (bank >= 0x1000) {
-        printf(D_00223DF0);
+        F1_ONLY(printf(D_00223DF0);)
         return -2;
     }
     if ((a2 | (a0 | a1)) & 0xF) {
-        printf(D_00223E20);
+        F1_ONLY(printf(D_00223E20);)
         return -3;
     }
     if (n0 >= 0x1FFFF1 || n1 >= 0x1FFFF1 || n2 >= 0x1FFFF1) {
-        printf(D_00223E70);
+        F1_ONLY(printf(D_00223E70);)
         return -4;
     }
     for (i = D_00292DB0[0], n = 4; n > 0; n--) {
         if (D_00292DC0[i].id >= 0) {
-            printf(D_00223EA0);
+            F1_ONLY(printf(D_00223EA0);)
             return -1;
         }
         i = (i + 1) % 32;
@@ -791,16 +793,16 @@ s32 func_001A7190(u32 core, u32 mode, s16 depth, u8 delay, u8 feedback) {
     SdrSlot *s;
 
     if (core > 2) {
-        printf(D_00223FA0);
+        F1_ONLY(printf(D_00223FA0);)
         return -3;
     }
     if (mode >= 10) {
-        printf(D_00223FD0);
+        F1_ONLY(printf(D_00223FD0);)
         return -2;
     }
     s = &D_00292DC0[D_00292DB0[0]];
     if (s->id >= 0) {
-        printf(D_00224000);
+        F1_ONLY(printf(D_00224000);)
         return -1;
     }
     mode |= (core + 1) << 6;

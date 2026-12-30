@@ -191,11 +191,12 @@ void func_001B7FE0(void) {
 
 /* Start a session's options from the saved ones. */
 void func_001B9240(void) {
-    D_00306590.unkB5 = 0;
+    F1_ONLY(D_00306590.unkB5 = 0;)
     D_00306590.unk3D = 0;
+    F2_ONLY(D_00306590.unk3 = 0;)
     D_00306590.unkF = 1;
     D_00306590.unkC = 1;
-    D_00306590.unk3 = 0;
+    GAME(D_00306590.unk3 = 0, D_00306590.unkB5 = 1);
     D_00306590.unk4 = 1;
     D_00306590.unk7 = 0;
     D_00306590.unk8 = 0;
@@ -999,7 +1000,11 @@ void func_001B8AC0(s32 player, s32 kind) {
     char name[0x100];
 
     if (player < 5) {
+#ifdef VERSION_F2
+        sprintf(name, D_00231FB0, 2, kind);
+#else
         sprintf(name, D_00231FB0, kind);
+#endif
         if (func_001AA720(player, kind) != 0) {
             D_0048BF60.unkA1[player] = kind + 1;
             return;
@@ -1041,7 +1046,7 @@ void func_001AFBB0(void) {
 typedef struct PlacedSound {
     s8 active;          /* 0x00 */
     s8 kind;            /* 0x01: 0 an SE, else music */
-    s8 id;              /* 0x02 */
+    GAME_T(s8, u8) id;  /* 0x02 */
     s8 unk3;
     s8 state;           /* 0x04 */
     u8 unk5[3];
@@ -1290,7 +1295,7 @@ void func_001B8510(PlacedSound *s) {
                     func_001ABE10(2, s->id, 0, vol, pan, 0x2000);
                 }
             } else if (func_001B7B50(s->pos, D_00217080[k], &vol, &pan) != 0) {
-                func_001AD260(1, vol);
+                func_001AD260(GAME(1, 0), vol);
             }
         }
         break;

@@ -129,7 +129,7 @@ u16 func_001B0400(void) {
     return 0;
 }
 
-extern u8 D_0048AC10[0x1254];
+extern u8 D_0048AC10[GAME(0x1254, 0x1324)];
 
 void func_001AE6D0(void) {
     memset(&D_0048BF60, 0, sizeof(D_0048BF60));
@@ -522,8 +522,12 @@ void func_001B0BE0(u16 *anims, s32 first, s32 n) {
 void func_001B0C60(u8 *set) {
     func_001B0BE0((u16 *)(set + 4), 0, 2000);
     memset(set + 0xFA4, 0, 0xFA0);
+#ifdef VERSION_F2
+    set[0] = set[1] = *(u16 *)(set + 0x1F44) = *(u16 *)(set + 0x1F46) = 0;
+#else
     set[1] = 0;
     set[0] = 0;
+#endif
 }
 
 void func_001B0C50(u16 *anims) {
@@ -563,7 +567,7 @@ void func_001B0E90(void) {
 
 void func_001B0EC0(void) {
     func_001B0D50(1);
-    func_001B0D50(2);
+    F1_ONLY(func_001B0D50(2);)
 }
 
 /* Every motion set let go and emptied. */
@@ -900,7 +904,7 @@ void func_001B10C0(void) {
 }
 
 void func_001B1180(void) {
-    func_001B0E00();
+    F1_ONLY(func_001B0E00();)
     func_001B0E40();
     func_001B0F60();
     func_001B0FB0();
@@ -947,9 +951,7 @@ void func_005BB110(s32 kind, s32 group);
     if (func_001A8AD0(2, 0) != 0) { \
         func_005BA2B0(); \
     } \
-    if (func_001A8AD0(3, 0) != 0) { \
-        func_00548CD0(); \
-    }
+    F1_ONLY(if (func_001A8AD0(3, 0) != 0) { func_00548CD0(); })
 
 /* The sound, the textures and the fades. */
 void func_001AE560(void) {

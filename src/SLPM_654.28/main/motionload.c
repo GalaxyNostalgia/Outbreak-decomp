@@ -146,7 +146,11 @@ void func_001D4C40(void) {
     if (D_0048BF60.unk3F == 0) {
         func_001B0E90();
         buf = D_003065DC;
+#ifdef VERSION_F2
+        sprintf(name, D_00238350, D_00306590.unk1A);
+#else
         sprintf(name, D_00238350);
+#endif
         func_001D4B90((s32 *)buf, func_001CFBB0(name, buf, 0x20001, 0), 0);
         func_001B1D40();
         D_0048BF60.unk3F = 1;
@@ -169,6 +173,13 @@ void func_001D4CD0(u16 id) {
     u8 *kind;
     DrawObjFull *obj;
 
+#ifdef VERSION_F2
+    if (id != 0) {      /* (one file for everybody) */
+        sprintf(name, D_00238380, id);
+        func_001D4B90((s32 *)buf, func_001CFBB0(name, buf, 0x20001, 0), 1);
+    }
+    return;
+#endif
     sprintf(name, D_00238380, id);
     n = name;
     size = func_001CFBB0(n, buf, 0x20001, 0);

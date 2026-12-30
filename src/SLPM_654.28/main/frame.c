@@ -54,14 +54,26 @@ void func_001A8470(void) {
     }
 }
 
+#ifdef VERSION_F2
+/* Asks for the flip, unless some frames are to stay unseen (F2_D_0024AC1C counts them). */
+void F2_func_001A8960(void) {
+    if (F2_D_0024AC1C == 0) {
+        D_00281DB0.swapRequest = 1;
+    } else {
+        F2_D_0024AC1C--;
+    }
+}
+#endif
+
 /* End of frame: ask the v-blank handler to flip, and wait until it has (when the frame took no longer than
    its v-blank budget). */
 void func_001A84A0(void) {
     func_001AB9C0(1);
     if (D_00281DB0.vcount <= D_00281DB0.swapWait) {
         u64 csr = HW_REG64(GS_CSR);
-        D_00281DB0.swapRequest = 1;
+        F1_ONLY(D_00281DB0.swapRequest = 1;)
         D_00281DB0.vsync = (csr >> 13) & 1;
+        F2_ONLY(F2_func_001A8960();)
         do {
             if (D_0023BAF4 != 0) {
                 func_0015F790();
@@ -70,7 +82,7 @@ void func_001A84A0(void) {
             }
         } while (D_00281DB0.swapRequest != 0);
     } else {
-        D_00281DB0.swapRequest = 1;
+        GAME(D_00281DB0.swapRequest = 1, F2_func_001A8960());
         if (D_0023BAF4 != 0) {
             func_0015F790();
         } else {
@@ -92,11 +104,18 @@ s32 func_0019ECB0(s32 unused);
 s32 func_001AB8E0(void);
 extern s32 D_003065C4[];   /* (Options) */
 
+F2_ONLY(extern u8 D_00306590[];)      /* (Options) [0]: past the start */
+
 /* Run `frames` frames of system work. */
 void func_001B9140(s32 frames) {
     s32 i;
 
     for (i = 0; i < frames; i++) {
+#ifdef VERSION_F2
+        if (D_00306590[0] != 0) {
+            F2_D_0024AC1C = 0;
+        }
+#endif
         func_0019ECB0(0);
     }
     D_003065C4[0] = func_001AB8E0();
@@ -118,6 +137,7 @@ void func_001B91F0(void) {
         func_001B28C0();
         func_001BA6C0();
         func_001AE2D0();
+        F2_ONLY(F2_func_001AC0E0();)
     }
 }
 

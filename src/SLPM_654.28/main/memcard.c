@@ -16,6 +16,7 @@ void func_001BD8F0(void) {
     s32 i;
 
     memset(mc, 0, sizeof(McJob));
+    F2_ONLY(D_0023BBD8[0] = 0;)
     D_00308D80.ports = 1;
     while (sceMc2Init(0) < 0) {
     }

@@ -53,6 +53,8 @@ s32 func_001A88F0(const char *name, void *buf) {
     return 1;
 }
 
+F2_ONLY(s32 sprintf(char *dst, const char *fmt, ...);)
+F2_ONLY(extern char F2_D_0022A798[];)  /* "BIN\\%d.DAT" */
 extern const char *D_002136C0[];   /* overlay file names */
 extern u32 D_002136F0[];           /* where each is read to */
 extern s8 D_00239F30;              /* overlay at 0x540000, -1 none */
@@ -64,6 +66,7 @@ void func_001A8990(u32 ovl) {
     s8 *slot;
     void *buf;
     s32 ok;
+    F2_ONLY(char name[0x20];)
 
     switch (ovl) {
     case 0:
@@ -83,6 +86,9 @@ void func_001A8990(u32 ovl) {
         }
         break;
     case 4:
+#ifdef VERSION_F2
+    case 6:             /* INSDNAS; the others move up by one */
+#endif
         /* NETDNAS: not while GAME covers its range */
         if (D_00239F30 != 3 && D_00239F30 != 1 && D_00239F30 != -1) {
             return;
@@ -96,7 +102,7 @@ void func_001A8990(u32 ovl) {
         }
         slot = &D_00239F38;
         break;
-    case 6:
+    case GAME(6, 9):
     case 7:
     case 8:
         slot = &D_00239F34;
@@ -106,7 +112,12 @@ void func_001A8990(u32 ovl) {
         break;
     }
     buf = PS2_RAM(D_002136F0[ovl]);
+#ifdef VERSION_F2
+    sprintf(name, F2_D_0022A798, ovl);
+    if (func_001A88F0(name, buf) != 0) {
+#else
     if (func_001A88F0(D_002136C0[ovl], buf) != 0) {
+#endif
         ok = func_001A8870(buf);
         func_001D9810(ovl + 1);
         if (ovl != 0 && ok == 1) {

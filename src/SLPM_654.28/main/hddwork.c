@@ -676,10 +676,11 @@ void func_001BF5E0(void) {
 }
 
 /* Save-data screen messages: lines of text, NULL-terminated. */
+F2_ONLY(extern u8 D_003065CD[];)  /* (Options) the language */
 extern char **D_00217E40[];
 
 char **func_001C01E0(s32 id) {
-    return D_00217E40[id];
+    return GAME(D_00217E40[id], F2_D_0021EC60[D_003065CD[0]][id]);
 }
 
 void func_001B4300(s32 size);

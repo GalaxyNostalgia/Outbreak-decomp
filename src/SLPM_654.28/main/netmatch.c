@@ -584,6 +584,7 @@ u8 func_001C8820(NetSess *s) {
 }
 
 void func_001CBBC0(NetMatch *m) {
+    F2_ONLY(F2_func_001CC130();)
     func_001CC1F0(&m->buf[0], D_0031C3B0, 0x2000);
     func_001CC1F0(&m->buf[1], D_0031A3B0, 0x2000);
     func_001CC1F0(&m->buf[2], D_003183B0, 0x2000);
@@ -626,6 +627,8 @@ void func_001CBD10(NetMatch *m) {
     func_001CC550();
 }
 
+F2_ONLY(void func_001CAB10(s32 n);)
+
 /* Each frame. */
 #ifdef NON_MATCHING   /* first draft */
 void func_001CBD20(NetMatch *m) {
@@ -654,6 +657,7 @@ void func_001CBD20(NetMatch *m) {
         case 3:
             if (func_001C8A60() != 0) {
                 m->state = 5;
+                F2_ONLY(func_001CAB10(5);)
             }
             break;
         case 4:

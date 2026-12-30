@@ -59,10 +59,12 @@ typedef struct {
     s32 mcResult;       /* 0x1C */
     s32 retries;        /* 0x20 */
     s32 result;         /* 0x24: -1 while busy, 0 done, else an error */
+    F2_ONLY(s32 unk28_[3];)
     s32 card[3];        /* 0x28: per port: 0 none, 1 ok, 2 new card, 3 unformatted */
     s32 free[3];        /* 0x34: free clusters */
     s32 newCards;       /* 0x40: bit per port, cleared by func_001BF5E0 */
-    char path[0x40];    /* 0x44: "<dir>/<file>" */
+    F2_ONLY(u8 unk50_[0x22];)
+    char path[GAME(0x40, 0x46)];    /* 0x44: "<dir>/<file>" */
     s32 used;           /* 0x84: (saving) the file's SaveFile.used */
     s32 size;           /* 0x88 */
     s32 isDir;          /* 0x8C: (deleting) its files first */
@@ -73,6 +75,7 @@ typedef struct {
     s32 layout;         /* 0xA0: index into D_00217560 */
     s32 unkA4;
     s32 unkA8;
+    F2_ONLY(s32 unkE0_[2];)
 } McJob;
 
 extern McJob D_00308D80;

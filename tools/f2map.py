@@ -105,7 +105,7 @@ def run(t, known, named1, named2):
     f1, f2 = load(S.E1, t, named1), load(S.E2, t, named2)
     at1, at2 = {f[1]: i for i, f in enumerate(f1)}, {f[1]: i for i, f in enumerate(f2)}
     shape1, shape2 = [hash(S.loose(f[2])) for f in f1], [hash(S.loose(f[2])) for f in f2]
-    pair, back = {}, {}
+    pair, back, proved = {}, {}, {}
 
     def join(i, j):
         if i in pair or j in back:
@@ -118,6 +118,11 @@ def run(t, known, named1, named2):
         for m in re.finditer(r"(?m)^(func_\w+) (func_\w+)$", p.read_text()):
             if m[1] in n1 and m[2] in n2:
                 join(n1[m[1]], n2[m[2]])
+        for m in re.finditer(r"(?m)^(?:D|func)_(\w+) = 0x(\w+)$", p.read_text()):
+            x, y = int(m[1], 16), int(m[2], 16)
+            proved[x] = y
+            if x in at1 and y in at2:
+                join(at1[x], at2[y])
     c1, c2 = Counter(shape1), Counter(shape2)
     one2 = {s: j for j, s in enumerate(shape2) if c2[s] == 1}
     for i, s in enumerate(shape1):
@@ -193,14 +198,21 @@ def run(t, known, named1, named2):
         kind = "changed %.2f" % like(i, j) if d is None else "numbers " + " ".join(f"{a:X}>{b:X}" + (f"*{n}" if n > 1 else "") for (a, b), n in sorted(d.items())) if d else "same"
         count[kind.split()[0]] += 1
         lines.append(f"{f1[i][0]} {f2[j][0]} {kind}")
+        if d is None and f1[i][1] not in proved and S.loose(f1[i][2]) != S.loose(f2[j][2]) and like(i, j) < .3:
+            continue
         known.setdefault(f1[i][1], f2[j][1])
     funcs = {f[1] for f in f1}
     weak = 0
+    owner = {y: x for x, y in proved.items()}               # one name to a place: the most seen one has it
+    for x, c in sorted(votes.items(), key=lambda v: -max(v[1].values())):
+        owner.setdefault(c.most_common(1)[0][0], x)
     for x, c in sorted(votes.items()):
         if x in funcs or x in known:
             continue
         (y, n), *rest = c.most_common(2)
-        if rest and rest[0][1] * 2 > n:
+        if x in proved:
+            y = proved[x]
+        elif rest and rest[0][1] * 2 > n or owner[y] != x:
             weak += 1
             continue
         lines.append(f"D_{x:08X} = 0x{y:08X}")

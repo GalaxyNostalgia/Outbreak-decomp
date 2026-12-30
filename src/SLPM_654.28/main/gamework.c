@@ -98,7 +98,7 @@ extern s16 D_0048B9BA[];
 
 void func_001B1D40(void) {
     D_0048B9B8[0] = 0;
-    D_0048B9BA[0] = 0;
+    F1_ONLY(D_0048B9BA[0] = 0;)
 }
 
 extern u16 D_0048B5B0[];    /* per scenario: its player motion set */

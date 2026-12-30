@@ -470,8 +470,8 @@ s16 func_001C4D70(s32 a, s32 b) {
     func_001C3E90();
     d = DATA;
     E32(0) = a;
-    E32(0x10) = b;
-    r = func_001C3CD0(0x36, HEAD + 0x14, HEAD);
+    E32(GAME(0x10, 4)) = b;
+    r = func_001C3CD0(0x36, HEAD + GAME(0x14, 8), HEAD);
     func_001C3EA0();
     return r;
 }

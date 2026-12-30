@@ -875,8 +875,7 @@ said:
         MOVE_CURSOR(w) \
         break; \
     } \
-    func_001C3150(w); \
-    func_001C33F0(w); \
+    F1_ONLY(func_001C3150(w); func_001C33F0(w);) \
     return 1;
 
 s32 func_001C2EE0(HddWork *w);
@@ -887,12 +886,9 @@ s32 func_001C2EE0(HddWork *w) {
 #endif
 
 /* After a load. */
-s32 func_001C3020(HddWork *w);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_001C3020(HddWork *w) {
     TRY_AGAIN(0x38, 2)
 }
-#endif
 
 /* ---- what a save holds ---- */
 
@@ -978,8 +974,8 @@ void func_001C34C0(SaveHead *h) {
 }
 
 void func_001C3510(SaveBody *b) {
-    memset(b, 0, 0x10000);
-    memcpy(b, D_00301D60, 0x4234);
+    memset(b, 0, GAME(0x10000, 4));
+    memcpy(b, D_00301D60, GAME(0x4234, 0x1474));
 }
 
 void func_001C3550(SaveHead *h, SaveBody *b);

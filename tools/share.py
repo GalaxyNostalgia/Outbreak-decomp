@@ -245,6 +245,8 @@ def target(t, verbose, base):
     first = {}                          # two names can't share an address: the one with fewer votes has none
     same = lambda n: re.sub(r"_0*(?=[0-9A-F]+$)", "_", n)               # (func_346C50 is func_00346C50)
     for n in sorted(best, key=lambda n: -vote[n][best[n]]):
+        if n.startswith("F2_"):
+            continue                    # (one of File 2's own, by its address: right whatever else is called so)
         if same(first.setdefault(best[n], n)) != same(n):
             best[n] = None
     # what is left out: a function that needs a name elsewhere than most do, or whose own name went to another
@@ -258,7 +260,23 @@ def target(t, verbose, base):
             out.append((f1[i][0], f2[j][0], bad))
         else:
             good[f1[i][0]] = f2[j][0]
-    names = {n for i in done for n in ours[f1[i][0]][1].values() for n in [n[1]] if not isinstance(n, tuple) and f1[i][0] in good}
+    # what only File 2 has (F2_func_X, in an #ifdef VERSION_F2): its name says which it is
+    own, wrong = {}, []
+    for n in ours:
+        if n.startswith("F2_func_"):
+            f = next((f for f in f2 if f[0] == n[3:]), None)
+            g = f and solve(ours[n][0], ours[n][1], f[2], gp2)
+            if g and all(len(v) == 1 and (isinstance(k, tuple) or best.get(k, min(v)) in v) for k, v in g.items()) or g == {}:
+                own[n] = n[3:]
+                for k, v in g.items():
+                    if not isinstance(k, tuple):
+                        best.setdefault(k, min(v))
+            else:
+                wrong.append(n)
+    if own or wrong:
+        print(f"{'':8} {len(own)} of File 2's own" + (f", {len(wrong)} not matching" if wrong else ""))
+    names = {n for i in done for n in ours[f1[i][0]][1].values() for n in [n[1]] if not isinstance(n, tuple) and f1[i][0] in good} | {n[1] for f in own for n in ours[f][1].values() if not isinstance(n[1], tuple) and n[1] not in own}
+    good.update(own)
     print(f"{t:8} {len(ours)} functions in File 1's C; {len(cand)} have the same in File 2, {len(good)} taken, {len(out)} disagree; {changed} are the same but for a number")
     if verbose:
         for a, b, bad in out:

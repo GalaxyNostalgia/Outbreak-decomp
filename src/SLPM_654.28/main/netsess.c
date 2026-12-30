@@ -954,10 +954,20 @@ void func_001CAA70(u8 who, u8 first) {
 
 /* Why it ended, as a number for the player. */
 s32 func_001CAAE0(void) {
+#ifdef VERSION_F2
+    if (S.bufError != 0 || S.error != 0) {
+        if (S.bufError != 0) {
+            return S.bufError + 100;
+        }
+        return S.error;
+    }
+    return 0;
+#else
     if (S.bufError != 0) {
         return S.bufError + 100;
     }
     return S.error;
+#endif
 }
 
 /* A buffer (netbuf.c) had too little room, or too little in it. */

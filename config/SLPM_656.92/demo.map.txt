@@ -32,8 +32,10 @@ func_00541FB0 func_00550C20 same
 func_00542020 func_00550D50 changed 0.86
 func_005423B0 func_00551060 same
 func_00542460 func_00551330 changed 0.61
+func_00542490 func_00551370 changed 0.00
 func_00542540 func_00551670 same
 func_00542550 func_00551680 same
+func_00542560 func_00551840 changed 0.50
 func_00542F70 func_00552630 numbers 1C>24
 func_00543050 func_00552660 changed 0.55
 func_00543A40 func_0055A1B0 changed 0.70

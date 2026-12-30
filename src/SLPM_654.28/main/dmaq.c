@@ -178,6 +178,8 @@ static void send_entry(sceDmaChan *chan, u32 entry, s32 inInterrupt) {
     }
 }
 
+s32 func_0018CC10(s32 channel);
+#ifdef NON_MATCHING   /* first draft */
 s32 func_0018CC10(s32 channel) {
     DmaQueue *q = &D_00281AF0;
     u32 chcr;
@@ -225,8 +227,10 @@ done:
     SYNC_EI();
     return 0;
 }
+#endif
 
 /* Start sending the frame just built (and switch to filling the other buffer). */
+#ifdef NON_MATCHING   /* first draft */
 void func_0018CF10(void) {
     DmaQueue *q = &D_00281AF0;
     s32 b;
@@ -243,6 +247,7 @@ void func_0018CF10(void) {
     q->current = list[q->rd[b]];
     send_entry(D_00281DB0.dmaChan[q->channel], q->current, 0);
 }
+#endif
 #endif
 
 /* Wait until the frame being drawn has been sent. */
@@ -270,5 +275,6 @@ s32 func_0018D150(void) {
     func_0018CF10();
     func_0018D0E0();
     func_0018D7C0();
+    F2_ONLY(F2_D_0024AC1C = 2;)
     return 1;
 }

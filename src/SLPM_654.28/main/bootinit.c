@@ -335,6 +335,7 @@ void func_001D99A0(void) {
     D_0023BCB0 = 0;
     D_0023BCAC = 0;
     D_0023BCA8 = 0;
+    F2_ONLY(F2_func_001A9030(1);)
 }
 
 /* The DNAS check (in NETDNAS.BIN), run a step per frame during the logos: 1 nothing to check,

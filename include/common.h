@@ -26,10 +26,14 @@ typedef unsigned __int128 u128;
 /* One source for both games: a number or a declaration that differs between them (config/SLPM_656.92, tools/share.py). */
 #ifdef VERSION_F2
 #define GAME(f1, f2) (f2)
+#define GAME_T(f1, f2) f2       /* (a type) */
 #define F2_ONLY(x) x
+#define F1_ONLY(x)
 #else
 #define GAME(f1, f2) (f1)
+#define GAME_T(f1, f2) f1
 #define F2_ONLY(x)
+#define F1_ONLY(x) x
 #endif
 
 #define FIELD(p, type, off) (*(type *)((u8 *)(p) + (off)))
@@ -60,4 +64,5 @@ typedef s32 ret_s16;
 typedef u32 ret_u16;
 #endif
 
+#include "f2names.h"
 #endif

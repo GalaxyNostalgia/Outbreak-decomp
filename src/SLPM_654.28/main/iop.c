@@ -42,6 +42,9 @@ extern char D_00217368[];   /* HDD.IRX args: "-o" "2" "-n" "3" */
 extern char D_00217380[];   /* PFS.IRX args: "-m" "2" "-n" "24" "-o" "8" */
 void func_001BB570(void);
 void func_001BB6F0(void);
+#ifdef VERSION_F2
+extern char F2_D_0024ADD0[4];
+#endif
 
 /* HDD setup: load the HDD driver stack and check for the game's data on the HDD. */
 void func_001BB420(void) {
@@ -63,5 +66,8 @@ void func_001BB420(void) {
     }
     func_001BB570();
     D_00239FE0 = sceDevctl(D_00232180, 0x4807, NULL, 0, NULL, 0);
+#ifdef VERSION_F2
+    sceDevctl(D_00232180, 0x4803, F2_D_0024ADD0, 1, NULL, 0);
+#endif
     func_001BB6F0();
 }

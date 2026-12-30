@@ -137,7 +137,8 @@ def shared_sources(label, b):
     new = {**{n: kind(n, a) for n, a in names.items() if re.fullmatch(r"(func|D)_[0-9A-F]+", n)}, **funcs}
     # a name of File 1's that has no address in File 2 yet must not be taken for one of File 2's
     word = re.compile(r"\b(?:func|D|jtbl)_[0-9A-F]{6,8}\b")
-    change = lambda s: word.sub(lambda m: new.get(m.group(), "f1_" + m.group()), s)
+    # (F2_func_X, F2_D_X: a name of File 2's own, in a part that only File 2 has)
+    change = lambda s: re.sub(r"\bF2_(?=(?:func|D)_[0-9A-F]{6,8}\b)", "", word.sub(lambda m: new.get(m.group(), "f1_" + m.group()), s))
     inc, src = b / "shared" / "include", b / "shared" / "src"
     out = []
     for d, frm in ((inc, ROOT / "include"), (src, ROOT / "src" / VERSIONS["f1"]["elf"] / target)):
@@ -251,6 +252,8 @@ def compile_sources(label, o, b):
         raw.parent.mkdir(parents=True, exist_ok=True)
         stamp = obj.with_suffix(".cmd")
         cmd = f"{cc} {flags} {'-DENGLISH' if english else ''} -DVERSION_{vkey.upper()}"
+        if inc != ROOT / "include":                     # (which of its functions are taken: the others get emptied below)
+            cmd += " " + " ".join(sorted(mine & set(re.findall(r"\w+", src.read_text()))))
         if not obj.exists() or obj.stat().st_mtime < src.stat().st_mtime or \
                 not stamp.exists() or stamp.read_text() != cmd:
             env = dict(os.environ, MWCIncludes=".")

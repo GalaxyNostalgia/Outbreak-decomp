@@ -37,6 +37,7 @@ void func_001BAD50(s32 logo) {
 }
 
 /* The "now loading" picture (texture 0, a 256x128 sprite at 368,320) drawn for 3 frames. */
+F2_ONLY(u32 func_0018D0E0(void);)
 extern Sprite2D D_00216880;
 void func_001B9140(s32 a);
 
@@ -46,6 +47,7 @@ void func_001AF710(void) {
 
     tex = func_001D04D0(0);
     if (tex != 0) {
+        F2_ONLY(func_0018D0E0();)
         for (i = 0; i < 3; i++) {
             func_001B9140(1);
             func_001AE430(4, 5);

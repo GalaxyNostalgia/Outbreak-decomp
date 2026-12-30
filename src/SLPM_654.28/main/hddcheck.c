@@ -24,10 +24,11 @@ s32 func_001BBA60(void) {
     return 0;
 }
 
+F2_ONLY(extern u8 D_003065CD[];)  /* the language */
 extern u32 *D_002180B0[];   /* messages */
 
 u32 *func_001C0220(s32 id) {
-    return D_002180B0[id];
+    return GAME(D_002180B0[id], F2_D_0021ECA0[D_003065CD[0]][id]);
 }
 
 void func_001B4340(s32 z);

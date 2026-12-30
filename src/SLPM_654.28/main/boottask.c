@@ -24,6 +24,7 @@ void func_001BD8F0(void);
 void func_001B8D00(Task *t);
 void func_001B2C90(void);
 void func_001D6CC0(void);
+F2_ONLY(void func_001AE9C0(s32 cmd, u32 arg);)
 extern s8 D_0023BB90;
 
 void func_001BACB0(Task *t) {
@@ -32,10 +33,11 @@ void func_001BACB0(Task *t) {
     func_001A8990(0);
     func_001B67A0(0, func_001BB200);
     func_001BD8F0();
-    func_001B65D0(func_001B8D00, 14);
+    F1_ONLY(func_001B65D0(func_001B8D00, 14);)
     D_0023BB90 = 1;
     func_001B2C90();
     func_001D6CC0();
+    F2_ONLY(func_001AE9C0(0x14, 0xFF000000);)
 }
 
 s32 func_001D99C0(void);
