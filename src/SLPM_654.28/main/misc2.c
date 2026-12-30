@@ -83,9 +83,12 @@ void func_001CF840(void);
 void func_001CF550(void) {
     if (D_003065A5[0] == 1) {
         func_349EC0();
-    } else {
+    }
+#ifndef VERSION_F2
+    else {
         func_001CF840();
     }
+#endif
 }
 
 void func_001AF820(void);

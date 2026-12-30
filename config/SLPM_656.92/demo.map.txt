@@ -5,6 +5,7 @@ func_005400D0 func_005430D0 changed 0.97
 func_00540220 func_00543230 same
 func_00540340 func_00543350 changed 0.88
 func_005403B0 func_005433D0 same
+func_005403E0 func_00543400 changed 0.00
 func_00540450 func_00543420 changed 0.97
 func_00540940 func_00543940 same
 func_00540A50 func_00543A50 same
@@ -17,11 +18,11 @@ func_00540C90 func_0054F210 numbers 1>2
 func_00540CB0 func_0054F250 same
 func_00540CD0 func_0054F270 same
 func_00540D00 func_0054F2A0 same
-func_00540E30 func_0054F650 same
+func_00540E30 func_0054F650 calls 1 others
 func_00540F30 func_0054F750 changed 0.93
 func_005411F0 func_0054FA50 same
 func_00541240 func_0054FAA0 same
-func_00541270 func_0054FAD0 same
+func_00541270 func_0054FAD0 calls 1 others
 func_005412A0 func_0054FB00 changed 0.95
 func_005415E0 func_005500E0 same
 func_00541680 func_00550180 same
@@ -36,6 +37,7 @@ func_00542490 func_00551370 changed 0.00
 func_00542540 func_00551670 same
 func_00542550 func_00551680 same
 func_00542560 func_00551840 changed 0.50
+func_00542640 func_00551980 changed 0.19
 func_00542F70 func_00552630 numbers 1C>24
 func_00543050 func_00552660 changed 0.55
 func_00543A40 func_0055A1B0 changed 0.70
@@ -51,6 +53,7 @@ func_00544FA0 func_0055AF60 changed 0.95
 func_00545530 func_0055B570 changed 0.60
 func_00545840 func_0055B870 numbers 17>18 18>19
 func_00545A70 func_0055BAA0 numbers 2D76>2D9A 2D78>2D9C 33EE>345A 33F0>345C 3436>34A2 3438>34A4
+func_005482F0 func_00552CF0 changed 0.12
 func_00548A00 func_00559A80 numbers 8F4>8F8
 func_00548EB0 func_00559F30 same
 func_00549470 func_0055C190 changed 0.66
@@ -68,6 +71,7 @@ func_0054A700 func_0055D4B0 same
 func_0054ADF0 func_0055DC20 changed 0.51
 func_0054B3A0 func_0055E310 changed 0.56
 func_0054B7E0 func_0055E7F0 changed 0.68
+func_0054BFE0 func_0055F720 changed 0.00
 func_0054BFF0 func_0055F750 changed 0.88
 func_0054C240 func_0055F9E0 same
 func_0054C370 func_0055FB10 numbers 7C>90
@@ -82,7 +86,6 @@ func_00552410 func_00563000 changed 0.71
 func_005525D0 func_005631E0 same
 func_00557AF0 func_0054E3B0 numbers 4>6 6>8 8>A A>C C>E
 D_001AD420 = 0x001ADB80
-D_001B6E30 = 0x001B7F10
 D_001C0200 = 0x001C19B0
 D_001C0240 = 0x001C1A10
 D_001C0940 = 0x001C2A50

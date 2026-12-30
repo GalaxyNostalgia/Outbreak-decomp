@@ -153,9 +153,22 @@ extern u8 D_00295620[];          /* partition 14: NETBIO02.DAT */
 extern RoomPart D_002955D0[2];
 void func_001A9450(void);
 
+F2_ONLY(extern char F2_D_0022A9B0[];)
+F2_ONLY(extern char F2_D_0022A9C0[];)
+
 void func_001A8BD0(void) {
     char path[0x100];
 
+#ifdef VERSION_F2       /* (two of them) */
+    sprintf(path, F2_D_0022A9B0, D_00293310);
+    ADXF_LoadPartitionNw(10, path, NULL, D_00295760);
+    do {
+    } while (ADXF_GetPtStat(10) != 3);
+    sprintf(path, F2_D_0022A9C0, D_00293300);
+    ADXF_LoadPartitionNw(13, path, NULL, D_00295620);
+    do {
+    } while (ADXF_GetPtStat(13) != 3);
+#else
     sprintf(path, D_00224520, D_00293310);
     ADXF_LoadPartitionNw(10, path, NULL, D_002958B0);
     do {
@@ -168,6 +181,7 @@ void func_001A8BD0(void) {
     ADXF_LoadPartitionNw(14, path, NULL, D_00295620);
     do {
     } while (ADXF_GetPtStat(14) != 3);
+#endif
     memset(D_002955D0, 0, sizeof(D_002955D0));
     D_0023BAFC = &D_002955D0[0];
     D_0023BB00 = &D_002955D0[1];
@@ -245,6 +259,11 @@ s32 func_001A8EF0(const char *path) {
     return -1;
 }
 
+#ifdef VERSION_F2
+s32 func_001A8FD0(const char *path) {
+    return -1;
+}
+#else
 s32 func_001A8FD0(const char *path) {
     char name[0x20];
     char *p;
@@ -275,6 +294,7 @@ s32 func_001A8FD0(const char *path) {
     }
     return -1;
 }
+#endif
 
 /* Make partition `ptid` out of the archive `name` inside NETBIO0x.DAT (`afs` 0, 1 or 2) and wait
    for it. */
@@ -314,6 +334,7 @@ void func_001A90B0(const char *name, RoomPart *part, s32 unused) {
 
 extern void *D_00306618[];       /* ROMDATA.AFS partition info buffer */
 extern const char *D_002147F0[];
+F2_ONLY(extern const char *F2_D_00218830[];)
 extern char D_0022ECD0[];        /* "romdata.afs" */
 void func_001AA690(void);
 void func_001AA5A0(void);
@@ -329,12 +350,13 @@ void func_001A9450(void) {
     }
     D_0023BAFC->ptinfo = D_00306618[0];
     D_0023BAFC->room = 0;
-    D_0023BAFC->names = D_002147F0;
+    D_0023BAFC->names = GAME(D_002147F0, F2_D_00218830);
     D_0023BAFC->base = 0;
     D_0023BAFC->count = GAME(0x540, 0x575);
     func_001A90B0(D_0022ECD0, D_0023BAFC, 0x6000);
+    F2_ONLY(func_001AA5A0();)
     func_001AA690();
-    func_001AA5A0();
+    F1_ONLY(func_001AA5A0();)
 }
 
 /* The two sound archives that stay loaded: ADXSND.AFS and BGM.AFS (partitions 0 and 1). */

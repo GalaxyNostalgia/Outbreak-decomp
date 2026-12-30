@@ -1,0 +1,86 @@
+# Made by tools/dev/f2tested.py
+func_00340210 func_00343210 right 60 0.97
+func_00340290 func_00343290 right 60 0.97
+func_00340310 func_00343310 right 60 0.97
+func_00340DB0 func_00343D20 right 60 0.95
+func_003413D0 func_00344530 right 60 0.97
+func_00341740 func_003448A0 right 60 0.96
+func_003418C0 func_00344A20 wrong {'1': 9} (File 1: {})
+func_00341AB0 func_00344BC0 wrong {'1': 60} (File 1: {})
+func_00341B80 func_00344CB0 wrong {'1': 45, '2': 15} (File 1: {})
+func_00341EB0 func_00345030 wrong {'1': 25, '2': 1} (File 1: {})
+func_003421D0 func_00345390 right 39 0.99
+func_00342450 func_00345710 wrong {'4': 9, '5': 1} (File 1: {})
+func_003424B0 func_00345770 wrong {'1': 39} (File 1: {})
+func_00342740 func_00345AC0 right 57 0.73
+func_00343030 func_003463B0 right 60 0.96
+func_00343340 func_003466C0 right 37 0.94
+func_003435F0 func_00346970 right 23 0.59
+func_00343E10 func_00347190 wrong {'5': 1} (File 1: {})
+func_00344190 func_00347510 right 27 0.99
+func_003443A0 func_00347720 right 26 0.99
+func_003446E0 func_00347A60 right 27 0.99
+func_00344AB0 func_00347E30 right 60 0.9
+func_00344B00 func_00347E80 right 60 0.82
+func_00344D50 func_003480D0 right 60 0.88
+func_00344DB0 func_00348130 right 60 0.79
+func_00344FA0 func_00348320 right 60 0.95
+func_00345020 func_003483A0 right 60 0.73
+func_00345170 func_003484F0 wrong {'1': 3} (File 1: {})
+func_00345210 func_00348590 right 60 0.98
+func_00345480 func_00348800 right 60 0.96
+func_00345800 func_00348A60 right 60 0.89
+func_00345D00 func_00348F60 right 60 0.9
+func_00346810 func_00349A70 wrong {'1': 60} (File 1: {})
+func_00346990 func_00349BF0 wrong {'1': 32} (File 1: {})
+func_00346C50 func_00349ED0 right 60 0.94
+func_00346CD0 func_00349F50 right 60 0.94
+func_00346DE0 func_0034A060 wrong {'1': 40} (File 1: {})
+func_00346E40 func_0034A0E0 wrong {'1': 35, '2': 4} (File 1: {})
+func_00346EF0 func_0034A1E0 right 60 1.0
+func_00346F60 func_0034A250 right 60 0.88
+func_00347340 func_0034A630 right 60 0.99
+func_003475C0 func_0034A8B0 wrong {'1': 20} (File 1: {})
+func_00347830 func_0034AB30 wrong {'1': 30} (File 1: {})
+func_003478F0 func_0034AC40 wrong {'3': 24, '1': 21} (File 1: {})
+func_003479A0 func_0034AD10 right 60 0.81
+func_003479E0 func_0034AD50 wrong {'1': 3} (File 1: {})
+func_00347BB0 func_0034AFD0 wrong {'1': 18} (File 1: {})
+func_00347D60 func_0034B190 right 60 0.35
+func_00348680 func_0034BAB0 wrong {'3': 23} (File 1: {})
+func_00348880 func_0034BCD0 wrong {'3': 23} (File 1: {})
+func_00348DB0 func_0034C230 wrong {'2': 10} (File 1: {})
+func_00348E60 func_0034C320 wrong {'1': 26} (File 1: {})
+func_00348EC0 func_0034C390 right 57 0.99
+func_00349070 func_0034C540 right 56 0.91
+func_003490F0 func_0034C5C0 right 60 0.92
+func_00349530 func_0034CA00 wrong {'1': 3} (File 1: {})
+func_00349780 func_0034CC60 right 60 0.96
+func_003498B0 func_0034CD90 right 60 0.79
+func_00349B40 func_0034D220 right 60 0.83
+func_00349D00 func_0034D440 wrong {'2': 12} (File 1: {})
+func_00349EC0 func_0034D600 right 58 0.89
+func_0034A380 func_0034DAC0 right 60 0.95
+func_0034A3D0 func_0034DB10 right 60 0.91
+func_0034A480 func_0034DCB0 wrong {'1': 9, '2': 3} (File 1: {})
+func_0034A600 func_0034DDF0 wrong {'2': 14} (File 1: {})
+func_0034A6F0 func_0034DEE0 wrong {'2': 14} (File 1: {})
+func_0034A7E0 func_0034E0C0 wrong {'2': 15} (File 1: {})
+func_0034AB10 func_0034E220 wrong {'2': 15} (File 1: {})
+func_0034AFB0 func_0034E3E0 right 60 0.9
+func_0034B100 func_0034E5A0 wrong {'2': 60} (File 1: {})
+func_0034B260 func_0034E700 right 60 1.0
+func_0034B330 func_0034E7D0 right 60 0.84
+func_0034B410 func_0034E8B0 right 60 0.27
+func_0034B720 func_0034EC00 right 60 0.95
+func_0034B7D0 func_0034ECB0 wrong {'1': 15} (File 1: {})
+func_0034BAC0 func_0034EFB0 right 60 0.93
+func_0034CA70 func_0034FD70 right 60 0.44
+func_0034CE90 func_003504D0 right 60 0.97
+func_0034D120 func_00350770 wrong {'3': 58} (File 1: {})
+func_0034D570 func_00350C40 right 60 0.95
+func_0034D610 func_00350CE0 right 60 0.88
+func_0034E1C0 func_00351F10 wrong {'2': 51} (File 1: {})
+func_0034E9E0 func_003527B0 wrong {'2': 60} (File 1: {})
+func_0034EBC0 func_003529A0 wrong {'2': 60} (File 1: {})
+func_0034F050 func_00352E50 wrong {'2': 60} (File 1: {})

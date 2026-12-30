@@ -86,6 +86,7 @@ s32 func_001AA320(char **table, s32 n, const char *name) {
 #endif
 
 extern char *D_00215CF0[];  /* partition 3's names */
+F2_ONLY(extern char *F2_D_00218830[];)
 
 /* (the movie player's copy) */
 s32 func_001AA5C0(const char *name) {
@@ -93,7 +94,7 @@ s32 func_001AA5C0(const char *name) {
 }
 
 s32 func_001AA5E0(const char *name) {
-    return func_001AA320(D_00215CF0, GAME(420, 1397), name);
+    return func_001AA320(GAME(D_00215CF0, F2_D_00218830), GAME(420, 1397), name);
 }
 
 typedef struct {
@@ -106,7 +107,11 @@ typedef struct {
     u8 slot[8];         /* 0x00C: each request's bank slot */
     s16 result[8];      /* 0x014 */
     char name[8][16];   /* 0x024 */
+#ifdef VERSION_F2
+    char loaded[16][0x10];      /* 0x0A4 */
+#else
     char *loaded[16];   /* 0x0A4: name of the bank in each slot */
+#endif
     u8 slotState[16];   /* 0x0E4: 1 loading, 2 loaded */
     u8 slotUsed[16];    /* 0x0F4 */
     ADXF adxf;          /* 0x104 */
@@ -253,6 +258,7 @@ void func_001ACA80(void) {
         }
         slot = q->slot[q->cur];
         if (slot < 15 && q->loaded[slot] != NULL && strcmp(q->name[q->cur], q->loaded[slot]) == 0) {
+            F2_ONLY(memcpy(q->loaded[slot], q->name[q->cur], 0x10);)
             return;
         }
         func_001AC150(slot);
@@ -261,7 +267,7 @@ void func_001ACA80(void) {
         if (fid < 0) {
             return;
         }
-        q->adxf = ADXF_OpenAfs(3, fid);
+        q->adxf = ADXF_OpenAfs(GAME(3, 11), fid);
         if (q->adxf == NULL) {
             return;
         }
@@ -284,7 +290,7 @@ void func_001ACA80(void) {
             return;
         }
         if (slot < 16) {
-            q->loaded[slot] = q->name[q->cur];
+            GAME(q->loaded[slot] = q->name[q->cur], memcpy(q->loaded[slot], q->name[q->cur], 0x10));
         }
         q->state++;
     case 3:
@@ -360,6 +366,24 @@ extern char D_00238648[];   /* ".snd" */
 extern u8 *D_003065DC[];    /* (Options) bank buffer */
 
 /* Load a .snd file into bank `slot` now. */
+#ifdef VERSION_F2
+extern char F2_D_002479E0[];    /* "data\\rom\\sound\\ps2\\snd\\" */
+extern char F2_D_002479F8[];    /* ".snd" */
+s32 func_001CFBB0(const char *name, void *buf, s32 flags, s32 unused);
+
+void func_001D6EF0(const char *name, u32 slot) {
+    char path[0x80];
+    u8 *buf;
+
+    strcpy(path, F2_D_002479E0);
+    strcat(path, name);
+    strcat(path, F2_D_002479F8);
+    buf = D_003065DC[0];
+    if (func_001CFBB0(path, buf, 1, 0) > 0) {
+        func_001AB9E0(buf, slot);
+    }
+}
+#else
 void func_001D6EF0(const char *name, u32 slot) {
     char path[0x80];
     s32 fid;
@@ -383,6 +407,7 @@ void func_001D6EF0(const char *name, u32 slot) {
     ADXF_Close(adxf);
     func_001AB9E0(buf, slot);
 }
+#endif
 
 extern char D_002385E8[];   /* "common" */
 
@@ -1011,6 +1036,7 @@ static u8 *se_rel(u8 *base, s32 off) {
     return off == -1 ? (u8 *)-1 : base + off;
 }
 
+#ifdef NON_MATCHING   /* first draft */
 s32 func_001BCA40(s32 n, u8 **seqs, u8 *out) {
     u16 nA[16];
     u16 nB[16];
@@ -1228,6 +1254,7 @@ s32 func_001BCA40(s32 n, u8 **seqs, u8 *out) {
     *(s32 *)(D_003089D8 + 0x24) = -1;
     return *(s32 *)(D_003089D8 + 0xC);
 }
+#endif
 #endif
 
 /* Sends a bank into slot 3 (the room's). */

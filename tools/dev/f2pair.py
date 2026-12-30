@@ -25,6 +25,7 @@ for o in ("main", "submain", t):
         elif len(p) > 2 and p[0] != "#":
             names[p[0]] = p[1]
             if o == t and p[1] == f: m = p
+if f.startswith('f1_'): sys.exit(f + ': a function of File 1 without a place in File 2 (config/<File 2>/*.map.txt)')
 y = lines(E2, f)
 if not m:
     print(f"{t} {f}: no counterpart in File 1 ({len(y)} lines)")

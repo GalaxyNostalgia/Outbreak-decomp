@@ -151,11 +151,20 @@ void func_001CF590(void) {
 extern s16 D_0048B9BC[];
 extern s16 D_0048B9BE[];
 extern u8 D_0048B9C0[];
-extern u8 D_0048A810[0x400];
+extern u8 D_0048A810[GAME(0x400, 0x600)];
+F2_ONLY(extern s16 F2_D_00490C1E[];)     /* (one more, and all of them closer) */
+F2_ONLY(extern s16 F2_D_00490C20[];)
+F2_ONLY(extern s16 F2_D_00490C22[];)
 
 void func_001B1DE0(void) {
+#ifdef VERSION_F2
+    F2_D_00490C1E[0] = 0;
+    F2_D_00490C20[0] = 0;
+    F2_D_00490C22[0] = 0;
+#else
     D_0048B9BC[0] = 0;
     D_0048B9BE[0] = 0;
+#endif
     memset(D_0048B9C0, 0, 4);
     memset(D_0048A810, 0xFF, sizeof(D_0048A810));
 }
@@ -164,10 +173,17 @@ extern s16 D_0048B9B8[];
 extern s16 D_0048B9BA[];
 
 void func_001B1E30(void) {
+#ifdef VERSION_F2
+    F2_D_00490C1E[0] = 0;
+    F2_D_00490C20[0] = 0;
+    F2_D_00490C22[0] = 0;
+    D_0048B9B8[0] = 0;
+#else
     D_0048B9BC[0] = 0;
     D_0048B9BE[0] = 0;
     D_0048B9B8[0] = 0;
     D_0048B9BA[0] = 0;
+#endif
     memset(D_0048A810, 0xFF, sizeof(D_0048A810));
 }
 

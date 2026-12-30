@@ -138,7 +138,9 @@ s32 func_001A66A0(void) {
         D_00239F1C = id;
     }
     D_0023BAF0 = 1;
+#ifndef VERSION_F2
     printf(D_00223CC0, 2, 0);
+#endif
     return 0;
 }
 

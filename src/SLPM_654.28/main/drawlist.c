@@ -104,6 +104,7 @@ void func_001B4C50(void) {
             l->ptr = l->buf[l->cur];
             l->lastCount = l->count;
             l->count = 0;
+            F2_ONLY(func_001AE9B0();)
             return;
         }
         if (l->count != 0) {
@@ -125,6 +126,11 @@ void func_001B4C50(void) {
     }
     if (D_00306590.unk2A != 0) {
         l = &D_0029CCD0;
+#ifdef VERSION_F2
+        if (D_00281AF0.count[0] != 0 || D_00281AF0.count[1] != 0) {
+            func_0018D0E0();
+        }
+#endif
         func_001B4730();
         D_00281DB0.dmaChan[2]->chcr.TTE = 1;
         D_00281DB0.dmaChan[2]->chcr.TIE = 1;

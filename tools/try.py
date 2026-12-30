@@ -56,7 +56,7 @@ def compile_c(src, cc, flags, out):
     if not exe.exists():
         sys.exit(f"{exe.relative_to(ROOT)} missing: python configure.py --compilers")
     env = dict(os.environ, MWCIncludes=".")
-    r = subprocess.run([str(cdir / "wibo"), str(exe), "-c", *flags.split(), "-nostdinc", "-Iinclude",
+    r = subprocess.run([str(cdir / "wibo"), str(exe), "-c", *[f for f in flags.split() if f[:2] != "-I"], "-nostdinc", *([f for f in flags.split() if f[:2] == "-I"] or ["-Iinclude"]),
                         "-o", str(out), str(src)], cwd=ROOT, env=env, capture_output=True, text=True)
     msgs = [l for l in (r.stdout + r.stderr).splitlines() if l.strip() and "MWCIncludes" not in l
             and not l.startswith("#   Environment")]

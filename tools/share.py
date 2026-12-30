@@ -154,6 +154,9 @@ def solve(words, rel, w2, gp2):
     got, hi = {}, {}
     if len(words) != len(w2):
         return None
+    for i, (kind, name, _) in rel.items():          # (a loop's lui can stand behind what uses it)
+        if kind == HI16 and i < len(w2):
+            hi.setdefault(name, (words[i], w2[i]))
     for i, (a, b) in enumerate(zip(words, w2)):
         if i not in rel:
             if a != b:

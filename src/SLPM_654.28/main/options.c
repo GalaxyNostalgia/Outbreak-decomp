@@ -159,6 +159,14 @@ s32 func_001AD350(s32 n, s32 vol) {
 #ifdef NON_MATCHING   /* MW hoists 127*f out of the loop; the original recomputes it */
 /* SE volume (0-7) */
 void func_001B6DA0(s32 vol) {
+#ifdef VERSION_F2       /* (the streams only; the effects' is set with the music's) */
+    s32 i;
+
+    for (i = 1; i < 3; i++) {
+        func_001AD350(i, (s32)(127.0f * ((f32)vol / 7.0f)));
+    }
+}
+#else
     f32 f = (f32)vol / 7.0f;
     s32 i;
 
@@ -170,10 +178,18 @@ void func_001B6DA0(s32 vol) {
     } while (i < 3);
 }
 #endif
+#endif
 
 /* BGM volume (0-7) */
 void func_001B6E30(s32 vol) {
+#ifdef VERSION_F2
+    f32 f = (f32)vol / 7.0f;
+
+    func_001AC160(-1, (s32)(256.0f * f));
+    func_001AD350(0, (s32)(127.0f * f));
+#else
     func_001AD350(0, (s32)(127.0f * ((f32)vol / 7.0f)));
+#endif
 }
 
 void func_001B7FE0(void);
@@ -245,8 +261,9 @@ void func_001AD470(void) {
 
     do {
         h = &D_0029B0B8[i];
-        if (*h != NULL && ADXT_GetStat(*h) == 3) {
+        if (*h != NULL F1_ONLY(&& ADXT_GetStat(*h) == 3)) {
             D_0029B060[i].active = 0;
+            F2_ONLY(D_0029B060[i].started = 0;)
             ADXT_Pause(*h, 0);
             ADXT_Stop(*h);
         }

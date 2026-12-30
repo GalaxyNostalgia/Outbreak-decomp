@@ -11,8 +11,9 @@ func_005404A0 func_00543640 same
 func_005404B0 func_00543650 changed 0.95
 func_00540500 func_005436B0 changed 0.94
 func_005407B0 func_00543960 same
-func_005407D0 func_005439B0 same
+func_005407D0 func_005439B0 calls 1 others
 func_005407F0 func_005A6280 numbers E>F
+func_00540820 func_005A62B0 changed 0.35
 func_00540B80 func_00544BE0 same
 func_00540BD0 func_00544C30 same
 func_00540C80 func_00544CE0 same
@@ -61,6 +62,7 @@ func_00543AC0 func_00547F80 changed 0.60
 func_00543C90 func_00548200 same
 func_00543CD0 func_00548240 same
 func_00543D20 func_00548290 same
+func_00543F30 func_005484A0 changed 0.00
 func_00543F50 func_005486A0 same
 func_00547620 func_005487E0 same
 func_00547650 func_00548810 changed 0.98
@@ -82,7 +84,7 @@ func_00548610 func_00549890 same
 func_005489A0 func_00549A80 numbers 4>3 7640>2100
 func_00548AE0 func_00549AD0 changed 0.54
 func_00549800 func_00549B20 same
-func_00549810 func_00549B30 same
+func_00549810 func_00549B30 calls 1 others
 func_00549860 func_00549B80 same
 func_0054A910 func_00549B90 same
 func_0054A9F0 func_00549C70 changed 0.93
@@ -97,9 +99,9 @@ func_0054BA30 func_0054AC20 changed 0.99
 func_0054BBF0 func_0054ADF0 changed 0.85
 func_0054C0F0 func_0054B140 numbers 8C>87*2
 func_0054C1B0 func_0054B200 numbers 8D0>8F8*2
-func_0054C230 func_0054B280 numbers 6>7*4 450>454
+func_0054C230 func_0054B280 calls 1 others
 func_0054C300 func_0054B350 numbers 6>7*3
-func_0054C450 func_0054B4A0 numbers 6>7*4
+func_0054C450 func_0054B4A0 calls 1 others
 func_0054C730 func_0054B780 numbers 6>7*4
 func_0054CB70 func_0054BBC0 changed 0.99
 func_0054CD20 func_0054BD70 same
@@ -169,15 +171,21 @@ func_005523C0 func_00551680 same
 func_00552570 func_00551830 same
 func_005525D0 func_00551890 same
 func_00552620 func_005518E0 same
+func_00552660 func_00551920 changed 0.45
 func_00552740 func_00551B40 same
 func_00552750 func_00551CC0 same
 func_00552810 func_00551D80 same
 func_00552870 func_00551DE0 same
 func_00552880 func_00551DF0 same
+func_00552A80 func_00551FF0 changed 0.33
+func_00552BA0 func_00552060 changed 0.00
+func_00552C00 func_00552070 changed 0.00
+func_00552C40 func_00552080 changed 0.00
 func_00552EB0 func_00552090 numbers D80>258
 func_00553370 func_005529F0 same
 func_00553380 func_00552A00 same
 func_00553390 func_00552A10 same
+func_00553450 func_00552AD0 changed 0.09
 func_00553470 func_00552B10 changed 0.85
 func_00553610 func_00552D20 changed 0.94
 func_00553790 func_00552E80 numbers 3>2
@@ -190,6 +198,7 @@ func_00554220 func_00553A70 same
 func_00554260 func_00553AB0 same
 func_005542C0 func_00553B10 same
 func_00554360 func_00553BB0 numbers 48>4C*2 15C>160*4
+func_005544F0 func_00553D40 changed 0.41
 func_00554530 func_00553DC0 same
 func_005546B0 func_00553F40 same
 func_005547C0 func_00554050 same
@@ -260,6 +269,7 @@ func_00557020 func_005569C0 numbers 25>29
 func_005570A0 func_00556A40 numbers 3115>3541
 func_00557190 func_00556B30 changed 0.94
 func_005573E0 func_00556D70 changed 0.92
+func_00557500 func_00556E90 changed 0.49
 func_00557740 func_00557090 changed 0.83
 func_00557860 func_00557190 same
 func_00557920 func_00557250 same
@@ -1161,7 +1171,7 @@ func_005895F0 func_0058AB60 same
 func_005896E0 func_0058AC50 same
 func_005897E0 func_0058AD60 same
 func_005897F0 func_0058AD70 changed 0.71
-func_005898A0 func_0058AE10 same
+func_005898A0 func_0058AE10 calls 1 others
 func_00589900 func_0058AE70 same
 func_0058A860 func_0058AE90 numbers C7E>C81*2
 func_0058ABC0 func_0058B1F0 changed 0.94
@@ -1222,12 +1232,12 @@ func_0058E7B0 func_0058E5D0 changed 0.89
 func_0058E810 func_0058E630 changed 0.61
 func_00591AE0 func_00591540 same
 func_00591C00 func_00591660 same
-func_00593740 func_00591670 same
+func_00593740 func_00591670 calls 1 others
 func_005952C0 func_00591D60 same
 func_00595300 func_00591DA0 same
 func_00595320 func_00591DC0 same
-func_00595450 func_00591EF0 same
-func_00595B30 func_005925D0 same
+func_00595450 func_00591EF0 calls 1 others
+func_00595B30 func_005925D0 calls 1 others
 func_00596180 func_00592C20 same
 func_00596210 func_00592D90 same
 func_00596240 func_00592DC0 same
@@ -1659,12 +1669,13 @@ func_005AFD40 func_005AAAB0 numbers 10>11
 func_005AFDC0 func_005AAB30 numbers 4C>50*3 4D>51*2 C4>D9*2
 func_005B00F0 func_005AAE60 same
 func_005B0110 func_005AAE80 numbers 5F>63
-func_005B01E0 func_005AAF50 same
+func_005B01E0 func_005AAF50 calls 1 others
 func_005B0900 func_005AB670 numbers B9>CE C1>D6
 func_005B0B50 func_005AB8C0 changed 1.00
 func_005B0E70 func_005ABBE0 numbers B9>CE C1>D6 2C40>2E88 2D0A>2F52
 func_005B0EF0 func_005ABC60 changed 0.97
 func_005B1620 func_005AC3B0 numbers 5F>63
+func_005B16C0 func_005AC570 changed 0.24
 func_005B17D0 func_005AC720 same
 func_005B1820 func_005AC770 changed 0.98
 func_005B1920 func_005AC880 changed 0.60
@@ -1722,6 +1733,7 @@ func_005B6760 func_005B1930 changed 0.71
 func_005B96F0 func_005B1A30 same
 func_005B9710 func_005B1A50 same
 func_005B9730 func_005B1A70 same
+func_005B9750 func_005B1A90 changed 0.19
 func_005B97E0 func_005B1B40 changed 0.89
 func_005B98C0 func_005B1C30 numbers D>C 8D0>8F8*2 8D5>8FD 7640>2100
 func_005B9B20 func_005B1E90 changed 0.93
@@ -1739,7 +1751,7 @@ func_005BABC0 func_005B3030 same
 func_005BACB0 func_005B3120 same
 func_005BAD00 func_005B3170 numbers 49>4D*5 6D>71 6E>72 B9>CE 2C24>2E6C
 func_005BAF50 func_005B33C0 same
-func_005BB050 func_005B34C0 numbers 2C24>2E6C 2C2C>2E74 2C40>2E88
+func_005BB050 func_005B34C0 calls 1 others
 func_005BB280 func_005B36F0 numbers B9>CE C1>D6 2C40>2E88 2D0A>2F52
 func_005BB350 func_005B37C0 same
 func_005BB5D0 func_005B3A40 same
@@ -1777,10 +1789,12 @@ func_005BCA60 func_005B4F10 same
 func_005BCA90 func_005B4F40 same
 func_005BCAB0 func_005B4F60 changed 0.99
 func_005BCC70 func_005B5130 same
+func_005BCE10 func_005B52D0 changed 0.31
 func_005BCE30 func_005B52F0 changed 0.90
 func_005BCF80 func_005B5440 changed 0.97
 func_005BD010 func_005B54C0 changed 0.95
 func_005BD2F0 func_005B5780 same
+func_005BD3A0 func_005B5830 changed 0.00
 func_005BD4D0 func_005B5880 numbers 6>7 450>454
 func_005BD590 func_005B5940 changed 0.87
 func_005BD720 func_005B5AA0 same
@@ -1913,7 +1927,7 @@ func_005CB310 func_005C2810 same
 func_005CB390 func_005C2890 same
 func_005CB4A0 func_005C29A0 same
 func_005CB510 func_005C2A10 same
-func_005CB7B0 func_005C2CB0 same
+func_005CB7B0 func_005C2CB0 calls 1 others
 func_005CB870 func_005C2D70 changed 0.75
 func_005CBA80 func_005C3060 same
 func_005CBBA0 func_005C3180 same
@@ -1925,9 +1939,10 @@ func_005CC080 func_005C3660 same
 func_005CC160 func_005C3740 same
 func_005CC1D0 func_005C37B0 same
 func_005CC2E0 func_005C38C0 same
-func_005CC450 func_005C3A30 same
-func_005CC510 func_005C3AF0 same
-func_005CC5D0 func_005C3BB0 same
+func_005CC450 func_005C3A30 calls 1 others
+func_005CC510 func_005C3AF0 calls 1 others
+func_005CC5D0 func_005C3BB0 calls 1 others
+func_005CC640 func_005C3C20 changed 0.48
 func_005CC750 func_005C3CE0 changed 0.90
 func_005CCB20 func_005C4160 same
 func_005CCBD0 func_005C4210 same
@@ -2022,7 +2037,7 @@ func_005D00F0 func_005C79D0 same
 func_005D0110 func_005C79F0 changed 0.78
 func_005D0180 func_005C7A40 numbers 1B>1C 3D>3 967>98F*2
 func_005D02E0 func_005C7BA0 changed 0.80
-func_005D0330 func_005C7C20 numbers 1D84>1FCC 1D8C>1FD4 1DA0>1FE8
+func_005D0330 func_005C7C20 calls 1 others
 func_005D06C0 func_005C7FB0 same
 func_005D07A0 func_005C8090 numbers 19>1A
 func_005D0820 func_005C8110 numbers 1A>1B
@@ -2079,7 +2094,6 @@ func_005D5C70 func_005C93A0 same
 func_005D5DF0 func_005C9520 changed 0.54
 func_005D5E90 func_005C95F0 same
 func_005D5F60 func_005C96C0 same
-D_00180AD0 = 0x00180AC8
 D_00180BC0 = 0x00180BD8
 D_00181B58 = 0x00181E28
 D_00181C18 = 0x00181EE8
@@ -2087,7 +2101,6 @@ D_00181DD8 = 0x001820A8
 D_001A8B70 = 0x001A9080
 D_001AD420 = 0x001ADB80
 D_001BE6C0 = 0x001BFB20
-D_001BED20 = 0x001C0320
 D_001C01C0 = 0x001C18A0
 D_00218290 = 0x0021E4C0
 D_00218300 = 0x0021E530

@@ -51,6 +51,7 @@ func_00822DC0 func_007D4F70 same
 func_00822DD0 func_007D4F80 same
 func_00822E40 func_007D4FF0 same
 func_00822F90 func_007D5140 same
+func_00823050 func_007D5200 changed 0.00
 func_00823EE0 func_007D6650 same
 func_00823FF0 func_007D6830 changed 0.96
 func_00824140 func_007D6990 same

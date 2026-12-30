@@ -5,6 +5,7 @@ tools/share.py knows the names in C that is byte-identical. The PC port needs mo
 The lines of the map (addresses only, no code):
     func_A func_B same            the same instructions, and the same numbers in them but for addresses
     func_A func_B numbers a>b ..  the same instructions, some numbers differ
+    func_A func_B calls 2 others  the same instructions, but some calls go to other functions than File 1's
     func_A func_B changed 0.93    another form of it; how alike they are
     D_A = 0x...                   data (and names of functions seen in calls only)
 """
@@ -191,11 +192,27 @@ def run(t, known, named1, named2):
                 todo.append(i)
         if not n:
             break
+    # what twins call at the same place is the same function, however different it is now
+    for x, c in votes.items():
+        y, n = c.most_common(1)[0]
+        if x in at1 and y in at2 and at1[x] not in pair and at2[y] not in back and n >= 4:
+            join(at1[x], at2[y])
+            changed.add(at1[x])
     lines = []
     count = Counter()
+    func_at = {f1[i][1]: f2[j][1] for i, j in pair.items()}
+    if t not in ("main", "submain"):
+        func_at.update({x: y for x, y in known.items() if x not in func_at})
+    else:
+        func_at.update({x: y for x, y in known.items() if x not in at1})
+    both = {*at1, *func_at}
     for i, j in sorted(pair.items()):
         d = numbers(f1[i], f2[j])
         kind = "changed %.2f" % like(i, j) if d is None else "numbers " + " ".join(f"{a:X}>{b:X}" + (f"*{n}" if n > 1 else "") for (a, b), n in sorted(d.items())) if d else "same"
+        if d is not None:                           # the same shape, but a call goes to another function than File 1's
+            other = [k for k, w in enumerate(f1[i][2]) if w >> 26 in (2, 3) and f1[i][3][k] in both and func_at.get(f1[i][3][k]) != f2[j][3].get(k)]
+            if other:
+                kind = f"calls {len(other)} others"
         count[kind.split()[0]] += 1
         lines.append(f"{f1[i][0]} {f2[j][0]} {kind}")
         if d is None and f1[i][1] not in proved and S.loose(f1[i][2]) != S.loose(f2[j][2]) and like(i, j) < .3:

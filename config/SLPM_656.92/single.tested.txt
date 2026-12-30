@@ -1,0 +1,126 @@
+# Made by tools/dev/f2tested.py
+func_00820530 func_007D2530 right 60 1.0
+func_008205B0 func_007D25B0 right 51 0.97
+func_008206B0 func_007D26B0 right 49 0.97
+func_00820860 func_007D2860 wrong {'3': 17} (File 1: {'3': 10})
+func_00820940 func_007D2940 right 60 0.97
+func_00820A60 func_007D2A60 right 30 0.94
+func_00820AC0 func_007D2AC0 right 60 0.2
+func_00820E70 func_007D2EA0 right 60 0.91
+func_00820FD0 func_007D3000 right 60 0.88
+func_00821030 func_007D3060 right 60 0.91
+func_00821170 func_007D31A0 right 60 0.65
+func_00821390 func_007D33C0 right 58 0.94
+func_008215A0 func_007D35D0 right 60 0.97
+func_00821760 func_007D3790 right 35 0.88
+func_00821950 func_007D3980 right 60 0.92
+func_00821B10 func_007D3B40 right 60 0.99
+func_00821C80 func_007D3CA0 right 60 0.91
+func_00821D60 func_007D3D80 right 56 0.9
+func_00821F40 func_007D3F60 right 60 0.97
+func_00821FE0 func_007D3FF0 right 60 0.93
+func_00823090 func_007EA6F0 wrong {'1': 34} (File 1: {})
+func_00823390 func_007EAA30 wrong {'1': 10, '3': 2, '2': 3} (File 1: {})
+func_00823780 func_007EB0C0 wrong {'1': 3, '3': 1} (File 1: {})
+func_00823980 func_007EB530 wrong {'1': 4, '4': 3} (File 1: {})
+func_00823B90 func_007EB760 right 60 0.95
+func_00823C70 func_007EB840 wrong {'4': 2} (File 1: {})
+func_00823DA0 func_007EB990 right 60 0.5
+func_00823DB0 func_007EB9A0 right 60 0.65
+func_00823FF0 func_007EBC00 right 60 0.8
+func_00824230 func_007EBE70 wrong {'2': 4} (File 1: {'2': 1})
+func_00824AE0 func_007EC720 right 60 0.5
+func_00824C10 func_007EC860 wrong {'2': 20, '1': 9} (File 1: {})
+func_00824FA0 func_007ECCD0 wrong {'3': 49} (File 1: {})
+func_008255A0 func_007ED570 right 60 0.51
+func_008257E0 func_007ED7B0 right 60 0.32
+func_008258A0 func_007ED890 right 60 0.5
+func_00825B80 func_007EDC40 wrong {'2': 12} (File 1: {})
+func_00825D10 func_007EDDF0 right 60 0.47
+func_00825DA0 func_007EDE80 right 60 0.5
+func_00825DB0 func_007EDE90 right 60 0.88
+func_00825E30 func_007D5D30 wrong {'1': 49} (File 1: {})
+func_00826280 func_007D61A0 right 60 0.95
+func_00826420 func_007D6340 wrong {'2': 39, '1': 4} (File 1: {})
+func_008264F0 func_007D6410 right 38 0.98
+func_008267D0 func_007D66F0 right 60 0.94
+func_00826850 func_007D6770 wrong {'1': 6} (File 1: {})
+func_00827180 func_007D70A0 wrong {'2': 15} (File 1: {})
+func_008271A0 func_007D70E0 wrong {'2': 4} (File 1: {})
+func_00827430 func_007D7410 right 53 0.92
+func_008277E0 func_007D77C0 wrong {'2': 9, '5': 2} (File 1: {})
+func_008279A0 func_007D7990 right 39 0.6
+func_00827FC0 func_007D7FB0 right 60 0.96
+func_00828340 func_007D8330 right 60 0.93
+func_00828570 func_007D8560 right 60 0.96
+func_008288F0 func_007D88E0 right 60 0.93
+func_00828B20 func_007D8B10 right 60 0.95
+func_00828FC0 func_007D8FB0 right 60 0.91
+func_008291D0 func_007D91C0 right 60 0.84
+func_00829550 func_007D9540 right 60 0.98
+func_00829600 func_007D95F0 right 60 1.0
+func_00829690 func_007D9630 right 60 0.85
+func_00829830 func_007D97D0 wrong {'1': 5} (File 1: {'2': 1})
+func_00829B70 func_007D9B10 right 60 0.63
+func_00829D50 func_007D9CF0 right 60 0.98
+func_0082A1C0 func_007DA160 right 60 0.62
+func_0082A2F0 func_007DA2B0 right 60 0.96
+func_0082A420 func_007DA3E0 right 60 0.81
+func_0082A830 func_007DA7F0 wrong {'1': 25} (File 1: {})
+func_0082A8F0 func_007DA8B0 wrong {'3': 4} (File 1: {})
+func_0082AB20 func_007DAAE0 right 60 0.79
+func_0082AD60 func_007DAD40 right 60 0.95
+func_0082B3D0 func_007DB3B0 wrong {'1': 1} (File 1: {})
+func_0082B710 func_007DB810 wrong {'2': 14} (File 1: {})
+func_0082B870 func_007DBA10 wrong {'1': 17} (File 1: {})
+func_0082BB30 func_007DBC90 right 60 0.64
+func_0082BEC0 func_007DC020 right 60 0.73
+func_0082C210 func_007DC370 right 60 0.96
+func_0082C2D0 func_007DC430 wrong {'2': 11} (File 1: {})
+func_0082C330 func_007DC490 wrong {'3': 17, '6': 30, '2': 1, '7': 1} (File 1: {'6': 22, '7': 3})
+func_0082C4B0 func_007DC610 wrong {'2': 1} (File 1: {})
+func_0082C640 func_007DC7A0 right 42 0.89
+func_0082C8C0 func_007DCA20 right 60 0.54
+func_00831760 func_007E1BF0 right 60 0.94
+func_00831DD0 func_007E2270 right 60 1.0
+func_00831EF0 func_007E2380 right 60 0.91
+func_00831F70 func_007E2400 right 60 0.99
+func_00832370 func_007E2800 wrong {'2': 4} (File 1: {})
+func_00832510 func_007E29A0 wrong {'4': 1} (File 1: {})
+func_00832580 func_007E2A30 right 37 0.99
+func_008327C0 func_007E2C70 wrong {'2': 2} (File 1: {})
+func_00832A30 func_007E2F50 right 60 1.0
+func_00832A70 func_007E2F90 wrong {'3': 1} (File 1: {})
+func_00832B20 func_007E3080 wrong {'4': 16} (File 1: {})
+func_00832C20 func_007E31A0 right 39 0.57
+func_00832FE0 func_007E3560 wrong {'2': 51} (File 1: {})
+func_00833250 func_007E3AA0 right 60 0.63
+func_008333F0 func_007E3C60 right 60 0.66
+func_00833530 func_007E3DD0 right 60 0.83
+func_00833740 func_007E3FE0 right 10 0.77
+func_00833C90 func_007E4640 wrong {'2': 17} (File 1: {'2': 1})
+func_008340C0 func_007E4BB0 wrong {'1': 8} (File 1: {})
+func_008341F0 func_007E4CF0 wrong {'2': 2} (File 1: {})
+func_008344E0 func_007E5020 right 60 0.45
+func_00834630 func_007E5180 right 60 0.77
+func_00834780 func_007E52E0 wrong {'1': 1} (File 1: {})
+func_00834800 func_007E5380 wrong {'1': 1} (File 1: {})
+func_00834F00 func_007E5BF0 wrong {'1': 47} (File 1: {'2': 2})
+func_00835180 func_007E5E30 wrong {'2': 3} (File 1: {})
+func_00835300 func_007E5F80 wrong {'1': 23} (File 1: {})
+func_008356E0 func_007E63C0 wrong {'1': 1} (File 1: {})
+func_008358D0 func_007E65C0 wrong {'1': 12, '3': 1} (File 1: {})
+func_008359A0 func_007E66A0 wrong {'1': 37} (File 1: {})
+func_00835B00 func_007E6860 wrong {'1': 8} (File 1: {})
+func_00835BD0 func_007E6950 wrong {'1': 13} (File 1: {})
+func_00835C50 func_007E69F0 right 60 0.18
+func_00835DE0 func_007E6BC0 wrong {'1': 8} (File 1: {})
+func_00836150 func_007E7BE0 right 60 0.74
+func_008363A0 func_007E7E50 wrong {'1': 2} (File 1: {})
+func_00836490 func_007E7F40 right 51 0.85
+func_008366A0 func_007E8190 right 54 0.97
+func_00836840 func_007E8330 right 52 0.98
+func_00838070 func_007D55C0 right 60 0.95
+func_00838260 func_007D57B0 right 53 1.0
+func_00838490 func_007D59E0 right 54 0.99
+func_008386B0 func_007D5C00 right 60 0.96

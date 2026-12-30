@@ -263,6 +263,7 @@ func_00832B20 func_007E3080 changed 0.96
 func_00832C20 func_007E31A0 same
 func_00832FE0 func_007E3560 changed 0.99
 func_008330E0 func_007E3660 numbers C7C>C8C 103B>1057
+func_00833130 func_007E36B0 changed 0.45
 func_00833190 func_007E3730 numbers C7C>C8C CA8>CB8 FFD>1019 103B>1057 1068>1084
 func_00833250 func_007E3AA0 changed 0.85
 func_008333F0 func_007E3C60 changed 0.90

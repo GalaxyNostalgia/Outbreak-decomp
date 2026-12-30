@@ -1,0 +1,40 @@
+# Made by tools/dev/f2tested.py
+func_00820560 func_007D25A0 right 60 0.91
+func_008206C0 func_007D2700 right 60 0.88
+func_00820720 func_007D2760 right 60 0.96
+func_00820860 func_007D28A0 right 60 0.76
+func_00820A80 func_007D2AC0 right 60 0.88
+func_00820CC0 func_007D2D00 right 60 0.99
+func_00820F40 func_007D2F80 right 26 0.88
+func_008210B0 func_007D30F0 right 60 0.94
+func_00821130 func_007D3170 right 60 0.81
+func_008212F0 func_007D3320 right 60 0.71
+func_00821400 func_007D3430 right 60 0.97
+func_008214A0 func_007D34C0 right 60 1.0
+func_008214F0 func_007D3560 right 60 0.91
+func_008215D0 func_007D3640 right 60 0.95
+func_00821670 func_007D36E0 wrong {'1': 1} (File 1: {})
+func_00821850 func_007D38C0 right 60 0.97
+func_008218F0 func_007D3950 right 60 0.93
+func_00821A80 func_007D3AD0 right 60 0.94
+func_00821B50 func_007D3BA0 wrong {'3': 22} (File 1: {})
+func_00821CB0 func_007D3D00 right 60 0.95
+func_00821D60 func_007D3DB0 wrong {'1': 2} (File 1: {})
+func_00822180 func_007D41D0 wrong {'1': 2} (File 1: {})
+func_00822330 func_007D43A0 wrong {'3': 34} (File 1: {})
+func_00822430 func_007D4540 right 60 0.56
+func_00822600 func_007D4700 right 60 0.97
+func_00822760 func_007D4860 right 60 0.93
+func_00822800 func_007D4900 right 60 0.96
+func_00822940 func_007D4A40 right 60 0.94
+func_00822A30 func_007D4B30 wrong {'3': 60} (File 1: {})
+func_00822D40 func_007D4EF0 right 60 1.0
+func_00822D60 func_007D4F10 right 60 0.75
+func_00822E40 func_007D4FF0 right 57 0.87
+func_00822F90 func_007D5140 right 60 0.96
+func_00823EE0 func_007D6650 right 60 0.91
+func_00823FF0 func_007D6830 right 60 0.98
+func_008242F0 func_007D6C60 wrong {'4': 6} (File 1: {})
+func_008243B0 func_007D6D60 right 60 0.88
+func_008243F0 func_007D6DA0 right 60 1.0
+func_008244F0 func_007D6EA0 right 60 0.12

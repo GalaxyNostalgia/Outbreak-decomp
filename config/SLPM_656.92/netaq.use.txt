@@ -1,4 +1,5 @@
 # Made by tools/f2use.py: functions that aren't byte-identical, but right for File 2 too
+func_00820080
 func_00820560
 func_008206C0
 func_00820720
@@ -7,12 +8,17 @@ func_00820A80
 func_00820CC0
 func_00820F40
 func_008210B0
+func_00821130
+func_008212F0
+func_00821400
 func_008214A0
 func_008214F0
+func_008215D0
+func_00821850
+func_008218F0
 func_00821A80
-func_00821B50
 func_00821CB0
-func_00822330
+func_00822430
 func_00822600
 func_00822760
 func_00822800
@@ -22,6 +28,7 @@ func_00822D60
 func_00822E40
 func_00822F90
 func_00823EE0
+func_00823FF0
 func_008243B0
 func_008243F0
 func_008244F0

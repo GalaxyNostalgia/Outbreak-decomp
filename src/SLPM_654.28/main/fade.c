@@ -133,13 +133,13 @@ void func_001BAAB0(void) {
     Fade *f = &D_002F8800;
     Rect2D r;
 
-    func_001AE9C0(0x6C, 1);
-    func_001A0170(0, 0);
-    func_00195970(0x6C, 0);
+    F1_ONLY(func_001AE9C0(0x6C, 1);)
+    F1_ONLY(func_001A0170(0, 0);)
+    F1_ONLY(func_00195970(0x6C, 0);)
     if (func_001B6980(0x58) == 0 && f->state != 0) {
-        func_00195970(0x5F, 5);
-        func_00195970(0x60, 0);
-        func_001AE430(4, 5);
+        F1_ONLY(func_00195970(0x5F, 5);)
+        F1_ONLY(func_00195970(0x60, 0);)
+        F1_ONLY(func_001AE430(4, 5);)
         r.x0 = 0;
         r.x1 = 640;
         r.y0 = 0;
@@ -195,6 +195,49 @@ typedef struct {
 } FadeArea;
 
 /* The frame's screen effects: the fade to black, then the coloured fade over its area. */
+#ifdef VERSION_F2
+extern s32 F2_D_0024AD78;       /* the packed clear has been set up */
+void F2_func_001A09A0(void);
+s32 func_001A0170(u8 a, u32 color);
+
+void func_001BA6C0(void) {
+    AlphaFade *f = &D_002F8820;
+    Rect2D r;
+
+    F2_D_0024AD78 = 0;
+    F2_func_001A09A0();
+    func_001AE9B0();
+    func_001AE9C0(0xD, 0);
+    func_001AE9C0(0x5F, 5);
+    func_001AE9C0(0x60, 0);
+    func_001AE430(4, 5);
+    if (F2_D_0024AD78 == 0) {
+        func_00195970(0x6C, 1);
+        func_001A0170(0, 0);
+        func_00195970(0x6C, 0);
+        F2_D_0024AD78 = 1;
+    }
+    if (D_00306590.unk0 == 0) {
+        func_001BAAB0();
+    }
+    if (func_001B6980(0x58) == 0) {
+        if (f->active == 0) {
+            r.x0 = 0;
+            r.x1 = 640;
+            r.y0 = 0;
+            r.y1 = 448;
+            r.color = 0;
+        } else {
+            r.x0 = ((FadeArea *)f->target)->x;
+            r.y0 = ((FadeArea *)f->target)->y;
+            r.x1 = r.x0 + ((FadeArea *)f->target)->w;
+            r.y1 = r.y0 + ((FadeArea *)f->target)->h;
+            r.color = f->color;
+        }
+        func_001AAE10(&r);
+    }
+}
+#else
 void func_001BA6C0(void) {
     AlphaFade *f = &D_002F8820;
     Rect2D r;
@@ -216,6 +259,7 @@ void func_001BA6C0(void) {
         func_001AAE10(&r);
     }
 }
+#endif
 
 extern FadeArea D_002172A0[];
 extern u32 D_00239FA8[2];       /* fade colours */

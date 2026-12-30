@@ -22,6 +22,9 @@ static const u8 *rett; static u32 rettn;      /* return kinds by function addres
 #define STKHI 0x08000000u
 #define LOCAL 0x0A000000u
 #define RA 0x0FFFFFF0u
+#ifndef GSCMD
+#define GSCMD 0x1AE9C0 /* func_001AE9C0(command, argument or pointer to so many words) */
+#endif
 void em_reset(void){ nsegs=0; nov=0; }
 void em_seg(u32 a,u32 n,const u8*p){ segs[nsegs++]=(Seg){a,n,p}; }
 void em_dropseg(int n){ nsegs=n; nov=0; }
@@ -49,7 +52,7 @@ static int isstk(u32 a){ return a>=STKLO&&a<STKHI; }
 u32 em_r32(M*m,u32 a){ return rd(m,a,4); }
 /* how many words an argument points to (by the prototypes): what the original wrote of them is compared too */
 static const u8 *argz; static u32 argzn; void em_argz(const u8*p,u32 n){ argz=p; argzn=n; }
-static int words(M*m,u32 t,int j){ if(t==0x1AE9C0&&j==1){ u32 c=m->r[4][0]&255; return c>=0x19&&c<0x3A?16:c>=0x5A&&c<0x5D?26:0; } return t/4<argzn/8?argz[(t/4)*8+j]:0; }
+static int words(M*m,u32 t,int j){ if(t==GSCMD&&j==1){ u32 c=m->r[4][0]&255; return c>=0x19&&c<0x3A?16:c>=0x5A&&c<0x5D?26:0; } return t/4<argzn/8?argz[(t/4)*8+j]:0; }
 static void stub(M*m,u32 t){ if(m->ncalls>=3000){ m->status=3; return; } Call*c=&m->calls[m->ncalls]; c->target=t; c->from=m->cur; for(int i=0;i<8;i++){ c->a[i]=m->r[4+i][0]; c->f[i]=m->f[12+i].f; c->deref[i]=isstk(c->a[i])?rd(m,c->a[i],4):0;
         c->bufw[i]=0; if(isstk(c->a[i])&&!(c->a[i]&3)){ int nw=words(m,t,i); for(int k=0;k<nw;k++){ u32 a=c->a[i]+4*k; c->buf[i][k]=rd(m,a,4); if(page(m,a>>12)->w[a&4095]) c->bufw[i]|=1u<<k; } } }
     u32 v=rnd(0x5A000000u+m->ncalls*4), k=t/4<rettn?rett[t/4]:0; if((mix(v+seed+m->ncalls)&3)==0) v=v&1;

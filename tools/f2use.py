@@ -70,6 +70,12 @@ def wanted(t):
     return want, same
 
 
+def fits(ours, words, place):
+    """Whether our function gives File 2's very instructions, and means what the names in it mean elsewhere."""
+    g = S.solve(ours[0], ours[1], words, 0x2510F0)
+    return g is not None and all(isinstance(n, tuple) or (int(n.split("_")[-1], 16) if n.startswith("F2_") else place.get(n, min(v))) in v for n, v in g.items())
+
+
 def one(args):
     src, f2 = args
     return src, f2, compiled(src.read_text(), src.stem, f2)
@@ -135,6 +141,16 @@ def main():
             res = list(ex.map(one, [(s, g) for s in srcs for g in (False, True)]))
         got = {(s, g): r for s, g, r in res}
         use, bad, count = [], [], Counter()
+        two = {f[0]: f[2] for f in S.functions(S.E2, t)}
+        p = ROOT / "config" / S.E2 / f"{t}.tested.txt"              # (tools/dev/f2tested.py ran them)
+        tested = dict(re.findall(r"(?m)^(func_\w+) func_\w+ (right|wrong)", p.read_text())) if p.exists() else {}
+        pair = dict(re.findall(r"(?m)^(func_\w+) (func_\w+)", (ROOT / "config" / S.E2 / f"{t}.map.txt").read_text()))
+        place = {}
+        for o in {"main", "submain", t}:
+            for k in ("map", "shared"):
+                p = ROOT / "config" / S.E2 / f"{o}.{k}.txt"
+                for x, y in re.findall(r"(?m)^(\w+) (?:= 0x|func_)([0-9A-F]{8})", p.read_text() if p.exists() else ""):
+                    place[x] = int(y, 16)
         for s in srcs:
             a, b = got[s, False], got[s, True]
             if isinstance(a, str) or isinstance(b, str):
@@ -143,6 +159,14 @@ def main():
             for n in a:
                 if n in same:
                     count["byte-identical"] += 1
+                elif n in b and n in pair and fits(b[n], two.get(pair[n], ()), place):
+                    use.append(n)               # (its NON_MATCHING text gives File 2's very instructions)
+                    count["exact"] += 1
+                elif tested.get(n) == "wrong":
+                    count["wrong in the test"] += 1
+                elif tested.get(n) == "right" and n in b:
+                    use.append(n)
+                    count["right in the test"] += 1
                 elif n not in want or n not in b:
                     count["changed or gone in File 2"] += 1
                 else:

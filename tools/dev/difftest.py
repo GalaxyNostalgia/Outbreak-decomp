@@ -20,14 +20,21 @@ dot is a float): for a function that only does something in a certain state. --c
 the functions an earlier --json shows less covered than that, for a run with more seeds (-n 4000).
 Needs orig/ and asm/; everything it writes goes to build/difftest (it holds game code: never commit it)."""
 import sys,os,re,glob,struct,ctypes,subprocess,json,collections,random,multiprocessing as mp,tempfile
-R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); G='SLPM_654.28'; os.chdir(R)
+R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); F2='--f2' in sys.argv; G='SLPM_656.92' if F2 else 'SLPM_654.28'; os.chdir(R)
 W=R+'/build/difftest'; os.makedirs(W,exist_ok=True)
 sys.path.insert(0,R+'/tools'); import importlib.util
 sp=importlib.util.spec_from_file_location('trymod',R+'/tools/try.py'); T=importlib.util.module_from_spec(sp); sp.loader.exec_module(T)
 from pathlib import Path
-ver=json.load(open('config/versions.json'))['f1']; CC=ver['compiler']['cc']; FL=ver['compiler']['flags']+' -DVERSION_F1 -DNON_MATCHING'
-GP=0x241c70
+ver=json.load(open('config/versions.json'))['f2' if F2 else 'f1']; CC=ver['compiler']['cc']; FL=ver['compiler']['flags']+' -DVERSION_'+('F2' if F2 else 'F1')+' -DNON_MATCHING'
+GP=0x2510F0 if F2 else 0x241c70
 MASKED={0x340310:(0,1,2),0x340210:(0,1,2),0x3400c0:(0,),0x191950:(0,)}
+KNOWN=((0x1AE9C0,2),(0x10A570,2),(0x1A0080,1),(0x1B2600,4),(0x10B4F8,0)); GSCMD=0x1AE9C0
+SRC=f'src/{G}'; INC=R+'/include'
+if F2:                                                  # File 1's C with File 2's names (Outbreak-PC's tools/gen_f2src.py --all writes it), against File 2's original
+    P2=os.environ.get('OUTBREAK_PC',R+'/../outbreak-pc'); SRC='build/difftest/f2/src'
+    if '--same-source' not in sys.argv: subprocess.run([sys.executable,'-I',P2+'/tools/gen_f2src.py','--decomp',R,'--out',W+'/f2','--all'],check=True,stdout=subprocess.DEVNULL)
+    TO={int(m[1],16):int(m[2],16) for t in ('main','submain') for m in re.finditer(r'(?m)^func_([0-9A-F]{8}) func_([0-9A-F]{8})',open(f'config/{G}/{t}.map.txt').read())}
+    MASKED={TO[k]:v for k,v in MASKED.items() if k in TO}; KNOWN=[(TO[k],v) for k,v in KNOWN if k in TO]; GSCMD=TO[GSCMD]
 def seg_main():
     d=open(f'orig/{G}/{G}','rb').read(); ph,=struct.unpack_from('<I',d,28); n,=struct.unpack_from('<H',d,44); o=[]
     for i in range(n):
@@ -35,10 +42,11 @@ def seg_main():
         if t==1 and fs: o.append((v,d[of:of+fs]))
     return o
 BASE={'submain':(0x340000,'SUBMAIN.BIN'),'game':(0x540000,'GAME.BIN'),'demo':(0x540000,'DEMO.BIN'),'single':(0x820000,'SINGLE.BIN'),'netaq':(0x820000,'NETAQ.BIN')}
+if F2: BASE={'submain':(0x343000,'0.DAT'),'game':(0x543000,'2.DAT'),'demo':(0x543000,'1.DAT'),'single':(0x7D2000,'8.DAT'),'netaq':(0x7D2000,'9.DAT')}
 def segs(ov):
     o=seg_main()
     for k in {'main':['submain','game','single'],'submain':['submain','game','single'],'game':['submain','game','single'],'single':['submain','game','single'],'demo':['submain','demo','single'],'netaq':['submain','game','netaq']}[ov]:
-        a,f=BASE[k]; d=open(f'orig/{G}/PROG/{f}','rb').read(); o.append((a+0x40,d[0x40:]))
+        a,f=BASE[k]; d=open(f'orig/{G}/{"BIN" if F2 else "PROG"}/{f}','rb').read(); o.append((a+0x40,d[0x40:]))
     return o
 def nm(n):
     m=re.match(r'(func|D|jtbl)_([0-9A-Fa-f]{1,8})$',n); return int(m[2],16) if m and (m[1]!='D' or 1) else None
@@ -92,7 +100,7 @@ def livein(ws):
 KIND={'s8':1,'u8':2,'s16':3,'u16':4,'f32':9,'void':0,'ret_s8':1,'ret_u8':2,'ret_s16':3,'ret_u16':4,'char':1}
 def protos():
     P={}
-    for f in glob.glob(f'src/{G}/**/*.c',recursive=True):
+    for f in glob.glob(f'{SRC}/**/*.c',recursive=True):
         for m in re.finditer(r'(?m)^(?:static )?(?:inline )?((?:const )?(?:unsigned )?\w+(?: \*+| ?\*+)?) ?\**(func_[0-9A-Fa-f]{8})\(([^;{}]*)\)\s*\{',open(f,errors='replace').read()):
             r=m[1].strip(); star='*' in m[0].split('(')[0]
             P[m[2]]=(5 if star else KIND.get(r.replace('const ',''),5),[a.strip() for a in re.sub(r'\s+',' ',m[3]).split(',')])
@@ -103,11 +111,17 @@ def syms():
         for l in open(f):
             m=re.match(r'(\w+) = (0x[0-9A-Fa-f]+)',l)
             if m: S[m[1]]=int(m[2],16)
+    if F2:                                              # (library functions: File 2's asm has no names for them)
+        for t in ('main','submain'):
+            for l in open(f'config/{G}/{t}.map.txt'):
+                m=re.match(r'(?!func_|D_)(\w+) func_([0-9A-F]{8}) ',l)
+                if m: S[m[1]]=int(m[2],16)
     return S
 def compile_(ov,path):
-    tmp=os.path.join(os.path.dirname(path),'_df%d_tmp.c'%os.getpid()); obj=Path(f'{W}/o{os.getpid()}.o')
+    tmp=W+'/_df%d_tmp.c'%os.getpid(); obj=Path(f'{W}/o{os.getpid()}.o')
     open(tmp,'w').write(open(path).read())
-    try: T.compile_c(Path(tmp),CC,FL,obj); return obj.read_bytes()
+    fl=FL+' -I'+(f'build/difftest/f2/include/{ov}' if F2 else 'include')+' -I'+os.path.relpath(os.path.dirname(path),R)
+    try: T.compile_c(Path(tmp),CC,fl,obj); return obj.read_bytes()
     except SystemExit as e: return str(e)
     finally: os.remove(tmp)
 def link(d,SY,names):
@@ -160,8 +174,8 @@ def ours(d,fa,pc,sg):
     for a,b in sg:
         if a<=pc<a+len(b): return around(list(struct.unpack('<%dI'%(len(b)//4),b[:len(b)//4*4])),a,pc)
     return ''
-SO=W+'/difftest.so'; CS=R+'/tools/dev/difftest.c'
-if not os.path.exists(SO) or os.path.getmtime(SO)<os.path.getmtime(CS): subprocess.run(['gcc','-O2','-shared','-fPIC','-w','-fno-strict-aliasing','-o',SO,CS,'-lm'],check=True)
+SO=W+('/difftest2.so' if F2 else '/difftest.so'); CS=R+'/tools/dev/difftest.c'
+if not os.path.exists(SO) or os.path.getmtime(SO)<os.path.getmtime(CS): subprocess.run(['gcc','-O2','-shared','-fPIC','-w','-fno-strict-aliasing','-DGSCMD=%d'%GSCMD,'-o',SO,CS,'-lm'],check=True)
 lib=ctypes.CDLL(SO)
 ONE=int(sys.argv[sys.argv.index('--run')+1]) if '--run' in sys.argv else None
 def sets():
@@ -284,13 +298,13 @@ if True:
             if k in PROT and '...' not in PROT[k][1]:
                 j=sum(1 for p in PROT[k][1] if p not in('void','') and not(re.search(r'\bf32\b',p) and '*' not in p))
                 if j<=8: LV[v[0]//4]|=(1<<j)-1
-    for a_,k_ in ((0x1AE9C0,2),(0x10A570,2),(0x1A0080,1),(0x1B2600,4),(0x10B4F8,0)): LV[a_//4]=(1<<k_)-1
+    for a_,k_ in KNOWN: LV[a_//4]=(1<<k_)-1
     # callees that mask a wide parameter themselves
     for a_ in MASKED: 
         for j in MASKED[a_]: ARGK[(a_//4)*8+j]=3
     # how many words behind a pointer: a matrix 16, a vector 3 (the most any prototype says)
     ARGZ=(ctypes.c_uint8*(n*8))()
-    for f_ in glob.glob(R+'/src/'+G+'/*/*.c')+glob.glob(R+'/include/*.h'):
+    for f_ in glob.glob(R+'/'+SRC+'/*/*.c')+glob.glob(INC+'/*.h' if not F2 else W+'/f2/include/game/*.h'):
         for m_ in re.finditer(r'\bfunc_([0-9A-F]{6,8})\(([^()]*)\)\s*[;{]',open(f_,errors='replace').read()):
             a_=int(m_[1],16)//4; j=0
             for p in m_[2].split(','):
@@ -312,11 +326,14 @@ if __name__=='__main__':
     if '-n' in a: i=a.index('-n'); ns=int(a[i+1]); del a[i:i+2]
     if '--file' in a: i=a.index('--file'); onef=a[i+1]; del a[i:i+2]
     if '--func' in a: i=a.index('--func'); only=a[i+1]; del a[i:i+2]
+    TAKEN=set(re.findall(r'(?m)^func_\w+ (func_\w+)$',''.join(open(f).read() for f in glob.glob(f'config/{G}/*.shared.txt')))) if F2 else ()
+    if '--all' in a: exact=False
     ovs=[x for x in a if not x.startswith('-')] or ['main','submain','game','single','demo']; jobs=[]
     for o in ovs:
-        for p in sorted(glob.glob(f'{R}/src/{G}/{o}/*.c')):
+        for p in sorted(glob.glob(f'{R}/{SRC}/{o}/*.c')):
             if onef and os.path.basename(p)!=onef: continue
-            ng,ex=guarded(open(p,errors='replace').read()); w=list(dict.fromkeys(ex if exact else ng))
+            ng,ex=guarded(open(p,errors='replace').read()); w=list(dict.fromkeys(ex if exact else ng+ex if '--all' in a else ng))
+            if F2: w=[x for x in ng+ex if x not in TAKEN]           # (all but the byte-identical ones)
             if only: w=[x for x in ng+ex if x==only]
             if low is not None: w=[x for x in w if x in low]
             if w: jobs.append((o,p,w,ns))
