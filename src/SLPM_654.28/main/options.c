@@ -538,7 +538,7 @@ extern u32 D_0023BE14;          /* players */
 extern u8 D_00476DC5[];         /* per player: a pending reset (D_00470090 + 0x6D35) */
 extern u8 D_00470090[];
 typedef struct {
-    u8 unk0[0x6D35];
+    u8 unk0[GAME(0x6D35, 0x7545)];
     u8 pend;
 } PendAt;
 extern DrawObjFull D_00476DD0[];
@@ -908,28 +908,32 @@ s32 func_001AD1E0(s32 n);
 s32 func_001B87F0(s32 n, s32 bgm, s32 c);
 #ifdef NON_MATCHING   /* branch operand order */
 /* Plays music `bgm` on stream n; if it's already playing (paused), fades it back in. */
+F2_ONLY(void F2_func_001B98E0(s32 n, s32 bgm, s32 c);)
+
+#ifdef NON_MATCHING   /* first draft */
 s32 func_001B87F0(s32 n, s32 bgm, s32 c) {
     s32 r;
 
     if (D_0048BFB4[n] != bgm) {
         D_0048BFB4[n] = bgm;
-        func_001ACCC0(n, bgm, c);
+        GAME(func_001ACCC0, F2_func_001B98E0)(n, bgm, c);
         return 0;
     }
     if (func_001AD570(n, 4) != 0) {
         r = func_001AD570(n, 0);
         if (r == 0 || r == 5) {
-            func_001ACCC0(n, bgm, c);
+            GAME(func_001ACCC0, F2_func_001B98E0)(n, bgm, c);
         } else {
             func_001AD1E0(n);
             func_001AD680(n, 0x7F, 0x3C);
             return 1;
         }
     } else {
-        func_001ACCC0(n, bgm, c);
+        GAME(func_001ACCC0, F2_func_001B98E0)(n, bgm, c);
     }
     return 0;
 }
+#endif
 #endif
 
 /* Starts file `fid` of partition ptid (0 if negative) on stream n at its set volume. */
@@ -960,7 +964,7 @@ s32 func_001B7B50(f32 *pos, s32 *tbl, s32 *vol, s32 *pan);
 
 /* Says voice clip id for o on stream 2 (its character's archive, 5 for any but players), at the
    volume its distance gives (table 1); -1 if there's none or the stream is busy. */
-s32 func_001B88D0(DrawObjFull *o, s32 unused, s32 id) {
+s32 func_001B88D0(DrawObjFull *o, s32 n, s32 id) {
     s32 vol;
     s32 pan;
     s32 c;
@@ -969,23 +973,25 @@ s32 func_001B88D0(DrawObjFull *o, s32 unused, s32 id) {
     if (id < 0) {
         return -1;
     }
-    c = 5;
+    c = GAME(5, 4);
     if (o->type == 0) {
         c = o->kind;
     }
     if (D_0048BF60.unkA1[c] == 0) {
         return -1;
     }
-    c2 = func_001AD570(2, 0);
+    F2_ONLY(if (id >= 0xC8) id = 0;)
+    c2 = func_001AD570(GAME(2, n + 1), 0);
     if (c2 == 1 || c2 == 2) {
         return -1;
     }
-    if (func_001B87F0(2, id, c + 5) == 0) {
+    if (func_001B87F0(GAME(2, n + 1), id, c + 5) == 0) {
         if (func_001B7B50(o->unk38, D_00217084[0], &vol, &pan) == 0) {
-            func_001AD260(2, 0);
+            func_001AD260(GAME(2, n + 1), 0);
             return 0;
         }
-        func_001AD260(2, vol);
+        F2_ONLY(if (o->unk1E2 != D_00476DD0[D_0048BF60.unk1D].unk1E2) vol /= 3;)     /* (in another room) */
+        func_001AD260(GAME(2, n + 1), vol);
     }
     return 0;
 }
@@ -1162,11 +1168,11 @@ void func_001B8230(PlacedSound *s) {
         if (s->kind == 0) {
             func_001ABAA0(2, s->id, 0, s->vol, s->pan, -1, 0);
             func_001ABE10(2, s->id, 0, s->vol, s->pan, 0x2000);
-        } else if (func_001B87F0(1, s->id, 4) == 0) {
+        } else if (func_001B87F0(GAME(1, 0), s->id, 4) == 0) {
             if (r == 0) {
-                func_001AD260(1, 0);
+                func_001AD260(GAME(1, 0), 0);
             } else {
-                func_001AD260(1, s->vol);
+                func_001AD260(GAME(1, 0), s->vol);
             }
         }
         s->tVol = 4;
@@ -1202,8 +1208,8 @@ void func_001B8230(PlacedSound *s) {
         if (changed) {
             if (s->kind == 0) {
                 func_001ABE10(2, s->id, 0, s->curVol, s->curPan, 0x2000);
-            } else if (func_001AD700(1) == 0) {
-                func_001AD260(1, s->curVol);
+            } else if (func_001AD700(GAME(1, 0)) == 0) {
+                func_001AD260(GAME(1, 0), s->curVol);
             }
         }
         break;

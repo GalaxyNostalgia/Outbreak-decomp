@@ -256,6 +256,7 @@ void func_0034E1C0(void) {
 /* Out of the save, first: the room, the flags and who the players are. */
 void func_0034E9E0(void);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_0034E9E0(void) {
     MidSave *m = &D_002FAD60;
     u8 *s;
@@ -286,6 +287,71 @@ void func_0034E9E0(void) {
         FIELD(o, s32, 0xBA4) |= FIELD(s, s32, 0x24) & 0x1038;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_002FAD64;
+extern u8 D_002FAD65;
+extern u16 D_002FAD66;
+extern u16 D_002FAD68;
+extern u8 D_002FAD6A;
+extern u8 D_002FAD6B;
+extern u8 D_002FAD6C[];
+extern u8 D_002FAE2C[];
+extern u8 D_002FAEEC[];
+extern u8 D_002FAF2C[];
+extern u8 D_002FAF85[];
+extern u8 D_002FC4C4[];
+extern u16 D_002FC4D8;
+
+void func_0034E9E0(void) {
+    DrawObjFull *var_a1;
+    s32 temp_a5;
+    s32 var_a2;
+    s32 var_a3;
+
+    u8 *var_a0;
+
+    D_0023BBA0 = D_002FAD66;
+    D_0023BB28 = (u8)D_002FAD68;
+    D_00306590.unk1A = (u16)D_002FAD64;
+    D_0048BF60.unkBA = D_002FAD65;
+    D_00306590.unk1C = D_002FC4D8;
+    memcpy(D_0048AEB0, D_002FAF85, 0x80);
+    D_00306590.unk1E = (u16)D_0048AEB0[D_00306590.unk1C];
+    D_0048BF60.unk18 = FIELD((u8 *)&D_002FAD60, s32, 0);
+    D_0048BF60.unkC6 = D_002FAD6A;
+    D_0048BF60.unkBF = (s8)D_002FAD6B;
+    D_0023BE14 = (u32)(u8)D_0048BF60.unkBF;
+    memcpy((u8 *)&D_0048AC10, D_002FAD6C, 0xC0);
+    memcpy(D_0048ACD0, D_002FAE2C, 0xC0);
+    memcpy(D_0048AD90, D_002FAEEC, 0x40);
+    memcpy(D_0048ADD0, D_002FAF2C, 0x40);
+    var_a1 = D_00476DD0;
+    var_a0 = D_002FC4C4;
+    var_a2 = 0;
+    do {
+        if (var_a2 == 0) {
+            var_a1->isNpc = 0;
+        } else {
+            var_a1->isNpc = 1;
+        }
+        var_a1->unk1E2 = FIELD(var_a0, u16, 0x14);
+        var_a1->unkB98 = FIELD(var_a0, u8, 0x18);
+        var_a1->costume = FIELD(var_a0, u8, 0x1C);
+        var_a1->unkBB4 = FIELD(var_a0, u16, 0x1A);
+        if (var_a2 == 0) {
+            var_a3 = var_a1->unkBA0 | (FIELD(var_a0, s32, 0x20) & 0x400003);
+        } else {
+            var_a3 = var_a1->unkBA0 | (FIELD(var_a0, s32, 0x20) & 0x01400DFB);
+        }
+        var_a1->unkBA0 = var_a3;
+        var_a2 += 1;
+        temp_a5 = FIELD(var_a0, s32, 0x24) & 0x1038;
+        var_a0 += 0x10C;
+        var_a1->unkBA4 |= temp_a5;
+        var_a1 = (DrawObjFull *)((u8 *)var_a1 + 0x1100);
+    } while (var_a2 < 3);
+}
+#endif
 #endif
 
 /* Then the scenario's state: doors, NPCs, enemies, items. */

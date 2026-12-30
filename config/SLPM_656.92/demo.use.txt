@@ -1,8 +1,23 @@
 # Made by tools/f2use.py: functions that aren't byte-identical, but right for File 2 too
 func_00540080
+func_005403E0
 func_00540450
 func_00540940
+func_00540BB0
 func_00540D00
+func_00540E30
+func_005412A0
 func_00541680
 func_00541800
+func_00541CB0
+func_00542020
+func_00542560
+func_00543050
+func_00543A40
+func_00543B40
+func_00543DA0
+func_00544FA0
+func_00545530
+func_005482F0
+func_00548A00
 func_00548EB0

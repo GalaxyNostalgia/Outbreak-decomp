@@ -813,7 +813,7 @@ void func_001D2DC0(void) {
     memset(motions, 0xFF, sizeof(motions));
     func_001D2CE0(models, texs, (u16 *)motions);
     if (D_0048BF60.unk28 != 1) {
-        for (g = 0; g < 2; g++) {
+        for (g = 0; g < GAME(2, 3); g++) {
             if (D_0048AC10.type[g] == 0xFFFF) {
                 continue;
             }
@@ -837,7 +837,7 @@ void func_001D2DC0(void) {
                 }
             }
         }
-        for (g = 0; g < 2; g++) {
+        for (g = 0; g < GAME(2, 3); g++) {
             type = D_0048AC10.type[g];
             if (type == 0xFFFF) {
                 continue;
@@ -875,7 +875,7 @@ void func_001D2DC0(void) {
     if (D_0048BF60.unk28 != 1) {
         func_001D0440(0x1200);
         func_001D3560();
-        for (g = 0; g < 2; g++) {
+        for (g = 0; g < GAME(2, 3); g++) {
             type = D_0048AC10.type[g];
             if (type == 0xFFFF) {
                 continue;
@@ -889,7 +889,7 @@ void func_001D2DC0(void) {
                 }
             }
         }
-        for (g = 0; g < 2; g++) {
+        for (g = 0; g < GAME(2, 3); g++) {
             type = D_0048AC10.type[g];
             if (type == 0xFFFF) {
                 continue;

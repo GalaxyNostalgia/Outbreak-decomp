@@ -173,8 +173,6 @@ failed:
 #endif
 
 /* Lists the save's directory into mc->buf. */
-s32 func_001BE600(McJob *mc);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_001BE600(McJob *mc) {
     switch (mc->sub) {
     case 0:
@@ -196,7 +194,6 @@ s32 func_001BE600(McJob *mc) {
     }
     return -1;
 }
-#endif
 
 /* Starts job 1: which cards are there, over and over. */
 void func_001BE7A0(void) {
@@ -277,6 +274,7 @@ void func_001BE8D0(McJob *mc) {
 }
 
 /* Starts job 4: writes the save, buf its main file. */
+#ifndef VERSION_F2
 void func_001BED20(s32 port, s32 buf) {
     SaveDesc *d = D_00217560[D_00308D80.layout];
 
@@ -291,6 +289,30 @@ void func_001BED20(s32 port, s32 buf) {
     D_00308D80.size = d->files[0].size;
     D_00308D80.unkA8 = 1;
 }
+#else
+/* (File 2's save has three files of its own, one behind the other in buf; only the first is written unless F2_func_001BFCB0 says otherwise.) */
+void func_001BED20(s32 port, s32 buf) {
+    s32 i;
+    SaveFile *f;
+
+    D_00308D80.job = 4;
+    D_00308D80.result = -1;
+    D_00308D80.step = 0;
+    D_00308D80.sub = 0;
+    D_00308D80.port = port;
+    D_00308D80.file = 0;
+    D_00308D80.skip = 0;
+    for (i = MAIN_FILE; i < 7; i++) {
+        f = &D_00217560[D_00308D80.layout]->files[i];
+        f->data = buf;
+        buf += f->size;
+        if (i != MAIN_FILE) {
+            D_00308D80.skip |= 1 << i;
+        }
+    }
+    D_00308D80.unkA8 = 1;
+}
+#endif
 
 /* Job 4: the directory, then each file: looked for, (another size: deleted,) made and written; the
    icons (used 1) only when they aren't there. */
@@ -312,7 +334,7 @@ void func_001BEDD0(McJob *mc) {
         case 2:
             mc->step++;
             func_001BF710(mc);
-            sprintf(mc->path, D_00232378, d->files[0].name);
+            sprintf(mc->path, D_00232378, GAME(d->files[0].name, mc->dir));
             mc->protect = d->protect;
             break;
         }
@@ -335,8 +357,8 @@ void func_001BEDD0(McJob *mc) {
         if (mc->used == 0) {
             goto next;
         }
-        sprintf(mc->path, D_00232370, d->files[0].name, d->files[mc->file].name);
-        if (mc->file > 0) {
+        sprintf(mc->path, D_00232370, GAME(d->files[0].name, mc->dir), d->files[mc->file].name);
+        if (GAME(mc->file > 0, 1)) {
             mc->buf = d->files[mc->file].data;
         }
         mc->size = d->files[mc->file].size;
@@ -345,6 +367,7 @@ void func_001BEDD0(McJob *mc) {
     case 3:
         switch (func_001BDDB0(mc)) {
         case 0:
+            F2_ONLY(if (mc->skip & (1 << mc->file)) goto next;)
             if (D_00308BF0.size != mc->size) {
                 mc->step++;
             } else if (mc->used == 1) {
@@ -392,7 +415,7 @@ void func_001BEDD0(McJob *mc) {
         switch (func_001BE160(mc)) {
         case 0:
         next:
-            if (++mc->file < 5) {
+            if (++mc->file < GAME(5, 7)) {
                 mc->step = 2;
                 goto file;
             }
@@ -573,7 +596,7 @@ void func_001BF710(McJob *mc) {
     if (d->files[4].used == 0) {
         return;
     }
-    ic = (IconSys *)d->files[4].data;
+    ic = (IconSys *)d->files[GAME(4, 0)].data;
     ic->lineBreak = strlen(d->title);
     sprintf(ic->title, D_002323A0, d->title, d->unk4);
     strcpy(ic->icon, d->files[1].name);

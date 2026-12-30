@@ -23,8 +23,8 @@ typedef struct {
     u32 size;           /* 0x10 */
     u16 attr;
     u16 unk16;
-    u32 unk18;
-    u32 unk1C;
+    F1_ONLY(u32 unk18;)
+    F1_ONLY(u32 unk1C;)
     char name[32];
 } McDirEntry;
 
@@ -63,7 +63,7 @@ typedef struct {
     s32 card[3];        /* 0x28: per port: 0 none, 1 ok, 2 new card, 3 unformatted */
     s32 free[3];        /* 0x34: free clusters */
     s32 newCards;       /* 0x40: bit per port, cleared by func_001BF5E0 */
-    F2_ONLY(u8 unk50_[0x22];)
+    F2_ONLY(char dir[0x22];)        /* (File 2, 0x50) the save's directory */
     char path[GAME(0x40, 0x46)];    /* 0x44: "<dir>/<file>" */
     s32 used;           /* 0x84: (saving) the file's SaveFile.used */
     s32 size;           /* 0x88 */
@@ -74,9 +74,13 @@ typedef struct {
     s32 buf;            /* 0x9C */
     s32 layout;         /* 0xA0: index into D_00217560 */
     s32 unkA4;
+    F2_ONLY(s32 unkDC;)
     s32 unkA8;
-    F2_ONLY(s32 unkE0_[2];)
+    F2_ONLY(s32 skip;)  /* (File 2, 0xE4) a bit for each file that isn't written this time */
 } McJob;
+
+/* The file that gives the save's directory its name. */
+#define MAIN_FILE GAME(0, 4)
 
 extern McJob D_00308D80;
 
@@ -91,8 +95,10 @@ typedef struct {
 typedef struct {
     char *title;
     char *unk4;
-    s32 protect;        /* 0x08 */
-    SaveFile files[5];  /* 0x0C: [0] the directory and its main file, then the icons */
+    F1_ONLY(s32 protect;)   /* 0x08 */
+    SaveFile files[GAME(5, 7)]; /* 0x0C: [0] the directory and its main file, then the icons; File 2: [0] icon.sys, the icons, [4] the directory and its first file, two more */
+    F2_ONLY(s32 unk78;)
+    F2_ONLY(s32 protect;)
     s32 blocks;         /* 0x5C: 1 KB clusters the save takes */
 } SaveDesc;
 

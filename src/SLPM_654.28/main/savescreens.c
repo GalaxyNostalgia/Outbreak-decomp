@@ -21,8 +21,11 @@ void func_001BF5E0(void);
 s32 func_001BF5F0(s32 port);
 void func_001C0940(s32 mode, s32 kind);
 s32 func_001C1EB0(HddWork *w);
-void func_001C3150(HddWork *w);
-void func_001C33F0(HddWork *w);
+void func_001C3150(GAME_T(HddWork *w, void));
+void func_001C33F0(GAME_T(HddWork *w, void));
+F2_ONLY(s32 F2_func_001C6DC0(HddWork *w);)
+F2_ONLY(s32 F2_func_001C6E50(HddWork *w);)
+F2_ONLY(void F2_func_001BFCB0(s32 which, s32 clear);)
 void func_001C3630(HddWork *w);
 s32 func_001C37F0(HddWork *w);
 void func_001C3860(HddWork *w);
@@ -37,40 +40,8 @@ extern u8 D_00306658[];         /* (Options) there is a game to go on with */
 extern u8 D_0030665C[];
 extern u8 D_002FAD60[0x7000];
 
-/* A yes/no question comes up, on no. */
-#define ASK(w) \
-    (w)->yesNo = 1; \
-    (w)->cursor = 1; \
-    (w)->unk10 = 5;
-
-/* It is answered: with the choice or a change of it. */
-#define MOVE_CURSOR(w) \
-    if ((w)->unk10 != 0) { \
-        (w)->unk10--; \
-    } else if ((((w)->pressed & 8) && (w)->cursor == 0) || (((w)->pressed & 4) && (w)->cursor == 1)) { \
-        func_001C3BC0(); \
-        (w)->cursor ^= 1; \
-        (w)->unk10 = 5; \
-    }
-
-/* What the card's error says. */
-#define SAY_ERROR(w, e) \
-    (w)->step = 0x63; \
-    (w)->error = (e) & 0xFF; \
-    switch ((w)->error) { \
-    case 1: \
-        (w)->msg = 5; \
-        break; \
-    case 2: \
-        (w)->msg = 6; \
-        break; \
-    case 3: \
-        (w)->msg = 7; \
-        break; \
-    case 4: \
-        (w)->msg = 0x17; \
-        break; \
-    }
+/* The message and the choice; File 2 has them drawn every frame (hddwork.c func_001C0C20). */
+#define DRAW(w) F1_ONLY(func_001C3150(w); func_001C33F0(w);)
 
 /* Loading, asked for: look for the save, ask, read it. */
 s32 func_001C1400(HddWork *w);
@@ -82,7 +53,7 @@ s32 func_001C1400(HddWork *w) {
     case 0:
         w->step = 1;
         w->msg = 8;
-        func_001BEA60(w->unk24, w->buf1, 1);
+        func_001BEA60(w->unk24, GAME(w->buf1, w->buf2), GAME(1, 0));
         /* fallthrough */
     case 1:
         switch (r = func_001BF5B0()) {
@@ -160,7 +131,15 @@ s32 func_001C1400(HddWork *w) {
         case -1:
             break;
         case 0:
-            if (func_001C37F0(w) == 0) {
+            if (GAME(func_001C37F0(w), F2_func_001C6DC0(w)) == 0) {
+#ifdef VERSION_F2
+                if (w->mode == 1) {     /* the network's part too */
+                    func_001BE830(w->unk24, w->buf2);
+                    F2_func_001BFCB0(2, 0);
+                    w->step = 6;
+                    break;
+                }
+#endif
                 w->msg = 0x20;
                 func_001BF5E0();
                 w->error = 0;
@@ -198,9 +177,27 @@ s32 func_001C1400(HddWork *w) {
             return 0;
         }
         break;
+#ifdef VERSION_F2
+    case 6:
+        switch (func_001BF5B0()) {
+        case -1:
+            break;
+        case 0:
+            F2_func_001C6E50(w);
+            /* fallthrough */
+        default:
+            w->msg = 0x20;
+            func_001BF5E0();
+            D_00308D80.result = 0;
+            w->error = 0;
+            w->step = 5;
+            break;
+        }
+        w->unk14 = D_0023BA18;
+        break;
+#endif
     }
-    func_001C3150(w);
-    func_001C33F0(w);
+    DRAW(w)
     return 1;
 }
 #endif
@@ -323,8 +320,7 @@ s32 func_001C1840(HddWork *w) {
         }
         break;
     }
-    func_001C3150(w);
-    func_001C33F0(w);
+    DRAW(w)
     return 1;
 }
 #endif
@@ -346,16 +342,6 @@ s32 func_001C1EB0(HddWork *w) {
 }
 #endif
 
-/* The question before a save (0 make a new one, 1 format the card, 2 save over it). */
-#define ASK_SAVE(w, m, what, st) \
-    (w)->msg = m; \
-    (w)->step = st; \
-    (w)->sub = 1; \
-    (w)->unk3C = what; \
-    ASK(w) \
-    func_001BE7A0(); \
-    (w)->unkE0 = 0;
-
 /* Writes the save. */
 #define SAVE(w, st) \
     (w)->step = st; \
@@ -366,6 +352,7 @@ s32 func_001C1EB0(HddWork *w) {
 /* Saving, asked for. */
 s32 func_001C1F00(HddWork *w);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_001C1F00(HddWork *w) {
     s32 r;
 
@@ -548,10 +535,162 @@ s32 func_001C1F00(HddWork *w) {
         }
         break;
     }
-    func_001C3150(w);
-    func_001C33F0(w);
+    DRAW(w)
     return 1;
 }
+#else
+void func_001AECB0(void (*draw)(void));
+void F2_func_001C65F0(void);
+void F2_func_001C6B00(HddWork *w);
+void F2_func_001C6BE0(HddWork *w);
+
+/* (File 2: the network's part; F2_func_001C4810 and F2_func_001C3D20 are the others) */
+s32 func_001C1F00(HddWork *w) {
+    s32 r;
+
+    switch (w->step) {
+    case 0:
+        if (w->loaded == 0) {
+            w->step = 0x63;
+            w->error = 5;
+            break;
+        }
+        w->step = 1;
+        func_001BEA60(w->unk24, w->buf1, 0);
+        w->which = 2;
+        F2_func_001C6B00(w);
+        break;
+    case 1:
+        switch (r = func_001BF5B0()) {
+        case -1:
+            break;
+        case MC_NO_SAVE:
+            F2_func_001C6BE0(w);
+            ASK_SAVE(w, 0xA, 0, 2)
+            break;
+        case MC_BROKEN:
+            w->msg = 9;
+            w->step = 6;
+            w->error = 1;
+            break;
+        case MC_UNFORMATTED:
+            F2_func_001C6BE0(w);
+            ASK_SAVE(w, 0xE, 1, 2)
+            break;
+        case 0:
+        case MC_BAD_SAVE:
+            WRITE(w, 5)
+            F2_func_001BFCB0(2, 0);
+            break;
+        default:
+            SAY_ERROR(w, r)
+            return 1;
+        }
+        break;
+    case 2:
+        switch (w->sub) {
+        case 0:
+            func_001BE7A0();
+            w->unkE0 = 0;
+            w->sub++;
+            break;
+        case 1:
+            if (func_001BF5C0(0) == 0) {
+                func_001AECB0(F2_func_001C65F0);
+                D_00308D80.result = MC_BROKEN;
+                w->unkE0 = 1;
+                w->msg = 5;
+                w->step = 6;
+                w->error = 1;
+                w->yesNo = 0;
+                break;
+            }
+            if (func_001C1EB0(w) != 0) {
+                func_001AECB0(F2_func_001C65F0);
+                func_001C3BB0();
+                w->yesNo = 0;
+                if (w->cursor != 0) {
+                    D_00308D80.result = MC_BROKEN;
+                    return 0;
+                }
+                switch (w->unk3C) {
+                case 0:
+                    WRITE(w, 5)
+                    break;
+                case 1:
+                    w->step = 4;
+                    w->msg = 0xF;
+                    func_001BF110(w->unk24);
+                    break;
+                case 2:
+                    WRITE(w, 5)
+                    break;
+                }
+                w->unk14 = D_0023BA18;
+                w->unk10 = D_0023BA18;
+            } else {
+                MOVE_CURSOR(w)
+            }
+            break;
+        }
+        break;
+    case 4:
+        switch (r = func_001BF5B0()) {
+        case -1:
+            break;
+        case 0:
+            WRITE(w, 5)
+            break;
+        case MC_BROKEN:
+            w->msg = 0x10;
+            w->step = 6;
+            w->error = 1;
+            break;
+        default:
+            w->step = 0x63;
+            w->error = r & 0xFF;
+            break;
+        }
+        w->unk14 = D_0023BA18;
+        break;
+    case 5:
+        switch (r = func_001BF5B0()) {
+        case -1:
+            break;
+        case 0:
+            w->msg = 0x15;
+            w->step = 6;
+            w->error = 0;
+            func_001BF5E0();
+            break;
+        case MC_BROKEN:
+            w->msg = 0x16;
+            w->step++;
+            w->error = 1;
+            break;
+        case MC_UNFORMATTED:
+            w->msg = 0xE;
+            w->step = 2;
+            w->unk3C = 1;
+            ASK(w)
+            break;
+        default:
+            SAY_ERROR(w, r)
+            return 1;
+        }
+        w->unk14 = D_0023BA18;
+        break;
+    case 6:
+    case 0x63:
+        if (w->pressed & 0xFFF0) {
+            func_001C3BB0();
+            return 0;
+        }
+        break;
+    }
+    return 1;
+}
+#endif
 #endif
 
 /* The option to save by itself turned on (or off again when it can't): a first save. */
@@ -716,8 +855,7 @@ s32 func_001C25F0(HddWork *w) {
         break;
     }
 said:
-    func_001C3150(w);
-    func_001C33F0(w);
+    DRAW(w)
     return 1;
 }
 #endif
@@ -848,8 +986,7 @@ s32 func_001C2BC0(HddWork *w) {
         break;
     }
 said:
-    func_001C3150(w);
-    func_001C33F0(w);
+    DRAW(w)
     return 1;
 }
 #endif
@@ -1027,15 +1164,46 @@ void func_001C3720(SaveBody *b) {
     D_002F88D2[0] = D_00306658[0];
 }
 
+#ifndef VERSION_F2
 void func_001C3790(SaveBody *b) {
     memcpy(D_00324580, (u8 *)b + 0x2FBC0, 0x8000);
     memcpy(D_00334580, (u8 *)b + 0x37BC0, 0x40);
 }
+#else
+extern u8 F2_D_003164D0[0x140];
+
+/* (File 2: the game that was left, and the names that go with it) */
+void func_001C3790(void *part) {
+    memcpy(D_002FAD60, (u8 *)part + 0x10, 0x7800);
+    memcpy(F2_D_003164D0, (u8 *)part + 0x8390, 0x140);
+}
+#endif
 
 s32 func_001C39A0(SaveData *s);
 
 /* What was read into buf2: 0 fine, -1 it is damaged. */
 #ifdef NON_MATCHING   /* registers */
+#ifdef VERSION_F2
+s32 F2_func_001C7230(void *part, s32 size, s32 mode);
+void F2_func_001C7050(void *part, s32 size, s32 mode);
+void F2_func_001B0150(void *file1);
+
+/* (File 1's save: checked, changed and made ready to be written again) */
+#ifdef NON_MATCHING   /* first draft */
+s32 func_001C37F0(HddWork *w) {
+    u8 *to;
+
+    if (F2_func_001C7230((void *)w->buf2, 0x3FCC8, w->mode) < 0) {
+        return -1;
+    }
+    to = (u8 *)w->buf1;
+    memcpy(to, (void *)w->buf2, 0x3FCC8);
+    F2_func_001B0150(to + 0x108);
+    F2_func_001C7050(to, 0x3FCC8, w->mode);
+    return 0;
+}
+#endif
+#else
 s32 func_001C37F0(HddWork *w) {
     SaveData *s = (SaveData *)w->buf2;
     SaveBody *b = (SaveBody *)((u8 *)s + 0x108);
@@ -1049,6 +1217,7 @@ s32 func_001C37F0(HddWork *w) {
     func_001C3790(b);
     return 0;
 }
+#endif
 #endif
 
 /* A new save: no game to go on with. */

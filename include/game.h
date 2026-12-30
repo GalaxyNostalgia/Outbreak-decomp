@@ -81,7 +81,7 @@ typedef struct {
     u8 unkC7[0xCA - 0xC7];
     s8 unkCA;           /* 0xCA */
     u8 unkCB;           /* 0xCB: (online) a bit per player */
-    u8 unkCC[0xD0 - 0xCC];
+    u8 unkCC[GAME(0xD0, 0xD4) - 0xCC];
 } GameState;
 
 extern GameState D_0048BF60;

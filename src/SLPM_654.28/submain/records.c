@@ -283,6 +283,7 @@ static inline s32 anyFree(void) {
 /* Notes something the player did (kind; a and b its own), when the log takes its level. */
 void func_0034B7D0(s32 kind, s32 a, s32 b);
 #ifdef NON_MATCHING   /* the free count's test (sltu, xori) and the loop's exits */
+#ifndef VERSION_F2
 void func_0034B7D0(s32 kind, s32 a, s32 b) {
     RecordNode *n;
     s8 *lv;
@@ -316,6 +317,41 @@ void func_0034B7D0(s32 kind, s32 a, s32 b) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0034B7D0(s32 a, s32 b, s32 c) {
+    s32 var_v1;
+    s8 *temp_s0;
+
+    u8 *temp_v0;
+
+    if ((a & 0xFFFF) < 0x28) {
+loop_1:
+        if (D_0023BD30 != 0) {
+            temp_s0 = &D_00359350[a & 0xFFFF];
+            if (*temp_s0 >= D_0023BD2C) {
+                temp_v0 = (u8 *)func_0034B950();
+                if (temp_v0 != NULL) {
+                    FIELD(temp_v0, s8, 0xE) = 2;
+                    FIELD(temp_v0, s32, 8) = (s32)D_0048BF60.unk18;
+                    var_v1 = FIELD(temp_v0, s32, 8);
+                    if ((u32)var_v1 >= 0xA4C479) {
+                        var_v1 = 0xA4C478;
+                    }
+                    FIELD(temp_v0, s32, 8) = var_v1;
+                    FIELD(temp_v0, s16, 0xC) = (s16)a;
+                    FIELD(temp_v0, s8, 0xF) = (s8) *temp_s0;
+                    FIELD(temp_v0, s16, 0x12) = (s16)b;
+                    FIELD(temp_v0, s16, 0x14) = (s16)c;
+                    FIELD(temp_v0, u16, 0x10) = (u16)D_00306590.unk1C;
+                }
+            }
+        } else if ((D_0023BD2C >= 9) || (func_0034BAC0() == 0)) {
+        } else {
+            goto loop_1;
+        }
+    }
+}
+#endif
 #endif
 
 extern s8 D_0035D3F0[];         /* each of the second table's done */

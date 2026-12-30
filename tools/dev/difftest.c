@@ -14,7 +14,7 @@ typedef struct {
     u64 r[32][2], hi, lo, hi1, lo1; union { float f; u32 u; } f[32]; float acc; int cc;
     Call *calls; int ncalls; int status; u32 cur; u32 bad; long steps; u32 fill;
 } M;
-static Seg segs[64]; static int nsegs; static u32 seed;
+static Seg segs[8192]; static int nsegs; static u32 seed;
 static u32 lo_[4000], hi_[4000]; static int nov; static u32 ovpc[200000], ovad[200000];
 static const u8 *rett; static u32 rettn;      /* return kinds by function address / 4 */
 #define STACK 0x07F00000u
@@ -55,9 +55,9 @@ static const u8 *argz; static u32 argzn; void em_argz(const u8*p,u32 n){ argz=p;
 static int words(M*m,u32 t,int j){ if(t==GSCMD&&j==1){ u32 c=m->r[4][0]&255; return c>=0x19&&c<0x3A?16:c>=0x5A&&c<0x5D?26:0; } return t/4<argzn/8?argz[(t/4)*8+j]:0; }
 static void stub(M*m,u32 t){ if(m->ncalls>=3000){ m->status=3; return; } Call*c=&m->calls[m->ncalls]; c->target=t; c->from=m->cur; for(int i=0;i<8;i++){ c->a[i]=m->r[4+i][0]; c->f[i]=m->f[12+i].f; c->deref[i]=isstk(c->a[i])?rd(m,c->a[i],4):0;
         c->bufw[i]=0; if(isstk(c->a[i])&&!(c->a[i]&3)){ int nw=words(m,t,i); for(int k=0;k<nw;k++){ u32 a=c->a[i]+4*k; c->buf[i][k]=rd(m,a,4); if(page(m,a>>12)->w[a&4095]) c->bufw[i]|=1u<<k; } } }
-    u32 v=rnd(0x5A000000u+m->ncalls*4), k=t/4<rettn?rett[t/4]:0; if((mix(v+seed+m->ncalls)&3)==0) v=v&1;
-    s64 x=(s32)v; if(k==1)x=(s8)v; else if(k==2)x=(u8)v; else if(k==3)x=(s16)v; else if(k==4)x=(u16)v; m->r[2][0]=x;
-    m->f[0].f=(float)((int)(mix(v+77+m->ncalls)%4001)-2000)*0.05f; m->ncalls++; }
+    u32 v=rnd(0x5A000000u+m->ncalls*4), kk=t/4<rettn?rett[t/4]:0, k=kk&7; if((mix(v+seed+m->ncalls)&3)==0) v=v&1;
+    s64 x=(s32)v; if(k==1)x=(s8)v; else if(k==2)x=(u8)v; else if(k==3)x=(s16)v; else if(k==4)x=(u16)v; if(!(kk&0x80)) m->r[2][0]=x;
+    if(!(kk&0x40)) m->f[0].f=(float)((int)(mix(v+77+m->ncalls)%4001)-2000)*0.05f; m->ncalls++; }
 static float clampf(float x){ if(x!=x) return 3.4028234e38f; if(x>3.4028234e38f) return 3.4028234e38f; if(x<-3.4028234e38f) return -3.4028234e38f; return x; }
 static s32 cvtw(float x){ if(x>=2147483648.0f) return 0x7fffffff; if(x<-2147483648.0f) return 0x80000000; return (s32)x; }
 #define S(x) m->r[x][0]
@@ -179,6 +179,8 @@ void em_pair(u32 sd,u32 fill,u32 pa,u32 lo,u32 hi,u32 pb,const u32*ia,const floa
     int n=A->ncalls<B->ncalls?A->ncalls:B->ncalls;
     for(int i=0;i<n;i++){ Call*x=&A->calls[i],*y=&B->calls[i]; out[14]=x->from; out[15]=y->from; u32 tx=al(x->target),ty=al(y->target); if(tx!=ty&&!(y->target>=LOCAL)){ out[0]=1; out[1]=1; out[2]=i; out[3]=x->target; out[4]=y->target; goto end; }
         u32 L=x->target/4<liven?live[x->target/4]:0;
+        /* sprintf: as many as its format asks for */
+        if(x->target==SPRINTF){ int c=2; u32 q=x->a[1]; for(int k=0;k<500;k++){ u8 ch=rb(A,q+k); if(!ch) break; if(ch=='%'){ if(rb(A,q+k+1)=='%') k++; else c++; } } if(c<8) L=(L&0xFF00)|((1u<<c)-1); }
         for(int j=0;j<8;j++){ if((L>>j&1)&&nrw(x->target,j,x->a[j])!=nrw(x->target,j,y->a[j])&&!(same(A,B,x->a[j],y->a[j])&&(!isstk(x->a[j])||!isstk(y->a[j])||feq(x->deref[j],y->deref[j])||isstk(x->deref[j])))){ out[0]=1; out[1]=2; out[2]=i; out[3]=x->target; out[4]=j; out[5]=x->a[j]; out[6]=y->a[j]; if(isstk(x->a[j])&&isstk(y->a[j])){ out[1]=6; out[5]=x->deref[j]; out[6]=y->deref[j]; } goto end; }
             if((L>>j&1)&&isstk(x->a[j])&&isstk(y->a[j])) for(int k=1;k<26;k++) if((x->bufw[j]>>k&1)&&!isstk(x->buf[j][k])&&!same(A,B,x->buf[j][k],y->buf[j][k])){ out[0]=1; out[1]=7; out[2]=i; out[3]=x->target; out[4]=j; out[5]=x->buf[j][k]; out[6]=y->buf[j][k]; out[7]=k; goto end; }
             union{float f;u32 u;}p={x->f[j]},q={y->f[j]}; if((L>>(8+j)&1)&&!feq(p.u,q.u)){ out[0]=1; out[1]=2; out[2]=i; out[3]=x->target; out[4]=8+j; out[5]=p.u; out[6]=q.u; goto end; } } }

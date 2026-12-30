@@ -22,6 +22,7 @@ void func_0055F470(Thing *t);
     func_0018F830((o)->unkB4[0], (o)->unkB4[1], (o)->unkB4[2], \
                   (f32 *)(*(u8 **)((u8 *)(o)->model + 0x820) + 0x40))
 
+#ifndef VERSION_F2
 void func_00346810(void) {
     DrawObjFull *p;
     s32 i;
@@ -45,6 +46,37 @@ void func_00346810(void) {
         func_006313A0(p, p->unkC7D, 0xF);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_005A39E0(void *arg0);
+
+void func_00346810(void) {
+    DrawObjFull *temp_s1;
+    s32 var_a0;
+
+    s32 var_s0;
+
+    var_s0 = 0;
+    var_a0 = 0 * 0x10;
+    do {
+        temp_s1 = (DrawObjFull *)((u8 *)D_00476DD0 + ((var_a0 + var_s0) << 8));
+        if (temp_s1->active != 0) {
+            F2_func_005A39E0(temp_s1);
+            *(Vec3 *)temp_s1->unk80 = *(Vec3 *)temp_s1->unk38;
+            func_0018F830(temp_s1->unkB4[0], temp_s1->unkB4[1], temp_s1->unkB4[2], (f32 *)(FIELD(temp_s1->model, s32, 0x820) + 0x40));
+            func_005A6720(temp_s1);
+            if (!(temp_s1->unk54A & 0x12)) {
+                func_005A5BA0(temp_s1);
+            } else {
+                func_00346B30(temp_s1);
+            }
+            func_006313A0(temp_s1, temp_s1->unkC7C, 0x13);
+            func_006313A0(temp_s1, temp_s1->unkC7D, 0xF);
+        }
+        var_s0 += 1;
+        var_a0 = var_s0 * 0x10;
+    } while (var_s0 < 8);
+}
+#endif
 
 void func_00346900(void) {
     Npc *n;
@@ -63,6 +95,7 @@ void func_00346900(void) {
     }
 }
 
+#ifndef VERSION_F2
 void func_00346990(void) {
     for (D_0023BCCC = D_0023BDF4; D_0023BCCC != NULL; D_0023BCCC = D_0023BCCC->next) {
         if (D_0023BCCC->visible == 0) {
@@ -94,6 +127,49 @@ void func_00346990(void) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_00709FE0(Thing *t);
+
+void func_00346990(void) {
+    DrawObjFull *var_v1;
+
+    var_v1 = (DrawObjFull *)D_0023BDF4;
+loop_18:
+    D_0023BCCC = (Thing *) var_v1;
+    if (D_0023BCCC != NULL) {
+        if (D_0023BCCC->visible != 0) {
+            D_0023BCCC->mtx[0xC] = D_0023BCCC->pos[0];
+            D_0023BCCC->mtx[0xD] = D_0023BCCC->pos[1];
+            D_0023BCCC->mtx[0xE] = D_0023BCCC->pos[2];
+            func_0018F830(D_0023BCCC->scale[0], D_0023BCCC->scale[1], D_0023BCCC->scale[2], (f32 *)(FIELD(D_0023BCCC->model, s32, 0x820) + 0x40));
+            switch (D_0023BCCC->kind) {
+            case 1:
+                if (D_00357500[D_0023BCCC->kind].defs[D_0023BCCC->def].unk5 != 1) {
+                case 0x1B:
+                    func_005A6720((DrawObjFull *) D_0023BCCC);
+                }
+                break;
+            case 0x38:
+                if (D_0023BCCC->unk4 == 0) {
+                    func_0055F470(D_0023BCCC);
+                }
+                break;
+            case 0xF:
+            case 0x2A:
+                F2_func_00709FE0(D_0023BCCC);
+                break;
+            }
+            if (!(D_0023BCCC->unk54A & 0x12) && (D_0023BCCC->unk54D != 2)) {
+                func_005A5BA0((DrawObjFull *) D_0023BCCC);
+            } else {
+                func_00346B30(D_0023BCCC);
+            }
+        }
+        var_v1 = (DrawObjFull *) D_0023BCCC->next;
+        goto loop_18;
+    }
+}
+#endif
 
 /* The character's point at 0x1AC through its matrix, into 0x1CC. */
 void func_00346B90(DrawObjFull *o) {

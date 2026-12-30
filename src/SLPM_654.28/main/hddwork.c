@@ -13,13 +13,19 @@ extern s32 D_003065DC[];        /* (Options) work memory */
 
 void *memset(void *dst, s32 c, u32 n);
 
+F2_ONLY(char *strcpy(char *dst, const char *src);)
+F2_ONLY(extern u32 F2_D_00313890[]; extern u32 F2_D_00313894[]; extern u32 F2_D_00313898[];)  /* what the network keeps in the save, where it lies */
+
 void func_001BE6C0(s32 layout) {
     D_00308D80.layout = layout;
     D_00308D80.step = 0;
     D_00308D80.sub = 0;
     D_00308D80.job = 0;
+    F2_ONLY(D_00308D80.unkA4 = 0;)
+    F2_ONLY(strcpy(D_00308D80.dir, D_00217560[layout]->files[MAIN_FILE].name);)
 }
 
+#ifndef VERSION_F2
 void func_001C0940(s32 mode, s32 kind) {
     if (D_00306590.unk0) {
         D_0023BBE0 = (HddWork *)(D_003065DC[0] + 0xA0000);
@@ -109,6 +115,103 @@ void func_001C0940(s32 mode, s32 kind) {
         break;
     }
 }
+#else
+/* The work lies behind the title's or the game's; where the text stands. */
+void func_001C0940(s32 mode, s32 kind) {
+    HddWork *w;
+
+    w = D_0023BBE0 = (HddWork *)(D_003065DC[0] + (D_00306590.unk0 ? 0x1C0000 : 0x2BF000));
+    memset(w, 0, sizeof(HddWork));
+    w->buf0 = (s32)w;
+    w->buf1 = w->buf0 + 0x100;
+    w->buf2 = w->buf1 + 0x40000;
+    w->buf3 = w->buf2 + 0x40000;
+    w->mode = mode;
+    w->kind = kind;
+    w->which = 0;
+    func_001BE6C0(mode != 5 ? 0 : 2);
+    switch (mode) {
+    case 0:
+        switch (kind) {
+        case 1:
+        case 2:
+            w->wide = 1;
+            /* fallthrough */
+        case 0:
+            w->x = 0x50;
+            w->y = 0x8C;
+            break;
+        }
+        break;
+    case 1:
+        switch (kind) {
+        case 1:
+        case 2:
+        case 3:
+            w->wide = 1;
+            w->x = 0x50;
+            w->y = 0x8C;
+            break;
+        }
+        break;
+    case 2:
+        switch (kind) {
+        case 1:
+        case 2:
+            w->wide = 1;
+            /* fallthrough */
+        case 5:
+            w->x = 0x50;
+            w->y = 0x8C;
+            break;
+        }
+        break;
+    case 3:
+        w->which = 1;
+        switch (kind) {
+        case 1:
+            w->wide = 1;
+            w->x = 0x50;
+            w->y = 0x5C;
+            break;
+        case 2:
+        case 4:
+            w->wide = 1;
+            w->x = 0x50;
+            w->y = 0x60;
+            break;
+        }
+        break;
+    case 4:
+        w->which = 2;
+        switch (kind) {
+        case 1:
+            w->wide = 1;
+            w->x = 0x50;
+            w->y = 0x8C;
+            break;
+        case 2:
+            w->x = 0x50;
+            w->y = 0x8C;
+            F2_D_00313890[0] = 0;
+            F2_D_00313894[0] = 0;
+            F2_D_00313898[0] = 0;
+            break;
+        }
+        break;
+    case 5:
+        w->which = 0;
+        switch (kind) {
+        case 1:
+        case 2:
+            w->x = 0x50;
+            w->y = 0x8C;
+            break;
+        }
+        break;
+    }
+}
+#endif
 
 /* Loads a whole file from the disc through ADXF. */
 extern s32 func_001BF610(s32 *pack);
@@ -144,6 +247,7 @@ s32 func_001C2BC0(HddWork *w);
 s32 func_001C2EE0(HddWork *w);
 s32 func_001C3020(HddWork *w);
 
+#ifndef VERSION_F2
 s32 func_001C0C20(void) {
     HddWork *w = D_0023BBE0;
 
@@ -305,6 +409,185 @@ s32 func_001C0C20(void) {
     func_001BE6F0();
     return 1;
 }
+#else
+void func_001AEC40(void (*draw)(void));     /* draws every frame until... */
+void func_001AECB0(void (*draw)(void));     /* ...this */
+void func_001C3150(void);
+void func_001C33F0(void);
+s32 F2_func_001C3D20(HddWork *w);
+s32 F2_func_001C44C0(HddWork *w);
+s32 F2_func_001C4810(HddWork *w);
+s32 F2_func_001C50A0(HddWork *w);
+s32 F2_func_001C5630(HddWork *w);
+s32 F2_func_001C5800(HddWork *w);
+s32 F2_func_001C5B90(HddWork *w);
+s32 F2_func_001C5DF0(HddWork *w);
+s32 F2_func_001C60C0(HddWork *w);
+
+/* The message isn't drawn by each screen but by two functions that are called every frame. */
+s32 func_001C0C20(void) {
+    HddWork *w = D_0023BBE0;
+    s32 more;
+    s32 again;
+
+    w->held = D_003063E8[0];
+    w->pressed = D_003063E0[0];
+    w->trigger = D_003063F8[0] | w->pressed;
+    again = 0;
+    switch (w->state) {
+    case 0:
+        switch (w->mode) {
+        case 0:
+            switch (w->kind) {
+            case 0:
+                w->state = 1;
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 1:
+            switch (w->kind) {
+            case 1:
+                w->state = 2;
+                break;
+            case 2:
+                w->state = 3;
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 2:
+            switch (w->kind) {
+            case 1:
+                w->state = 2;
+                break;
+            case 2:
+                w->state = 3;
+                break;
+            case 5:
+                w->state = 14;
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 3:
+            switch (w->kind) {
+            case 1:
+                w->state = 7;
+                break;
+            case 2:
+                w->state = 6;
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 4:
+            switch (w->kind) {
+            case 1:
+                w->state = 5;
+                break;
+            case 2:
+                w->state = 4;
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 5:
+            switch (w->kind) {
+            case 1:
+                w->state = 10;
+                break;
+            case 2:
+                w->state = 11;
+                break;
+            default:
+                return 0;
+            }
+            break;
+        }
+        w->unk10 = 0;
+        w->unk14 = 0;
+        w->unk24 = 0;
+        if (w->state != 14) {
+            func_001C3B00(w, w->buf3, w->mode == 5 ? "MCICON1.BIN" : "MCICON2.BIN");
+        }
+        func_001AEC40(func_001C3150);
+        func_001AEC40(func_001C33F0);
+        more = 1;
+        break;
+    case 1:
+        more = func_001C0FD0(w);
+        break;
+    case 2:
+        more = F2_func_001C4810(w);
+        again = 8;
+        break;
+    case 3:
+        more = func_001C1400(w);
+        again = 9;
+        break;
+    case 4:
+        more = F2_func_001C50A0(w);
+        break;
+    case 5:
+        more = func_001C1F00(w);
+        break;
+    case 6:
+        more = F2_func_001C44C0(w);
+        break;
+    case 7:
+        more = F2_func_001C3D20(w);
+        break;
+    case 8:
+        more = F2_func_001C5B90(w);
+        break;
+    case 9:
+        more = F2_func_001C5DF0(w);
+        break;
+    case 10:
+        more = F2_func_001C5800(w);
+        again = 12;
+        break;
+    case 11:
+        more = F2_func_001C5630(w);
+        again = 13;
+        break;
+    case 12:
+        more = func_001C2EE0(w);
+        break;
+    case 13:
+        more = func_001C3020(w);
+        break;
+    case 14:
+        if (F2_func_001C60C0(w) == 0) {
+            func_001AECB0(func_001C3150);
+            func_001AECB0(func_001C33F0);
+            return 0;
+        }
+        return 1;
+    default:
+        more = 1;
+        break;
+    }
+    if (more == 0) {
+        if (again != 0 && w->wide != 0 && (func_001BF5B0() != 0 || w->unkE0 != 0)) {
+            w->state = again;
+            w->step = 0;
+        } else {
+            func_001AECB0(func_001C3150);
+            func_001AECB0(func_001C33F0);
+            return 0;
+        }
+    }
+    func_001BE6F0();
+    return 1;
+}
+#endif
 
 s32 func_001BF5B0(void) {
     return D_00308D80.result;
@@ -323,7 +606,7 @@ s32 func_001BF610(s32 *pack) {
         n = pack[1];
         base = (s32)pack;
         pack += 2;
-        for (i = 1; i < 5; i++) {
+        for (i = GAME(1, 0); i < GAME(5, 4); i++) {
             if (n <= 0) {
                 break;
             }
@@ -338,7 +621,7 @@ s32 func_001BF610(s32 *pack) {
     }
     n = 0;
     blocks = 0;
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < GAME(5, 7); i++) {
         if (d->files[i].used) {
             blocks += (d->files[i].size + 0x3FF) / 0x400;
             n++;
@@ -370,9 +653,12 @@ extern s32 D_0023BA18;
 void func_001BEA60(s32 a, s32 buf, s32 c);
 void func_001BE830(s32 a, s32 buf);
 void func_001BF5E0(void);
-void func_001C3150(HddWork *w);
-void func_001C33F0(HddWork *w);
+void func_001C3150(GAME_T(HddWork *w, void));
+void func_001C33F0(GAME_T(HddWork *w, void));
 s32 func_001C37F0(HddWork *w);
+F2_ONLY(s32 F2_func_001C6DC0(HddWork *w);)
+F2_ONLY(s32 F2_func_001C6E50(HddWork *w);)
+F2_ONLY(void F2_func_001BFCB0(s32 which, s32 clear);)
 void func_001C3BB0(void);
 void func_001C3BC0(void);
 
@@ -476,8 +762,8 @@ s32 func_001C1BF0(HddWork *w) {
         }
         break;
     }
-    func_001C3150(w);
-    func_001C33F0(w);
+    F1_ONLY(func_001C3150(w);)
+    F1_ONLY(func_001C33F0(w);)
     return 1;
 }
 #endif
@@ -489,7 +775,7 @@ s32 func_001C0FD0(HddWork *w) {
     case 0:
         w->step = 1;
         w->msg = 8;
-        func_001BEA60(w->unk24, w->buf1, 0);
+        func_001BEA60(w->unk24, GAME(w->buf1, w->buf2), GAME(0, 1));
     case 1:
         switch (r = func_001BF5B0()) {
         case -0xFD:
@@ -506,9 +792,25 @@ s32 func_001C0FD0(HddWork *w) {
             w->cursor = 1;
             break;
         case 0:
+#ifdef VERSION_F2               /* (the system's part has been read already; now the network's) */
+            if (F2_func_001C6DC0(w) == 0) {
+                w->which = 2;
+                func_001BE830(w->unk24, w->buf2);
+                F2_func_001BFCB0(2, 0);
+                w->step = 6;
+            } else {
+                D_00306646[0] = 0;
+                w->msg = 0x39;
+                w->step = 3;
+                w->unk10 = 5;
+                w->yesNo = 1;
+                w->cursor = 1;
+            }
+#else
             func_001BE830(w->unk24, w->buf2);
             w->step = 2;
             w->msg = 3;
+#endif
             break;
         case -0xFB:
             w->msg = 0x36;
@@ -552,7 +854,7 @@ s32 func_001C0FD0(HddWork *w) {
     case 2:
         switch (r = func_001BF5B0()) {
         case 0:
-            if (func_001C37F0(w) == 0) {
+            if (GAME(func_001C37F0(w), F2_func_001C6DC0(w)) == 0) {
                 w->msg = 0x1A;
                 func_001BF5E0();
                 w->step = 4;
@@ -633,9 +935,65 @@ s32 func_001C0FD0(HddWork *w) {
             return 0;
         }
         break;
+#ifdef VERSION_F2
+    case 6:
+        switch (r = func_001BF5B0()) {
+        case MC_NO_SAVE:
+        case MC_UNFORMATTED:
+            w->msg = 0;
+            w->step = 4;
+            w->unk10 = 1;
+            break;
+        case MC_BROKEN:
+            w->step = 3;
+            w->msg = 0x39;
+            w->unk10 = 5;
+            w->yesNo = 1;
+            w->cursor = 1;
+            break;
+        case 0:
+            F2_func_001C6E50(w);
+            /* fallthrough */
+        case MC_BAD_SAVE:
+        case 3:
+            w->which = 0;
+            w->msg = 0x1A;
+            func_001BF5E0();
+            w->step = 4;
+            w->error = 0;
+            w->unk10 = 0x3C;
+            break;
+        case -1:
+            break;
+        default:
+            w->step = 3;
+            w->error = r & 0xFF;
+            switch (w->error) {
+            case 1:
+                w->msg = 0x1C;
+                w->unk10 = 5;
+                w->yesNo = 1;
+                w->cursor = 1;
+                break;
+            case 2:
+                w->msg = 0;
+                w->step = 4;
+                w->unk10 = 1;
+                break;
+            case 4:
+                w->msg = 0x1D;
+                w->unk10 = 5;
+                w->yesNo = 1;
+                w->cursor = 1;
+                break;
+            }
+            break;
+        }
+        break;
+#endif
     }
-    func_001C3150(w);
-    func_001C33F0(w);
+    F1_ONLY(func_001C3150(w);)
+    F1_ONLY(func_001C33F0(w);)
     return 1;
 }
 
@@ -653,8 +1011,9 @@ void func_001BEA60(s32 port, s32 buf, s32 flags) {
     D_00308D80.port = port;
     D_00308D80.buf = buf;
     D_00308D80.flags = flags;
-    sprintf(D_00308D80.path, D_00232370, d->files[0].name, d->files[0].name);
-    D_00308D80.size = d->files[0].size;
+    sprintf(D_00308D80.path, D_00232370, GAME(d->files[0].name, D_00308D80.dir), GAME(d->files[0].name, D_00308D80.dir));
+    D_00308D80.size = d->files[MAIN_FILE].size;
+    F2_ONLY(memset((void *)D_00308D80.buf, 0, D_00308D80.size);)
 }
 
 /* Starts job 2. */
@@ -667,8 +1026,8 @@ void func_001BE830(s32 port, s32 buf) {
     D_00308D80.sub = 0;
     D_00308D80.port = port;
     D_00308D80.buf = buf;
-    sprintf(D_00308D80.path, D_00232370, d->files[0].name, d->files[0].name);
-    D_00308D80.size = d->files[0].size;
+    sprintf(D_00308D80.path, D_00232370, GAME(d->files[0].name, D_00308D80.dir), GAME(d->files[0].name, D_00308D80.dir));
+    D_00308D80.size = d->files[MAIN_FILE].size;
 }
 
 void func_001BF5E0(void) {
@@ -696,7 +1055,8 @@ char *strcat(char *dst, const char *src);
 /* Draws the current message. "%s" becomes slot 1, "%a" the save's size in clusters, and "%r"
    ends the line with a "press a button" line after the message. */
 #ifdef NON_MATCHING   /* the original keeps &num[2] in a register across the loop */
-void func_001C3150(HddWork *w) {
+void func_001C3150(GAME_T(HddWork *w, void)) {
+    F2_ONLY(HddWork *w = D_0023BBE0;)
     char num[0x10];
     char out[0x50];
     char src[0x50];
@@ -726,7 +1086,7 @@ void func_001C3150(HddWork *w) {
                 strcat(out, p);
                 strcat(out, "<C2>");
                 p = q + 2;
-                if (opt->unk3 == 0) {
+                if (GAME(opt->unk3, opt->unk3D) == 0) {
                     strcpy(num, "\x82\x50");
                     num[2] = 0;
                 } else {
@@ -740,7 +1100,7 @@ void func_001C3150(HddWork *w) {
                 strcat(out, p);
                 strcat(out, "<C2>");
                 p = q + 2;
-                if (opt->unk3 == 0) {
+                if (GAME(opt->unk3, opt->unk3D) == 0) {
                     func_001C0720(num, w->unk28);
                     num[6] = 0;
                 } else {
@@ -751,6 +1111,11 @@ void func_001C3150(HddWork *w) {
             } else if ((q = strstr(p, "%r")) != NULL) {
                 *q = 0;
                 more = 1;
+#ifdef VERSION_F2
+            } else if ((q = strstr(p, "%t")) != NULL) {     /* (another last line) */
+                *q = 0;
+                more = 2;
+#endif
             } else {
                 break;
             }
@@ -764,7 +1129,8 @@ void func_001C3150(HddWork *w) {
         y += 0x16;
     }
     if (more) {
-        line = func_001C01E0(0x1F);
+        F1_ONLY(line = func_001C01E0(0x1F);)
+        F2_ONLY(for (line = func_001C01E0(more == 1 ? 0x1F : 0x49); *line != NULL; line++, y += 0x16))
         if (w->mode == 4) {
             func_001C0460(x, y, line[0], 0);
         } else {
@@ -775,7 +1141,8 @@ void func_001C3150(HddWork *w) {
 #endif
 
 /* Draws the yes/no choice, the chosen one in red. */
-void func_001C33F0(HddWork *w) {
+void func_001C33F0(GAME_T(HddWork *w, void)) {
+    F2_ONLY(HddWork *w = D_0023BBE0;)
     char **m;
 
     if (w->yesNo == 0) {
@@ -783,7 +1150,7 @@ void func_001C33F0(HddWork *w) {
     }
     m = func_001C01E0(1);
     func_001B4300(0x14);
-    func_001B43C0("\x81\x40");
+    func_001B43C0(GAME("\x81\x40", D_00306590.unk3 == 2 ? "  " : "\x81\x40"));
     if (w->cursor == 0) {
         func_001B4380(0x80000080);
     } else {
@@ -1150,6 +1517,12 @@ void func_001BEB00(McJob *mc) {
             }
             break;
         case 1:
+#ifdef VERSION_F2               /* (is there the directory, at least?) */
+            mc->step += 2;
+            strcpy(mc->path, mc->dir);
+            mc->size = 0;
+            break;
+#endif
             mc->step = 0;
             if (mc->free[mc->port] >= d->blocks) {
                 mc->result = MC_NO_SAVE;
@@ -1179,6 +1552,9 @@ void func_001BEB00(McJob *mc) {
             break;
         case 1:
             mc->step = 0;
+#ifdef VERSION_F2
+            mc->result = MC_BROKEN;
+#else
             switch ((u16)mc->mcResult) {
             case 0x13:
                 mc->result = MC_NO_CARD;
@@ -1187,9 +1563,36 @@ void func_001BEB00(McJob *mc) {
                 mc->result = MC_BROKEN;
                 break;
             }
+#endif
             break;
         }
         break;
+#ifdef VERSION_F2
+    case 3:
+        switch (func_001BDDB0(mc)) {
+        case 0:
+            mc->step = 0;
+            mc->result = 0;
+            break;
+        case 1:
+            mc->step = 0;
+            if (mc->free[mc->port] >= d->blocks) {
+                mc->result = MC_NO_SAVE;
+            } else {
+                mc->result = MC_NO_ROOM;
+            }
+            break;
+        case 2:
+            mc->step = 0;
+            mc->result = MC_NO_CARD;
+            break;
+        case 3:
+            mc->step = 0;
+            mc->result = MC_BROKEN;
+            break;
+        }
+        break;
+#endif
     }
     func_001BE770(mc);
 }

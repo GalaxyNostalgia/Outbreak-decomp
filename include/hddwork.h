@@ -36,8 +36,61 @@ typedef struct {
     s32 buf1;           /* 0xE8: 0x40000 bytes */
     s32 buf2;           /* 0xEC: 0x40000 bytes */
     s32 buf3;           /* 0xF0 */
+    F2_ONLY(s32 unkF4;)
+    F2_ONLY(s32 which;)  /* 0xF8: which of the saves: 0 the system's, 1 and 2 the games */
 } HddWork;
 
 extern HddWork *D_0023BBE0;
+
+/* A yes/no question comes up, on no. */
+#define ASK(w) \
+    (w)->yesNo = 1; \
+    (w)->cursor = 1; \
+    (w)->unk10 = 5;
+
+/* It is answered: with the choice or a change of it. */
+#define MOVE_CURSOR(w) \
+    if ((w)->unk10 != 0) { \
+        (w)->unk10--; \
+    } else if ((((w)->pressed & 8) && (w)->cursor == 0) || (((w)->pressed & 4) && (w)->cursor == 1)) { \
+        func_001C3BC0(); \
+        (w)->cursor ^= 1; \
+        (w)->unk10 = 5; \
+    }
+
+/* What the card's error says. */
+#define SAY_ERROR(w, e) \
+    (w)->step = 0x63; \
+    (w)->error = (e) & 0xFF; \
+    switch ((w)->error) { \
+    case 1: \
+        (w)->msg = 5; \
+        break; \
+    case 2: \
+        (w)->msg = 6; \
+        break; \
+    case 3: \
+        (w)->msg = 7; \
+        break; \
+    case 4: \
+        (w)->msg = 0x17; \
+        break; \
+    }
+
+/* The question before a save (0 make a new one, 1 format the card, 2 save over it). */
+#define ASK_SAVE(w, m, what, st) \
+    (w)->msg = m; \
+    (w)->step = st; \
+    (w)->sub = 1; \
+    (w)->unk3C = what; \
+    ASK(w) \
+    func_001BE7A0(); \
+    (w)->unkE0 = 0;
+
+/* (File 2) Writes what lies in buf1. */
+#define WRITE(w, st) \
+    (w)->step = st; \
+    (w)->msg = 0x14; \
+    func_001BED20((w)->unk24, (w)->buf1);
 
 #endif

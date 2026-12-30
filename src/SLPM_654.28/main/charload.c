@@ -219,6 +219,13 @@ void func_001D5600(u16 room) {
 /* The room's object model (objS%02d, textures 0x2A00). */
 void func_001D3D30(u8 room);
 #ifdef NON_MATCHING   /* first draft */
+#ifdef VERSION_F2
+extern char F2_D_00247528[], F2_D_00247540[], F2_D_00247550[];     /* "objS%02d", "%s\\objs%02d.mat", "data\\rom\\tex\\it" */
+void F2_func_001DA1F0(s32 *file);
+s32 func_001CFBB0(const char *name, void *buf, s32 flags, s32 byNumber);
+#endif
+
+#ifdef NON_MATCHING   /* first draft */
 void func_001D3D30(u8 room) {
     char name[0x100];
     Slot1468 *m = &D_0039A3D0;
@@ -235,12 +242,21 @@ void func_001D3D30(u8 room) {
     m->buf = func_001B1AD0(0x240, 8);
     m->unk818 = NULL;
     if (D_00306590.unk17 == 0) {
-        func_001D1310(room << 16, -1, m, 3);
-        return;
+        func_001D1310(room << 16, -1, m, GAME(3, 2));
+        F1_ONLY(return;)
     }
-    sprintf(name, D_00238218, room);
-    func_001A9DA0(name, m, 0x2A00, 0x10003);
+    F2_ONLY(else {)
+    sprintf(name, GAME(D_00238218, F2_D_00247528), room);
+    func_001A9DA0(name, m, 0x2A00, GAME(0x10003, 0x10002));
+#ifdef VERSION_F2
+    }
+    sprintf(name, F2_D_00247540, F2_D_00247550, room);
+    if (func_001CFBB0(name, (void *)D_00306590.unk4C, 1, 0) > 0) {
+        F2_func_001DA1F0((s32 *)D_00306590.unk4C);
+    }
+#endif
 }
+#endif
 #endif
 
 
@@ -361,7 +377,7 @@ void func_001D3E40(u8 room, u8 a, u8 b) {
     p = (s32 *)((u8 *)p + ((D_0036397C.n2 * 12) & ~3));
     n3 = *p++;
     if (D_0023BB98 != 0) {
-        if (n3 > 0x20 || size > 0x8000) {
+        if (n3 > 0x20 || size > GAME(0x8000, 0x5000)) {
             while (!(D_003064D0[0] & 0x8000)) {
                 func_001AF820();
                 func_001AE8E0(1);
@@ -375,7 +391,7 @@ void func_001D3E40(u8 room, u8 a, u8 b) {
                 func_001B9140(1);
             }
         }
-        func_001AE8E0(0);
+        func_001AE8E0(GAME(0, 12));
     }
     memcpy(D_00363310, p, n3 * 0x30);
     func_0055FB60((u8 *)p + ((n3 * 0x30) & ~3), &D_0036397C, D_0037B9B0);

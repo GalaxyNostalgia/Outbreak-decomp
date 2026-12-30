@@ -1,0 +1,111 @@
+Changes to m2c (https://github.com/matt-kempster/m2c, GPL-3.0) for tools/dev/f2draft.py; under m2c's own licence. A tool only: nothing of it is in the game or the port.
+
+diff --git a/m2c/arch_mips.py b/m2c/arch_mips.py
+index 8d4ff53..f29ea4c 100644
+--- a/m2c/arch_mips.py
++++ b/m2c/arch_mips.py
+@@ -1,4 +1,6 @@
+ from __future__ import annotations
++import json
++import os
+ from dataclasses import replace
+ from typing import (
+     Callable,
+@@ -770,6 +772,12 @@ class TailCallPattern(AsmPattern):
+         return None
+ 
+ 
++KEEP: Dict[Optional[str], List[str]] = {}
++if os.environ.get("M2C_KEEP"):
++    with open(os.environ["M2C_KEEP"]) as keep_file:
++        KEEP = json.load(keep_file)
++
++
+ class MipsArch(Arch):
+     arch = Target.ArchEnum.MIPS
+ 
+@@ -1063,6 +1071,11 @@ class MipsArch(Arch):
+             inputs = list(cls.argument_regs)
+             outputs = list(cls.all_return_regs)
+             clobbers = list(cls.temp_regs)
++            # (outbreak-decomp) MWCC keeps values in registers that a function it has just compiled leaves alone
++            written = KEEP.get(getattr(args[0], "symbol_name", None))
++            if written is not None:
++                clobbers = [r for r in clobbers if r.register_name in written]
++                outputs = [r for r in outputs if r.register_name in written]
+             function_target = args[0]
+             has_delay_slot = True
+             eval_fn = lambda s, a: s.make_function_call(a.sym_imm(0), outputs)
+diff --git a/m2c/translate.py b/m2c/translate.py
+index 295eb2f..e4a60c3 100644
+--- a/m2c/translate.py
++++ b/m2c/translate.py
+@@ -1609,6 +1609,16 @@ class StructAccess(Expression):
+                 return True
+         return False
+ 
++    def _other_width(self, var: Expression) -> bool:
++        """(outbreak-decomp) *var would read another number of bytes than the instruction does"""
++        target = var.type.get_pointer_target()
++        return (
++            isinstance(var, BinaryOp)
++            or target is None
++            or self.target_size is not None
++            and target.get_size_bytes() != self.target_size
++        )
++
+     def format(self, fmt: Formatter) -> str:
+         var = late_unwrap(self.struct_var)
+         has_nonzero_access = False
+@@ -1619,9 +1629,37 @@ class StructAccess(Expression):
+ 
+         if field_path is not None and field_path != [0]:
+             has_nonzero_access = True
+-        elif fmt.valid_syntax and (self.offset != 0 or has_nonzero_access):
++        elif (
++            field_path is not None
++            and fmt.valid_syntax
++            and self.offset == 0
++            and self._other_width(var)
++        ):
++            size = self.target_size or self.type.get_size_bytes() or 4
++            type_str = Type.ptr(self.type).format(fmt)
++            if self.type.get_size_bytes() != size or "M2C_UNK" in type_str:
++                type_str = {1: "s8 *", 2: "s16 *", 4: "s32 *", 8: "s64 *"}.get(
++                    size, type_str
++                )
++            return f"M2C_FIELD({var.format(fmt)}, {type_str}, 0)"
++        elif fmt.valid_syntax and (
++            self.offset != 0
++            or self._other_width(var)
++            or has_nonzero_access
++            or field_path is None
++            or not var.type.is_pointer_or_array()
++        ):
+             offset_str = fmt.format_int(self.offset)
+-            return f"M2C_FIELD({var.format(fmt)}, {Type.ptr(self.type).format(fmt)}, {offset_str})"
++            type_str = Type.ptr(self.type).format(fmt)
++            # (outbreak-decomp) the size is the instruction's, whatever other accesses said
++            if self.target_size in (1, 2, 4, 8) and (
++                self.type.get_size_bytes() != self.target_size
++                or "M2C_UNK" in type_str
++            ):
++                type_str = {1: "s8 *", 2: "s16 *", 4: "s32 *", 8: "s64 *"}[
++                    self.target_size
++                ]
++            return f"M2C_FIELD({var.format(fmt)}, {type_str}, {offset_str})"
+         else:
+             prefix = "unk" + ("_" if fmt.coding_style.unknown_underscore else "")
+             field_path = [0, prefix + format_hex(self.offset)]
+@@ -3643,8 +3681,10 @@ class NodeState:
+         return expr
+ 
+     def clear_caller_save_regs(self) -> None:
++        # (outbreak-decomp) only what the call really changes: the instruction knows (KEEP in arch_mips.py)
++        clobbers = self.regs.current_instr().clobbers if self.regs.has_current_instr() else None
+         for reg in self.stack_info.global_info.arch.temp_regs:
+-            if reg in self.regs:
++            if reg in self.regs and (not clobbers or reg in clobbers):
+                 del self.regs[reg]
+ 
+     def maybe_clear_local_var_writes(self, func_args: List[Expression]) -> None:

@@ -39,11 +39,11 @@ void func_001B11E0(void *p) {
     memset(p, 0, 0x3EC);
 }
 
-extern u8 D_004BBA40[0x1F44];
-extern u8 D_004B9AF0[0x1F44];
-extern u8 D_004B7BA0[0x1F44];
-extern u8 D_004A8180[8][0x1F44];
-extern u8 D_004948D0[10][0x1F44];
+extern u8 D_004BBA40[GAME(0x1F44, 0x1F48)];
+extern u8 D_004B9AF0[GAME(0x1F44, 0x1F48)];
+extern u8 D_004B7BA0[GAME(0x1F44, 0x1F48)];
+extern u8 D_004A8180[8][GAME(0x1F44, 0x1F48)];
+extern u8 D_004948D0[10][GAME(0x1F44, 0x1F48)];
 extern u8 D_0048FDB0[6][0xC84];
 extern u8 D_0048E620[6][0x3EC];
 extern u8 D_0048C030[0x3E];
@@ -66,7 +66,7 @@ void func_001B11F0(void) {
     for (i = 0; i < 6; i++) {
         func_001B11E0(D_0048E620[i]);
     }
-    for (i = 0x3D; i >= 0; i--) {
+    for (i = GAME(0x3D, 0x41); i >= 0; i--) {
         D_0048C030[i] = 0xFF;
     }
 }
@@ -561,7 +561,13 @@ void func_001B0CC0(MotionSet *set, u8 mode) {
     func_001B0BE0(set->anims, D_00216910[mode].anim, D_00216910[mode].nanim);
 }
 
+F2_ONLY(void F2_func_001B1960(u8 *set, s32 mode);)
+
 void func_001B0D50(u8 mode) {
+#ifdef VERSION_F2
+    F2_func_001B1960(D_004B9AF0, mode);
+    F2_func_001B1960(D_004B7BA0, mode);
+#else
     MotionSet *set;
     s32 i;
 
@@ -574,6 +580,7 @@ void func_001B0D50(u8 mode) {
             func_001B0CC0(set, 0);
         }
     }
+#endif
 }
 
 void func_001B0E90(void) {
@@ -858,7 +865,7 @@ void func_001B0A10(void) {
 }
 
 extern u8 D_004BBA40[];
-extern u8 D_004948D0[0xA][0x1F44];
+extern u8 D_004948D0[0xA][GAME(0x1F44, 0x1F48)];
 
 /* The players' common motions let go, */
 void func_001B0E00(void) {
@@ -872,9 +879,15 @@ void func_001B0E00(void) {
 void func_001B0E40(void) {
     s32 i;
 
+#ifdef VERSION_F2
+    func_001B0C60(D_004BBA40);
+    func_001B0C60(D_004B9AF0);
+    func_001B0C60(D_004B7BA0);
+#endif
     for (i = 0; i < 8; i++) {
         func_001B0C60(D_004A8180[i]);
     }
+    F2_ONLY(D_0048BF60.unk3F = 0;)
 }
 
 /* the partners', */

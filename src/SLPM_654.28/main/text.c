@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef VERSION_F2
+#include "options.h"
+#endif
 
 /* Text tables: the title menus, the save files' descriptions, item names from the event list. */
 
@@ -48,13 +51,14 @@ char *func_001C02A0(s32 file, s32 item) {
     return D_00308F30;
 }
 
-extern char *D_002180F0[90];        /* the extra characters' names */
+F1_ONLY(extern char *D_002180F0[90];)       /* the extra characters' names */
+F2_ONLY(extern char **F2_D_0021ECE0[];)     /* (in each language) */
 
 char *func_001C0180(s32 n) {
-    if (n < 0 || n >= 90) {
+    if (n < 0 || n >= GAME(90, 93)) {
         return NULL;
     }
-    return D_002180F0[n];
+    return GAME(D_002180F0[n], F2_D_0021ECE0[D_00306590.unk3D][n]);
 }
 
 /* System message id's text. */

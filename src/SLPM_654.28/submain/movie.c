@@ -110,6 +110,7 @@ void func_003479A0(void) {
 #endif
 
 /* GS memory for a full-width 448-line picture. */
+#ifndef VERSION_F2
 void func_003478F0(void) {
     if (D_003065D5[0] == 0) {
         D_003065E8[0] = D_00281DBC[0] * 0x380;
@@ -118,6 +119,25 @@ void func_003478F0(void) {
         func_003479A0();
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 F2_D_0024B004;
+
+void func_003478F0(void) {
+    u32 temp_v0;
+
+    if (D_00306590.unk45 != 0) {
+        F2_D_0024B004 = 0;
+        func_003479A0();
+        return;
+    }
+    FIELD(&D_00306590, u32, 0x68) = (u32)(*D_00281DBC * 0x380);
+    temp_v0 = func_0019BF60(FIELD(&D_00306590, u32, 0x68));
+    F2_D_0024B004 = 0;
+    D_00306590.mapTbp = (u16)temp_v0;
+    D_00306590.unk45 = 1;
+    func_003479A0();
+}
+#endif
 
 s32 func_0019E4B0(void);
 
@@ -127,6 +147,7 @@ void func_00348DA0(void) {
 }
 
 /* GS memory for a w x h movie. */
+#ifndef VERSION_F2
 void func_00348DB0(s32 w, s32 h) {
     if (func_001B6980(0xE) == 0) {
         func_001B9140(3);
@@ -143,7 +164,36 @@ void func_00348DB0(s32 w, s32 h) {
         D_0023BD1C = h;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00348DB0(s32 w, s32 h) {
+    s32 var_v1;
 
+    u32 temp_v0;
+
+    if (func_001B6980(0xE) == 0) {
+        func_001B9140(3);
+        var_v1 = h;
+        if (D_00306590.unk45 != 0) {
+            func_0019C020((u32)D_00306590.mapTbp);
+            D_00306590.unk45 = 0;
+            D_00306590.mapTbp = 0;
+            FIELD(&D_00306590, u32, 0x68) = 0;
+            var_v1 = h;
+        }
+        if ((h % 32) != 0) {
+            var_v1 = (((h < 0) ? (s32)(h + 0x1F) >> 5 : h >> 5) + 1) << 5;
+        }
+        FIELD(&D_00306590, u32, 0x68) = (u32)(w * var_v1 * 4);
+        temp_v0 = func_0019BF60(FIELD(&D_00306590, u32, 0x68));
+        D_00306590.unk45 = 2;
+        D_0023BD18 = w;
+        D_0023BD1C = h;
+        D_00306590.mapTbp = (u16)temp_v0;
+    }
+}
+#endif
+
+#ifndef VERSION_F2
 void func_00348E60(void) {
     if (D_003065D5[0] != 0) {
         func_0019C020(D_003065E6[0]);
@@ -155,6 +205,21 @@ void func_00348E60(void) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00348E60(void) {
+    if (D_00306590.unk45 != 0) {
+        func_0018D0E0();
+        func_001B9140(3);
+        func_0019C020((u32)D_00306590.mapTbp);
+        D_00306590.unk45 = 0;
+        D_00306590.mapTbp = 0;
+        FIELD(&D_00306590, s32, 0x68) = 0;
+        if (D_00306590.unk0 != 0) {
+            func_003478F0();
+        }
+    }
+}
+#endif
 
 /* The upload packet: a w x h picture of psm to dbp, as 16x16 IMAGE transfers of 0x40
    quadwords each, column by column (their source addresses are filled in per frame). */
@@ -310,6 +375,8 @@ void func_003493B0(void) {
 
 #ifdef NON_MATCHING   /* first draft */
 /* Uploads frame (unless it's 0, or justDraw) and draws the picture. */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 void func_00349530(u32 frame, s32 w, s32 h, s32 justDraw) {
     if (D_003065D5[0] == 2) {
         if (D_0023BD28->vram != D_003065E6[0]) {
@@ -334,6 +401,47 @@ void func_00349530(u32 frame, s32 w, s32 h, s32 justDraw) {
         }
     }
 }
+#endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00349530(u32 frame, s32 w, s32 h, s32 justDraw) {
+    u32 *var_s0;
+    u32 var_s3;
+
+    u8 temp_a1;
+
+    var_s3 = frame;
+    if (D_00306590.unk45 == 2) {
+        if (FIELD(D_0023BD28, s32, 0x18) != D_00306590.mapTbp) {
+            func_003493B0();
+        }
+        if (justDraw != 1) {
+            if (var_s3 != 0) {
+                if (D_0023BD1C == 0x1E0) {
+                    var_s3 += 0x400;
+                }
+                D_0023BD24 = var_s3;
+                func_00349070(FIELD(D_0023BD28, u32 *, 0x20), var_s3, w, h);
+                temp_a1 = FIELD(*D_0028217C, u8, 0);
+                FIELD(*D_0028217C, u8, 0) = (u8)((temp_a1 & ~0x40) | ((0 & 1) << 6));
+                FlushCache(0);
+                func_0018D0E0();
+                sceDmaSend(*D_0028217C, (void *)FIELD(D_0023BD28, s32, 0xC));
+                sceGsSyncPath(0, 0);
+            }
+            if (D_0023BD24 != 0) {
+                if (FIELD(D_0023BD28, s32, 0x1C) != 0) {
+                    var_s0 = FIELD(D_0023BD28, u32 *, 0x10);
+                } else {
+                    var_s0 = FIELD(D_0023BD28, u32 *, 0x14);
+                }
+                func_0018D0E0();
+                func_001937B0(var_s0);
+                FIELD(D_0023BD28, s32, 0x1C) = (s32)(FIELD(D_0023BD28, s32, 0x1C) ^ 1);
+            }
+        }
+    }
+}
+#endif
 #endif
 
 void func_00349680(u32 frame, s32 w, s32 h) {
@@ -460,7 +568,7 @@ extern char D_0035BA70[];
 extern char D_0035BA80[];           /* (English titles) */
 
 /* An event's movie (the scenario's movie archive, file named by the two strings). */
-void func_00349D00(void) {
+void func_00349D00(GAME_T(void, s32 other)) {
     s32 fid;
 
     if (func_001B6980(0xE) != 0) {
@@ -468,12 +576,12 @@ void func_00349D00(void) {
     }
     D_0023BC70 = &D_003209B0;
     if (D_0023BC70->ply == NULL) {
-        func_003498B0(0x200, 0x170);
+        func_003498B0(0x200, GAME(0x170, 0x140));
         if (D_0023BC70->ply == NULL) {
             return;
         }
     }
-    if (D_003065CD[0] == 0) {
+    if (GAME(D_003065CD[0], other) == 0) {
         fid = func_001AA5C0(D_0035BA70);
     } else {
         fid = func_001AA5C0(D_0035BA80);
@@ -511,6 +619,7 @@ typedef struct {
 extern RoomMsgMovies D_00358B60[];
 
 /* The AFS file id of this room's message movie name (-1: none; room 6: 0). */
+#ifndef VERSION_F2
 s32 func_003418C0(const char *name) {
     char buf[0x100];
     RoomMsgMovies *r;
@@ -549,6 +658,45 @@ s32 func_003418C0(const char *name) {
     }
     return -1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_00359CD0[];
+
+s32 func_003418C0(const char *name) {
+    u8 frame[0x130];
+    s32 temp_v0;
+    s8 *temp_a1;
+    u8 *var_a0;
+
+    u8 *var_s0;
+
+    var_a0 = F2_D_00359CD0;
+    var_s0 = NULL;
+loop_4:
+    temp_v0 = FIELD(var_a0, s32, 0);
+    if (temp_v0 >= 0) {
+        if (temp_v0 == D_00306590.unk1A) {
+            var_s0 = FIELD(var_a0, u8 *, 4);
+        } else {
+            var_a0 += 8;
+            goto loop_4;
+        }
+    }
+    if (var_s0 == NULL) {
+        return -1;
+    }
+loop_10:
+    temp_a1 = FIELD(var_s0, s8 *, 0);
+    if (temp_a1 == NULL) {
+        return -1;
+    }
+    strcpy((char *)(frame + 0x30), (const char *)temp_a1);
+    if (strcmp((const char *)(frame + 0x30), (const char *)name) == 0) {
+        return (s32)FIELD(var_s0, u8, 4);
+    }
+    var_s0 = (u8 *)((u8 *)var_s0 + 8);
+    goto loop_10;
+}
+#endif
 
 /* Queue the continue movie. */
 s32 func_00349AF0(void) {
@@ -767,6 +915,9 @@ extern char D_0035BBC0[], D_0035BBE0[], D_0035BC00[], D_0035BC20[];   /* PS2titl
 
 #ifdef NON_MATCHING   /* first draft */
 /* The title movie: part 1 once, then part 2 over and over. */
+#ifndef VERSION_F2
+void func_0034A7E0(void);
+#ifdef NON_MATCHING   /* first draft */
 void func_0034A7E0(void) {
     s32 fid1, fid2;
 
@@ -801,6 +952,42 @@ void func_0034A7E0(void) {
         mwPlyStartSeamless(D_0023BC70->ply);
     }
 }
+#endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_0035BC38[];
+
+void func_0034A7E0(void) {
+    s32 temp_s0;
+
+    s32 temp_s1;
+
+    if (func_001B6980(0xE) == 0) {
+        D_0023BC70 = (Movie *)&D_003209B0;
+        D_00306590.unk3C = 2;
+        if (FIELD(D_0023BC70, s32, 0) == 0) {
+            func_003498B0(0x200, 0x1C0);
+            if (FIELD(D_0023BC70, s32, 0) == 0) {
+                D_00306590.unk3C = 0;
+                return;
+            }
+        }
+        temp_s1 = func_001AA5C0((const char *)D_0035BC00);
+        temp_s0 = func_001AA5C0((const char *)D_0035BC38);
+        if ((temp_s1 == -1) || (temp_s0 == -1)) {
+            func_00349E20();
+            return;
+        }
+        mwPlyEntryAfs((MwPly *)FIELD(D_0023BC70, s32, 0), 3, temp_s1);
+        mwPlyEntryAfs((MwPly *)FIELD(D_0023BC70, s32, 0), 3, temp_s0);
+        mwPlyEntryAfs((MwPly *)FIELD(D_0023BC70, s32, 0), 3, temp_s0);
+        mwPlyEntryAfs((MwPly *)FIELD(D_0023BC70, s32, 0), 3, temp_s0);
+        mwPlyEntryAfs((MwPly *)FIELD(D_0023BC70, s32, 0), 3, temp_s0);
+        mwPlyEntryAfs((MwPly *)FIELD(D_0023BC70, s32, 0), 3, temp_s0);
+        mwPlySetLpFlg((MwPly *)FIELD(D_0023BC70, s32, 0), 0);
+        mwPlyStartSeamless((MwPly *)FIELD(D_0023BC70, s32, 0));
+    }
+}
+#endif
 #endif
 
 void func_0034A970(void);
@@ -922,6 +1109,7 @@ void func_001AD190(s32 n);
 void func_001AE8E0(s32 n);
 
 /* The last scenario's ending: its first or its second movie. */
+#ifndef VERSION_F2
 void func_0034A480(s32 second) {
     s32 fid;
 
@@ -966,8 +1154,56 @@ void func_0034A480(s32 second) {
     D_0023BC70->unk91 = 0;
     func_001AE8E0(0);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 F2_D_0024B044;
+extern u8 F2_D_0035F860[];
+extern u8 F2_D_0035F878[];
+
+void func_0034A480(s32 second) {
+    u8 frame[0x120];
+    s32 var_s0;
+
+    s32 var_v0;
+
+    var_s0 = second;
+    if (func_001B6980(0xE) == 0) {
+        D_0023BC70 = (Movie *)&D_003209B0;
+        D_00306590.unk3C = 2;
+        if (FIELD(D_0023BC70, s32, 0) == 0) {
+            func_003498B0(0x200, 0x1C0);
+            if (FIELD(D_0023BC70, s32, 0) == 0) {
+                D_00306590.unk3C = 0;
+                return;
+            }
+        }
+        if ((var_s0 != 0) && (F2_D_0024B044 != 0)) {
+            var_s0 = 9;
+        }
+        if (var_s0 != 0) {
+            sprintf((char *)(frame + 0x20), (const char *)F2_D_0035F860, F2_D_0035F878, var_s0 - 1);
+            var_v0 = func_001AA5C0((const char *)(frame + 0x20));
+        } else {
+            var_v0 = func_001AA5C0(D_0035BB58);
+        }
+        if (var_v0 == -1) {
+            func_00349E20();
+        } else {
+            mwPlyEntryAfs((MwPly *)FIELD(D_0023BC70, s32, 0), 3, var_v0);
+        }
+        mwPlySetLpFlg((MwPly *)FIELD(D_0023BC70, s32, 0), 0);
+        mwPlyStartSeamless((MwPly *)FIELD(D_0023BC70, s32, 0));
+        mwPlyReleaseSeamless((MwPly *)FIELD(D_0023BC70, s32, 0));
+        FIELD(D_0023BC70, s8, 0x91) = 0;
+        func_001AE8E0(0);
+        if (var_s0 != 0) {
+            F2_D_0024B044 = 0;
+        }
+    }
+}
+#endif
 
 /* The movie of our death, and its sound. */
+#ifndef VERSION_F2
 void func_0034A600(void) {
     s32 fid;
 
@@ -995,8 +1231,29 @@ void func_0034A600(void) {
     func_001AD190(1);
     func_001AE8E0(0);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0034A600(void) {
+    s32 temp_v0;
+
+    if ((func_001B6980(0xE) == 0) && ((D_00306590.unk3C = 0, D_0023BC70 = (Movie *)&D_003209B0, (FIELD(D_0023BC70, s32, 0) != 0)) || (func_003498B0(0x200, 0x140), (FIELD(D_0023BC70, s32, 0) != 0)))) {
+        temp_v0 = func_001AA5C0(D_0035BB78);
+        if (temp_v0 == -1) {
+            func_00349E20();
+        } else {
+            mwPlyEntryAfs((MwPly *)FIELD(D_0023BC70, s32, 0), 3, temp_v0);
+            mwPlySetLpFlg((MwPly *)FIELD(D_0023BC70, s32, 0), 0);
+            mwPlyStartSeamless((MwPly *)FIELD(D_0023BC70, s32, 0));
+            mwPlyReleaseSeamless((MwPly *)FIELD(D_0023BC70, s32, 0));
+        }
+        func_001ACDD0(0, D_0035BB88);
+        func_001AD190(0);
+        func_001AE8E0(0);
+    }
+}
+#endif
 
 /* The one that says that it goes on (scenario 0x23's end). */
+#ifndef VERSION_F2
 void func_0034A6F0(void) {
     s32 fid;
 
@@ -1024,6 +1281,26 @@ void func_0034A6F0(void) {
     func_001AD190(1);
     func_001AE8E0(0);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0034A6F0(void) {
+    s32 temp_v0;
+
+    if ((func_001B6980(0xE) == 0) && ((D_00306590.unk3C = 0, D_0023BC70 = (Movie *)&D_003209B0, (FIELD(D_0023BC70, s32, 0) != 0)) || (func_003498B0(0x200, 0x140), (FIELD(D_0023BC70, s32, 0) != 0)))) {
+        temp_v0 = func_001AA5C0(D_0035BA50);
+        if (temp_v0 == -1) {
+            func_00349E20();
+        } else {
+            mwPlyEntryAfs((MwPly *)FIELD(D_0023BC70, s32, 0), 3, temp_v0);
+            mwPlySetLpFlg((MwPly *)FIELD(D_0023BC70, s32, 0), 0);
+            mwPlyStartSeamless((MwPly *)FIELD(D_0023BC70, s32, 0));
+            mwPlyReleaseSeamless((MwPly *)FIELD(D_0023BC70, s32, 0));
+        }
+        func_001ACDD0(0, D_0035BBA0);
+        func_001AD190(0);
+        func_001AE8E0(0);
+    }
+}
+#endif
 
 void func_0019C020(u32 addr);
 

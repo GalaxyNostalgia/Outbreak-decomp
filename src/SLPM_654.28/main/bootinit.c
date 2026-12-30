@@ -488,9 +488,11 @@ void func_001D53D0(void) {
     func_0018D730();
 }
 
+F2_ONLY(void F2_func_001D9130(void);)
+
 /* Boot task end. */
 void func_001BB200(void) {
-    func_001D53D0();
+    GAME(func_001D53D0(), F2_func_001D9130());
 }
 
 /* The title's textures (six pictures in demo_com.tex), their handles to tex[]. */
@@ -537,6 +539,27 @@ extern char D_00238560[];   /* "data\rom\scene\pit_tex\select.tex" */
 /* Loads select.tex (LZ packed) and registers n of its pictures, at the given offsets, as
    textures 0x4200 + i; their handles go to tex. */
 void func_001D5500(s32 *offsets, s32 *tex, s32 n) {
+#ifdef VERSION_F2       /* (each picture packed by itself: the file has a list of them) */
+    s32 *file;
+    s32 *entry;
+    s32 out;
+    s32 count;
+    s32 i;
+
+    func_001D0440(0x4200);
+    file = (s32 *)D_003065DC[0];
+    out = (s32)file + 0x100000;
+    if (func_001CFBB0(D_00238560, file, 1, 0) != 0) {
+        count = file[1];
+        entry = file + 2;
+        for (i = 0; i < count; i++) {
+            func_001AE810((u16 *)((u8 *)file + *entry), (u16 *)out);
+            entry += 2;
+            func_001CFE20(i + 0x4200, out);
+            *tex++ = func_001D04D0(i + 0x4200);
+        }
+    }
+#else
     u32 out;
     u32 buf;
     s32 i;
@@ -553,6 +576,7 @@ void func_001D5500(s32 *offsets, s32 *tex, s32 n) {
             tex++;
         }
     }
+#endif
 }
 
 extern u32 D_00306650[];    /* (Options) the event list */

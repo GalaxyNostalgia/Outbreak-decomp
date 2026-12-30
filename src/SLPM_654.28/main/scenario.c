@@ -399,6 +399,7 @@ extern s32 D_00218E50[4];   /* offsets of the cockpit's 4 textures */
 char *strcpy(char *dst, const char *src);
 void func_001AE810(s32 src, s32 dst);
 void func_001CFE20(s32 tex, s32 addr);
+F2_ONLY(s32 func_001D04D0(s32 id);)
 void func_001D0020(const char *name, s32 tex, s32 flags);
 
 /* The status screen's textures (the "cockpit") and the room's item pictures. */
@@ -418,6 +419,26 @@ void func_001D5200(void) {
         func_001CFE20(tex, out + D_00218E50[i]);
         tex++;
     }
+#ifdef VERSION_F2       /* (only when it isn't there already) */
+    if (func_001D04D0(tex) != 0) {
+        return;
+    }
+    i = out + D_00218E50[3];
+    if (D_00306590.unk17 == 0) {
+        sprintf(name, D_00238518, D_00238530, D_00306590.unk1A);
+        if (func_001CFBB0(name, (void *)i, 1, 0) != 0) {
+            func_001CFE20(tex, i);
+        }
+    } else {
+        sprintf(name, D_00238550, D_00306590.unk1A);
+        buf = func_001CFBB0(name, (void *)i, 0x10001, 0);
+        func_001AE810(i, out);
+        if (buf != 0) {
+            func_001CFE20(tex, out);
+        }
+    }
+    return;
+#endif
     if (D_00306590.unk17 == 0) {
         sprintf(name, D_00238518, D_00238530, D_00306590.unk1A);
         func_001D0020(name, tex, 1);

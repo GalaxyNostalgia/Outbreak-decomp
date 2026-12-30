@@ -232,8 +232,9 @@ s32 func_001B2340(EnemySet *e) {
         if (D_0048AC10.areaB[D_00306590.unk1C] == D_0048AC10.areaB[e->room]) {
             return 1;
         }
-        return 0;
+        F1_ONLY(return 0;)
     }
+    F2_ONLY(if (e->type == D_0048AC10.type[2] && D_0048AC10.areaC[D_00306590.unk1C] == D_0048AC10.areaC[e->room]) return 1;)
     return 0;
 }
 #endif

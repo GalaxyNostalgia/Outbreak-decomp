@@ -1,1 +1,2 @@
 _start = 0x00100008; // type:func
+func_001DBDF0 = 0x001DBDF0; // type:func

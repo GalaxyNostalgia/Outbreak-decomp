@@ -80,10 +80,10 @@ extern ThingKind D_00357500[];      /* (SUBMAIN.BIN) by enemy type */
 /* The enemy kinds the room's enemy sets use, for the two enemy groups (kinds and the motion
    file of each); prev* are the lists before. */
 typedef struct {
-    s32 kinds[2][32];   /* 0x000 */
-    s32 models[2][32];  /* 0x100 */
-    s32 prevKinds[2][32]; /* 0x200 */
-    s32 prevModels[2][32]; /* 0x300 */
+    s32 kinds[GAME(2, 3)][32];  /* 0x000 */
+    s32 models[GAME(2, 3)][32]; /* 0x100 */
+    s32 prevKinds[GAME(2, 3)][32]; /* 0x200 */
+    s32 prevModels[GAME(2, 3)][32]; /* 0x300 */
 } RoomEnemyKinds;
 
 typedef struct {
@@ -150,16 +150,18 @@ typedef struct {
 typedef struct {
     u8 unk0[0x2A0];
     u8 roomVariant[0x80]; /* 0x2A0: by room (D_0048AEB0) */
-    u8 unk320[0xBA0 - 0x320];
-    u16 areaA[0x80];    /* 0xBA0: by room */
+    u8 unk320[GAME(0xBA0, 0xAA0) - 0x320];
+    u16 areaA[0x80];    /* 0xBA0: by room (File 2 has three groups) */
     u16 areaB[0x80];    /* 0xCA0 */
-    u16 type[2];        /* 0xDA0: each group's enemy type now (0xFFFF: none) */
-    u16 sub[2];         /* 0xDA4 */
+    F2_ONLY(u16 areaC[0x80];)
+    u16 type[GAME(2, 3)]; /* 0xDA0: each group's enemy type now (0xFFFF: none) */
+    u16 sub[GAME(2, 3)]; /* 0xDA4 */
     u16 playerMotions;  /* 0xDA8: the player motion set loaded */
-    u16 unkDAA;
-    u16 prevType[2];    /* 0xDAC */
+    F1_ONLY(u16 unkDAA;)
+    u16 prevType[GAME(2, 3)]; /* 0xDAC */
     u16 modelA[0x80];   /* 0xDB0: by area */
     u16 modelB[0x80];   /* 0xEB0 */
+    F2_ONLY(u16 modelC[0x80];)
     u32 flags[0x10];    /* 0xFB0 */
 } SceneEnemies;
 

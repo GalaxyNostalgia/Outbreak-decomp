@@ -53,7 +53,7 @@ typedef struct {
     u8 unk208[4];
     s32 unk20C;         /* 0x20C */
     s32 demo;           /* 0x210: attract movie to play next */
-    u8 unk214[0x224 - 0x214];
+    u8 unk214[GAME(0x224, 0x228) - 0x214];
 } TitleWork;
 
 extern TitleWork *D_0023BE34;
@@ -66,6 +66,7 @@ extern u8 D_002F88B0[0x30];
 extern u8 D_002F88D1[];
 
 void func_001A8B40(void);
+F2_ONLY(void F2_func_001A9030(s32 a);)
 void func_001D6CD0(void);
 void func_001B69B0(void);
 void func_001B67A0(s16 slot, void (*onKill)(void));
@@ -85,6 +86,7 @@ void func_005403B0(TitleWork *w) {
     w->unk6 = 1;
 }
 
+#ifndef VERSION_F2
 void func_00540BB0(TitleWork *w) {
     w->state = 2;
     w->sub = 5;
@@ -93,6 +95,16 @@ void func_00540BB0(TitleWork *w) {
     memset(D_002F88B0, 0, sizeof(D_002F88B0));
     D_002F88D1[0] = w->unk68;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00540BB0(TitleWork *w) {
+    FIELD(w, s8, 0) = 2;
+    FIELD(w, s8, 1) = 5;
+    FIELD(w, s32, 0x64) = 0;
+    FIELD(w, s32, 0x68) = 0;
+    memset(D_002F88B0, 0, 0x36);
+    *D_002F88D1 = (u8)FIELD(w, s32, 0x68);
+}
+#endif
 
 /* When the title's task ends. */
 void func_00540C10(void) {
@@ -101,7 +113,8 @@ void func_00540C10(void) {
 }
 
 void func_005400D0(Task *t) {
-    func_001A8B40();
+    F1_ONLY(func_001A8B40();)
+    F2_ONLY(F2_func_001A9030(1);)
     func_001D6CD0();
     D_0023BE34 = (TitleWork *)D_003065F4[0];
     memset(D_0023BE34, 0, sizeof(TitleWork));
@@ -123,6 +136,7 @@ void func_005400D0(Task *t) {
     t->step++;
     func_001B67A0(4, func_00540C10);
     func_001D5400(D_0023BE34->tex);
+    F2_ONLY(D_0023BE34->unk68 = 0;)
     switch (D_00306659[0]) {
     case 1:
         D_003065BB[0] = 0;
@@ -222,6 +236,7 @@ void func_00540220(Task *t) {
 }
 
 /* State 0: the logos and the attract mode. */
+#ifndef VERSION_F2
 void func_00540340(TitleWork *w) {
     switch (w->sub) {
     case 0:
@@ -235,6 +250,26 @@ void func_00540340(TitleWork *w) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_0054FE60(u8 *arg0);
+
+void func_00540340(TitleWork *w) {
+    switch (FIELD(w, s8, 1)) {
+    case 0:
+        F2_func_0054FE60((u8 *) w);
+        break;
+    case 1:
+        func_00540F30(w);
+        break;
+    case 2:
+        func_005412A0(w);
+        break;
+    case 3:
+        func_00540E30(w);
+        break;
+    }
+}
+#endif
 
 void func_00540C40(TitleWork *w) {
     w->sub = 0;
@@ -319,6 +354,7 @@ void func_00541680(TitleWork *w, s32 which) {
 #endif
 
 /* Sub 0: the splash, 160 frames (start skips to the last 20). */
+#ifndef VERSION_F2
 void func_00540E30(TitleWork *w) {
     switch (w->step) {
     case 0:
@@ -343,6 +379,38 @@ void func_00540E30(TitleWork *w) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00540E30(TitleWork *w) {
+    s16 temp_v0;
+
+    switch (FIELD(w, s8, 2)) {
+    case 0:
+        FIELD(w, s16, 8) = 0xA0;
+        func_001BA7A0(8);
+        FIELD(w, s8, 2) = (s8)(FIELD(w, s8, 2) + 1);
+        break;
+    case 1:
+        if ((FIELD(w, s16, 8) >= 0x16) && (func_00540CB0(w) != 0)) {
+            FIELD(w, s16, 8) = 0x14;
+        } else {
+            temp_v0 = FIELD(w, s16, 8) - 1;
+            FIELD(w, s16, 8) = temp_v0;
+            if (temp_v0 <= 0) {
+                FIELD(w, s8, 2) = (s8)(FIELD(w, s8, 2) + 1);
+            }
+        }
+        if (FIELD(w, s16, 8) == 0x14) {
+            func_001BA7A0(7);
+        }
+        func_00541680(w, 0);
+        break;
+    case 2:
+        func_001BA870();
+        func_00540C40(w);
+        break;
+    }
+}
+#endif
 
 /* --- sub 2: the opening movie, then the title screen; after a while the attract movie --- */
 
@@ -497,6 +565,8 @@ extern char D_0055FC80[];       /* "demo/hint.adx" */
 
 #ifdef NON_MATCHING   /* argument order of the ADX calls, registers in step 3 */
 /* Sub 1: attract mode, the two demo movies in turn (each with its own sound). */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 void func_005412A0(TitleWork *w) {
     switch (w->step) {
     case 0:
@@ -583,6 +653,127 @@ void func_005412A0(TitleWork *w) {
         break;
     }
 }
+#endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_0054F1C0(u8 *arg0);
+void F2_func_0054F3D0(void);
+void func_001AEC40(s32 arg0);
+
+void func_005412A0(TitleWork *w) {
+    s16 temp_v1;
+    s16 temp_v1_2;
+    s16 temp_v1_3;
+    s16 temp_v1_4;
+    s16 temp_v1_5;
+    s8 temp_a2;
+
+    s8 var_v0;
+
+    temp_a2 = FIELD(w, s8, 2);
+    switch (temp_a2) {
+    case 0:
+        FIELD(w, s8, 2) = (s8)(temp_a2 + 1);
+        if (func_001B6980(0xE) != 0) {
+            FIELD(w, s16, 8) = 1;
+        } else {
+            FIELD(w, s16, 8) = 0x96;
+            func_0034AFB0(FIELD(w, s32, 0x210));
+            if (FIELD(w, s32, 0x210) == 0) {
+                func_001ADA60(0, 0, (const char *)D_0055FC70, 0);
+            } else {
+                func_001ADA60(0, 0, (const char *)D_0055FC80, 0);
+            }
+        }
+        FIELD(w, s32, 0x210) = (s32)(FIELD(w, s32, 0x210) ^ 1);
+        func_001BA7A0(8);
+        break;
+    case 1:
+        FIELD(w, s16, 8) = (s16)(FIELD(w, s16, 8) - 1);
+        if (func_001B6980(0xE) != 0) {
+            if (FIELD(w, s16, 8) <= 0) {
+                FIELD(w, s16, 8) = 0x3C0;
+                var_v0 = FIELD(w, s8, 2) + 1;
+                goto block_16;
+            }
+        } else if ((func_0034A290() == 2) || (FIELD(w, s16, 8) <= 0)) {
+            FIELD(w, s16, 8) = (FIELD(w, s32, 0x210) == 1) ? 0x349 : 0x2B0;
+            func_001ADC30(0);
+            func_001AEC40((s32)F2_func_0054F3D0);
+            var_v0 = FIELD(w, s8, 2) + 1;
+block_16:
+            FIELD(w, s8, 2) = var_v0;
+        }
+        func_001BA7A0(8);
+        break;
+    case 2:
+        if (FIELD(w, s32, 0x5C) != 0) {
+            temp_v1 = FIELD(w, s16, 8);
+            if (temp_v1 >= 0x15) {
+                FIELD(w, s16, 8) = 0x14;
+                func_001AD680(0, 0, 0x14);
+                func_001BA7A0(7);
+            } else if (temp_v1 < 2) {
+                FIELD(w, s16, 8) = 1;
+            }
+            FIELD(w, s8, 2) = 4;
+            return;
+        }
+        if ((FIELD(w, s16, 8) < 2) || (func_00540CB0(w) == 0)) {
+            temp_v1_2 = FIELD(w, s16, 8) - 1;
+            FIELD(w, s16, 8) = temp_v1_2;
+            if (temp_v1_2 <= 0) {
+                func_005411F0(w);
+                FIELD(w, s8, 2) = (s8)(FIELD(w, s8, 2) + 1);
+                return;
+            }
+            if (FIELD(w, s16, 8) == 0x14) {
+                func_001AD680(0, 0, 0x14);
+                func_001BA7A0(7);
+                return;
+            }
+        } else {
+        default:;
+        }
+        break;
+    case 3:
+        temp_v1_3 = FIELD(w, s16, 8) - 1;
+        FIELD(w, s16, 8) = temp_v1_3;
+        if (temp_v1_3 <= 0) {
+            func_001BA870();
+            func_001AECB0((void *)F2_func_0054F3D0);
+            if (FIELD(w, s32, 0x5C) == 1) {
+                func_00540C60(w);
+                return;
+            }
+            if (FIELD(w, s32, 0x210) == 0) {
+                F2_func_0054F1C0((u8 *) w);
+                return;
+            }
+            func_00540C60(w);
+        }
+        break;
+    case 4:
+        temp_v1_4 = FIELD(w, s16, 8) - 1;
+        FIELD(w, s16, 8) = temp_v1_4;
+        if (temp_v1_4 <= 0) {
+            func_001AD470();
+            func_005411F0(w);
+            func_001AECB0((void *)F2_func_0054F3D0);
+            FIELD(w, s16, 8) = 2;
+            FIELD(w, s8, 2) = (s8)(FIELD(w, s8, 2) + 1);
+        }
+        break;
+    case 5:
+        temp_v1_5 = FIELD(w, s16, 8) - 1;
+        FIELD(w, s16, 8) = temp_v1_5;
+        if (temp_v1_5 <= 0) {
+            func_001BA870();
+            func_00540C60(w);
+        }
+        break;
+    }
+}
+#endif
 #endif
 
 /* --- state 1: the main menu --- */
@@ -758,6 +949,7 @@ void func_00541270(void) {
 }
 
 /* Highlight the chosen entry (blinks it). */
+#ifndef VERSION_F2
 void func_005403E0(TitleWork *w) {
     if (func_001B6980(0x52) == 0 && w->step != 5) {
         w->sel = w->unkC;
@@ -766,6 +958,11 @@ void func_005403E0(TitleWork *w) {
         w->items[w->sel + 4].color = -1;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005403E0(TitleWork *w) {
+    func_001B6980(0x52);
+}
+#endif
 
 
 #ifdef NON_MATCHING   /* first draft: two loop counters in the original */
@@ -968,6 +1165,7 @@ void func_00541FB0(TitleWork *w);
 void func_00541CB0(TitleWork *w);
 
 #ifdef NON_MATCHING   /* first draft: delay slots */
+#ifndef VERSION_F2
 void func_00542020(TitleWork *w) {
     switch (w->sub) {
     case 0:
@@ -1068,6 +1266,130 @@ void func_00542020(TitleWork *w) {
         func_00541CB0(w);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_002F88B1;
+void F2_func_00550C90(u8 *arg0);
+void F2_func_00550D00(void);
+
+void func_00542020(TitleWork *w) {
+    s16 temp_v1_2;
+    s16 temp_v1_3;
+    s16 temp_v1_4;
+    s16 temp_v1_5;
+    s16 temp_v1_6;
+    s16 temp_v1_7;
+    s32 temp_a0_2;
+    u8 temp_a0;
+
+    switch (FIELD(w, s8, 1)) {
+    case 0:
+        memset(D_002F88B0, 0, 0x36);
+        FIELD(w, s8, 6) = 1;
+        FIELD(w, u8, 0xC) = (u8)FIELD(w, s32, 0x68);
+        FIELD(w, s16, 8) = 0;
+        func_001AEC40((s32)F2_func_00550D00);
+        FIELD(w, s8, 1) = (s8)(FIELD(w, s8, 1) + 1);
+    case 1:
+        temp_v1_2 = FIELD(w, s16, 8) + 1;
+        FIELD(w, s16, 8) = temp_v1_2;
+        if (temp_v1_2 >= 0xA) {
+            FIELD(w, s8, 1) = (s8)(FIELD(w, s8, 1) + 1);
+            FIELD(w, s16, 8) = 0;
+            return;
+        }
+        break;
+    case 2:
+        temp_v1_3 = FIELD(w, s16, 8) + 1;
+        FIELD(w, s16, 8) = temp_v1_3;
+        if (temp_v1_3 < 0x708) {
+            if (FIELD(w, u16, 0x52) & 0x10) {
+                func_001B6EF0(1);
+                FIELD(w, s8, 1) = 6;
+                FIELD(w, s16, 8) = 0x14;
+                func_001BA7A0(7);
+                return;
+            }
+            if (FIELD(w, u16, 0x50) != 0) {
+                FIELD(w, s16, 8) = 0;
+            }
+            if (FIELD(w, u16, 0x52) & 0x20) {
+                D_002F88B1 = 0;
+                FIELD(w, s32, 0x68) = (s32)FIELD(w, u8, 0xC);
+                FIELD(w, s8, 1) = (s8)(FIELD(w, s8, 1) + 1);
+                FIELD(w, s16, 8) = 0x14;
+                FIELD(w, s8, 2) = 0;
+                FIELD(w, s8, 3) = 0;
+                func_001B6EF0(4);
+                func_001BA7A0(7);
+                return;
+            }
+            temp_a0 = FIELD(w, u8, 0xC);
+            if (((s32)temp_a0 <= 0) && (FIELD(w, u16, 0x5A) & 2)) {
+                FIELD(w, u8, 0xC) = (u8)(temp_a0 + 1);
+                func_001B6EF0(2);
+                return;
+            }
+            if (((s32)temp_a0 > 0) && (FIELD(w, u16, 0x5A) & 1)) {
+                FIELD(w, u8, 0xC) -= 1;
+                func_001B6EF0(2);
+                return;
+            }
+        } else {
+            func_001B6EF0(1);
+            FIELD(w, s8, 1) = 6;
+            FIELD(w, s16, 8) = 0x14;
+            func_001BA7A0(7);
+        }
+        break;
+    case 3:
+        temp_v1_4 = FIELD(w, s16, 8) - 1;
+        FIELD(w, s16, 8) = temp_v1_4;
+        if (temp_v1_4 == 0) {
+            func_005411F0(w);
+            FIELD(w, s16, 8) = 5;
+            FIELD(w, s8, 1) = (s8)(FIELD(w, s8, 1) + 1);
+        case 4:
+            temp_v1_5 = FIELD(w, s16, 8) - 1;
+            FIELD(w, s16, 8) = temp_v1_5;
+            if (temp_v1_5 == 0) {
+                FIELD(w, s8, 1) = (s8)(FIELD(w, s8, 1) + 1);
+            case 5:
+                temp_a0_2 = FIELD(w, s32, 0x68);
+                if (temp_a0_2 != 2) {
+                    if (temp_a0_2 != 1) {
+                        if (temp_a0_2 != 0) {
+                            return;
+                        }
+                        func_00541FB0(w);
+                        return;
+                    }
+                    F2_func_00550C90((u8 *) w);
+                }
+            }
+        }
+        break;
+    case 6:
+        temp_v1_6 = FIELD(w, s16, 8) - 1;
+        FIELD(w, s16, 8) = temp_v1_6;
+        if (temp_v1_6 == 0) {
+            func_00349E20();
+            FIELD(w, s8, 1) = (s8)(FIELD(w, s8, 1) + 1);
+            FIELD(w, s16, 8) = 0xA;
+        }
+        break;
+    case 7:
+        temp_v1_7 = FIELD(w, s16, 8) - 1;
+        FIELD(w, s16, 8) = temp_v1_7;
+        if (temp_v1_7 == 0) {
+            func_001B9140(3);
+            func_001BA870();
+            func_005403B0(w);
+            func_001AECB0((void *)F2_func_00550D00);
+        }
+        break;
+    }
+}
+#endif
 #endif
 
 void func_00542560(TitleWork *w);
@@ -1101,15 +1423,18 @@ void func_00541CB0(TitleWork *w) {
         w->itemTex[3] = w->tex[D_00558073];
         w->items[3] = D_00558080[3];
         w->items[3].color = -1;
+        F2_ONLY(w->items[3].x = (0x280 - w->items[3].w) / 2;)       /* (File 2 has them in the middle, and always the second mode) */
         w->visible[3] = 1;
         w->itemTex[4] = w->tex[(&D_00558070)[10]];
         w->items[4] = D_00558080[10];
         w->items[4].color = 0xFF555555;
+        F2_ONLY(w->items[4].x = (0x280 - w->items[4].w) / 2;)
         w->visible[4] = 1;
-        k = (D_00301D7F[0] & 1) ? 11 : 12;
+        k = GAME((D_00301D7F[0] & 1) ? 11 : 12, 11);
         w->itemTex[5] = w->tex[(&D_00558070)[k]];
         w->items[5] = D_00558080[k];
         w->items[5].color = 0xFF555555;
+        F2_ONLY(w->items[5].x = (0x280 - w->items[5].w) / 2;)
         w->visible[5] = 1;
         w->sel = w->unkC;
         w->blink = 0;
@@ -1199,7 +1524,7 @@ typedef struct {
     } while (0)
 
 typedef struct {
-    u8 unk0[4];
+    u8 unk0[GAME(4, 8)];    /* (File 2: 4 bytes more here, 0x20 more before the elements and one element more, somewhere from 128 to 150; what comes behind them has no File 2 places yet) */
     s8 state;           /* 0x04 */
     s8 sel;             /* 0x05: yes/no */
     s8 sub;             /* 0x06 */
@@ -1232,7 +1557,7 @@ typedef struct {
     s32 order2[35];     /* 0x7DC: during a turn */
     u8 unk868[0x8F4 - 0x868];
     s32 tex[0x1B];      /* 0x8F4: select.tex pictures */
-    u8 unk960[0x974 - 0x960];
+    u8 unk960[GAME(0x974, 0x994) - 0x960];
     UiElem elems[283];  /* 0x974 */
     u8 unk590C[0x7574 - 0x590C];
     s32 extraCount;     /* 0x7574: extra characters unlocked */
@@ -1283,6 +1608,7 @@ s32 func_001D04D0(s32 id);
 s32 func_001CFBB0(const char *name, void *buf, s32 flags, s32 byNumber);
 void *func_001CFE20(s32 id, u32 addr);
 
+#ifndef VERSION_F2
 void func_00542560(TitleWork *w) {
     SelectWork *s;
     u32 buf;
@@ -1302,6 +1628,29 @@ void func_00542560(TitleWork *w) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 F2_D_0024B080;
+extern u8 D_002F88B1;
+s32 func_001D3540(u32 addr);
+void *memset(void *p, s32 c, u32 n);
+
+void func_00542560(TitleWork *w) {
+    s32 temp_s0_2;
+
+    u8 *temp_s0;
+
+    func_001AE8E0(0);
+    temp_s0 = D_00306590.unk6C;
+    temp_s0_2 = (s32)(&temp_s0[func_001D3540((u32)temp_s0)] + 0x3F) & ~0x3F;
+    memset((u8 *) temp_s0_2, 0, 0xAD00);
+    F2_D_0024B080 = temp_s0_2;
+    FIELD(temp_s0_2, u8 *, 4) = (u8 *)w;
+    func_001D5500(NULL, (s32 *)(temp_s0_2 + 0x8F8), 0x23);
+    FIELD(temp_s0_2, s32, 0x871C) = (s32) *D_002F88D1;
+    FIELD(temp_s0_2, s32, 0x8720) = (s32)D_002F88B1;
+    func_001D0440(0x4200);
+}
+#endif
 
 extern s32 D_003063E8;          /* menu controls: held */
 extern s32 D_003063E0;          /* pressed */
@@ -1342,6 +1691,8 @@ void func_005482F0(TitleWork *w, SelectWork *s);
 
 #ifdef NON_MATCHING   /* first draft from m2c */
 /* The select screen: first the save data question, then the screens of the select itself. */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 void func_00543050(TitleWork *w) {
     SelectWork *s = D_003065FC[0];
 
@@ -1563,6 +1914,171 @@ void func_00543050(TitleWork *w) {
     }
 }
 #endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_002F88D0;
+void F2_func_00552C80(s32 arg0);
+s32 F2_func_00553C30();
+s32 F2_func_005562C0();
+s32 F2_func_005577A0();
+s32 F2_func_00558430();
+s32 F2_func_00558970();
+s32 F2_func_00559050();
+
+void func_00543050(TitleWork *w) {
+    s32 temp_s0;
+    s32 temp_v1_2;
+    s32 temp_v1_3;
+    s8 temp_a0;
+    s8 temp_a0_2;
+
+    s8 temp_a1;
+
+    temp_s0 = F2_D_0024B080;
+    FIELD(temp_s0, u16, 0xC) = (u16)D_003063E8;
+    FIELD(temp_s0, u16, 0xE) = (u16)D_003063E0;
+    FIELD(temp_s0, s16, 0x10) = (s16)(D_003063F8 | FIELD(temp_s0, u16, 0xE));
+    temp_a0 = FIELD(temp_s0, s8, 8);
+    if ((temp_a0 >= 8) && (temp_a0 < 0x10)) {
+        FIELD(temp_s0, s32, 0x872C) += 1;
+        if (FIELD(temp_s0, u16, 0xC) != 0) {
+            FIELD(temp_s0, s32, 0x872C) = 0;
+        }
+        if (FIELD(temp_s0, s32, 0x872C) >= 0x2328) {
+            func_001B6EF0(1);
+            FIELD(temp_s0, s8, 8) = 0x14;
+            FIELD(temp_s0, s8, 9) = 0;
+            FIELD(temp_s0, s8, 0xA) = 0;
+        }
+    }
+    temp_a1 = FIELD(temp_s0, s8, 8);
+    switch (temp_a1) {
+    case 0:
+        func_001B9140(3);
+        func_001BA870();
+        if (*D_00306659 == 3) {
+            *D_00306659 = 0;
+            if (!(D_002F88B1 & 1)) {
+                *D_00306658 = 0;
+                D_002F88D0 = 0;
+            }
+            FIELD(temp_s0, s8, 8) = 6;
+        } else if (D_002F88B1 & 1) {
+            FIELD(temp_s0, s8, 8) = 6;
+        } else {
+            *D_00306658 = 0;
+            func_001BA7A0(0xA);
+            FIELD(temp_s0, s32, 0x14) = 0xA;
+            FIELD(temp_s0, s8, 8) = (s8)(FIELD(temp_s0, s8, 8) + 1);
+        }
+    default:
+block_36:
+        if ((FIELD(w, s32, 0x70) != 1) && (temp_a0_2 = FIELD(temp_s0, s8, 8), ((temp_a0_2 < 8) == 0)) && (temp_a0_2 < 0x10) && (FIELD(temp_s0, s32, 0x8730) != 0)) {
+            FIELD(temp_s0, s32, 0x8724) += 1;
+            switch (FIELD(temp_s0, s32, 0x8728)) {
+            case 0:
+                if (FIELD(temp_s0, s32, 0x8724) >= 0x1A5E0) {
+                    func_00349E20();
+                    FIELD(temp_s0, s32, 0x8730) = 2;
+                    FIELD(temp_s0, s32, 0x8728) = 1;
+                    return;
+                }
+                break;
+            case 1:
+                if (FIELD(temp_s0, s32, 0x8724) >= 0x1A5EA) {
+                    func_0034A3D0();
+                    FIELD(temp_s0, s32, 0x8730) = 1;
+                    FIELD(temp_s0, s32, 0x8724) = 0;
+                    FIELD(temp_s0, s32, 0x8728) = 0;
+                }
+                break;
+            }
+        } else {
+        }
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        FIELD(temp_s0, s8, 8) = 5;
+        FIELD(temp_s0, s8, 9) = 0;
+        func_001BA7A0(9);
+        FIELD(temp_s0, s32, 0x14) = 0xA;
+        goto block_36;
+    case 5:
+        temp_v1_2 = FIELD(temp_s0, s32, 0x14) - 1;
+        FIELD(temp_s0, s32, 0x14) = temp_v1_2;
+        if (temp_v1_2 == 0) {
+            FIELD(temp_s0, s8, 8) = 6;
+        }
+        goto block_36;
+    case 6:
+        func_00542640(w);
+        *D_002F88D1 = (u8)FIELD(temp_s0, s32, 0x871C);
+        D_002F88B1 = (u8)FIELD(temp_s0, s32, 0x8720);
+        func_001D3500(D_00306590.unk4C + 0x33F000);
+        FIELD(temp_s0, s8, 8) = (s8)(FIELD(temp_s0, s8, 8) + 1);
+        FIELD(temp_s0, s8, 9) = 0;
+        if (func_001B6980(0xE) != 0) {
+            FIELD(temp_s0, s32, 0x14) = 1;
+        } else {
+            FIELD(temp_s0, s32, 0x14) = 0x96;
+            func_0034A3D0();
+            FIELD(temp_s0, s32, 0x8730) = 1;
+        }
+        goto block_36;
+    case 7:
+        FIELD(temp_s0, s32, 0x14) -= 1;
+        if ((func_0034A290() == 2) || (FIELD(temp_s0, s32, 0x14) <= 0)) {
+            FIELD(temp_s0, s32, 0x14) = 0;
+            FIELD(temp_s0, s8, 8) = (s8)(FIELD(temp_s0, s8, 8) + 1);
+            func_001B87F0(0, 0, 0);
+        }
+        func_001BA7A0(8);
+        goto block_36;
+    case 8:
+        func_005482F0(w, (SelectWork *)temp_s0);
+        goto block_36;
+    case 9:
+        F2_func_00553C30(w, temp_s0);
+        goto block_36;
+    case 0xA:
+        F2_func_005562C0(w, temp_s0);
+        goto block_36;
+    case 0xB:
+        F2_func_005577A0(w, temp_s0);
+        goto block_36;
+    case 0xC:
+        F2_func_00558430(w, temp_s0);
+        goto block_36;
+    case 0xD:
+        F2_func_00558970(w, temp_s0);
+        goto block_36;
+    case 0xF:
+        F2_func_00559050(w, temp_s0);
+        goto block_36;
+    case 0x14:
+        FIELD(temp_s0, s8, 8) = (s8)(temp_a1 + 1);
+        FIELD(temp_s0, s32, 0x24) = 0x14;
+        func_001AD680(0, 0, 0x14);
+        func_001BA7A0(7);
+        goto block_36;
+    case 0x15:
+        func_00349E20();
+        FIELD(temp_s0, s32, 0x24) = 0xA;
+        FIELD(temp_s0, s8, 8) = (s8)(FIELD(temp_s0, s8, 8) + 1);
+        goto block_36;
+    case 0x16:
+        temp_v1_3 = FIELD(temp_s0, s32, 0x24) - 1;
+        FIELD(temp_s0, s32, 0x24) = temp_v1_3;
+        if (temp_v1_3 == 0) {
+            F2_func_00552C80((s32)w);
+            func_005403B0(w);
+        }
+        break;
+    }
+}
+#endif
+#endif
 
 
 void func_001AD470(void);
@@ -1605,6 +2121,8 @@ u8 func_0034D610(s32 i);
 
 #ifdef NON_MATCHING   /* first draft from m2c */
 /* Sets the select screen up: its pictures, and the save files with their items. */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 void func_00542640(TitleWork *w) {
     SelectWork *s;
     UiElem *e;
@@ -1746,6 +2264,274 @@ void func_00542640(TitleWork *w) {
         s->shown[m] = -1;
     }
 }
+#endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_00308073;
+extern u8 F2_D_00568C70[];
+extern u8 F2_D_00568D74[];
+extern u8 F2_D_005692A0[];
+extern u8 F2_D_00569A98[];
+extern u8 F2_D_00569AC0[];
+extern u8 F2_D_00569B90[];
+s32 F2_func_00551690(s32 arg0, s32 arg1);
+s32 F2_func_00551700(s32 arg0, s32 arg1);
+u16 F2_func_00551740(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+u16 F2_func_00551780(s32 arg0, s32 arg1, s32 arg2);
+s32 F2_func_00551810(void);
+s32 F2_func_00551820(void);
+s32 F2_func_00551830(void);
+void F2_func_005518F0(u8 *arg0, u8 *arg1, s32 arg2);
+void F2_func_00552160(u8 *arg0);
+void F2_func_00552250(u8 *arg0);
+void F2_func_00552340(u8 *arg0);
+
+void func_00542640(TitleWork *w) {
+    f32 var_f1;
+    s16 temp_v1_4;
+    s32 temp_a0;
+    s32 temp_a1_2;
+    s32 temp_a5;
+    s32 temp_s5;
+    s32 temp_v0_2;
+    s32 temp_v0_3;
+    s32 temp_v1_2;
+    s32 var_a0;
+    s32 var_a0_5;
+    s32 var_a1_5;
+    s32 var_a2;
+    s32 var_a3;
+    s32 var_a3_2;
+    s32 var_a3_3;
+    s32 var_a3_4;
+    s32 var_a3_5;
+    s32 var_a4;
+    s32 var_a5;
+    s32 var_a5_2;
+    s32 var_a6;
+    s32 var_s0;
+    s32 var_s3;
+    s32 var_s4;
+    s32 var_v1;
+    u8 *temp_a0_4;
+    u8 *temp_a1_3;
+    u8 *temp_v1;
+    u8 *var_a0_2;
+    u8 *var_a0_3;
+    u8 *var_a0_4;
+    u8 *var_a1;
+    u8 *var_a1_2;
+    u8 *var_a1_3;
+    u8 *var_a1_4;
+    u8 var_a0_6;
+    u8 *temp_a0_2;
+    u8 *temp_a0_3;
+    u8 *temp_a1;
+    u8 *temp_a4;
+    u8 *temp_s1;
+    u8 *temp_v0;
+    u8 *temp_v1_3;
+
+    var_a0 = 0;
+    temp_s5 = F2_D_0024B080;
+    F2_D_00308073 = 0;
+    do {
+        temp_v1 = &D_002F88B0[var_a0];
+        FIELD(temp_v1, s8, 8) = 0;
+        FIELD((D_002F88B0 + (var_a0 * 2)), s16, 0x10) = 0;
+        var_a0 += 1;
+        FIELD(temp_v1, s8, 0xC) = 0;
+    } while (var_a0 < 4);
+    D_002F88B0[4] = 1;
+    D_002F88B0[5] = 0;
+    D_002F88B0[0x20] = 0;
+    D_002F88B0[0x21] = 0;
+    if (F2_func_00551830() != 0) {
+        FIELD(temp_s5, s32, 0x759C) = 1;
+    } else {
+        FIELD(temp_s5, s32, 0x759C) = 0;
+    }
+    if (F2_func_00551810() == 0) {
+        FIELD(temp_s5, s32, 0xACEC) = 0;
+    } else {
+        FIELD(temp_s5, s32, 0xACEC) = 1;
+    }
+    if (F2_func_00551820() == 0) {
+        FIELD(temp_s5, s32, 0xACF0) = 0;
+    } else {
+        FIELD(temp_s5, s32, 0xACF0) = 1;
+    }
+    F2_func_00552160((u8 *) temp_s5);
+    F2_func_00552250((u8 *) temp_s5);
+    F2_func_00552340((u8 *) temp_s5);
+    var_a0_2 = (u8 *)(temp_s5 + 0x1370);
+    var_a1 = F2_D_00568D74;
+    var_a3 = 0xC;
+loop_14:
+    if (var_a3 < 0x80) {
+        if (*var_a1 != 0xFF) {
+            FIELD(var_a0_2, s16, 0) = 1;
+            F2_func_005518F0(var_a0_2, var_a1, -1);
+            var_a0_2 += 0x48;
+            var_a1 += 0x14;
+            var_a3 += 1;
+            goto loop_14;
+        }
+    }
+    var_a0_3 = (u8 *)(temp_s5 + 0x2D98);
+    var_a1_2 = F2_D_005692A0;
+    var_a3_2 = 0;
+loop_18:
+    if (var_a3_2 < 0x5E) {
+        if (*var_a1_2 != 0xFF) {
+            FIELD(var_a0_3, s16, 0) = 1;
+            F2_func_005518F0(var_a0_3, var_a1_2, -1);
+            var_a0_3 += 0x48;
+            var_a1_2 += 0x14;
+            var_a3_2 += 1;
+            goto loop_18;
+        }
+    }
+    var_a3_3 = 0;
+    var_a1_3 = F2_D_00569AC0;
+loop_22:
+    if (var_a3_3 < 4) {
+        if (*var_a1_3 != 0xFF) {
+            FIELD(var_a0_3, s16, 0) = 1;
+            F2_func_005518F0(var_a0_3, var_a1_3, -1);
+            var_a0_3 += 0x48;
+            var_a1_3 += 0x14;
+            var_a3_3 += 1;
+            goto loop_22;
+        }
+    }
+    if (*F2_D_00569A98 != 0xFF) {
+        FIELD(temp_s5, s16, 0x4B68) = 1;
+        F2_func_005518F0((u8 *)(temp_s5 + 0x4B68), F2_D_00569A98, -1);
+    }
+    var_a0_4 = (u8 *)(temp_s5 + 0x5198);
+    var_a1_4 = F2_D_00569B90;
+    var_a3_4 = 0;
+loop_28:
+    if (var_a3_4 < 0x1B) {
+        if (*var_a1_4 != 0xFF) {
+            FIELD(var_a0_4, s16, 0) = 1;
+            F2_func_005518F0(var_a0_4, var_a1_4, -1);
+            var_a0_4 += 0x48;
+            var_a1_4 += 0x14;
+            var_a3_4 += 1;
+            goto loop_28;
+        }
+    }
+    var_a0_5 = 0;
+    do {
+        temp_a1 = (u8 *)(temp_s5 + (var_a0_5 * 4));
+        var_a0_5 += 1;
+        FIELD(temp_a1, s32, 0xBC) = -1;
+        FIELD(temp_a1, s32, 0x148) = 0;
+        FIELD(temp_a1, s32, 0x1D4) = -1;
+    } while (var_a0_5 < 0x23);
+    var_s4 = 0;
+    var_s3 = 0;
+    var_s0 = 0;
+    do {
+        var_a0_6 = var_s0 & 0xFF;
+        if (F2_func_00551690(1, var_s0) != 0) {
+            temp_s1 = (u8 *)(temp_s5 + (var_s4 * 4));
+            FIELD(temp_s1, s32, 0xBC) = var_s0;
+            FIELD(temp_s1, s32, 0x1D4) = func_0034B0C0(var_s0);
+            FIELD(temp_s1, s32, 0x148) = 0;
+            temp_v0 = (u8 *)(temp_s5 + (var_s3 * 4));
+            var_a5 = 0;
+            var_a6 = 0;
+            FIELD(temp_v0, s32, 0x83D0) = 0;
+            do {
+                var_a5 += F2_func_00551780(1, var_s0, var_a6);
+                var_a6 += 1;
+            } while (var_a6 < 4);
+            if (var_a5 >= 0x2710) {
+                var_a5 = 0x270F;
+            }
+            FIELD(temp_s1, s32, 0x148) = var_a5;
+            var_a2 = 0;
+            FIELD(temp_v0, s32, 0x83D0) = 0;
+            var_a1_5 = 0;
+            do {
+                if (F2_func_00551700(var_s0, var_a1_5) != 0) {
+                    FIELD((temp_s5 + (var_s3 << 6) + var_a2), s8, 0x7A84) = (s8) var_a1_5;
+                    var_a2 += 1;
+                    FIELD(temp_v0, s32, 0x83D0) = (s32) (FIELD(temp_v0, s32, 0x83D0) + 1);
+                }
+                var_a1_5 += 1;
+            } while (var_a1_5 < 0x40);
+            temp_a0 = FIELD(temp_s1, s32, 0xBC);
+            temp_v1_2 = FIELD((temp_s5 + (temp_a0 * 4)), s32, 0x83D0);
+            if (temp_v1_2 < 0xD) {
+                var_f1 = 0.0f;
+            } else {
+                var_f1 = 12.0f / (f32) FIELD(temp_v0, s32, 0x83D0);
+            }
+            if ((temp_v1_2 - 0xC) <= 0) {
+                FIELD((temp_s5 + (temp_a0 * 2)), s16, 0x84A2) = 0;
+                FIELD((temp_s5 + (FIELD(temp_s1, s32, 0xBC) * 2)), s16, 0x845C) = 0;
+            } else {
+                FIELD((temp_s5 + (temp_a0 * 2)), s16, 0x845C) = (s16) (s32) (200.0f * var_f1);
+                temp_v0_2 = FIELD(temp_s1, s32, 0xBC);
+                temp_a0_2 = (u8 *)(temp_s5 + (temp_v0_2 * 2));
+                FIELD(temp_a0_2, s16, 0x84A2) = (s16) ((s32) (0xC8 - FIELD(temp_a0_2, s16, 0x845C)) / (s16)((s64) ((FIELD((temp_s5 + (temp_v0_2 * 4)), s32, 0x83D0) - 0xC))));
+                temp_v0_3 = FIELD(temp_s1, s32, 0xBC);
+                temp_v1_3 = (u8 *)(temp_s5 + (temp_v0_3 * 2));
+                temp_v1_4 = FIELD(temp_v1_3, s16, 0x845C);
+                FIELD(temp_v1_3, s16, 0x845C) = (s16) (temp_v1_4 + ((s16)((0xC8 - (temp_v1_4 + (FIELD(temp_v1_3, s16, 0x84A2) * (FIELD((temp_s5 + (temp_v0_3 * 4)), s32, 0x83D0) - 0xC)))))));
+            }
+            var_s4 += 1;
+            var_a0_6 = var_s0 & 0xFF;
+        }
+        var_a4 = 0;
+        FIELD((temp_s5 + (var_s0 * 4)), s32, 0x8578) = (s32) (func_0034D610(var_a0_6) & 0xFF);
+        temp_a5 = temp_s5 + (var_s0 * 8) + 0x8604;
+loop_49:
+        if (F2_func_00551740(1, var_s0, var_a4, 0) == 0) {
+            if ((F2_func_00551740(1, var_s0, var_a4, 1) != 0) || (F2_func_00551740(1, var_s0, var_a4, 2) != 0) || (F2_func_00551740(1, var_s0, var_a4, 3) != 0)) {
+                goto block_54;
+            }
+            FIELD((temp_a5 + var_a4), s8, 0) = 0;
+        } else {
+block_54:
+            FIELD((temp_a5 + var_a4), s8, 0) = 1;
+        }
+        var_a4 += 1;
+        if (var_a4 < 8) {
+            goto loop_49;
+        }
+        var_s0 += 1;
+        var_s3 += 1;
+    } while (var_s0 < 0xC);
+    FIELD(temp_s5, s32, 0x260) = var_s4;
+    var_a5_2 = 0;
+    FIELD(temp_s5, s32, 0x264) = 0;
+    var_a3_5 = 0;
+    var_v1 = 0 * 4;
+    do {
+        temp_a4 = (u8 *)(temp_s5 + var_v1);
+        temp_a1_2 = FIELD(temp_a4, s32, 0xBC);
+        if ((temp_a1_2 != -1) && (temp_a1_2 < 0xC)) {
+            temp_a1_3 = F2_D_00568C70 + (temp_a1_2 * 0x14);
+            temp_a0_3 = (u8 *)(temp_s5 + (var_a5_2 * 0x48));
+            FIELD(temp_a0_3, s16, 0x998) = 1;
+            temp_a0_4 = (u8 *)temp_a0_3 + 0x998;
+            if (var_a5_2 == 0) {
+                F2_func_005518F0(temp_a0_4, temp_a1_3, -1);
+            } else {
+                F2_func_005518F0(temp_a0_4, temp_a1_3, -0x7F7F80);
+            }
+            var_a5_2 += 1;
+            FIELD(temp_a4, s32, 0x2C) = 1;
+        }
+        var_a3_5 += 1;
+        var_v1 = var_a3_5 * 4;
+    } while (var_a3_5 < 0x23);
+}
+#endif
 #endif
 
 void func_00348DA0(void);
@@ -1909,24 +2695,43 @@ void func_00544620(TitleWork *w, SelectWork *s) {
 #endif
 
 
+#ifndef VERSION_F2
 void func_00544310(SelectWork *s) {
     s->state = 9;
     s->sel = 0;
     s->sub = 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00544310(SelectWork *s) {
+    FIELD(s, s8, 8) = 9;
+    FIELD(s, s8, 9) = 0;
+    FIELD(s, s8, 0xA) = 0;
+}
+#endif
 
 /* Hides the wheel's arrows. */
+#ifndef VERSION_F2
 void func_00544370(SelectWork *s) {
     s->elems[36].anim = 0;
     s->elems[37].anim = 0;
     s->elems[36].visible = 0;
     s->elems[37].visible = 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00544370(SelectWork *s) {
+    FIELD(s, s8, 0x13BC) = 0;
+    FIELD(s, s8, 0x1404) = 0;
+    FIELD(s, s16, 0x13BA) = 0;
+    FIELD(s, s16, 0x1402) = 0;
+}
+#endif
 
 extern s16 D_005593B0[40], D_00559400[40], D_00559450[40], D_005594A0[40];   /* wheel places */
 
 #ifdef NON_MATCHING   /* first draft from m2c */
 /* Puts the files on the wheel, the current one in front. */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 void func_00543A40(SelectWork *s) {
     UiElem *e;
     s32 t = s->cur;
@@ -1956,6 +2761,77 @@ void func_00543A40(SelectWork *s) {
         }
     }
 }
+#endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00543A40(SelectWork *s) {
+    s16 temp_t6;
+    s32 temp_a1;
+    s32 var_a4;
+    s32 var_a5;
+    s32 var_a6;
+    u8 *var_a1;
+    u8 *var_a2;
+    u8 *var_a3;
+    u8 *var_v1;
+    u8 *temp_a1_2;
+    u8 *temp_a6;
+    u8 *temp_t8;
+
+    u8 *temp_v1;
+
+    var_a4 = FIELD(s, s32, 0x264);
+    var_a3 = (u8 *)D_005593B0;
+    var_a2 = (u8 *)D_00559400;
+    var_a1 = (u8 *)D_00559450;
+    var_v1 = (u8 *)D_005594A0;
+    var_a5 = 0;
+    var_a6 = var_a4 * 8;
+    do {
+        temp_a6 = (u8 *)s + ((var_a6 + var_a4) * 8);
+        temp_t8 = (u8 *)temp_a6 + 0x998;
+        if (FIELD(temp_a6, s16, 0x998) != 0) {
+            FIELD(temp_t8, s16, 2) = 1;
+            FIELD(temp_t8, s16, 0x3C) = (s16)FIELD(var_a3, s16, 0);
+            var_a3 += 2;
+            FIELD(temp_t8, s16, 0x3E) = (s16)FIELD(var_a2, s16, 0);
+            var_a2 += 2;
+            FIELD(temp_t8, s16, 0x40) = (s16)FIELD(var_a1, s16, 0);
+            var_a1 += 2;
+            FIELD(temp_t8, s16, 0x42) = (s16)FIELD(var_v1, s16, 0);
+            temp_t6 = FIELD(temp_t8, s16, 0x3C);
+            var_v1 += 2;
+            if (temp_t6 < 0) {
+                if ((temp_t6 + FIELD(temp_t8, s16, 0x40)) <= 0) {
+                    goto block_6;
+                }
+            } else if (temp_t6 >= 0x280) {
+block_6:
+                FIELD(temp_t8, s16, 2) = 0;
+            }
+            if (var_a4 == FIELD(s, s32, 0x264)) {
+                FIELD(temp_t8, s32, 0x44) = -1;
+            } else {
+                FIELD(temp_t8, s32, 0x44) = 0xFF808080;
+            }
+            var_a4 += 1;
+            if (var_a4 == 0x23) {
+                var_a4 = 0;
+            }
+        }
+        var_a5 += 1;
+        var_a6 = var_a4 * 8;
+    } while (var_a5 < 0x23);
+    temp_a1 = FIELD(s, s32, 0x264) - 1;
+    if (temp_a1 >= 0) {
+        temp_v1 = (u8 *)s + (temp_a1 * 0x48);
+        temp_a1_2 = (u8 *)temp_v1 + 0x998;
+        if (((FIELD(temp_v1, s16, 0x9D4) + FIELD(temp_v1, s16, 0x9D8)) > 0) && (FIELD(temp_v1, s16, 0x998) == 1)) {
+            FIELD(temp_a1_2, s16, 2) = 1;
+            FIELD(temp_a1_2, s32, 0x44) = 0xFF808080;
+        }
+    }
+}
+#endif
 #endif
 
 #ifdef NON_MATCHING   /* first draft from m2c */
@@ -2056,6 +2932,12 @@ void func_00543DA0(SelectWork *s, s32 dir) {
     s16 t;
 
     for (i = 0; i < 35; i++, e++) {
+#ifdef VERSION_F2       /* (one that isn't used: the original then stays at the same element) */
+        if (e->used == 0) {
+            e--;
+            continue;
+        }
+#endif
         e->visible = 1;
         if (s->fx[i] < 800.0f && !(s->fx[i] <= -300.0f)) {
             if (!(s->tx[i] < 800.0f)) {
@@ -2315,6 +3197,8 @@ s32 func_001AB4F0(Tri2D *t);
 
 #ifdef NON_MATCHING   /* first draft from m2c */
 /* Draws n of the select screen's pictures: blend mode by kind, mirrored (c) or flipped (d). */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 void func_00548A00(SelectWork *s, UiElem *e, s32 n) {
     Sprite2D sp;
     Tri2D tri;
@@ -2421,6 +3305,126 @@ void func_00548A00(SelectWork *s, UiElem *e, s32 n) {
     }
 }
 #endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00548A00(SelectWork *s, UiElem *e, s32 n) {
+    u8 frame[0x100];
+    s16 temp_a0_2;
+    s16 temp_v0;
+    s16 var_v0;
+    s32 var_s4;
+
+    u8 *var_s5;
+
+    var_s5 = (u8 *)e;
+    FIELD(frame, u8 *, 0xAC) = (u8 *)s;
+    FIELD(frame, s32, 0xA8) = n;
+    func_001AE290();
+    func_001AE9C0(0x5F, 5);
+    func_001AE9C0(0x60, 0);
+    var_s4 = 0;
+    while (var_s4 < FIELD(frame, s32, 0xA8)) {
+        if (FIELD(var_s5, s16, 2) != 0) {
+            FIELD(frame, s32, 0xFC) = FIELD((FIELD(frame, u8 *, 0xAC) + (FIELD(var_s5, s32, 0x30) * 4)), s32, 0x8F8);
+            switch (FIELD(var_s5, s32, 0x34)) {
+            case 0:
+                func_001AE9C0(0x63, 0);
+                func_001AE9C0(0x6C, 0);
+                func_001AE430(4, 5);
+                break;
+            case 1:
+                func_001AE9C0(0x63, 0);
+                func_001AE9C0(0x6C, 0);
+                func_001AE430(4, 1);
+                break;
+            case 2:
+                func_001AE9C0(0x6C, 1);
+                func_001AE9C0(0x63, 0x10000);
+                func_001AE9C0(0x5E, 0x12);
+                break;
+            case 3:
+            case 4:
+                func_001AE9C0(0x6C, 1);
+                func_001AE9C0(0x63, 0x10000);
+                func_001AE430(4, 5);
+                break;
+            }
+            if (FIELD(frame, s32, 0xFC) != 0) {
+                func_0019CD60(1, (s32 *)(frame + 0xFC));
+                func_001AE9C0(4, (u32)FIELD(frame, s32, 0xFC));
+                FIELD(frame, s32, 0xD8) = FIELD(var_s5, s32, 0x44);
+                FIELD(frame, s16, 0xD0) = FIELD(var_s5, s16, 0x3C);
+                FIELD(frame, s16, 0xD2) = FIELD(var_s5, s16, 0x3E);
+                FIELD(frame, s16, 0xD4) = FIELD(var_s5, s16, 0x40);
+                FIELD(frame, s16, 0xD6) = FIELD(var_s5, s16, 0x42);
+                if ((FIELD(frame, s16, 0xD0) < 0x280) && ((FIELD(frame, s16, 0xD0) + FIELD(frame, s16, 0xD4)) > 0)) {
+                    temp_a0_2 = FIELD(frame, s16, 0xD2);
+                    if ((temp_a0_2 < 0x1E0) && ((temp_a0_2 + FIELD(frame, s16, 0xD6)) > 0)) {
+                        if (FIELD(var_s5, s16, 0x38) == 1) {
+                            FIELD(frame, s16, 0xE0) = FIELD(var_s5, s16, 0x28);
+                            FIELD(frame, s16, 0xDC) = (FIELD(frame, s16, 0xE0) + FIELD(var_s5, s16, 0x2C)) - 1;
+                            FIELD(frame, s16, 0xDE) = FIELD(var_s5, s16, 0x2A);
+                            var_v0 = (FIELD(frame, s16, 0xDE) + FIELD(var_s5, s16, 0x2E)) - 1;
+                        } else {
+                            FIELD(frame, s16, 0xDC) = FIELD(var_s5, s16, 0x28);
+                            FIELD(frame, s16, 0xDE) = FIELD(var_s5, s16, 0x2A);
+                            FIELD(frame, s16, 0xE0) = (FIELD(frame, s16, 0xDC) + FIELD(var_s5, s16, 0x2C)) - 1;
+                            var_v0 = (FIELD(frame, s16, 0xDE) + FIELD(var_s5, s16, 0x2E)) - 1;
+                        }
+                        FIELD(frame, s16, 0xE2) = var_v0;
+                        if (FIELD(var_s5, s16, 0x3A) == 0) {
+                            switch (FIELD(var_s5, s32, 0x34)) {
+                            case 2:
+                                func_00548EB0((Sprite2D *)(frame + 0xD0), -0x18);
+                                break;
+                            case 3:
+                                func_00548EB0((Sprite2D *)(frame + 0xD0), -0x20);
+                                break;
+                            case 4:
+                                func_00548EB0((Sprite2D *)(frame + 0xD0), -0x10);
+                                break;
+                            default:
+                                func_001AAB10((Sprite2D *)(frame + 0xD0));
+                                break;
+                            }
+                        } else {
+                            FIELD(frame, s32, 0xBC) = FIELD(frame, s32, 0xD8);
+                            FIELD(frame, s16, 0xB0) = FIELD(frame, s16, 0xD0);
+                            FIELD(frame, s16, 0xB2) = FIELD(frame, s16, 0xD2);
+                            FIELD(frame, s16, 0xC0) = FIELD(frame, s16, 0xDC);
+                            FIELD(frame, s16, 0xC2) = FIELD(frame, s16, 0xE2);
+                            FIELD(frame, s16, 0xB4) = FIELD(frame, s16, 0xD0) + FIELD(frame, s16, 0xD4);
+                            FIELD(frame, s16, 0xB6) = FIELD(frame, s16, 0xD2);
+                            FIELD(frame, s16, 0xC4) = FIELD(frame, s16, 0xE0);
+                            FIELD(frame, s16, 0xC6) = FIELD(frame, s16, 0xE2);
+                            FIELD(frame, s16, 0xB8) = FIELD(frame, s16, 0xD0);
+                            FIELD(frame, s16, 0xBA) = FIELD(frame, s16, 0xD2) + FIELD(frame, s16, 0xD6);
+                            FIELD(frame, s16, 0xC8) = FIELD(frame, s16, 0xDC);
+                            FIELD(frame, s16, 0xCA) = FIELD(frame, s16, 0xDE);
+                            func_001AB4F0((Tri2D *)(frame + 0xB0));
+                            FIELD(frame, s16, 0xB0) = FIELD(frame, s16, 0xD0) + FIELD(frame, s16, 0xD4);
+                            FIELD(frame, s16, 0xB2) = FIELD(frame, s16, 0xD2) + FIELD(frame, s16, 0xD6);
+                            FIELD(frame, s16, 0xC0) = FIELD(frame, s16, 0xE0);
+                            FIELD(frame, s16, 0xC2) = FIELD(frame, s16, 0xDE);
+                            func_001AB4F0((Tri2D *)(frame + 0xB0));
+                        }
+                    }
+                }
+            } else {
+                temp_v0 = FIELD(var_s5, s16, 0x3C);
+                FIELD(frame, s16, 0xF0) = temp_v0;
+                FIELD(frame, s16, 0xF2) = FIELD(var_s5, s16, 0x3E);
+                FIELD(frame, s16, 0xF4) = temp_v0 + FIELD(var_s5, s16, 0x40);
+                FIELD(frame, s16, 0xF6) = FIELD(frame, s16, 0xF2) + FIELD(var_s5, s16, 0x42);
+                FIELD(frame, s32, 0xF8) = FIELD(var_s5, s32, 0x44);
+                func_001AAE10((Rect2D *)(frame + 0xF0));
+            }
+        }
+        var_s4 += 1;
+        var_s5 = (u8 *)((u8 *)var_s5 + 0x48);
+    }
+}
+#endif
+#endif
 
 /* --- select step 9: the character (and costume) --- */
 
@@ -2439,6 +3443,7 @@ void func_00545840(UiElem *e, s32 n);
 void func_00546500(TitleWork *w, SelectWork *s);
 
 /* Hides the arrows and the characters' highlights. */
+#ifndef VERSION_F2
 void func_00545A70(SelectWork *s) {
     s32 i;
 
@@ -2451,6 +3456,27 @@ void func_00545A70(SelectWork *s) {
         s->elems[128 + i].visible = 0;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00545A70(void *s) {
+    s32 temp_v1;
+    s32 var_a2;
+
+    u8 *temp_a1;
+
+    FIELD(s, s8, 0x345C) = 0;
+    var_a2 = 0;
+    FIELD(s, s8, 0x34A4) = 0;
+    FIELD(s, s16, 0x345A) = 0;
+    FIELD(s, s16, 0x34A2) = 0;
+    do {
+        temp_v1 = var_a2 * 0x48;
+        var_a2 += 1;
+        temp_a1 = (u8 *)s + temp_v1;
+        FIELD(temp_a1, s8, 0x2D9C) = 0;
+        FIELD(temp_a1, s16, 0x2D9A) = 0;
+    } while (var_a2 < 8);
+}
+#endif
 
 #ifdef NON_MATCHING   /* first draft from m2c */
 void func_00545AB0(TitleWork *w, SelectWork *s) {
@@ -2731,17 +3757,33 @@ void func_00545AB0(TitleWork *w, SelectWork *s) {
 #endif
 
 
+#ifndef VERSION_F2
 void func_005442F0(SelectWork *s) {
     s->state = 8;
     s->sel = 0;
     s->sub = 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005442F0(SelectWork *s) {
+    FIELD(s, s8, 8) = 8;
+    FIELD(s, s8, 9) = 0;
+    FIELD(s, s8, 0xA) = 0;
+}
+#endif
 
+#ifndef VERSION_F2
 void func_00544330(SelectWork *s) {
     s->state = 10;
     s->sel = 0;
     s->sub = 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00544330(SelectWork *s) {
+    FIELD(s, s8, 8) = 0xA;
+    FIELD(s, s8, 9) = 0;
+    FIELD(s, s8, 0xA) = 0;
+}
+#endif
 
 #ifdef NON_MATCHING   /* first draft from m2c */
 /* The character's item list off, and on. */
@@ -2777,6 +3819,8 @@ extern s16 D_005594F0[][2];     /* the character wheel's places */
 
 #ifdef NON_MATCHING   /* first draft from m2c */
 /* The character screen's pictures: which are shown at first, and where. */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 void func_00544FA0(UiElem *e, s32 n) {
     switch (n) {
     case 0x12:
@@ -2857,6 +3901,105 @@ void func_00544FA0(UiElem *e, s32 n) {
         break;
     }
 }
+#endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s16 D_005594F8;
+extern s16 D_005594FA;
+extern s16 F2_D_00569F70[][2];
+extern u8 F2_D_00569F72[];
+
+void func_00544FA0(UiElem *e, s32 n) {
+    s32 var_v1;
+
+    switch (n) {
+    default:
+        var_v1 = n - 9;
+        switch (n) {
+        default:
+            FIELD(e, s16, 2) = 0;
+            break;
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+            FIELD(e, s16, 2) = 0;
+            FIELD(e, s16, 0x3C) = (s16)(D_005594F8 - 0x23);
+            FIELD(e, s16, 0x3E) = (s16)D_005594FA;
+            break;
+        case 9:
+        case 0xA:
+        case 0xB:
+        case 0xC:
+        case 0xD:
+        case 0xE:
+        case 0xF:
+        case 0x10:
+        case 0x11:
+            var_v1 = n - 9;
+        case 0x12:
+            FIELD(e, s16, 2) = 0;
+            FIELD(e, s16, 0x3C) = (s16) *F2_D_00569F70[var_v1];
+            FIELD(e, s16, 0x3E) = (s16)FIELD((F2_D_00569F72 + (var_v1 * 4)), s16, 0);
+            break;
+        }
+        break;
+    case 0x13:
+    case 0x61:
+        FIELD(e, s16, 2) = 1;
+        break;
+    case 0x18:
+    case 0x19:
+        FIELD(e, s16, 0x40) = 0x1E;
+        FIELD(e, s16, 0x42) = 0x1E;
+        break;
+    case 0x14:
+    case 0x15:
+    case 0x16:
+    case 0x17:
+    case 0x1A:
+    case 0x1B:
+    case 0x1C:
+    case 0x1D:
+    case 0x1E:
+    case 0x1F:
+    case 0x20:
+    case 0x21:
+    case 0x22:
+    case 0x23:
+    case 0x24:
+    case 0x25:
+    case 0x26:
+    case 0x27:
+    case 0x28:
+    case 0x29:
+    case 0x2A:
+    case 0x2B:
+    case 0x2C:
+    case 0x2D:
+    case 0x2E:
+    case 0x2F:
+    case 0x30:
+    case 0x31:
+    case 0x32:
+    case 0x33:
+    case 0x34:
+    case 0x35:
+    case 0x36:
+    case 0x5E:
+    case 0x5F:
+    case 0x60:
+    case 0x37:
+    case 0x38:
+        FIELD(e, s16, 2) = 1;
+        break;
+    }
+}
+#endif
 #endif
 
 extern s32 D_00558B28;
@@ -3033,6 +4176,7 @@ void func_00545350(TitleWork *w, SelectWork *s) {
 
 #ifdef NON_MATCHING   /* first draft from m2c */
 /* One frame of the character wheel's turn. */
+#ifndef VERSION_F2
 void func_00545530(TitleWork *w, SelectWork *s) {
     UiElem *e;
     s32 last;
@@ -3074,6 +4218,82 @@ void func_00545530(TitleWork *w, SelectWork *s) {
         e->bx = s->cfx[i];
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00545530(TitleWork *w, SelectWork *s) {
+    f32 temp_f1;
+    f32 temp_f1_2;
+    f32 temp_f1_3;
+    f32 temp_f1_4;
+    f32 var_f2;
+    s32 temp_s6;
+    s32 temp_s7;
+    s32 var_s4;
+    u16 temp_v0;
+
+    u8 *temp_s0;
+
+    var_s4 = 0;
+    temp_s6 = FIELD(s, s32, 0x790C);
+    temp_s7 = temp_s6 - 1;
+    while (var_s4 < temp_s6) {
+        temp_s0 = (u8 *)s + (var_s4 * 4);
+        FIELD(temp_s0, s32, 0x7844) = (s32)((FIELD(temp_s0, s32, 0x7844) + FIELD(temp_s0, s32, 0x7894)) & 0x7FFF);
+        temp_v0 = (u16)FIELD(temp_s0, s16, 0x7844);
+        if ((s32)temp_v0 >= 0) {
+            var_f2 = (f32)temp_v0;
+        } else {
+            var_f2 = 2.0f * (f32)((temp_v0 >> 1) | (temp_v0 & 1));
+        }
+        FIELD(temp_s0, f32, 0x77F4) += (FIELD(temp_s0, f32, 0x78BC) * func_00191B60((D_00239CB8 * var_f2) / 65536.0f));
+        if (FIELD(s, s8, 0xA) == 0) {
+            if (FIELD(temp_s0, s32, 0x77CC) == temp_s7) {
+                if (FIELD(temp_s0, f32, 0x77F4) >= 680.0f) {
+                    FIELD(temp_s0, f32, 0x77F4) = -40.0f;
+                    FIELD(s, s8, 0xB) = 0;
+                }
+                if (FIELD(s, s8, 0xB) == 0) {
+                    temp_f1 = FIELD(temp_s0, f32, 0x781C);
+                    if (!(FIELD(temp_s0, f32, 0x77F4) < temp_f1)) {
+                        FIELD(temp_s0, f32, 0x77F4) = temp_f1;
+                        FIELD(temp_s0, f32, 0x78BC) = 0.0f;
+                        goto block_23;
+                    }
+                }
+            } else {
+                temp_f1_2 = FIELD(temp_s0, f32, 0x781C);
+                if (!(FIELD(temp_s0, f32, 0x77F4) < temp_f1_2) && (FIELD(temp_s0, s32, 0x78E4) != 0)) {
+                    FIELD(temp_s0, f32, 0x77F4) = temp_f1_2;
+                    FIELD(temp_s0, f32, 0x78BC) = 0.0f;
+                    goto block_23;
+                }
+            }
+        } else if (FIELD(temp_s0, s32, 0x77CC) == 0) {
+            if (!(FIELD(temp_s0, f32, 0x77F4) > -40.0f)) {
+                FIELD(temp_s0, f32, 0x77F4) = 680.0f;
+                FIELD(s, s8, 0xB) = 0;
+            }
+            if (FIELD(s, s8, 0xB) == 0) {
+                temp_f1_3 = FIELD(temp_s0, f32, 0x781C);
+                if (FIELD(temp_s0, f32, 0x77F4) <= temp_f1_3) {
+                    FIELD(temp_s0, f32, 0x77F4) = temp_f1_3;
+                    FIELD(temp_s0, f32, 0x78BC) = 0.0f;
+                    goto block_23;
+                }
+            }
+        } else {
+            temp_f1_4 = FIELD(temp_s0, f32, 0x781C);
+            if ((FIELD(temp_s0, f32, 0x77F4) <= temp_f1_4) && (FIELD(temp_s0, s32, 0x78E4) != 0)) {
+                FIELD(temp_s0, f32, 0x77F4) = temp_f1_4;
+                FIELD(temp_s0, f32, 0x78BC) = 0.0f;
+block_23:
+                FIELD(temp_s0, s32, 0x7894) = 0;
+            }
+        }
+        var_s4 += 1;
+        FIELD(temp_s0, f32, 0x786C) = (f32)(s32)FIELD(temp_s0, f32, 0x77F4);
+    }
+}
+#endif
 #endif
 
 extern s16 D_00559520[5];       /* the costume arrows' places */
@@ -3539,11 +4759,19 @@ void func_00547340(TitleWork *w, SelectWork *s) {
 #endif
 
 
+#ifndef VERSION_F2
 void func_00544350(SelectWork *s) {
     s->state = 11;
     s->sel = 0;
     s->sub = 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00544350(SelectWork *s) {
+    FIELD(s, s8, 8) = 0xB;
+    FIELD(s, s8, 9) = 0;
+    FIELD(s, s8, 0xA) = 0;
+}
+#endif
 
 /* --- select step 11: the scenario --- */
 
@@ -3562,6 +4790,7 @@ void func_00547CF0(TitleWork *w, SelectWork *s);
     } while (0)
 
 #ifdef NON_MATCHING   /* first draft from m2c */
+#ifndef VERSION_F2
 void func_005482F0(TitleWork *w, SelectWork *s) {
     s32 i;
 
@@ -3759,6 +4988,305 @@ void func_005482F0(TitleWork *w, SelectWork *s) {
     }
     func_00547CF0(w, s);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_002F88B6[];
+void F2_func_0034C200(void);
+s32 F2_func_0034E530(s32 arg0);
+void F2_func_00553420(void);
+void F2_func_0055AAF0(u8 *arg0);
+void F2_func_0055ABE0(u8 *arg0);
+void F2_func_0055ADA0(u8 *arg0);
+void F2_func_0055ADB0(u8 *arg0);
+
+void func_005482F0(TitleWork *w, SelectWork *s) {
+    s32 temp_a0_3;
+    s32 temp_a1_2;
+    s32 temp_a1_3;
+    s32 temp_v0_2;
+    s32 temp_v1_3;
+    s32 temp_v1_4;
+    s32 temp_v1_5;
+    s32 temp_v1_6;
+    s32 temp_v1_7;
+    s32 var_a0;
+    s32 var_a0_2;
+    s32 var_a0_4;
+    s32 var_a2;
+    s32 var_v0;
+    s32 var_v0_2;
+    s32 var_v0_3;
+    s32 var_v0_4;
+    s32 var_v0_5;
+    s32 var_v1;
+    s32 var_v1_2;
+    s32 var_v1_5;
+    s32 var_v1_6;
+    s8 temp_v1;
+    s8 var_v1_4;
+    u16 temp_a0_2;
+    u16 temp_a0_4;
+    u16 temp_a0_5;
+    u16 temp_a0_6;
+    u16 temp_v1_2;
+    u8 *temp_a0;
+    u8 *temp_a1;
+    u8 *temp_v0;
+    u8 *var_a0_3;
+    u8 *var_a1;
+    u8 *var_v1_3;
+
+    temp_v1 = FIELD(s, s8, 9);
+    switch (temp_v1) {
+    case 0:
+        var_v1 = 0;
+        var_v0 = 0 * 4;
+        do {
+            temp_v0 = (u8 *)(u8 *)s + var_v0;
+            FIELD(temp_v0, s32, 0x754) = var_v1;
+            FIELD(temp_v0, s32, 0x7E0) = var_v1;
+            var_v1 += 1;
+            var_v0 = var_v1 * 4;
+        } while (var_v1 < 0x23);
+        var_v1_2 = 0;
+loop_10:
+        var_a2 = 0;
+        if (var_v1_2 < FIELD(s, s32, 0x264)) {
+            do {
+                temp_a0 = (u8 *)(u8 *)s + (var_a2 * 4);
+                var_v0_2 = FIELD(temp_a0, s32, 0x754) - 1;
+                if (var_v0_2 < 0) {
+                    var_v0_2 += 0x23;
+                }
+                FIELD(temp_a0, s32, 0x754) = var_v0_2;
+                var_a2 += 1;
+                FIELD(temp_a0, s32, 0x7E0) = var_v0_2;
+            } while (var_a2 < 0x23);
+            var_v1_2 += 1;
+            goto loop_10;
+        }
+        func_00543A40(s);
+        var_a1 = (u8 *)(u8 *)s + 0x1370;
+        var_a0 = 0x23;
+        do {
+            var_a0 += 1;
+            FIELD(var_a1, s16, 2) = 1;
+            var_a1 = (u8 *)((u8 *)var_a1 + 0x48);
+        } while (var_a0 < 0x3E);
+        var_v1_3 = (u8 *)(u8 *)s + 0x1B08;
+        var_a0_2 = 0x3E;
+        do {
+            var_a0_2 += 1;
+            FIELD(var_v1_3, s16, 2) = 0;
+            var_v1_3 = (u8 *)((u8 *)var_v1_3 + 0x48);
+        } while (var_a0_2 < 0x53);
+        FIELD(s, s16, 0x2572) = 0;
+        FIELD(s, s16, 0x13BA) = 0;
+        FIELD(s, s16, 0x1402) = 0;
+        FIELD(s, s32, 0x28) = 0;
+        FIELD(s, s8, 9) = (s8) (FIELD(s, s8, 9) + 1);
+        FIELD(s, s32, 0x24) = 0x14;
+        func_001BA7A0(8);
+        F2_func_0034C200();
+        func_001AEC40((s32) F2_func_00553420);
+        return;
+    case 1:
+        temp_v0_2 = FIELD(s, s32, 0x24);
+        if (temp_v0_2 != 0) {
+            FIELD(s, s32, 0x24) = (s32) (temp_v0_2 - 1);
+            goto block_34;
+        }
+        temp_v1_2 = FIELD(s, u16, 0xE);
+        var_v0_3 = temp_v1_2 & 0x10;
+        if (temp_v1_2 & 0x200) {
+            if (FIELD(s, s32, 0x264) != 0) {
+                FIELD(s, s8, 9) = 3;
+                F2_func_0055ABE0((u8 *)s);
+                func_001B6EF0(2);
+            } else {
+                var_v0_3 = temp_v1_2 & 0x10;
+                goto block_22;
+            }
+        } else {
+block_22:
+            if (var_v0_3 != 0) {
+                func_00544370(s);
+                func_001B6EF0(1);
+                FIELD(s, s32, 0x28) = 1;
+                FIELD(s, s8, 9) = 4;
+                FIELD(s, s32, 0x24) = 0x14;
+                func_001BA7A0(7);
+                func_001AD680(0, 0, 0x14);
+            } else if (temp_v1_2 & 0x20) {
+                func_00544370(s);
+                func_001B6EF0(7);
+                FIELD(s, s8, 9) = 4;
+                FIELD(s, s32, 0x24) = 0x14;
+                func_001BA7A0(7);
+            } else {
+                temp_a0_2 = FIELD(s, u16, 0x10);
+                var_v0_4 = temp_a0_2 & 4;
+                if (temp_a0_2 & 8) {
+                    if (FIELD(s, s32, 0x264) != (FIELD(s, s32, 0x260) - 1)) {
+                        FIELD(s, s8, 0xA) = 0;
+                        goto block_84;
+                    }
+                    var_v0_4 = temp_a0_2 & 4;
+                    goto block_31;
+                }
+block_31:
+                if (var_v0_4 != 0) {
+                    var_a0_3 = (u8 *)(u8 *)s + 0x13B8;
+                    if (FIELD(s, s32, 0x264) != 0) {
+                        FIELD(s, s8, 0xA) = 1;
+block_84:
+                        func_00544370(s);
+                        func_001B6EF0(6);
+                        FIELD(s, s32, 0x24) = 8;
+                        func_00543B40(s, (s32) FIELD(s, s8, 0xA));
+                        var_v1_4 = 2;
+block_85:
+                        FIELD(s, s8, 9) = var_v1_4;
+                    } else {
+                        goto block_35;
+                    }
+                } else {
+block_34:
+                    var_a0_3 = (u8 *)(u8 *)s + 0x13B8;
+block_35:
+                    func_005440C0((UiElem *)var_a0_3, 0x24);
+                    func_005440C0((UiElem *)((u8 *)(u8 *)s + 0x1400), 0x25);
+                    FIELD(s, s16, 0x13BA) = 1;
+                    FIELD(s, s16, 0x1402) = 1;
+                    if (FIELD(s, s32, 0x264) == 0) {
+                        FIELD(s, s16, 0x13BA) = 0;
+                    }
+                    if (FIELD(s, s32, 0x264) == (FIELD(s, s32, 0x260) - 1)) {
+                        FIELD(s, s16, 0x1402) = 0;
+                    } else {
+                    default:
+                        return;
+                    }
+                }
+            }
+        }
+        break;
+    case 2:
+        func_00543DA0(s, (s32) FIELD(s, s8, 0xA));
+        temp_v1_3 = FIELD(s, s32, 0x24) - 1;
+        FIELD(s, s32, 0x24) = temp_v1_3;
+        if (temp_v1_3 == 0) {
+            if (FIELD(s, s8, 0xA) == 0) {
+                var_v0_5 = FIELD(s, s32, 0x264) + 1;
+            } else {
+                var_v0_5 = FIELD(s, s32, 0x264) - 1;
+            }
+            FIELD(s, s32, 0x264) = var_v0_5;
+            var_a0_4 = 0;
+            do {
+                temp_a1 = (u8 *)(u8 *)s + (var_a0_4 * 4);
+                var_a0_4 += 1;
+                FIELD(temp_a1, s32, 0x754) = (s32) FIELD(temp_a1, s32, 0x7E0);
+            } while (var_a0_4 < 0x23);
+            func_00543A40(s);
+            FIELD(s, s8, 9) = (s8) (FIELD(s, s8, 9) - 1);
+        }
+        break;
+    case 3:
+        temp_a0_3 = func_0034B0C0(FIELD(((FIELD(s, s32, 0x264) * 4) + (u8 *)s), s32, 0xBC));
+        if ((FIELD(s, u16, 0xE) & 0x200) && (FIELD(s, s32, 0x264) != 0) && (F2_func_0034E530(temp_a0_3) == 0)) {
+            FIELD(s, s8, 9) = 6;
+            FIELD(s, s32, 0xACE8) = 0;
+            F2_func_0055ADA0((u8 *) s);
+            func_001B6EF0(2);
+        } else if (FIELD(s, u16, 0xE) & 0x10) {
+            FIELD(s, s8, 9) = 1;
+            F2_func_0055AAF0((u8 *)s);
+            func_001B6EF0(1);
+        } else {
+            temp_a0_4 = FIELD(s, u16, 0x10);
+            if (temp_a0_4 & 1) {
+                temp_v1_4 = FIELD(s, s32, 0x8574);
+                if (temp_v1_4 > 0) {
+                    FIELD(s, s32, 0x8574) = (s32) (temp_v1_4 - 1);
+                    func_001B6EF0(2);
+                }
+            } else if ((temp_a0_4 & 2) && (temp_a1_2 = FIELD(s, s32, 0x8574), (((temp_a1_2 + 0xC) < FIELD(((FIELD(((FIELD(s, s32, 0x264) * 4) + (u8 *)s), s32, 0xBC) * 4) + (u8 *)s), s32, 0x83D0)) != 0))) {
+                FIELD(s, s32, 0x8574) = (s32) (temp_a1_2 + 1);
+                func_001B6EF0(2);
+            }
+        }
+        break;
+    case 4:
+        temp_v1_5 = FIELD(s, s32, 0x24) - 1;
+        FIELD(s, s32, 0x24) = temp_v1_5;
+        if (temp_v1_5 == 0) {
+            var_v1_5 = 1;
+            if (FIELD(s, s32, 0x28) == 1) {
+                if (func_001B6980(0xE) != 0) {
+                    var_v1_5 = 1;
+                } else {
+                    func_00349E20();
+                    var_v1_5 = 0xA;
+                }
+            }
+            FIELD(s, s32, 0x24) = var_v1_5;
+            var_v1_4 = FIELD(s, s8, 9) + 1;
+            goto block_85;
+        }
+        break;
+    case 5:
+        temp_v1_6 = FIELD(s, s32, 0x24) - 1;
+        FIELD(s, s32, 0x24) = temp_v1_6;
+        if (temp_v1_6 == 0) {
+            func_001AECB0((void *)F2_func_00553420);
+            if (FIELD(s, s32, 0x28) == 1) {
+                func_00542F70(w);
+                func_001BA870();
+                func_005403B0(w);
+            } else {
+                *D_002F88B6 = (u8) FIELD(((FIELD(s, s32, 0x264) * 4) + (u8 *)s), s32, 0xBC);
+                F2_D_00308073 = func_0034B0C0((s32) *D_002F88B6);
+                func_00544310(s);
+            }
+            return;
+        }
+        break;
+    case 6:
+        temp_a0_5 = FIELD(s, u16, 0xE);
+        var_v1_6 = temp_a0_5 & 0x10;
+        if (temp_a0_5 & 0x200) {
+            if (FIELD(s, s32, 0x264) != 0) {
+                FIELD(s, s8, 9) = 3;
+                F2_func_0055ADB0((u8 *) s);
+                func_001B6EF0(2);
+            } else {
+                var_v1_6 = temp_a0_5 & 0x10;
+                goto block_74;
+            }
+        } else {
+block_74:
+            if (var_v1_6 != 0) {
+                FIELD(s, s8, 9) = 1;
+                F2_func_0055AAF0((u8 *)s);
+                func_001B6EF0(1);
+            } else {
+                temp_a0_6 = FIELD(s, u16, 0x10);
+                if (temp_a0_6 & 1) {
+                    temp_v1_7 = FIELD(s, s32, 0xACE8);
+                    if (temp_v1_7 > 0) {
+                        FIELD(s, s32, 0xACE8) = (s32) (temp_v1_7 - 1);
+                        func_001B6EF0(2);
+                    }
+                } else if ((temp_a0_6 & 2) && (temp_a1_3 = FIELD(s, s32, 0xACE8), (((temp_a1_3 + 0xC) < FIELD(((FIELD(((FIELD(s, s32, 0x264) * 4) + (u8 *)s), s32, 0xBC) * 4) + (u8 *)s), s32, 0xAC5C)) != 0))) {
+                    FIELD(s, s32, 0xACE8) = (s32) (temp_a1_3 + 1);
+                    func_001B6EF0(2);
+                }
+            }
+        }
+        break;
+    }
+}
+#endif
 #endif
 
 extern f32 D_00239CBC;          /* 0.2: how fast the pictures come in */

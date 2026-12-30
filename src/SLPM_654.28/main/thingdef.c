@@ -29,7 +29,7 @@ typedef struct {
 typedef struct {
     s8 active;          /* 0x00 */
     s8 loop;            /* 0x01 */
-    s8 unk2;            /* 0x02 */
+    GAME_T(s8, u8) unk2; /* 0x02 */
     s8 kind;            /* 0x03 */
     s8 unk4[4];         /* 0x04 */
     u8 unk8[0x24 - 8];

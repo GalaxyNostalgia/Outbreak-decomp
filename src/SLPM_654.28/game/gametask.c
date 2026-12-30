@@ -409,7 +409,7 @@ void func_005BA730(GameState *g) {
 }
 void func_001ADDF0(s32 a);
 s32 func_001ADBA0(s32 a);
-void func_00349D00(void);
+void func_00349D00(GAME_T(void, s32 other));
 ret_u8 func_0034A290(void);
 s32 func_0034A2F0(void);
 void func_001ADC30(s32 a);
@@ -462,7 +462,7 @@ void func_005D2A90(void) {
     case 2:
         if (func_001ADBA0(0) != 0) {
             D_00306590.unk3C = 1;
-            func_00349D00();
+            func_00349D00(F2_ONLY(0));
             g->step++;
         }
         break;

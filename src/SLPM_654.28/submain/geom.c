@@ -78,6 +78,7 @@ s16 func_003426E0(s16 id) {
 extern RoomObjModel D_0039A3D0;
 
 /* Which of the room's object models is id (-1: none). */
+#ifndef VERSION_F2
 s16 func_00342450(s16 id) {
     s32 i;
 
@@ -88,6 +89,24 @@ s16 func_00342450(s16 id) {
     }
     return -1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s16 D_003ACBF0;
+
+s16 func_00342450(s16 id) {
+    s64 var_a2;
+
+    var_a2 = 0;
+loop_4:
+    if (var_a2 >= D_003ACBF0) {
+        return -1;
+    }
+    if (id == FIELD(((u8 *)&D_0039A3D0 + (var_a2 * 4)), s16, 0x128E4)) {
+        return (s16)(s16)var_a2;
+    }
+    var_a2 += 1;
+    goto loop_4;
+}
+#endif
 
 /* A sound requested for the next frame (D_00320A42: 1 asked, 2 played). */
 extern u8 D_00320A42[];

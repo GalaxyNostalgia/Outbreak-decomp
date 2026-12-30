@@ -175,7 +175,7 @@ def ours(d,fa,pc,sg):
         if a<=pc<a+len(b): return around(list(struct.unpack('<%dI'%(len(b)//4),b[:len(b)//4*4])),a,pc)
     return ''
 SO=W+('/difftest2.so' if F2 else '/difftest.so'); CS=R+'/tools/dev/difftest.c'
-if not os.path.exists(SO) or os.path.getmtime(SO)<os.path.getmtime(CS): subprocess.run(['gcc','-O2','-shared','-fPIC','-w','-fno-strict-aliasing','-DGSCMD=%d'%GSCMD,'-o',SO,CS,'-lm'],check=True)
+if not os.path.exists(SO) or os.path.getmtime(SO)<os.path.getmtime(CS): subprocess.run(['gcc','-O2','-shared','-fPIC','-w','-fno-strict-aliasing','-DGSCMD=%d'%GSCMD,'-DSPRINTF=%d'%(0x10A4D8 if F2 else 0x10A570),'-o',SO,CS,'-lm'],check=True)
 lib=ctypes.CDLL(SO)
 ONE=int(sys.argv[sys.argv.index('--run')+1]) if '--run' in sys.argv else None
 def sets():
@@ -188,7 +188,8 @@ SETS=sets()
 def job(a):
     ov,path,want,ns=a; res=[]
     F=funcs(ov); P=PROT; d=compile_(ov,path)
-    if isinstance(d,str): return [(os.path.basename(path),f,'nocompile',d[:200]) for f in want]
+    if isinstance(d,str) and os.environ.get('DIFFTEST_ERR'): open(os.environ['DIFFTEST_ERR'],'w').write(d)
+    if isinstance(d,str): return [(os.path.basename(path),f,'nocompile',d[:1500] if 'Error' not in d[:1500] else d[max(0,d.index('Error')-600):][:1500]) for f in want]
     fn,sg,ovr,un=link(d,SYM,None)
     lib.em_reset(); keep=[]
     for a_,b in SEG[ov]+sg: c=ctypes.create_string_buffer(b,len(b)); keep.append(c); lib.em_seg(ctypes.c_uint32(a_),len(b),c)
@@ -314,6 +315,13 @@ if True:
                 if '**' in p: z=0
                 if z>ARGZ[a_*8+j]: ARGZ[a_*8+j]=z
                 j+=1
+    # File 2: a callee that leaves v0 or f0 alone (tools/dev/f2args.py) leaves them here too: MWCC keeps values there over a call in the same file
+    if F2:
+        for f_ in glob.glob(R+'/build/f2auto/keep_*.json'):
+            for k,w in json.load(open(f_)).items():
+                v=int(k[5:],16)//4 if re.match(r'func_[0-9A-F]+$',k) else n
+                o_=os.path.basename(f_)[5:-5]
+                if v<n and (v*4<0x540000 or o_=='demo' and sys.argv[1]=='demo' or o_=='game' and sys.argv[1]!='demo'): RETT[v]=RETT[v]&7|(0x80 if 'v0' not in w else 0)|(0x40 if 'f0' not in w else 0)
     RETT=(ctypes.c_uint8*n)(*RETT); LIVE=LV
 if __name__=='__main__':
     a=sys.argv[1:]; ns=60; only=None; onef=None; exact='--exact' in a
@@ -327,6 +335,7 @@ if __name__=='__main__':
     if '--file' in a: i=a.index('--file'); onef=a[i+1]; del a[i:i+2]
     if '--func' in a: i=a.index('--func'); only=a[i+1]; del a[i:i+2]
     TAKEN=set(re.findall(r'(?m)^func_\w+ (func_\w+)$',''.join(open(f).read() for f in glob.glob(f'config/{G}/*.shared.txt')))) if F2 else ()
+    if os.environ.get("DIFFTEST_ALL"): TAKEN=set()
     if '--all' in a: exact=False
     ovs=[x for x in a if not x.startswith('-')] or ['main','submain','game','single','demo']; jobs=[]
     for o in ovs:

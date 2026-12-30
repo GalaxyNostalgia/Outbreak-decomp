@@ -679,7 +679,34 @@ extern s16 D_006FCC10[];
 extern s16 D_006FCDB0[];
 
 /* Bank 2's sound as the scenario has it (scenarios 1, 2, 0x1C, 0x23, 0x29 remap theirs). */
+F2_ONLY(extern s16 F2_D_0073D990[]; extern s16 F2_D_0073D7D0[]; extern s16 F2_D_0073DB50[];)
+
 s32 func_001B6F10(s32 sound) {
+#ifdef VERSION_F2
+    switch (D_003065AA[0]) {
+    case 0x28:
+        return D_006FC730[sound];
+    case 6:
+        return D_006FC8D0[sound];
+    case 0xA:
+        return D_006FCA70[sound];
+    case 0xF:
+        return D_006FCC10[sound];
+    case 0x14:
+        return D_006FCDB0[sound];
+    case 0x15:
+    case 0x16:
+    case 0x17:
+        return F2_D_0073D990[sound];
+    case 0x1A:
+        return F2_D_0073D7D0[sound];
+    case 0x1B:
+    case 0x1D:
+    case 0x1E:
+        return F2_D_0073DB50[sound];
+    }
+    return 0;
+#else
     switch (D_003065AA[0]) {
     case 1:
         sound = D_006FC730[sound];
@@ -698,6 +725,7 @@ s32 func_001B6F10(s32 sound) {
         break;
     }
     return sound;
+#endif
 }
 extern s16 D_0023BB40;      /* the last such sound */
 
@@ -781,7 +809,7 @@ void func_001B79B0(DrawObjFull *o, s32 se) {
 
 u16 func_001ADEF0(s32 n);
 extern s8 D_006FCF50[][2];      /* (GAME.BIN) per NPC model: [1] its footstep sound's offset */
-extern s8 D_006FD080[][3];      /* (GAME.BIN) per character and costume */
+extern s8 D_006FD080[][GAME(3, 5)];      /* (GAME.BIN) per character and costume */
 
 /* The footstep sound's offset for a character (NPCs by model, players by character and costume). */
 s8 func_001B75E0(DrawObjFull *o) {
@@ -790,7 +818,7 @@ s8 func_001B75E0(DrawObjFull *o) {
 
         return D_006FCF50[i][1];
     }
-    return *(&D_006FD080[0][o->costume] + o->unkB98 * 3);
+    return *(&D_006FD080[0][o->costume] + o->unkB98 * GAME(3, 5));
 
 }
 u16 func_5445D0(f32 *pos);
@@ -1379,9 +1407,11 @@ void func_001B8C60(u8 *o, u8 sound) {
 }
 
 /* Sound se of thing o's kind (0 to 9), in bank 0xD. */
+F2_ONLY(extern u8 F2_D_00724131[];)
+
 void func_001B71C0(DrawObjFull *o, s32 se) {
-    if (o->type == 1) {
-        func_001B7A70(0xD, se, 9 - o->kind, o->unk38, 1, 0, 0);
+    if (o->type == 1 F2_ONLY(&& FIELD(o, u8, 0x1177) == 0)) {
+        func_001B7A70(0xD, se, 9 - o->kind, o->unk38, 1, 0, GAME(0, F2_D_00724131[o->unkBB4 * 0x14]));
     }
 }
 

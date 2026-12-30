@@ -59,6 +59,7 @@ def signatures(names):
 def plain(sig, name):
     """A signature with types the context doesn't know as void *."""
     def fix(t):
+        if t == "...": return t
         words = re.findall(r"[A-Za-z_]\w*", t)
         base = [w for w in words if w in KNOWN]
         if base and base[0] != "struct":
@@ -122,6 +123,8 @@ def symbolize(body):
         if m and "$at" in regs:
             top, where = regs["$at"]
             addr = num(m[1]) if m[1] else (top & 0xFFFF0000) + num(m[2])
+            if addr < 0x100000:                     # (an offset too big for one instruction, not a place)
+                continue
             sym = symbol(addr)
             lines[i] = l[:m.start()] + f"%lo({sym})($at)" + l[m.end():]
             lines[where] = re.sub(r"\(0x[0-9A-F]+ >> 16\)", f"%hi({sym})", lines[where])
