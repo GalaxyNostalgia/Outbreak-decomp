@@ -167,7 +167,7 @@ for h, fs in into.items():
                     if q.name not in hs and re.search(rx + r"(?=;)", q.read_text()): inc_.add(q.name); break
         new = old[:m.start()] + "#ifndef VERSION_F2\n" + m[0] + "#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */\n" + "".join(l + "\n" for l in ext) + ("\n" if ext else "") + c.rstrip() + "\n#endif\n" + old[m.end():]
         if inc_:
-            i = new.index("#include", new.index('#include "common.h"') + 5) if new.count("#include") > 1 else new.index("\n", new.index('#include "common.h"')) + 1
+            i = new.index("\n", new.index('#include "common.h"')) + 1
             new = new[:i] + "#ifdef VERSION_F2\n" + "".join(f'#include "{x}"\n' for x in sorted(inc_)) + "#endif\n" + new[i:]
         h.write_text(new)
         sys.argv = ["f2cast.py", str(h)]

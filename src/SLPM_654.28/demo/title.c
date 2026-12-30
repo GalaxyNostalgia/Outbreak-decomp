@@ -2123,6 +2123,7 @@ u8 func_0034D610(s32 i);
 /* Sets the select screen up: its pictures, and the save files with their items. */
 #ifndef VERSION_F2
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_00542640(TitleWork *w) {
     SelectWork *s;
     UiElem *e;
@@ -2264,6 +2265,274 @@ void func_00542640(TitleWork *w) {
         s->shown[m] = -1;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_00308073;
+extern u8 F2_D_00568C70[];
+extern u8 F2_D_00568D74[];
+extern u8 F2_D_005692A0[];
+extern u8 F2_D_00569A98[];
+extern u8 F2_D_00569AC0[];
+extern u8 F2_D_00569B90[];
+s32 F2_func_00551690(s32 arg0, s32 arg1);
+s32 F2_func_00551700(s32 arg0, s32 arg1);
+u16 F2_func_00551740(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+u16 F2_func_00551780(s32 arg0, s32 arg1, s32 arg2);
+s32 F2_func_00551810(void);
+s32 F2_func_00551820(void);
+s32 F2_func_00551830(void);
+void F2_func_005518F0(u8 *arg0, u8 *arg1, s32 arg2);
+void F2_func_00552160(u8 *arg0);
+void F2_func_00552250(u8 *arg0);
+void F2_func_00552340(u8 *arg0);
+
+void func_00542640(TitleWork *void) {
+    f32 var_f1;
+    s16 temp_v1_4;
+    s32 temp_a0;
+    s32 temp_a1_2;
+    s32 temp_a5;
+    s32 temp_s5;
+    s32 temp_v0_2;
+    s32 temp_v0_3;
+    s32 temp_v1_2;
+    s32 var_a0;
+    s32 var_a0_5;
+    s32 var_a1_5;
+    s32 var_a2;
+    s32 var_a3;
+    s32 var_a3_2;
+    s32 var_a3_3;
+    s32 var_a3_4;
+    s32 var_a3_5;
+    s32 var_a4;
+    s32 var_a5;
+    s32 var_a5_2;
+    s32 var_a6;
+    s32 var_s0;
+    s32 var_s3;
+    s32 var_s4;
+    s32 var_v1;
+    u8 *temp_a0_4;
+    u8 *temp_a1_3;
+    u8 *temp_v1;
+    u8 *var_a0_2;
+    u8 *var_a0_3;
+    u8 *var_a0_4;
+    u8 *var_a1;
+    u8 *var_a1_2;
+    u8 *var_a1_3;
+    u8 *var_a1_4;
+    u8 var_a0_6;
+    u8 *temp_a0_2;
+    u8 *temp_a0_3;
+    u8 *temp_a1;
+    u8 *temp_a4;
+    u8 *temp_s1;
+    u8 *temp_v0;
+
+    u8 *temp_v1_3;
+
+    var_a0 = 0;
+    temp_s5 = F2_D_0024B080;
+    F2_D_00308073 = 0;
+    do {
+        temp_v1 = &D_002F88B0[var_a0];
+        FIELD(temp_v1, s8, 8) = 0;
+        FIELD((D_002F88B0 + (var_a0 * 2)), s16, 0x10) = 0;
+        var_a0 += 1;
+        FIELD(temp_v1, s8, 0xC) = 0;
+    } while (var_a0 < 4);
+    D_002F88B0[4] = 1;
+    D_002F88B0[5] = 0;
+    D_002F88B0[0x20] = 0;
+    D_002F88B0[0x21] = 0;
+    if (F2_func_00551830() != 0) {
+        FIELD(temp_s5, s32, 0x759C) = 1;
+    } else {
+        FIELD(temp_s5, s32, 0x759C) = 0;
+    }
+    if (F2_func_00551810() == 0) {
+        FIELD(temp_s5, s32, 0xACEC) = 0;
+    } else {
+        FIELD(temp_s5, s32, 0xACEC) = 1;
+    }
+    if (F2_func_00551820() == 0) {
+        FIELD(temp_s5, s32, 0xACF0) = 0;
+    } else {
+        FIELD(temp_s5, s32, 0xACF0) = 1;
+    }
+    F2_func_00552160((u8 *) temp_s5);
+    F2_func_00552250((u8 *) temp_s5);
+    F2_func_00552340((u8 *) temp_s5);
+    var_a0_2 = (u8 *)(temp_s5 + 0x1370);
+    var_a1 = F2_D_00568D74;
+    var_a3 = 0xC;
+loop_14:
+    if (var_a3 < 0x80) {
+        if (*var_a1 != 0xFF) {
+            FIELD(var_a0_2, s16, 0) = 1;
+            F2_func_005518F0(var_a0_2, var_a1, -1);
+            var_a0_2 += 0x48;
+            var_a1 += 0x14;
+            var_a3 += 1;
+            goto loop_14;
+        }
+    }
+    var_a0_3 = (u8 *)(temp_s5 + 0x2D98);
+    var_a1_2 = F2_D_005692A0;
+    var_a3_2 = 0;
+loop_18:
+    if (var_a3_2 < 0x5E) {
+        if (*var_a1_2 != 0xFF) {
+            FIELD(var_a0_3, s16, 0) = 1;
+            F2_func_005518F0(var_a0_3, var_a1_2, -1);
+            var_a0_3 += 0x48;
+            var_a1_2 += 0x14;
+            var_a3_2 += 1;
+            goto loop_18;
+        }
+    }
+    var_a3_3 = 0;
+    var_a1_3 = F2_D_00569AC0;
+loop_22:
+    if (var_a3_3 < 4) {
+        if (*var_a1_3 != 0xFF) {
+            FIELD(var_a0_3, s16, 0) = 1;
+            F2_func_005518F0(var_a0_3, var_a1_3, -1);
+            var_a0_3 += 0x48;
+            var_a1_3 += 0x14;
+            var_a3_3 += 1;
+            goto loop_22;
+        }
+    }
+    if (*F2_D_00569A98 != 0xFF) {
+        FIELD(temp_s5, s16, 0x4B68) = 1;
+        F2_func_005518F0((u8 *)(temp_s5 + 0x4B68), F2_D_00569A98, -1);
+    }
+    var_a0_4 = (u8 *)(temp_s5 + 0x5198);
+    var_a1_4 = F2_D_00569B90;
+    var_a3_4 = 0;
+loop_28:
+    if (var_a3_4 < 0x1B) {
+        if (*var_a1_4 != 0xFF) {
+            FIELD(var_a0_4, s16, 0) = 1;
+            F2_func_005518F0(var_a0_4, var_a1_4, -1);
+            var_a0_4 += 0x48;
+            var_a1_4 += 0x14;
+            var_a3_4 += 1;
+            goto loop_28;
+        }
+    }
+    var_a0_5 = 0;
+    do {
+        temp_a1 = (u8 *)(temp_s5 + (var_a0_5 * 4));
+        var_a0_5 += 1;
+        FIELD(temp_a1, s32, 0xBC) = -1;
+        FIELD(temp_a1, s32, 0x148) = 0;
+        FIELD(temp_a1, s32, 0x1D4) = -1;
+    } while (var_a0_5 < 0x23);
+    var_s4 = 0;
+    var_s3 = 0;
+    var_s0 = 0;
+    do {
+        var_a0_6 = var_s0 & 0xFF;
+        if (F2_func_00551690(1, var_s0) != 0) {
+            temp_s1 = (u8 *)(temp_s5 + (var_s4 * 4));
+            FIELD(temp_s1, s32, 0xBC) = var_s0;
+            FIELD(temp_s1, s32, 0x1D4) = func_0034B0C0(var_s0);
+            FIELD(temp_s1, s32, 0x148) = 0;
+            temp_v0 = (u8 *)(temp_s5 + (var_s3 * 4));
+            var_a5 = 0;
+            var_a6 = 0;
+            FIELD(temp_v0, s32, 0x83D0) = 0;
+            do {
+                var_a5 += F2_func_00551780(1, var_s0, var_a6);
+                var_a6 += 1;
+            } while (var_a6 < 4);
+            if (var_a5 >= 0x2710) {
+                var_a5 = 0x270F;
+            }
+            FIELD(temp_s1, s32, 0x148) = var_a5;
+            var_a2 = 0;
+            FIELD(temp_v0, s32, 0x83D0) = 0;
+            var_a1_5 = 0;
+            do {
+                if (F2_func_00551700(var_s0, var_a1_5) != 0) {
+                    FIELD((temp_s5 + (var_s3 << 6) + var_a2), s8, 0x7A84) = (s8)var_a1_5;
+                    var_a2 += 1;
+                    FIELD(temp_v0, s32, 0x83D0) += 1;
+                }
+                var_a1_5 += 1;
+            } while (var_a1_5 < 0x40);
+            temp_a0 = FIELD(temp_s1, s32, 0xBC);
+            temp_v1_2 = FIELD((temp_s5 + (temp_a0 * 4)), s32, 0x83D0);
+            if (temp_v1_2 < 0xD) {
+                var_f1 = 0.0f;
+            } else {
+                var_f1 = 12.0f / (f32)FIELD(temp_v0, s32, 0x83D0);
+            }
+            if ((temp_v1_2 - 0xC) <= 0) {
+                FIELD((temp_s5 + (temp_a0 * 2)), s16, 0x84A2) = 0;
+                FIELD((temp_s5 + (FIELD(temp_s1, s32, 0xBC) * 2)), s16, 0x845C) = 0;
+            } else {
+                FIELD((temp_s5 + (temp_a0 * 2)), s16, 0x845C) = (s16)(s32)(200.0f * var_f1);
+                temp_v0_2 = FIELD(temp_s1, s32, 0xBC);
+                temp_a0_2 = (u8 *)(temp_s5 + (temp_v0_2 * 2));
+                FIELD(temp_a0_2, s16, 0x84A2) = (s16)((s32)(0xC8 - FIELD(temp_a0_2, s16, 0x845C)) / (s16)(FIELD((temp_s5 + (temp_v0_2 * 4)), s32, 0x83D0) - 0xC));
+                temp_v0_3 = FIELD(temp_s1, s32, 0xBC);
+                temp_v1_3 = (u8 *)(temp_s5 + (temp_v0_3 * 2));
+                temp_v1_4 = FIELD(temp_v1_3, s16, 0x845C);
+                FIELD(temp_v1_3, s16, 0x845C) = (s16)(temp_v1_4 + (s16)(0xC8 - (temp_v1_4 + (FIELD(temp_v1_3, s16, 0x84A2) * (FIELD((temp_s5 + (temp_v0_3 * 4)), s32, 0x83D0) - 0xC)))));
+            }
+            var_s4 += 1;
+            var_a0_6 = var_s0 & 0xFF;
+        }
+        var_a4 = 0;
+        FIELD((temp_s5 + (var_s0 * 4)), s32, 0x8578) = (s32)(func_0034D610(var_a0_6) & 0xFF);
+        temp_a5 = temp_s5 + (var_s0 * 8) + 0x8604;
+loop_49:
+        if (F2_func_00551740(1, var_s0, var_a4, 0) == 0) {
+            if ((F2_func_00551740(1, var_s0, var_a4, 1) != 0) || (F2_func_00551740(1, var_s0, var_a4, 2) != 0) || (F2_func_00551740(1, var_s0, var_a4, 3) != 0)) {
+                goto block_54;
+            }
+            FIELD((temp_a5 + var_a4), s8, 0) = 0;
+        } else {
+block_54:
+            FIELD((temp_a5 + var_a4), s8, 0) = 1;
+        }
+        var_a4 += 1;
+        if (var_a4 < 8) {
+            goto loop_49;
+        }
+        var_s0 += 1;
+        var_s3 += 1;
+    } while (var_s0 < 0xC);
+    FIELD(temp_s5, s32, 0x260) = var_s4;
+    var_a5_2 = 0;
+    FIELD(temp_s5, s32, 0x264) = 0;
+    var_a3_5 = 0;
+    var_v1 = 0 * 4;
+    do {
+        temp_a4 = (u8 *)(temp_s5 + var_v1);
+        temp_a1_2 = FIELD(temp_a4, s32, 0xBC);
+        if ((temp_a1_2 != -1) && (temp_a1_2 < 0xC)) {
+            temp_a1_3 = F2_D_00568C70 + (temp_a1_2 * 0x14);
+            temp_a0_3 = (u8 *)(temp_s5 + (var_a5_2 * 0x48));
+            FIELD(temp_a0_3, s16, 0x998) = 1;
+            temp_a0_4 = (u8 *)temp_a0_3 + 0x998;
+            if (var_a5_2 == 0) {
+                F2_func_005518F0(temp_a0_4, temp_a1_3, -1);
+            } else {
+                F2_func_005518F0(temp_a0_4, temp_a1_3, -0x7F7F80);
+            }
+            var_a5_2 += 1;
+            FIELD(temp_a4, s32, 0x2C) = 1;
+        }
+        var_a3_5 += 1;
+        var_v1 = var_a3_5 * 4;
+    } while (var_a3_5 < 0x23);
+}
+#endif
 #endif
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
 extern u8 F2_D_00308073;

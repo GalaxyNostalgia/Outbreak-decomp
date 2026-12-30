@@ -267,6 +267,7 @@ def common(c):
     c = re.sub(r"(?<!\(s64\) )\b(\w+) << 0x([23][0-9A-F])\b", r"(s64)\1 << 0x\2", c)          # (64-bit shifts)
     c = re.sub(r"(?<!\(s64\))\b(0x[89A-F][0-9A-F]{3}) << 0x10\b", r"(s64)\1 << 0x10", c)
     c = re.sub(r"M2C_UNK(8|16|32|64)\b", r"s\1", c).replace("s1632", "s32")
+    c = re.sub(r"([/%]) \(s64\) ?(?=\((?:s16|s32|s8)\))", r"\1 ", c)          # (div takes 32 bits)
     c = re.sub(r"\bs128\b", "u128", c)
     while (i := c.find("M2C_BITWISE(")) >= 0:                          # (the bits as another type)
         (t, x), e = split_args(c[i + 12:])

@@ -673,6 +673,7 @@ func_001BE0B0 func_001BF510
 func_001BE220 func_001BF680
 func_001BE2D0 func_001BF730
 func_001BE380 func_001BF7E0
+func_001BE600 func_001BFA60
 func_001BE6F0 func_001BFB70
 func_001BE740 func_001BFBC0
 func_001BE760 func_001BFBE0
@@ -1823,6 +1824,7 @@ sceMc2CheckAsync = 0x00181DD8
 sceMc2CreateFileAsync = 0x00181308
 sceMc2DeleteAsync = 0x00181400
 sceMc2FormatAsync = 0x00180CF8
+sceMc2GetDirAsync = 0x001814E8
 sceMc2UnformatAsync = 0x00180DA8
 sceOpen = 0x00118730
 scePad2CreateSocket = 0x00180038

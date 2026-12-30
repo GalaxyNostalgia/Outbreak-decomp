@@ -1,9 +1,9 @@
 #include "common.h"
-#ifdef PLATFORM_PC
 #ifdef VERSION_F2
 #include "game.h"
 #include "message.h"
 #endif
+#ifdef PLATFORM_PC
 #include "pcport.h"
 #endif
 #include "options.h"

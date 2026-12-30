@@ -16547,6 +16547,10 @@ void func_0054D050(void) {
     }
 }
 
+extern u8 F2_D_00311E48[];
 
+u16 F2_func_00551740(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    return FIELD(((arg3 * 2) + ((arg2 * 8) + ((arg1 * 0x90) + (F2_D_00311E48 + (arg0 * 0x964))))), u16, 0);
+}
 
 #endif
