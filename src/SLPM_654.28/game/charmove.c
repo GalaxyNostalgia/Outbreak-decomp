@@ -4238,6 +4238,20 @@ extern u8 D_0048BF93[];
 /* Our player, every 30 ticks while standing or walking (action 1 and these steps): the
    func_0064C620 2 message. */
 void func_00633530(DrawObjFull *o) {
+#ifdef PLATFORM_PC   /* he walks while he aims (third person): told the same way, or the others would see him jump when he fires */
+    if (D_0048BF88[0] == 0 && D_0048BF93[0] % 30 == 0 && o->kind == D_0048BF7D[0] && func_001AF510()) {
+        static f32 told[3];
+        f32 dx = o->unk38[0] - told[0];
+        f32 dz = o->unk38[2] - told[2];
+
+        if (o->act[0] == 2 && o->act[1] <= 1 && pc_third_person() && dx * dx + dz * dz > 4.0f) {
+            func_0064C620(o, 2);
+        }
+        told[0] = o->unk38[0];
+        told[1] = o->unk38[1];
+        told[2] = o->unk38[2];
+    }
+#endif
     if (D_0048BF88[0] == 0 && D_0048BF93[0] % 30 == 0 && o->kind == D_0048BF7D[0]) {
         switch (o->act[0]) {
         case 1:
@@ -7305,12 +7319,14 @@ void func_0063CAD0(DrawObjFull *o);
 #ifdef NON_MATCHING   /* first draft (358 vs 376) */
 #ifdef PLATFORM_PC   /* in a hurry it takes several steps in one */
 static void through_door(DrawObjFull *o);
+#ifdef NON_MATCHING   /* first draft */
 void func_0063CAD0(DrawObjFull *o) {
     s32 n = o->unkABA != 0 ? pc_door_steps(func_001AF540(o) == 1, o->ctrl.cur & 0x10, o->ctrl.pressed & 0x20, 0) : 1;
     do {
         through_door(o);
     } while (--n > 0 && o->act[0] == 1 && o->act[1] == 0x17);
 }
+#endif
 static void through_door(DrawObjFull *o) {
 #else
 void func_0063CAD0(DrawObjFull *o) {

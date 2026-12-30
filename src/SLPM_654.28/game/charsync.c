@@ -391,6 +391,11 @@ void func_0064C620(DrawObjFull *o, u8 kind) {
         } else {
             o->unkBA0 &= ~0x8000000;
         }
+#ifdef PLATFORM_PC
+        if (o->act[0] == 2) {           /* (only when he walks while aiming: they are to walk him there, not to put him there) */
+            o->unkBA0 |= 0x8000000;
+        }
+#endif
         m.kind = kind;
         m.len = 0x18;
         MF(0x54) = o->unk38[0];
