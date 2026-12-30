@@ -22,6 +22,7 @@ import hashlib
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -80,6 +81,49 @@ def compiler_for(src, versions_key):
     return c["cc"], c["flags"]
 
 
+def shared(label):
+    """File 2's targets take File 1's C (tools/share.py): ({File 1's function: File 2's}, {every other name: its address}), or two empty ones."""
+    key, _, target = label.partition(".")
+    p = ROOT / "config" / VERSIONS["f2"]["elf"] / f"{target}.shared.txt"
+    funcs, names = {}, {}
+    if key == "f2" and p.exists():
+        for line in p.read_text().splitlines():
+            if m := re.fullmatch(r"(\w+) (\w+)", line):
+                funcs[m.group(1)] = m.group(2)
+            elif m := re.fullmatch(r"(\w+) = (0x[0-9A-F]+)", line):
+                names[m.group(1)] = int(m.group(2), 16)
+    return funcs, names
+
+
+def shared_sources(label, b):
+    """File 1's C (and the headers) with File 2's names, written into the build directory. Returns [(file, include directory)]."""
+    funcs, names = shared(label)
+    if not funcs:
+        return []
+    target = label.partition(".")[2]
+    kind = lambda n, a: ("D_" if n.startswith("D_") else "func_") + f"{a:08X}"
+    new = {**{n: kind(n, a) for n, a in names.items() if re.fullmatch(r"(func|D)_[0-9A-F]+", n)}, **funcs}
+    # a name of File 1's that has no address in File 2 yet must not be taken for one of File 2's
+    word = re.compile(r"\b(?:func|D|jtbl)_[0-9A-F]{6,8}\b")
+    change = lambda s: word.sub(lambda m: new.get(m.group(), "f1_" + m.group()), s)
+    inc, src = b / "shared" / "include", b / "shared" / "src"
+    out = []
+    for d, frm in ((inc, ROOT / "include"), (src, ROOT / "src" / VERSIONS["f1"]["elf"] / target)):
+        d.mkdir(parents=True, exist_ok=True)
+        for f in sorted(frm.rglob("*")):
+            if f.suffix not in (".h", ".c", ".inc"):
+                continue
+            text = f.read_text()
+            to = d / f.relative_to(frm)
+            text = change(text)
+            if not to.exists() or to.read_text() != text:
+                to.parent.mkdir(parents=True, exist_ok=True)
+                to.write_text(text)
+            if f.suffix == ".c":
+                out.append((to, inc))
+    return out
+
+
 def c_addr_syms(label):
     """PROVIDE an address for every func_XXXXXXXX / D_XXXXXX the C names, so C can use a variable or function
     that no asm of this target touches (e.g. another overlay's) without a hand-written definition."""
@@ -91,7 +135,12 @@ def c_addr_syms(label):
         text = src.read_text()
         names |= set(re.findall(r"\b((?:func|D)_([0-9A-F]{6,8}))\b", text))
         words |= set(re.findall(r"\b([A-Za-z_]\w*)\s*\(", text))
+    for src, _ in shared_sources(label, ROOT / "build" / elf / target):
+        text = src.read_text()
+        names |= set(re.findall(r"\b((?:func|D)_([0-9A-F]{6,8}))\b", text))
+        words |= set(re.findall(r"\b([A-Za-z_]\w*)\s*\(", text))
     out = [f"PROVIDE({n} = 0x{a});" for n, a in sorted(names)]
+    out += [f"PROVIDE({n} = {a:#x});" for n, a in shared(label)[1].items() if not re.fullmatch(r"(func|D)_[0-9A-F]+", n)]
     # named functions of the main executable (memcpy, sprintf...) an overlay's C calls
     if target != "main":
         known = {}
@@ -111,6 +160,26 @@ JUMP_TABLES = {}
 JT_PLACED = []
 
 
+def leave_out(obj, sections):
+    """Empties these sections of an object; the functions in them become names from elsewhere (others may call them)."""
+    d = bytearray(obj.read_bytes())
+    shoff, = struct.unpack_from("<I", d, 0x20)
+    size, num, strndx = struct.unpack_from("<HHH", d, 0x2E)
+    sh = [struct.unpack_from("<10I", d, shoff + i * size) for i in range(num)]
+    name = lambda s: d[sh[strndx][4] + s[0]:d.index(0, sh[strndx][4] + s[0])].decode()
+    gone = {i for i, s in enumerate(sh) if name(s) in sections or name(s).startswith(".mwcats")}
+    for i, s in enumerate(sh):
+        if i in gone or s[1] == 9 and s[7] in gone:
+            struct.pack_into("<I", d, shoff + i * size + 20, 0)         # (its size)
+        if s[1] == 2:
+            for k in range(s[5] // 16):
+                at = s[4] + k * 16
+                info, _, idx = struct.unpack_from("<BBH", d, at + 12)
+                if idx in gone and info & 15 != 3:                      # (not the section's own symbol)
+                    struct.pack_into("<IIBBH", d, at + 4, 0, 0, info & 0xF0, 0, 0)
+    obj.write_bytes(d)
+
+
 def compile_sources(label, o, b):
     """Compile src/<ELF>/<target>/**.c. Returns {name: (obj, section, size)} of the functions."""
     key, _, target = label.partition(".")
@@ -119,10 +188,13 @@ def compile_sources(label, o, b):
     elf = VERSIONS[vkey]["elf"]
     sdir = ROOT / "src" / elf / target
     out = {}
-    if not sdir.exists():
+    both = shared_sources(label, b)
+    if not sdir.exists() and not both:
         return out
+    mine = set(shared(label)[0].values())
     cdir = ROOT / "tools/compilers"
-    for src in sorted(sdir.rglob("*.c")):
+    own = [(f, ROOT / "include") for f in sorted(sdir.rglob("*.c"))]
+    for src, inc in own + both:
         cc, flags = compiler_for(src, vkey)
         exe = cdir / cc / "mwccps2.exe"
         if not exe.exists():
@@ -136,15 +208,21 @@ def compile_sources(label, o, b):
         if not obj.exists() or obj.stat().st_mtime < src.stat().st_mtime or \
                 not stamp.exists() or stamp.read_text() != cmd:
             env = dict(os.environ, MWCIncludes=".")
-            r = subprocess.run([str(cdir / "wibo"), str(exe), "-c", *flags.split(), "-nostdinc", "-Iinclude",
+            r = subprocess.run([str(cdir / "wibo"), str(exe), "-c", *flags.split(), "-nostdinc", f"-I{inc.relative_to(ROOT)}",
                                 f"-DVERSION_{vkey.upper()}", *(["-DENGLISH"] if english else []),
                                 "-o", str(raw), str(rel)], cwd=ROOT, env=env, capture_output=True, text=True)
             if r.returncode:
                 sys.stderr.write(r.stdout + r.stderr)
                 sys.exit(f"[{label}] {rel} failed to compile")
             mwo_sections.rename(raw, obj)
+            if inc != ROOT / "include":         # File 1's: without the functions that aren't the same (they name what isn't there)
+                other = [n for n, _ in mwo_sections.sections(obj) if n.startswith((".text.", ".rodata.")) and n.split(".", 2)[2] not in mine]
+                leave_out(obj, set(other))
             stamp.write_text(cmd)
         for name, size in mwo_sections.sections(obj):
+            if inc != ROOT / "include":                 # (from File 1: only the functions known to be the same)
+                if name.startswith((".text.", ".rodata.")) and name.split(".", 2)[2] not in mine:
+                    continue
             if name.startswith(".text."):
                 out[name[6:]] = (obj, name, size)
             elif name.startswith(".rodata."):
