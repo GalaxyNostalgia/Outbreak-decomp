@@ -23,6 +23,15 @@ typedef unsigned __int128 u128;
 #endif
 
 /* A field not named in its struct yet (first drafts; grep for FIELD to name them). */
+/* One source for both games: a number or a declaration that differs between them (config/SLPM_656.92, tools/share.py). */
+#ifdef VERSION_F2
+#define GAME(f1, f2) (f2)
+#define F2_ONLY(x) x
+#else
+#define GAME(f1, f2) (f1)
+#define F2_ONLY(x)
+#endif
+
 #define FIELD(p, type, off) (*(type *)((u8 *)(p) + (off)))
 
 #ifndef NULL

@@ -112,9 +112,11 @@ typedef struct Thing {
     void *motions[2]; /* 0x514: (D_0048E620) */
     EnemyMotions *anims; /* 0x51C: (D_0048FDB0) */
     s16 unk520; /* 0x520 */
+#ifndef VERSION_F2
     u8 pad522[0x524 - 0x522];
+#endif
     s8 unk524; /* 0x524 */
-    u8 pad525[0x544 - 0x525];
+    u8 pad525[0x544 - 0x525 - GAME(0, 2)];
     s16 hp; /* 0x544 */
     s16 maxHp; /* 0x546 */
     u8 pad548[0x54A - 0x548];
@@ -127,7 +129,7 @@ typedef struct Thing {
     u8 unk552; /* 0x552: the bone others look at */
     u8 shadow; /* 0x553 */
     u8 unk554; /* 0x554 */
-    u8 pad555[0xAA8 - 0x555];
+    u8 pad555[0xAA8 - 0x555 + GAME(0, 4)];
     f32 unkAA8; /* 0xAA8: gravity */
     u8 padAAC[0xAB8 - 0xAAC];
     u8 unkAB8; /* 0xAB8: a door is there (func_00551590, func_005ABBE0) */
@@ -140,7 +142,7 @@ typedef struct Thing {
     u8 unkAD0; /* 0xAD0: a route point */
     u8 padAD1[0xAEC - 0xAD1];
     u8 unkAEC[4]; /* 0xAEC */
-    u8 padAF0[0xB1C - 0xAF0];
+    u8 padAF0[0xB1C - 0xAF0 + GAME(0, 0x18)];
     u8 unkB1C; /* 0xB1C: it holds someone */
     u8 unkB1D; /* 0xB1D: which player */
     u8 unkB1E; /* 0xB1E: what it is told by the one it holds, or its holder */
@@ -177,17 +179,22 @@ typedef struct Thing {
     f32 unkBCC; /* 0xBCC */
     f32 unkBD0; /* 0xBD0 */
     f32 unkBD4; /* 0xBD4: distance to its target */
+    F2_ONLY(u8 unkBD8_[4];)
     s16 unkBD8; /* 0xBD8: its target's direction, relative to its heading */
     s16 unkBDA; /* 0xBDA */
     s16 unkBDC; /* 0xBDC */
-    u8 padBDE[0xBE8 - 0xBDE];
+    u8 padBDE[0xBE8 - 0xBDE - GAME(0, 8)];
     u8 unkBE8[4]; /* 0xBE8 */
+    F2_ONLY(s16 unkBF8[30];)
+#ifndef VERSION_F2
     u8 padBEC[0xBF8 - 0xBEC];
     s16 unkBF8[20]; /* 0xBF8: how much it notices each player [0..3] and NPC [10..19] */
+#endif
     s8 unkC20; /* 0xC20 */
     s8 unkC21; /* 0xC21 */
     s8 unkC22; /* 0xC22 */
     s8 unkC23; /* 0xC23 */
+    F2_ONLY(u8 unkC24_;)
     u8 unkC24; /* 0xC24 */
     s8 unkC25; /* 0xC25 */
     u8 unkC26; /* 0xC26 */
@@ -197,6 +204,7 @@ typedef struct Thing {
     u8 unkC2A; /* 0xC2A */
     u8 unkC2B; /* 0xC2B */
     u8 unkC2C; /* 0xC2C: told the others (func_00576A70) */
+    F2_ONLY(u8 padC2D_;)
     u8 padC2D;
     s16 unkC2E; /* 0xC2E */
     s16 unkC30; /* 0xC30 */
@@ -206,7 +214,9 @@ typedef struct Thing {
     u8 unkC37; /* 0xC37 */
     u8 unkC38; /* 0xC38: its walk motion */
     u8 unkC39; /* 0xC39: 1 when it walks around something */
+#ifndef VERSION_F2
     u8 padC3A[0xC3C - 0xC3A];
+#endif
     f32 unkC3C; /* 0xC3C: unkBD4 last frame */
     f32 unkC40; /* 0xC40: (speed) */
     f32 unkC44[3]; /* 0xC44: where it heads (a route node) */
@@ -233,10 +243,14 @@ typedef struct Thing {
     u8 unkC9B; /* 0xC9B */
     u8 unkC9C; /* 0xC9C: (set by func_005ABBE0) */
     s8 unkC9D; /* 0xC9D: frames to the next look */
+#ifndef VERSION_F2
     u8 padC9E[0xCA0 - 0xC9E];
+#endif
     s8 unkCA0; /* 0xCA0 */
     u8 unkCA1; /* 0xCA1 */
+#ifndef VERSION_F2
     u8 padCA2[0xCA4 - 0xCA2];
+#endif
     ThingPull pull; /* 0xCA4 */
     u8 color[4]; /* 0xCCC */
     u8 padCD0[0xCF8 - 0xCD0];
@@ -266,7 +280,7 @@ typedef struct Thing {
     u8 unkD7B; /* 0xD7B */
     u8 unkD7C; /* 0xD7C: its walk turns: 0 no, 1 left, 2 right */
     u8 unkD7D; /* 0xD7D: standing on a kind-0x81 floor */
-    u8 padD7E[0xD90 - 0xD7E];
+    u8 padD7E[0xD90 - 0xD7E + GAME(0, 8)];
 } Thing;                /* 0xD90 */
 
 #endif

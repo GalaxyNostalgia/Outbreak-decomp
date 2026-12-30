@@ -8,16 +8,21 @@ Both games are built from one source. tools/build.py compiles File 1's C again f
 replaced (every func_XXXXXXXX and D_XXXXXXXX is another address there), and takes the functions this tool has listed; the result
 has to be File 2's bytes. So nothing is copied, and a function that is made to match in File 1 serves both.
 
-How it knows: two functions are twins when their instructions are the same but for the fields that hold addresses. Our own object of the
-File 1 function says which name each of those fields refers to, and File 2's instructions which address stands there. A name must come
-out with one address everywhere; where functions disagree, the most win and the others are left out. Run it after build.py f1.
+How it knows: File 1's C is compiled with File 2's layouts (-DVERSION_F2, GAME() in the headers, config/<File 2>/moved.txt). Two functions are
+twins when their instructions are the same but for the fields that hold addresses. Our object says which name each of those fields refers to,
+and File 2's instructions which address stands there. A name must come out with one address everywhere; where functions disagree, the most
+win and the others are left out.
 """
 import argparse
+import hashlib
 import json
+import os
 import re
 import struct
+import subprocess
 import sys
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from difflib import SequenceMatcher
 from pathlib import Path
 
@@ -72,12 +77,46 @@ def loose(words):
     return tuple(r)
 
 
+def compiled(t):
+    """File 1's C compiled the way File 2 will have it (its layouts, but File 1's names)."""
+    d = ROOT / "build" / E2 / t / "probe"
+    d.mkdir(parents=True, exist_ok=True)
+    heads = b"".join(f.read_bytes() for f in sorted((ROOT / "include").rglob("*.h")))
+    c = V["f2"]["compiler"]
+    keep = set()
+
+    def one(src):
+        text = B.moved(src.read_text())
+        key = hashlib.sha1(heads + text.encode() + (c["cc"] + c["flags"]).encode()).hexdigest()[:16]
+        obj = d / f"{src.stem}.{key}.o"
+        keep.add(obj)
+        if obj.exists():
+            return
+        tmp = d / f"{src.stem}.c"
+        tmp.write_text(text)
+        cc = ROOT / "tools/compilers"
+        raw = obj.with_suffix(".raw")
+        r = subprocess.run([str(cc / "wibo"), str(cc / c["cc"] / "mwccps2.exe"), "-c", *c["flags"].split(), "-nostdinc", "-Iinclude", "-DVERSION_F2",
+                            "-o", str(raw), str(tmp.relative_to(ROOT))], cwd=ROOT, env=dict(os.environ, MWCIncludes="."), capture_output=True, text=True)
+        if r.returncode:
+            said = [l.strip("# \t") for l in (r.stdout + r.stderr).splitlines() if l.startswith("#")]
+            print(f"{t}/{src.name} doesn't compile for File 2:", " | ".join(l for l in said if l and "^" not in l and "---" not in l)[:260])
+            keep.discard(obj)
+            return
+        raw.rename(obj)
+
+    with ThreadPoolExecutor() as ex:
+        list(ex.map(one, sorted((ROOT / "src" / E1 / t).rglob("*.c"))))
+    for f in d.glob("*.o"):
+        if f not in keep:
+            f.unlink()
+    return sorted(keep)
+
+
 def objects(t):
-    """{function: (words, {index: (type, name, addend)})} of our File 1 objects."""
+    """{function: (words, {index: (type, name, addend)}, object)} of File 1's C, compiled for File 2."""
     out = {}
-    for obj in sorted((ROOT / "build" / E1 / t / "c").glob("*.o")):
-        if obj.name.endswith(".raw.o"):
-            continue
+    for obj in compiled(t):
         d = obj.read_bytes()
         shoff, = struct.unpack_from("<I", d, 0x20)
         size, num, _ = struct.unpack_from("<HHH", d, 0x2E)
@@ -153,13 +192,13 @@ def target(t, verbose, base):
             continue
         words, rel, _ = ours[n]
         r = []
-        for j in by2.get(loose(w), ()):
+        for j in by2.get(loose(words), ()):
             g = solve(words, rel, f2[j][2], gp2)
             if g is not None and all(len(v) == 1 for v in g.values()):
                 r.append((j, {k: next(iter(v)) for k, v in g.items()}))
         if r:
             cand[i] = r
-        elif by2.get(loose(w)):
+        elif by2.get(loose(words)):
             changed += 1
     # the names' addresses by vote: first of the functions with one twin only, then of those the order decides
     vote = defaultdict(Counter)
@@ -198,8 +237,9 @@ def target(t, verbose, base):
             take(*m)
     best = {n: c.most_common(1)[0][0] for n, c in vote.items()}
     first = {}                          # two names can't share an address: the one with fewer votes has none
+    same = lambda n: re.sub(r"_0*(?=[0-9A-F]+$)", "_", n)               # (func_346C50 is func_00346C50)
     for n in sorted(best, key=lambda n: -vote[n][best[n]]):
-        if first.setdefault(best[n], n) != n:
+        if same(first.setdefault(best[n], n)) != same(n):
             best[n] = None
     # what is left out: a function that needs a name elsewhere than most do, or whose own name went to another
     good, out = {}, []

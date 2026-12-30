@@ -95,13 +95,45 @@ def shared(label):
     return funcs, names
 
 
+MOVED = {}
+
+
+def moved(text):
+    """FIELD(o, type, offset) in File 1's C with File 2's offset, where o is known to be a character or an enemy (config/<File 2>/moved.txt)."""
+    if not MOVED:
+        for line in (ROOT / "config" / VERSIONS["f2"]["elf"] / "moved.txt").read_text().splitlines():
+            if line and line[0] != "#":
+                kind, a, b = line.split()
+                MOVED.setdefault(kind, []).append((int(a, 16), int(b, 16)))
+    def at(kind, off):
+        d = 0
+        for start, by in MOVED[kind]:
+            if off >= start:
+                d = by
+        return off + d
+    kinds = {"DrawObjFull": "char", "Npc": "char", "Thing": "thing"}
+    out = []
+    for piece in re.split(r"(?m)(?<=^\})", text):                       # a function at a time: what its pointers are
+        is_a = {n: kinds[t] for t, n in re.findall(r"\b(DrawObjFull|Npc|Thing) \*\s*(\w+)\b", piece)}
+
+        def field(m):
+            k = is_a.get(m.group(2)) or ("char" if m.group(1).startswith("&D_00476DD0[") else None)
+            return m.group() if not k else f"FIELD({m.group(1)}, {m.group(3)}, {at(k, int(m.group(4), 16)):#x})"
+        piece = re.sub(r"FIELD\((&?(\w+)(?:\[[^][]*\])?), ([\w \*]+), (0x[0-9A-Fa-f]+)\)", field, piece)
+        for a, b in MOVED.get("number", ()):
+            piece = re.sub(rf"\b0x{a:X}\b", f"0x{b:X}", piece)
+        out.append(piece)
+    return "".join(out)
+
+
 def shared_sources(label, b):
     """File 1's C (and the headers) with File 2's names, written into the build directory. Returns [(file, include directory)]."""
     funcs, names = shared(label)
     if not funcs:
         return []
     target = label.partition(".")[2]
-    kind = lambda n, a: ("D_" if n.startswith("D_") else "func_") + f"{a:08X}"
+    # (func_346C50 beside func_00346C50: the same function under another prototype; the two forms stay apart)
+    kind = lambda n, a: ("D_" if n.startswith("D_") else "func_") + (f"{a:08X}" if len(n.split("_")[1]) == 8 else f"{a:06X}")
     new = {**{n: kind(n, a) for n, a in names.items() if re.fullmatch(r"(func|D)_[0-9A-F]+", n)}, **funcs}
     # a name of File 1's that has no address in File 2 yet must not be taken for one of File 2's
     word = re.compile(r"\b(?:func|D|jtbl)_[0-9A-F]{6,8}\b")
@@ -115,7 +147,7 @@ def shared_sources(label, b):
                 continue
             text = f.read_text()
             to = d / f.relative_to(frm)
-            text = change(text)
+            text = change(moved(text) if f.suffix == ".c" else text)
             if not to.exists() or to.read_text() != text:
                 to.parent.mkdir(parents=True, exist_ok=True)
                 to.write_text(text)
@@ -172,11 +204,25 @@ def leave_out(obj, sections):
         if i in gone or s[1] == 9 and s[7] in gone:
             struct.pack_into("<I", d, shoff + i * size + 20, 0)         # (its size)
         if s[1] == 2:
+            table = bytearray(d[s[4]:s[4] + s[5]])
+            new = {}
             for k in range(s[5] // 16):
-                at = s[4] + k * 16
-                info, _, idx = struct.unpack_from("<BBH", d, at + 12)
+                n_off, _, _, info, _, idx = struct.unpack_from("<IIIBBH", table, k * 16)
                 if idx in gone and info & 15 != 3:                      # (not the section's own symbol)
-                    struct.pack_into("<IIBBH", d, at + 4, 0, 0, info & 0xF0, 0, 0)
+                    if info >> 4:
+                        struct.pack_into("<IIIBBH", table, k * 16, n_off, 0, 0, 0x10, 0, 0)
+                    else:                       # a static one: local names come first in the table, so a new one at its end
+                        new[k] = len(table) // 16
+                        table += struct.pack("<IIIBBH", n_off, 0, 0, 0x10, 0, 0)
+            at = shoff + i * size
+            struct.pack_into("<II", d, at + 16, len(d), len(table))
+            d += table
+            for r in sh:
+                if new and r[1] == 9 and r[6] == i:
+                    for k in range(r[5] // 8):
+                        off, info = struct.unpack_from("<II", d, r[4] + k * 8)
+                        if info >> 8 in new:
+                            struct.pack_into("<I", d, r[4] + k * 8 + 4, new[info >> 8] << 8 | info & 255)
     obj.write_bytes(d)
 
 

@@ -39,3 +39,17 @@ Notes
   variable declarations before anything else.
 - `if (len > 4)` and `if (len >= 5)` compile differently (`slti $at` vs `slti $v0`).
 - An empty `case 0:` placed **last** in a switch is what produces the leading `beqz` the original has.
+
+## File 2 from the same source
+
+`src/SLPM_654.28` is both games' source. `python3 -I tools/share.py` compiles it the way File 2 has it and writes `config/SLPM_656.92/<target>.shared.txt`: the functions whose C gives
+File 2's instructions, and every name's address there. `tools/build.py f2` compiles the same files again with those names put in (into `build/SLPM_656.92/<target>/shared`), takes the listed functions and
+leaves the rest in assembly; the result has to be File 2's bytes. After a change in the C or the headers: `share.py`, then `build.py`.
+
+What differs is said in the source, never in a copy:
+
+- `GAME(f1, f2)` (common.h) for a number or an array's size, `F2_ONLY(x)` for a field that only File 2 has, `#ifdef VERSION_F2` for the rest. Offsets in comments are File 1's.
+- `config/SLPM_656.92/moved.txt` for `FIELD(o, u8, 0xB9B)`, which names a place by its number: from which offset on it is how much further.
+- `python3 -I tools/dev/f2diff.py game`: functions that differ only in numbers, and which numbers became which, the most frequent first. A pair that many functions agree on is a field that moved or a flag that
+  got another bit. `--func func_X` shows one. `tools/dev/f2rec.py [D_X]` shows the same for a record at a fixed address.
+- What `share.py -v` calls "disagrees" needs a name at another address than the other functions do: often a wrong twin (tiny functions look alike), sometimes a field that moved.

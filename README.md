@@ -16,7 +16,7 @@ Japanese releases), aiming for a native PC version built from the same source th
 | `f2` | Biohazard Outbreak File 2 | SLPM-65692 (VER 1.03) | `SLPM_656.92` + 9 overlays (`BIN/*.DAT`) | 10/10 targets rebuild byte-identical from asm |
 | `f1en` / `f2en` | same, with the English fan patch v2.1 | your patched image in `orig/<ELF>/english/` | the 4 binaries per game the patch changes | 8/8 targets rebuild byte-identical from asm |
 
-Decompiled so far (File 1): about 5,650 functions of main, submain, game, single and demo: 3,765 byte-identical in the PS2 build, 1,904 written but not matching (`NON_MATCHING`, used by the PC build). Those are compared with the original by running both (`tools/dev/difftest.py`). File 2 not started.
+Decompiled so far (File 1): about 5,650 functions of main, submain, game, single and demo: 3,765 byte-identical in the PS2 build, 1,904 written but not matching (`NON_MATCHING`, used by the PC build). Those are compared with the original by running both (`tools/dev/difftest.py`). File 2: 2,574 functions, all byte-identical and all from the same C as File 1 (`tools/share.py`: one source, two games).
 
 About half of File 2's code is shared with File 1 and only needs decompiling once. What's in the binaries:
 [docs/LAYOUT.md](docs/LAYOUT.md).
@@ -65,6 +65,8 @@ python -I tools/build.py f1 f2       # rebuild all 19 binaries and check they're
 | `configure.py` | per game: extract the executable and overlays from your image, check sha1s, write splat configs, run splat |
 | `tools/build.py` | assemble + link at the original addresses, compare byte-for-byte, report the first difference |
 | `tools/survey.py` | ELF layout, `$gp`, compiler fingerprints, SDK/CRI versions, IOP modules; writes the splat configs for the ELF and its `MWo3` overlays |
+| `tools/share.py` | File 2 from File 1's C: compiles it with File 2's layouts, finds which functions come out the same and what the names are called there; `build.py f2` uses its lists |
+| `tools/dev/f2diff.py`, `f2rec.py` | what still differs between the two: numbers, fields that moved, records at fixed addresses |
 | `tools/xmatch.py` | finds functions File 1 and File 2 share, so each is decompiled once |
 | `tools/try.py` | compiles a C file with the game's compiler and compares each function with the original ([docs/DECOMPILING.md](docs/DECOMPILING.md)) |
 | `tools/iso_list.py` | list a disc's files; `--diff` shows what a patch (e.g. the English one) changed |

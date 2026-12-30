@@ -55,7 +55,7 @@ typedef struct {
     u8 unk3D;           /* 0x3D: the "u" message files (r%03du.bin, English patch?) */
     u8 unk3E;
     u8 adxBusy;         /* 0x3F: an ADX stream is reading */
-    u8 unk40[5];
+    u8 unk40[GAME(5, 5 + 0x10)];
     u8 unk45;           /* 0x45: 1 draws the screen effects (func_003479E0) */
     u8 unk46[2];
     u8 *unk48;          /* 0x48: work memory (+0x214000: the titles, their glyphs, their font) */
@@ -73,9 +73,11 @@ typedef struct {
     u8 *unk74;          /* 0x74: work memory (+0x6000: D_0070F670's) */
     u8 *speech;         /* 0x78: the room's speech data (sp/spm files) */
     s32 *message;       /* 0x7C: the room's messages (r%03d.bin) */
+#ifndef VERSION_F2
     u8 unk80[0x84 - 0x80];
+#endif
     u8 *unk84;          /* 0x84: 0xA8 entries of 0x70 bytes */
-    u8 unk88[0x8C - 0x88];
+    u8 unk88[0x8C - 0x88 + GAME(0, 4)];
     u8 *roomBuf;        /* 0x8C */
     u8 *mapBuf;         /* 0x90: the room map file (func_006A6620) */
     u8 unk94[0x98 - 0x94];
