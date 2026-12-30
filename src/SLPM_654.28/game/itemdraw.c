@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef VERSION_F2
+#include "enemy.h"
+#endif
 #include "options.h"
 #include "game.h"
 #include "object.h"
@@ -286,6 +289,7 @@ static void textAt(s32 y, u32 color) {
     func_001B4380(color);
 }
 
+#ifdef NON_MATCHING   /* first draft */
 void func_006B4C70(void) {
     char buf[0x100];
     char num[0x100];
@@ -398,6 +402,7 @@ void func_006B4C70(void) {
     textAt(y, 0x80808080);
 }
 #endif
+#endif
 
 extern s16 D_006FEDC0[][2];     /* the slots' counts' places */
 extern s16 D_006FEDA0[][2];     /* the "in hand" mark's */
@@ -460,6 +465,7 @@ static void slotMarks(DrawObjFull *o, MenuItem *e, s32 i) {
     }
 }
 
+#ifdef NON_MATCHING   /* first draft */
 void func_006B54B0(s32 player) {
     DrawObjFull *o;
     MenuItem *e;
@@ -505,6 +511,7 @@ void func_006B54B0(s32 player) {
     }
 }
 #endif
+#endif
 
 extern u8 *D_006FE520[];        /* the action lists (0xFF ends) */
 extern MapSprite D_006FED70[2]; /* an action's frame, and the one under the cursor */
@@ -513,6 +520,7 @@ extern s16 D_006FED50[][2];     /* the actions' places */
 /* The item's action list. */
 void func_006B5740(void);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_006B5740(void) {
     u8 *l;
     MapSprite bg;
@@ -547,6 +555,82 @@ void func_006B5740(void) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_006FED7C[];
+extern u8 D_00720B82;
+extern u8 D_00720BA0;
+extern u8 D_00720BA1;
+s32 F2_func_001B6150(char *s);
+
+void func_006B5740(void) {
+    u8 frame[0xC0];
+    MapSprite *var_a2;
+    s16 *temp_v0;
+    s16 temp_s0;
+    s16 temp_s1;
+    s16 temp_v1;
+    s32 temp_s1_2;
+    s32 temp_v0_2;
+    s32 var_a1;
+    s32 var_s5;
+    s64 temp_s0_2;
+    s64 var_v0;
+    s8 *var_v0_2;
+    u8 *var_a3;
+
+    u8 *var_s4;
+
+    if (D_00720BA0 != 0) {
+        var_s4 = D_006FE520[D_00720BA1];
+        if ((var_s4 != NULL) && ((s32)FIELD(D_0023BFBC, u8, 0x3038) < 5)) {
+            func_001B4300(0x10);
+            func_001B4380(0x80808080);
+            var_s5 = 0;
+            var_a3 = D_006FED7C;
+            var_a2 = (MapSprite *)(frame + 0xA0);
+            FIELD((frame + 0xB0), s64, 0) = (s64)FIELD(D_006FED70, s64, 0);
+            var_a1 = 3;
+            FIELD((frame + 0xB0), f32, 8) = (f32)FIELD(D_006FED70, f32, 8);
+            do {
+                var_a1 -= 1;
+                temp_v1 = FIELD(var_a3, s16, 2);
+                var_a2->id = FIELD(var_a3, s16, 0);
+                var_a3 += 4;
+                FIELD(var_a2, s16, 2) = temp_v1;
+                var_a2 = (MapSprite *)((u8 *)var_a2 + 4);
+            } while (var_a1 > 0);
+            while (*var_s4 != 0xFF) {
+                temp_v0 = D_006FED50[var_s5];
+                temp_s1 = FIELD(temp_v0, s16, 0);
+                temp_s0 = temp_v0[1];
+                FIELD(frame, MapSprite, 0xB0).x = temp_s1;
+                FIELD(frame, MapSprite, 0xB0).y = temp_s0;
+                func_006B9650((MapSprite *)(frame + 0xB0), 1, -1);
+                var_v0 = (s64)(s64)temp_s0 << 0x30;
+                if (D_00720B82 == var_s5) {
+                    FIELD(frame, MapSprite, 0xA0).x = temp_s1;
+                    FIELD(frame, MapSprite, 0xA0).y = temp_s0;
+                    func_006B9650((MapSprite *)(frame + 0xA0), 1, -1);
+                    var_v0 = (s64)(s64)temp_s0 << 0x30;
+                }
+                temp_s0_2 = (s16)((s64)temp_s1);
+                temp_s1_2 = (var_v0 >> 0x30) + 4;
+                func_001B4320(temp_s0_2 + 0x12, temp_s1_2);
+                if ((D_00720BA1 == 9) && (*var_s4 == 4)) {
+                    var_v0_2 = (s8 *)F2_func_001C1740(0xB);
+                } else {
+                    var_v0_2 = (s8 *)F2_func_001C1740(*var_s4 - 1);
+                }
+                temp_v0_2 = 0x70 - (F2_func_001B6150((char *)var_v0_2) * 8);
+                func_001B4320(temp_s0_2 + ((temp_v0_2 < 0) ? (s32)(temp_v0_2 + 1) >> 1 : temp_v0_2 >> 1), temp_s1_2);
+                func_001B43C0((const char *)var_v0_2);
+                var_s4 += 1;
+                var_s5 += 1;
+            }
+        }
+    }
+}
+#endif
 #endif
 
 /* The page's message, while its time lasts. */
@@ -965,6 +1049,7 @@ void func_006B6380(void) {
 /* Draws the files' page: their list, or the one being read. */
 void func_006B66F0(void);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_006B66F0(void) {
     char buf[0x100];
     u8 *text;
@@ -1012,11 +1097,137 @@ void func_006B66F0(void) {
         func_006B9650(&D_006FF17C, 1, -1);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s16 D_0023B20C;
+extern s32 F2_D_0076A6B8;
+
+void func_006B66F0(void) {
+    u8 frame[0x1A0];
+    MapSprite *var_a1;
+    MapSprite *var_a1_2;
+    MapSprite *var_s0;
+    s16 *var_s1;
+    s16 temp_a0;
+    s16 temp_a1;
+    s16 temp_v0;
+    s16 temp_v0_2;
+    s32 temp_s1;
+    s32 temp_s2;
+    s32 temp_s3;
+    s32 temp_s5;
+    s32 temp_s6;
+    s32 var_a0;
+    s32 var_a0_2;
+    s32 var_s0_2;
+    s32 var_s2_2;
+    s32 var_s4;
+    s32 var_v1;
+    u8 *var_a2;
+
+    u8 *var_s2;
+
+    func_001B4300(0x14);
+    func_001B4380(0x80808080);
+    temp_s1 = func_006B5B30(D_006FEAD0) - 1;
+    func_006B9650(D_006FEAD0, temp_s1, -1);
+    var_a1 = (MapSprite *)(frame + 0x190);
+    var_a0 = 3;
+    var_s0 = &D_006FEAD0[temp_s1];
+    do {
+        var_a0 -= 1;
+        temp_v0 = FIELD(var_s0, s16, 2);
+        var_a1->id = var_s0->id;
+        var_s0 = (MapSprite *)((u8 *)var_s0 + 4);
+        FIELD(var_a1, s16, 2) = temp_v0;
+        var_a1 = (MapSprite *)((u8 *)var_a1 + 4);
+    } while (var_a0 > 0);
+    FIELD(frame, MapSprite, 0x190).x = D_0023B20C;
+    func_006B9650((MapSprite *)(frame + 0x190), 1, -1);
+    func_006B9650(D_006FF060, func_006B5B30(D_006FF060), -1);
+    if (D_00720BE0.unk0[0] == 3) {
+        func_006A72F0((s32)FIELD(D_0023BFBC, u8, 0x3108));
+        func_006A8D90();
+        func_006B6380();
+        return;
+    }
+    if (F2_D_0076A6B8 != 0) {
+        temp_s2 = D_0023BFB4;
+        temp_s3 = temp_s2;
+        if (temp_s2 != 0) {
+            func_001B4300(0x14);
+            temp_s6 = FIELD(temp_s2, s32, 0);
+            var_s1 = D_006FF160;
+            var_s4 = 0;
+            var_s0_2 = 0;
+            var_s2 = (u8 *)(temp_s2 + 4);
+loop_18:
+            if (var_s0_2 < temp_s6) {
+                temp_s5 = FIELD(var_s2, s32, 0);
+                if ((func_001B6980() != 0) || (func_005409B0((u32)var_s0_2) != 0)) {
+                    temp_a0 = FIELD(D_0023BFBC, s16, 0x307C);
+                    if (var_s4 >= temp_a0) {
+                        if ((temp_a0 + 5) >= var_s4) {
+                            func_006B6330((char *)(frame + 0x90), (char *)temp_s3, FIELD(var_s2, s32, 8), FIELD(var_s2, s32, 0xC));
+                            temp_a1 = *var_s1;
+                            var_s1 = (s16 *)((u8 *)var_s1 + 2);
+                            func_001B4320(0x90, (s32)temp_a1);
+                            func_001B43C0((const char *)((u8 *) (frame + 0x90)));
+                            var_s2_2 = 0;
+                            if (var_s4 == (FIELD(D_0023BFBC, u8, 0x3076) + FIELD(D_0023BFBC, s16, 0x307C))) {
+                                var_v1 = 0 * 2;
+                                do {
+                                    var_a1_2 = (MapSprite *)(frame + 0x190);
+                                    var_a0_2 = 3;
+                                    var_a2 = (u8 *)D_006FF1B0 + ((var_v1 + var_s2_2) * 4);
+loop_14:
+                                    var_a0_2 -= 1;
+                                    temp_v0_2 = FIELD(var_a2, s16, 2);
+                                    var_a1_2->id = FIELD(var_a2, s16, 0);
+                                    var_a2 = (u8 *)((u8 *)var_a2 + 4);
+                                    FIELD(var_a1_2, s16, 2) = temp_v0_2;
+                                    var_a1_2 = (MapSprite *)((u8 *)var_a1_2 + 4);
+                                    if (var_a0_2 > 0) {
+                                        goto loop_14;
+                                    }
+                                    FIELD(frame, MapSprite, 0x190).y = D_006FF1E0[FIELD(D_0023BFBC, u8, 0x3076)];
+                                    func_006B9650((MapSprite *)(frame + 0x190), 1, -1);
+                                    var_s2_2 += 1;
+                                    var_v1 = var_s2_2 * 2;
+                                } while (var_s2_2 < 3);
+                            }
+                            var_s4 += 1;
+                            var_s2 = (u8 *)(temp_s3 + temp_s5);
+                            var_s0_2 += 1;
+                            goto loop_18;
+                        }
+                    } else {
+                        var_s4 += 1;
+                        var_s2 = (u8 *)(temp_s3 + temp_s5);
+                        var_s0_2 += 1;
+                        goto loop_18;
+                    }
+                } else {
+                    var_s2 = (u8 *)(temp_s3 + temp_s5);
+                    var_s0_2 += 1;
+                    goto loop_18;
+                }
+            }
+            if (FIELD(D_0023BFBC, s16, 0x307C) != 0) {
+                func_006B9650(&D_006FF170, 1, -1);
+            }
+            if ((var_s4 < FIELD(D_0023BFBC, s16, 0x307A)) && (var_s4 != 0)) {
+                func_006B9650(&D_006FF17C, 1, -1);
+            }
+        }
+    }
+}
+#endif
 #endif
 
 /* Draws the special items' page: their list, or the one being read. */
 void func_006B8670(void);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_006B8670(void) {
     s16 *y = D_006FF160;
     s32 row = 0;
@@ -1060,4 +1271,118 @@ void func_006B8670(void) {
     func_001AE9C0(0x6C, 1);
     func_001AE430(4, 5);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s16 D_0023B20A;
+
+void func_006B8670(void) {
+    u8 frame[0x80];
+    MapSprite *var_a1;
+    MapSprite *var_a1_2;
+    MapSprite *var_s0;
+    s16 *var_s1;
+    s16 temp_a1;
+    s16 temp_s0;
+    s16 temp_v0;
+    s16 temp_v0_2;
+    s16 var_s3;
+    s32 temp_s1;
+    s32 var_a0;
+    s32 var_a0_2;
+    s32 var_at;
+    s32 var_s2;
+    s32 var_s4;
+    s32 var_v1;
+    u16 var_s0_2;
+
+    u8 *var_a2;
+
+    func_001B4300(0x14);
+    func_001B4380(0x80808080);
+    temp_s1 = func_006B5B30(D_006FEAD0) - 1;
+    func_006B9650(D_006FEAD0, temp_s1, -1);
+    var_a1 = (MapSprite *)(frame + 0x70);
+    var_a0 = 3;
+    var_s0 = &D_006FEAD0[temp_s1];
+    do {
+        var_a0 -= 1;
+        temp_v0 = FIELD(var_s0, s16, 2);
+        var_a1->id = var_s0->id;
+        var_s0 = (MapSprite *)((u8 *)var_s0 + 4);
+        FIELD(var_a1, s16, 2) = temp_v0;
+        var_a1 = (MapSprite *)((u8 *)var_a1 + 4);
+    } while (var_a0 > 0);
+    FIELD(frame, MapSprite, 0x70).x = D_0023B20A;
+    func_006B9650((MapSprite *)(frame + 0x70), 1, -1);
+    func_006B9650(D_006FF060, func_006B5B30(D_006FF060), -1);
+    if (D_00720BE0.unk0[0] == 3) {
+        var_s0_2 = FIELD(D_0023BFBC, u8, 0x3076) + FIELD(D_0023BFBC, s16, 0x307C);
+        if (func_001B6980() == 0) {
+            var_s0_2 = D_0048BE02[var_s0_2];
+        }
+        func_001B4300(0x14);
+        func_001B4380(0x80808080);
+        func_001B4320(0x8C, 0x6C);
+        func_001B43C0((const char *)((u8 *)(func_006AB9D0((s32)var_s0_2))));
+        func_001B4320(0x8C, 0x94);
+        func_001B43C0((const char *)((u8 *)(func_006ABA20((s32)var_s0_2))));
+        goto block_24;
+    }
+    if (FIELD(D_0023BFBC, s16, 0x307A) != 0) {
+        func_001B4300(0x14);
+        var_s1 = D_006FF160;
+        var_s4 = 0;
+        temp_s0 = FIELD(D_0023BFBC, s16, 0x307A);
+        var_s3 = FIELD(D_0023BFBC, s16, 0x307C);
+        while (var_s3 < temp_s0) {
+            if ((var_s4 < 6) && (var_s3 < temp_s0)) {
+                temp_a1 = *var_s1;
+                var_s1 = (s16 *)((u8 *)var_s1 + 2);
+                func_001B4320(0x90, (s32)temp_a1);
+                if (func_001B6980() != 0) {
+                    func_001B43C0((const char *)((u8 *)(func_006AB9D0((s32)var_s3))));
+                } else {
+                    func_001B43C0((const char *)((u8 *)(func_006AB9D0((s32)FIELD(((u8 *)(u8 *)&D_0048AC10 + (var_s3 * 2)), u16, 0x12F6)))));
+                }
+                var_s2 = 0;
+                if (var_s4 == FIELD(D_0023BFBC, u8, 0x3076)) {
+                    var_v1 = 0 * 2;
+                    do {
+                        var_a1_2 = (MapSprite *)(frame + 0x70);
+                        var_a0_2 = 3;
+                        var_a2 = (u8 *)D_006FF1B0 + ((var_v1 + var_s2) * 4);
+loop_16:
+                        var_a0_2 -= 1;
+                        temp_v0_2 = FIELD(var_a2, s16, 2);
+                        var_a1_2->id = FIELD(var_a2, s16, 0);
+                        var_a2 = (u8 *)((u8 *)var_a2 + 4);
+                        FIELD(var_a1_2, s16, 2) = temp_v0_2;
+                        var_a1_2 = (MapSprite *)((u8 *)var_a1_2 + 4);
+                        if (var_a0_2 > 0) {
+                            goto loop_16;
+                        }
+                        FIELD(frame, MapSprite, 0x70).y = D_006FF1E0[FIELD(D_0023BFBC, u8, 0x3076)];
+                        func_006B9650((MapSprite *)(frame + 0x70), 1, -1);
+                        var_s2 += 1;
+                        var_v1 = var_s2 * 2;
+                    } while (var_s2 < 3);
+                }
+            }
+            var_s4 += 1;
+            var_s3 += 1;
+        }
+        var_at = var_s4 < 7;
+        if (FIELD(D_0023BFBC, s16, 0x307C) != 0) {
+            func_006B9650(&D_006FF170, 1, -1);
+            var_at = var_s4 < 7;
+        }
+        if (var_at == 0) {
+            func_006B9650(&D_006FF17C, 1, -1);
+        }
+block_24:
+        func_006B5A20();
+        func_001AE9C0(0x6C, 1);
+        func_001AE430(4, 5);
+    }
+}
+#endif
 #endif

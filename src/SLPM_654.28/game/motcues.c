@@ -29,6 +29,7 @@ void func_00570100(DrawObjFull *o, f32 speed);
 void func_00570110(DrawObjFull *o, f32 speed);
 void func_005701F0(DrawObjFull *o, f32 speed);
 
+#ifndef VERSION_F2
 void func_005655F0(DrawObjFull *o, f32 speed) {
     switch (o->unkCE1) {
     case 0:
@@ -78,6 +79,109 @@ void func_005655F0(DrawObjFull *o, f32 speed) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_005777D0(DrawObjFull *arg0, f32 fparg0);
+void F2_func_00577AE0(DrawObjFull *arg0, f32 fparg0);
+void F2_func_00577C20(DrawObjFull *arg0, f32 fparg0);
+void F2_func_005783B0(DrawObjFull *arg0, f32 fparg0);
+void F2_func_00578530(DrawObjFull *arg0, f32 fparg0);
+void F2_func_00578840(DrawObjFull *arg0, f32 fparg0);
+void F2_func_00578900(DrawObjFull *arg0, f32 fparg0);
+
+void func_005655F0(DrawObjFull *o, f32 speed) {
+    s32 temp_a1;
+
+    temp_a1 = o->unkCE1;
+    if (temp_a1 != 0x40) {
+        if (temp_a1 != 0x3F) {
+            if (temp_a1 != 0x2D) {
+                if (temp_a1 != 0x2C) {
+                    if (temp_a1 != 0x2B) {
+                        if (temp_a1 != 0x29) {
+                            if (temp_a1 != 0x24) {
+                                if (temp_a1 != 0x23) {
+                                    if (temp_a1 != 0x21) {
+                                        if (temp_a1 != 0x20) {
+                                            if (temp_a1 != 0x1D) {
+                                                if (temp_a1 != 0x1B) {
+                                                    if (temp_a1 != 0x1A) {
+                                                        if (temp_a1 != 0x16) {
+                                                            if (temp_a1 != 0x14) {
+                                                                if (temp_a1 != 0x12) {
+                                                                    if (temp_a1 != 0x10) {
+                                                                        if (temp_a1 != 0xC) {
+                                                                            if (temp_a1 != 5) {
+                                                                                if (temp_a1 != 2) {
+                                                                                    if (temp_a1 != 1) {
+                                                                                        if (temp_a1 != 0) {
+                                                                                            return;
+                                                                                        }
+                                                                                        func_0056F230(o, speed);
+                                                                                        return;
+                                                                                    }
+                                                                                    func_0056F280(o, speed);
+                                                                                    return;
+                                                                                }
+                                                                                func_0056F770(o, speed);
+                                                                                return;
+                                                                            }
+                                                                            func_0056F8C0(o, speed);
+                                                                            return;
+                                                                        }
+                                                                        func_0056F8D0(o, speed);
+                                                                        return;
+                                                                    }
+                                                                    func_0056F920(o, speed);
+                                                                    return;
+                                                                }
+                                                                func_0056F9A0(o, speed);
+                                                                return;
+                                                            }
+                                                            func_0056FB00(o, speed);
+                                                            return;
+                                                        }
+                                                        func_0056FB50(o, speed);
+                                                        return;
+                                                    }
+                                                    func_0056FE30(o, speed);
+                                                    return;
+                                                }
+                                                func_0056FEA0(o, speed);
+                                                return;
+                                            }
+                                            func_00570040(o, speed);
+                                            return;
+                                        }
+                                        func_00570100(o, speed);
+                                        return;
+                                    }
+                                    F2_func_005777D0(o, speed);
+                                    return;
+                                }
+                                F2_func_00577AE0(o, speed);
+                                return;
+                            }
+                            func_00570110(o, speed);
+                            return;
+                        }
+                        F2_func_00577C20(o, speed);
+                        return;
+                    }
+                    func_005701F0(o, speed);
+                    return;
+                }
+                F2_func_005783B0(o, speed);
+                return;
+            }
+            F2_func_00578530(o, speed);
+            return;
+        }
+        F2_func_00578840(o, speed);
+        return;
+    }
+    F2_func_00578900(o, speed);
+}
+#endif
 
 /* At that frame: func_005ADB20 (the dust of a fall). */
 void func_00566170(s32 frame, DrawObjFull *o, s32 a, f32 speed) {
@@ -206,6 +310,7 @@ void func_0056F770(DrawObjFull *o, f32 speed) {
 void func_0056F8C0(DrawObjFull *o, f32 speed) {
 }
 
+#ifndef VERSION_F2
 void func_0056F8D0(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x12:
@@ -214,6 +319,18 @@ void func_0056F8D0(DrawObjFull *o, f32 speed) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0056F8D0(DrawObjFull *o, f32 speed) {
+    s32 temp_a0;
+
+    temp_a0 = o->unk212;
+    if ((temp_a0 != 0x35) && (temp_a0 != 3)) {
+        return;
+    }
+    func_005658B0(0x32, o, 0, 0x19, speed);
+    func_005658B0(0x5A, o, 0, 0x19, speed);
+}
+#endif
 
 void func_0056F920(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {

@@ -422,6 +422,8 @@ void func_006CCDA0(void *players);
 void func_00825E30(s32 mode);
 #ifdef NON_MATCHING   /* first draft */
 /* Sets up the offline script's rooms (mode 2: without starting them). */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 void func_00825E30(s32 mode) {
     s32 n;
     s32 i;
@@ -462,6 +464,62 @@ void func_00825E30(s32 mode) {
         break;
     }
 }
+#endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_0084E2A4;
+extern s32 D_0084E2A8;
+extern s32 D_0084E2AC;
+s32 F2_func_007D5ED0(void);
+
+void func_00825E30(s32 mode) {
+    SglRoom *temp_s4;
+    s16 temp_a2;
+    s32 temp_s1;
+    s32 var_s2;
+
+    u8 *temp_v0;
+
+    func_00825DF0();
+    if (F2_func_007D5ED0() != 0) {
+        temp_s1 = func_008260C0();
+        var_s2 = 0;
+        while (var_s2 < temp_s1) {
+            temp_v0 = (u8 *)func_008260E0(var_s2);
+            if (temp_v0 != NULL) {
+                temp_a2 = FIELD(temp_v0, s16, 0);
+                if (FIELD(&D_0048AC10.unk0[temp_a2], u8, 0x2A0) == FIELD(temp_v0, s16, 2)) {
+                    temp_s4 = &D_0084E2B0[temp_a2];
+                    temp_s4->used = 1;
+                    temp_s4->entry = var_s2;
+                    temp_s4->nplaces = func_008261E0(var_s2);
+                    temp_s4->places = (SglPlace *)func_00826210(var_s2);
+                    temp_s4->routes = func_00826240(var_s2);
+                    temp_s4->unk94 = func_00826370(var_s2);
+                    temp_s4->n = func_00826280(var_s2);
+                    temp_s4->sw = (SglSwitch *)func_008262D0(var_s2);
+                    temp_s4->ids = func_00826320(var_s2);
+                    if (mode != 2) {
+                        func_006CCDE0((s32)FIELD(temp_v0, s16, 0));
+                    }
+                }
+            }
+            var_s2 += 1;
+        }
+        D_0084E2A0.size = func_00826000();
+        D_0084E2A4 = (s32)func_00826020();
+        D_0084E2A8 = (s32)func_00826040();
+        D_0084E2AC = (s32)func_00826080();
+        switch (mode) {
+        case 0:
+            func_006CCD20();
+            return;
+        case 1:
+            func_006CCDA0(D_00476DD0);
+            break;
+        }
+    }
+}
+#endif
 #endif
 
 

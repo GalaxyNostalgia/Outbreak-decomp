@@ -33,6 +33,7 @@ void func_001A1540(MotionTmp *tmp, u8 *work, s32 *src);
 
 void func_001D4880(u8 *base, MotionSet *set, MotionGroup *g, s32 size, u8 mode);
 #ifdef NON_MATCHING   /* first draft (callers depend on func_001D4880's registers) */
+#ifndef VERSION_F2
 void func_001D4880(u8 *base, MotionSet *set, MotionGroup *g, s32 size, u8 mode) {
     MotionTmp tmp;
     u16 h;
@@ -97,6 +98,108 @@ void func_001D4880(u8 *base, MotionSet *set, MotionGroup *g, s32 size, u8 mode) 
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_001D4880(u8 *base, MotionSet *set, MotionGroup *g, s32 size, u8 mode) {
+    u8 frame[0x150];
+    s16 var_a1;
+    s32 temp_a0;
+    s32 temp_a1;
+    s32 temp_hi;
+    s32 temp_v0;
+    s32 var_fp;
+    s32 var_s3;
+    s32 var_s6;
+    s32 var_s7;
+    s32 var_v1_2;
+    u16 temp_s7;
+    u32 temp_s0;
+    u32 temp_v1;
+    u8 *temp_s1;
+    u8 temp_a2;
+    u8 *var_s4;
+
+    u8 *var_v1;
+
+    var_fp = 0;
+    var_s4 = (u8 *)g;
+    var_s3 = 5;
+    FIELD(frame, s32, 0xC0) = mode & 0xFF;
+    FIELD(frame, u8 *, 0x120) = base;
+    set->loaded = 1;
+    FIELD(frame, u8 *, 0xF0) = &base[FIELD(g, s32, 4)];
+    FIELD(frame, s32, 0xD0) = (D_00306590.unk4C + size + 0x3F) & ~0x3F;
+loop_29:
+    temp_a0 = var_fp & 0xFFFF;
+    if (temp_a0 < 0x14) {
+        if ((u32)var_s4 < (u32)FIELD(frame, u8 *, 0xF0)) {
+            temp_v1 = FIELD(var_s4, u32, 0);
+            FIELD(frame, u32, 0x110) = temp_v1;
+            if (temp_v1 != 0) {
+                var_s6 = 0;
+                FIELD(frame, s32, 0xB0) = temp_a0 * 0x64;
+                FIELD(frame, u8 *, 0x100) = (u8 *)(FIELD(frame, u8 *, 0x120) + FIELD(var_s4, s32, 4));
+loop_27:
+                temp_s0 = var_s6 & 0xFFFF;
+                if (temp_s0 < FIELD(frame, u32, 0x110)) {
+                    temp_a2 = set->per;
+                    temp_hi = (s32)temp_s0 % (s32)temp_a2;
+                    if (temp_hi == 0) {
+                        FIELD(frame, u8, 0xE0) = 0;
+                    }
+                    temp_a1 = FIELD((FIELD(frame, u8 *, 0x100) + ((var_s6 & 0xFFFF) * 4)), s32, 0);
+                    if ((temp_a1 != -1) && ((FIELD(frame, u8, 0xE0) = 1, (temp_hi != 0)) || (set->index[FIELD(frame, s32, 0xB0) + ((s32)temp_s0 / (s32)temp_a2)] == 0))) {
+                        temp_s1 = (u8 *)(FIELD(frame, u8 *, 0x120) + temp_a1);
+                        if (FIELD(frame, s32, 0xC0) == 0) {
+                            var_s7 = var_s3 + temp_hi;
+                        } else {
+                            var_s7 = (0x7D0 - var_s3) + temp_hi;
+                        }
+                        if (FIELD(temp_s1, s32, 0) == -1) {
+                            set->anims[var_s7] = (u16)FIELD(temp_s1, s32, 4);
+                        } else {
+                            func_001D6680((MotionTmp *)(frame + 0x130), (u8 *) FIELD(frame, s32, 0xD0), (s32 *) temp_s1);
+                            temp_v0 = func_00191ED0((MotionTmp *)(frame + 0x130));
+                            FIELD(frame, u16 *, 0xA0) = &set->anims[var_s7];
+                            temp_s7 = temp_v0 & 0xFFFF;
+                            if (set->anims[var_s7] != 0) {
+                                func_00191F70(set->anims[var_s7] & 0xFFFF);
+                            }
+                            *FIELD(frame, u16 *, 0xA0) = temp_s7;
+                            FIELD(temp_s1, s32, 0) = -1;
+                            FIELD(temp_s1, s32, 4) = (s32)(temp_s7 & 0xFFFF);
+                        }
+                        if (FIELD(frame, s32, 0xC0) == 0) {
+                            var_a1 = var_s3 | 0x8000;
+                            var_v1 = (u8 *)set + ((FIELD(frame, s32, 0xB0) + ((s32)temp_s0 / (s32)set->per)) * 2);
+                        } else {
+                            var_a1 = 0x7D0 - var_s3;
+                            var_v1 = (u8 *)set + ((FIELD(frame, s32, 0xB0) + ((s32)temp_s0 / (s32)set->per)) * 2);
+                        }
+                        FIELD(var_v1, s16, 0xFA4) = var_a1;
+                    }
+                    var_v1_2 = var_s6 + 1;
+                    if (temp_hi == (set->per - 1)) {
+                        if (FIELD(frame, u8, 0xE0) != 0) {
+                            var_s3 += set->per;
+                        }
+                        var_v1_2 = var_s6 + 1;
+                    }
+                    var_s6 = var_v1_2 & 0xFFFF;
+                    goto loop_27;
+                }
+            }
+            var_s4 = (u8 *)((u8 *)var_s4 + 8);
+            var_fp = (var_fp + 1) & 0xFFFF;
+            goto loop_29;
+        }
+    }
+    if (FIELD(frame, s32, 0xC0) == 0) {
+        set->used = var_s3 - 5;
+        return;
+    }
+    set->usedBack = var_s3 - 5;
+}
+#endif
 #endif
 
 /* Motion file: {u16 count, u16 per, ...} then the groups at 8. */
@@ -326,6 +429,7 @@ void func_00192BE0(FlBone *b, f32 *parent);
 
 /* The room objects' bones (a skeleton root each): for each, its root bone's id and the world and
    bind-pose matrices of the bones under it. */
+#ifndef VERSION_F2
 void func_001D6230(Slot1468 *m, void *motion) {
     u16 first[0x61];
     u32 hdr[4];
@@ -365,6 +469,105 @@ void func_001D6230(Slot1468 *m, void *motion) {
         m->unk80C = 0;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_001D6230(Slot1468 *m, void *motion) {
+    u8 frame[0x190];
+    FlBone *temp_s1;
+    FlBone *var_a3;
+    FlBone *var_t5;
+    f32 *var_t4_2;
+    f32 temp_a5;
+    s32 temp_a0;
+    s32 temp_a5_2;
+    s32 temp_a6;
+    s32 temp_s0;
+    s32 temp_s5;
+    s32 temp_v0;
+    s32 temp_v1;
+    s32 temp_v1_2;
+    s32 var_a7;
+    s32 var_a7_2;
+    s32 var_s1;
+    s32 var_s4;
+    u16 *temp_a0_2;
+    u16 var_a4;
+    u8 *temp_a1;
+    u8 *temp_v1_3;
+    u8 *var_t4;
+
+    u8 *var_t5_2;
+
+    m->nblocks = func_001A2050(motion);
+    temp_s0 = func_001A2090(motion);
+    var_s1 = 0;
+loop_2:
+    temp_v1 = var_s1 & 0xFFFF;
+    if (temp_v1 < temp_s0) {
+        temp_v0 = func_001A20C0(motion, var_s1 & 0xFFFF);
+        temp_a0 = (var_s1 & 0xFFFF) * 2;
+        var_s1 = (var_s1 + 1) & 0xFFFF;
+        FIELD((temp_a0 + (s32)frame), s16, 0xC0) = (s16)temp_v0;
+        goto loop_2;
+    }
+    FIELD(((temp_v1 * 2) + (s32)frame), u16, 0xC0) = (u16)m->nblocks;
+    temp_s1 = (FlBone *)(D_00306590.unk4C + 0x200000);
+    func_0018F7C0((f32 *)(frame + 0x70));
+    var_s4 = 0;
+loop_14:
+    temp_s5 = var_s4 & 0xFFFF;
+    if (temp_s5 < temp_s0) {
+        func_001D6670((frame + 0xB0), temp_s1, motion, var_s4 & 0xFFFF);
+        m->unk80C = func_00191E50((u32 *)(frame + 0xB0));
+        func_001B01A0(m->unk80C);
+        func_00192D20(temp_s1, m->unk80C);
+        func_00192BE0(temp_s1, (f32 *)(frame + 0x70));
+        temp_v1_2 = var_s4 & 0xFFFF;
+        temp_a1 = (u8 *)&D_0039A3D0 + (temp_v1_2 * 0x180);
+        temp_a0_2 = &D_0039A3D0.rootId[temp_v1_2];
+        temp_v1_3 = (u8 *)((temp_v1_2 * 2) + (s32)frame);
+        *temp_a0_2 = 0;
+        var_a4 = FIELD(temp_v1_3, u16, 0xC0);
+        var_a3 = temp_s1;
+loop_12:
+        temp_a6 = var_a4 & 0xFFFF;
+        if (temp_a6 < (s32)FIELD(((temp_s5 * 2) + (s32)frame), u16, 0xC2)) {
+            if (temp_a6 != FIELD(temp_v1_3, u16, 0xC0)) {
+                var_a7 = 8;
+                var_t5 = var_a3;
+                var_t4 = (u8 *)temp_a1 + ((s16) *temp_a0_2 << 6) + 0x820;
+                do {
+                    var_a7 -= 1;
+                    temp_a5 = var_t5->world[0][1];
+                    FIELD(var_t4, f32, 0) = (f32)var_t5->world[0][0];
+                    var_t5 = (FlBone *)((u8 *)var_t5 + 8);
+                    FIELD(var_t4, f32, 4) = temp_a5;
+                    var_t4 = (u8 *)((u8 *)var_t4 + 8);
+                } while (var_a7 > 0);
+                var_t4_2 = var_a3->pose[0];
+                var_a7_2 = 8;
+                var_t5_2 = (u8 *)temp_a1 + 0x9820 + ((s16) *temp_a0_2 << 6);
+                do {
+                    var_a7_2 -= 1;
+                    temp_a5_2 = FIELD(var_t4_2, s32, 4);
+                    FIELD(var_t5_2, f32, 0) = (f32)FIELD(var_t4_2, f32, 0);
+                    var_t4_2 = (f32 *)((u8 *)var_t4_2 + 8);
+                    FIELD(var_t5_2, s32, 4) = temp_a5_2;
+                    var_t5_2 = (u8 *)((u8 *)var_t5_2 + 8);
+                } while (var_a7_2 > 0);
+                *temp_a0_2 = (s16) *temp_a0_2 + 1;
+            }
+            var_a3 = (FlBone *)((u8 *)var_a3 + 0x190);
+            var_a4 = (var_a4 + 1) & 0xFFFF;
+            goto loop_12;
+        }
+        func_00191F50(m->unk80C);
+        func_001B01F0(m->unk80C);
+        m->unk80C = 0;
+        var_s4 = (var_s4 + 1) & 0xFFFF;
+        goto loop_14;
+    }
+}
+#endif
 
 /* A character's body parts (one skeleton root each): for each, its root bone's id and the ids
    (unk174) of the bones it holds; kind 0 into D_00389750, else work memory. */

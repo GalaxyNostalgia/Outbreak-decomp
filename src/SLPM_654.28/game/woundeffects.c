@@ -152,6 +152,7 @@ static inline void clear(u8 *p, s32 n) {
 
 /* An enemy's head comes off: two bursts from its neck, a pool under it and 8 to 11 pieces. */
 #ifdef NON_MATCHING   /* registers */
+#ifndef VERSION_F2
 void func_005ADBA0(Thing *t) {
     Mat44 m;
     Vec3 v;
@@ -207,6 +208,97 @@ void func_005ADBA0(Thing *t) {
     } while (--n != 0 && p != NULL);
     func_001B79B0(t, 0xA, 0);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern f32 D_00239D7C;
+f32 func_005E5B40(const f32 *p, u8 *sub, s32 want);
+
+void func_005ADBA0(Thing *t) {
+    u8 frame[0xA0];
+    Vec3 v;
+    Obj250L *temp_v0;
+    Obj250L *temp_v0_2;
+    Obj250L *temp_v0_3;
+    Obj250L *temp_v0_4;
+    f32 **temp_s1;
+    f32 *temp_v0_5;
+    f32 *var_v1;
+    s32 var_s2;
+    s32 var_v0;
+
+    s32 var_v0_2;
+
+    var_v0 = 0xC;
+    var_v1 = &v.x;
+    if (var_v1 != NULL) {
+        do {
+            FIELD(var_v1, s8, 0) = 0;
+            var_v0 -= 1;
+            var_v1 = (f32 *)((u8 *)var_v1 + 1);
+        } while (var_v0 != 0);
+    }
+    if (t->kind == 1) {
+        var_v0_2 = 0xE;
+        if (D_00357500[t->kind].defs[t->def].unk5 != 1) {
+            var_v0_2 = 0x14;
+        }
+    } else {
+        var_v0_2 = 2;
+    }
+    temp_s1 = (f32 **)(t->model->unk820 + (var_v0_2 * 4));
+    temp_v0 = func_00620DA0(*temp_s1, &v.x, 0, 0x72, 0, 0x1A193);
+    if (temp_v0 != NULL) {
+        temp_v0->unk4 = 0;
+        func_00621770(temp_v0, D_00239CF0, 0.0f, 0.0f);
+    }
+    temp_v0_2 = func_00620DA0(*temp_s1, &v.x, 0, 0x73, 0, 0x1A193);
+    if (temp_v0_2 != NULL) {
+        temp_v0_2->unk4 = 1;
+        func_00621770(temp_v0_2, D_00239CF0, 0.0f, 0.0f);
+    }
+    FIELD(&v.x, f32, 0) = t->pos[0];
+    FIELD(&v.x, f32, 4) = (f32)t->pos[1];
+    FIELD(&v.x, f32, 8) = (f32)t->pos[2];
+    v.y += 200.0f;
+    v.y = func_005E5B40(&v.x, (frame + 0x9F), 0x81);
+    if ((FIELD(frame, u8, 0x9F) != 0x81) || !(t->pos[1] < v.y)) {
+        func_0018F7C0((f32 *)(frame + 0x50));
+        func_00340310(0x4000, func_001ADEF0(1) & 0xFFFF, 0, (f32 *)(frame + 0x50));
+        v.y = 3.0f + t->pos[1];
+        temp_v0_3 = func_00620DB0((f32 *)((Mat44 *) (frame + 0x50)), &v.x, -1, 0x74, 0, 0x1A193, func_00622780);
+        if (temp_v0_3 != NULL) {
+            temp_v0_3->unk4 = 2;
+            temp_v0_3->unk12 = 0x96;
+            temp_v0_3->unkF0 = D_00239CCC;
+            func_00621770(temp_v0_3, D_00239D7C, 0.0f, 0.0f);
+        }
+    }
+    var_s2 = (func_001ADEF0(1) & 0xFFFF & 3) + 8;
+loop_17:
+    temp_v0_4 = func_00620B70(0x75);
+    if (temp_v0_4 != NULL) {
+        func_00621600(temp_v0_4, 0x75, 0);
+        temp_v0_4->unk0 = 1;
+        temp_v0_4->unk1 = 0;
+        temp_v0_4->update = func_00547F30;
+        temp_v0_4->draw = D_00341EB0;
+        temp_v0_4->kind = 0x13;
+        temp_v0_5 = *temp_s1;
+        temp_v0_4->ofs[0] = FIELD(temp_v0_5, f32, 0x30);
+        temp_v0_4->ofs[1] = FIELD(temp_v0_5, f32, 0x34);
+        temp_v0_4->ofs[2] = FIELD(temp_v0_5, f32, 0x38);
+        temp_v0_4->unkC = func_001ADEF0(1) & 0xFFFF & 3;
+        temp_v0_4->mtx = NULL;
+        temp_v0_4->flags = 0x8193;
+        temp_v0_4->unk1F4 = D_00363950;
+        temp_v0_4->unk30 = func_001ADEF0(1) & 0xFFFF & 3;
+    }
+    var_s2 -= 1;
+    if ((var_s2 != 0) && (temp_v0_4 != NULL)) {
+        goto loop_17;
+    }
+    func_001B79B0(t, 0xA, 0);
+}
+#endif
 #endif
 
 /* The next of a row of random numbers. */
@@ -293,6 +385,7 @@ void func_005AF890(Thing *t) {
 #endif
 
 /* Its light at pos. */
+#ifndef VERSION_F2
 void func_006804C0(f32 *pos) {
     typedef struct {
         u8 unk0[0x20];
@@ -311,6 +404,42 @@ void func_006804C0(f32 *pos) {
         *(void **)(t + 0x24) = func_00680950(&l, group);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_006EC1F0[];
+void F2_func_005A8F20(u8 *arg0);
+s32 func_001B6980(s32 a);
+
+void func_006804C0(f32 *pos) {
+    u8 frame[0x70];
+    u128 *var_a1;
+    s32 var_v1;
+    u8 *var_a0;
+
+    u8 *temp_v0;
+
+    var_v1 = 3;
+    var_a1 = (u128 *)(frame + 0x30);
+    var_a0 = D_006EC1F0;
+    do {
+        var_v1 -= 1;
+        *var_a1 = FIELD(var_a0, u128, 0);
+        var_a0 += 0x10;
+        var_a1 = (u128 *)((u8 *)var_a1 + 0x10);
+    } while (var_v1 > 0);
+    FIELD(var_a1, f32, 0) = (f32)FIELD(var_a0, f32, 0);
+    if (func_001B6980(0xAE) == 0) {
+        FIELD((frame + 0x50), f32, 0) = (f32)FIELD(pos, f32, 0);
+        FIELD((frame + 0x50), f32, 4) = (f32)FIELD(pos, f32, 4);
+        FIELD((frame + 0x50), f32, 8) = (f32)FIELD(pos, f32, 8);
+        temp_v0 = func_00543800(NULL, F2_func_005A8F20);
+        if (temp_v0 != NULL) {
+            func_005E5B80(pos, (frame + 0x6F), 0xFF);
+            FIELD(temp_v0, u8 *, 0x28) = func_00680D00((frame + 0x30), FIELD(frame, u8, 0x6F), 0);
+            FIELD(temp_v0, u8 *, 0x24) = func_00680950((frame + 0x30), FIELD(frame, u8, 0x6F));
+        }
+    }
+}
+#endif
 
 extern f32 D_00239D80;
 

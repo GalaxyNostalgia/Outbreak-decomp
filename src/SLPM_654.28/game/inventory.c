@@ -225,8 +225,6 @@ void func_005C3950(DrawObjFull *o, s32 a) {
 }
 
 /* Puts the mark of item slot (taken, so nobody holds it) on the map. */
-void func_005C5FB0(DrawObjFull *o, u8 slot);
-#ifdef NON_MATCHING   /* first draft (follows the asm) */
 void func_005C5FB0(DrawObjFull *o, u8 slot) {
     s32 k;
     struct {
@@ -247,7 +245,6 @@ void func_005C5FB0(DrawObjFull *o, u8 slot) {
         func_006B9A20(&m);
     }
 }
-#endif
 
 /* Takes item slot's mark off the map when nobody else holds it. */
 void func_005C6080(DrawObjFull *o, u8 slot);
@@ -266,6 +263,7 @@ void func_005C6080(DrawObjFull *o, u8 slot) {
 /* The file notes for taking item slot (from player from + 1, or the floor). */
 void func_005C5E20(DrawObjFull *o, u8 from, u8 slot);
 #ifdef NON_MATCHING   /* first draft (follows the asm) */
+#ifndef VERSION_F2
 void func_005C5E20(DrawObjFull *o, u8 from, u8 slot) {
     DrawObjFull *p;
 
@@ -286,6 +284,38 @@ void func_005C5E20(DrawObjFull *o, u8 from, u8 slot) {
         func_0034B7D0(0x20, D_003967D0[slot].unk6, 0);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u16 D_003967D6[][0x1E];
+extern u8 D_00476888[];
+extern u8 D_00476890[];
+extern u8 F2_D_0047B7F8[];
+
+void func_005C5E20(DrawObjFull *o, u8 from, u8 slot) {
+    s32 temp_a3;
+    s32 temp_s0;
+
+    s32 var_a0;
+
+    if (from != 0) {
+        temp_s0 = from & 0xFF;
+        if (!(FIELD((D_00476890 + (temp_s0 * 0x1100)), s32, 0) & 0x3F0)) {
+            var_a0 = temp_s0 - 1;
+            if (func_001AF540(o) == 1) {
+                temp_a3 = temp_s0 * 0x1100;
+                *D_00389690 += 1;
+                func_0034B7D0(0xB, (s32) *D_003967D6[slot & 0xFF], (((FIELD((D_00476888 + temp_a3), u8, 0) & 0xF) << 0xC) | (FIELD((F2_D_0047B7F8 + temp_a3), u16, 0) & 0xFFF)) & 0xFFFF);
+                var_a0 = temp_s0 - 1;
+            }
+            if (func_001AF540(&D_00476DD0[var_a0]) == 1) {
+                *D_0038968E += 1;
+                func_0034B7D0(0xA, (s32) *D_003967D6[slot & 0xFF], (((o->unkB98 & 0xF) << 0xC) | (o->unkBB4 & 0xFFF)) & 0xFFFF);
+            }
+        }
+    } else if (func_001AF540(o) == 1) {
+        func_0034B7D0(0x20, (s32) *D_003967D6[slot & 0xFF], 0);
+    }
+}
+#endif
 #endif
 
 /* o takes item slot (from player from + 1, else the floor): only ours (mode 0) or another's

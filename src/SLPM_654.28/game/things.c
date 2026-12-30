@@ -647,6 +647,7 @@ s8 func_006062C0(Thing *t, f32 *p) {
 
 /* The floor of a thing that may stand on an edge (s[1]: 0 its front, -1 its back, 1 its middle):
    its height, then whether that point is over the floor (func_006062C0; 0x174 = 1). */
+#ifndef VERSION_F2
 void func_00606150(Thing *t, s8 *s) {
     f32 p[3];
     f32 v[4];
@@ -689,6 +690,53 @@ void func_00606150(Thing *t, s8 *s) {
         t->unk174 = 1;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00606150(Thing *t, s8 *s) {
+    u8 frame[0x60];
+    Vec3 v2;
+    Vec3 v;
+
+    s64 temp_v0;
+
+    func_005E5AF0(t, t->pos, 0xFF);
+    if (t->unk174 == 1) {
+        t->unk170 = func_005E5B40(t->pos, (frame + 0x5F), 1);
+    }
+    if (t->unkBA5 == 0) {
+        t->pos[1] = t->unk170;
+    }
+    switch (FIELD(s, s8, 1)) {
+    case 0:
+        FIELD(frame, s32, 0x38) = 0x41900000;
+        FIELD(frame, f32, 0x30) = 0.0f;
+        FIELD(frame, s32, 0x34) = 0;
+        func_006037B0(t, (f32 *)(frame + 0x30), &v.x);
+        v2.x = t->pos[0] + v.x;
+        v2.y = t->pos[1];
+        v2.z = t->pos[2] + v.z;
+        break;
+    case 1:
+        FIELD(&v2.x, f32, 0) = t->pos[0];
+        FIELD(&v2.x, f32, 4) = (f32)t->pos[1];
+        FIELD(&v2.x, f32, 8) = (f32)t->pos[2];
+        break;
+    case -1:
+        FIELD(frame, s32, 0x38) = 0xC1900000;
+        FIELD(frame, f32, 0x30) = 0.0f;
+        FIELD(frame, s32, 0x34) = 0;
+        func_006037B0(t, (f32 *)(frame + 0x30), &v.x);
+        v2.x = t->pos[0] + v.x;
+        v2.y = t->pos[1];
+        v2.z = t->pos[2] + v.z;
+        break;
+    }
+    temp_v0 = func_006062C0(t, &v2.x);
+    FIELD(s, s8, 1) = (s8)temp_v0;
+    if (((s8)(temp_v0)) != 0) {
+        t->unk174 = 1;
+    }
+}
+#endif
 
 /* The things' moves: carried (0x54A bit 5) or into the walls (func_005A9AC0), then their floor
    (kinds 1, 0x29 and 0x2D their own way). */

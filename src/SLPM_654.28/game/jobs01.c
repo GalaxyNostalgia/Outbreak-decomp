@@ -719,6 +719,7 @@ void func_005717F0(Job *j, DrawObjFull *o) {
 }
 
 /* 1: takes switch args[2]; free: goes there, taken: over. */
+#ifndef VERSION_F2
 void func_00571820(Job *j, DrawObjFull *o) {
     s32 n = j->args[2];
 
@@ -744,6 +745,36 @@ void func_00571820(Job *j, DrawObjFull *o) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00571820(Job *j, DrawObjFull *o) {
+    s32 temp_a0;
+
+    temp_a0 = j->args[2];
+    if ((s8)j->unk5 == 0) {
+        func_0064E7A0(temp_a0, 1, 0x12C, (s32)o->kind);
+        j->unk5 = (s8)j->unk5 + 1;
+        j->shown = 1;
+        return;
+    }
+    switch (func_0064ED10(temp_a0, (s32)o->kind)) {
+    case 0:
+        j->step = 2;
+        j->unk5 = 0;
+        if (o->isNpc == 0) {
+            if (j->args[3] != -1) {
+                func_00540120(j->args[3] & 0xFFFF, 0x3C, 0);
+                return;
+            }
+        }
+    case 2:
+        break;
+    case 1:
+        j->step = 3;
+        j->count = 1;
+        break;
+    }
+}
+#endif
 
 typedef struct {
     Vec3 v[2];

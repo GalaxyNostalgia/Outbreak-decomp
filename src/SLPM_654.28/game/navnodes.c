@@ -31,6 +31,7 @@ void func_00601F60(void);     /* (pools.c) clears the nodes */
 
 /* Takes the nodes in f into nodes (and the n by n matrix after them into mat); returns how many
    there are. */
+#ifndef VERSION_F2
 s32 func_00602040(s32 *f, s32 unused, NavNode *nodes, s32 n, u8 *mat) {
     s32 cnt;
     s32 *off;
@@ -67,6 +68,61 @@ s32 func_00602040(s32 *f, s32 unused, NavNode *nodes, s32 n, u8 *mat) {
     memcpy(m, base + *off, n * n);
     return cnt;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_00602040(s32 *f, s32 unused, NavNode *nodes, s32 n, u8 *mat) {
+    s32 *temp_a1;
+    s32 *var_s1;
+    s32 temp_a0;
+    s32 temp_s2;
+    s32 var_v0;
+    s8 var_a4;
+    u32 temp_s4;
+    u32 var_a5;
+    u32 var_a6;
+
+    u8 *var_a2;
+
+    var_a2 = (u8 *)nodes;
+    temp_s2 = *f;
+    var_s1 = (s32 *)((u8 *)f + 4);
+    if (temp_s2 == 0) {
+        return 0;
+    }
+    var_a6 = 0;
+loop_11:
+    temp_s4 = n * n;
+    if (var_a6 < (u32)temp_s2) {
+        temp_a1 = (s32 *)((u8 *)f + *var_s1);
+        var_s1 = (s32 *)((u8 *)var_s1 + 4);
+        if (FIELD(temp_a1, s32, 0) != 0) {
+            FIELD(var_a2, s8, 0) = 1;
+            var_a5 = 0;
+            var_a4 = 0;
+            FIELD(var_a2, f32, 4) = (f32)FIELD(temp_a1, f32, 4);
+            FIELD(var_a2, f32, 8) = (f32)FIELD(temp_a1, f32, 8);
+            FIELD(var_a2, f32, 0xC) = (f32)FIELD(temp_a1, f32, 0xC);
+            FIELD(var_a2, s16, 2) = (s16)FIELD(temp_a1, s32, 0x24);
+            var_v0 = 0 * 4;
+            do {
+                temp_a0 = FIELD(((u8 *)temp_a1 + var_v0), s32, 0x10);
+                if ((temp_a0 >= 0) && ((u32)temp_a0 < (u32)temp_s2)) {
+                    FIELD(((u8 *)var_a2 + var_a4), s8, 0x14) = (s8)temp_a0;
+                    var_a4 += 1;
+                }
+                var_a5 += 1;
+                var_v0 = var_a5 * 4;
+            } while (var_a5 < 4);
+            FIELD(var_a2, s8, 1) = var_a4;
+        }
+        var_a6 += 1;
+        var_a2 = (u8 *)((u8 *)var_a2 + 0x40);
+        goto loop_11;
+    }
+    memset(mat, 0xFF, temp_s4);
+    memcpy(mat, (u8 *)f + *var_s1, temp_s4);
+    return temp_s2;
+}
+#endif
 
 /* Sets the room's nodes up from f. */
 void func_00601FE0(s32 *f, s32 x) {

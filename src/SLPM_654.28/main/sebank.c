@@ -834,13 +834,20 @@ extern Mat44 D_003062E0;
 /* A character's footstep (kind 0/1 left and right foot, 2, 3, 4): bank 3's sound for it (players
    add their floor's, func_001B75E0) at its feet, plus the floor's (func_5445D0: low byte, high
    byte a second sound). */
+#ifdef VERSION_F2        /* (from one of the bones too; 0: from where the character stands) */
+void func_001B7410(DrawObjFull *o, s8 kind, s32 bone) {
+#else
 void func_001B7410(DrawObjFull *o, s8 kind) {
+#endif
     u16 id;
     u16 se;
     u16 floor;
     u16 at;
     Mat44 m;
     Vec3 pos;
+#ifdef VERSION_F2
+    Vec3 from = *(Vec3 *)(bone == 0 ? o->unk38 : (f32 *)(FIELD((u8 *)o->model + bone * 4, u8 *, 0x820) + 0x30));
+#endif
 
     switch (kind) {
     case 0:
@@ -866,14 +873,14 @@ void func_001B7410(DrawObjFull *o, s8 kind) {
     } else {
         se = id;
     }
-    floor = func_5445D0(o->unk38);
+    floor = func_5445D0(GAME(o->unk38, &from.x));
     if (at) {
         func_00190E00(&m, &D_003062E0);
         pos.x = m.m[3][0];
         pos.y = m.m[3][1];
         pos.z = m.m[3][2];
     } else {
-        pos = *(Vec3 *)o->unk38;
+        pos = GAME(*(Vec3 *)o->unk38, from);
     }
     func_001B7A70(3, se, o->kind, &pos.x, 1, 0, floor & 0xFF);
     if ((u16)(floor >> 8)) {
@@ -1409,11 +1416,19 @@ void func_001B8C60(u8 *o, u8 sound) {
 /* Sound se of thing o's kind (0 to 9), in bank 0xD. */
 F2_ONLY(extern u8 F2_D_00724131[];)
 
+#ifndef VERSION_F2
 void func_001B71C0(DrawObjFull *o, s32 se) {
     if (o->type == 1 F2_ONLY(&& FIELD(o, u8, 0x1177) == 0)) {
         func_001B7A70(0xD, se, 9 - o->kind, o->unk38, 1, 0, GAME(0, F2_D_00724131[o->unkBB4 * 0x14]));
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_001B71C0(DrawObjFull *o, s32 se) {
+    if ((o->type == 1) && (FIELD(o, u8, 0x1177) == 0)) {
+        func_001B7A70(0xD, se, 9 - o->kind, o->unk38, 1, 0, (s32)FIELD((F2_D_00724131 + (o->unkBB4 * 0x14)), u8, 0));
+    }
+}
+#endif
 
 /* The same with a flag. */
 void func_001B7210(DrawObjFull *o, s32 se, s32 flag) {

@@ -24,6 +24,7 @@ extern f32 D_006F4DC0[][3];     /* how fast it runs, by unkBA1 */
 void func_00691FB0(Thing *t, s32 motion);
 
 /* Action 0: set up. */
+#ifndef VERSION_F2
 void func_00691B20(Thing *t) {
     t->act[0]++;
     t->visible = 1;
@@ -42,6 +43,35 @@ void func_00691B20(Thing *t) {
     func_00578150(t, 100, 0.0f, 0.0f);
     func_0055C4E0(t);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00691B20(Thing *t) {
+    t->act[0] += 1;
+    t->visible = 1;
+    t->shadow = 0;
+    t->unkF0 = 1.0f;
+    t->unkC80 = 0;
+    t->unkC70.v[0] = D_0023B028->v[0];
+    t->unkC70.v[1] = D_0023B028->v[1];
+    t->unkC70.v[2] = D_0023B028->v[2];
+    t->unkC70.v[3] = D_0023B028->v[3];
+    t->unk1AC.v[0] = t->unkC70.v[0];
+    t->unk1AC.v[1] = t->unkC70.v[1];
+    t->unk1AC.v[2] = t->unkC70.v[2];
+    t->unk1AC.v[3] = t->unkC70.v[3];
+    t->unk1BC.v[0] = t->unk1AC.v[0];
+    t->unk1BC.v[1] = t->unk1AC.v[1];
+    t->unk1BC.v[2] = t->unk1AC.v[2];
+    t->unk1BC.v[3] = t->unk1AC.v[3];
+    t->unk190 = 0x20FFFF;
+    t->unk194 = 0;
+    func_00340310(t->rot[0], t->rot[1], t->rot[2], t->mtx);
+    t->act[1] = 0;
+    t->act[2] = 0;
+    t->act[3] = 0;
+    func_0055BC70(t, 0.0f, 0x64, 0.0f);
+    func_0055C4E0(t);
+}
+#endif
 
 /* Action 1. */
 void func_00691C20(Thing *t) {

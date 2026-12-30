@@ -50,6 +50,7 @@ void func_005B9250(Obj250L *p);
 /* A foot (b & 0x80 walking, else running; 1 left, 2 right) comes down. */
 void func_005B8FB0(DrawObjFull *o, s32 b);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_005B8FB0(DrawObjFull *o, s32 b) {
     Obj250L *p;
     void *def[2];
@@ -81,6 +82,48 @@ void func_005B8FB0(DrawObjFull *o, s32 b) {
     func_00560400((s32)p, def, (u16)p->unk206);
     func_00620C50(p, def[0], def[1], -1);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_003463B0[];
+
+void func_005B8FB0(DrawObjFull *o, s32 b) {
+    u8 frame[0x50];
+    Obj250L *temp_v0;
+
+    s32 var_v0;
+
+    if (!(b & 0x40) && (o != NULL)) {
+        temp_v0 = func_00620B70(0x23);
+        if (temp_v0 != NULL) {
+            if (b & 0x80) {
+                temp_v0->unk5 = 0;
+                if (b == 0x81) {
+                    var_v0 = 5;
+                } else {
+                    var_v0 = 8;
+                }
+            } else {
+                temp_v0->unk5 = 1;
+                if (b == 0x41) {
+                    var_v0 = 5;
+                } else {
+                    var_v0 = 8;
+                }
+            }
+            temp_v0->kind = 0x10;
+            temp_v0->unk1 = 0;
+            temp_v0->update = func_005B9110;
+            temp_v0->draw = F2_D_003463B0;
+            temp_v0->unk4 = var_v0 & 0xFF;
+            temp_v0->mtx = &temp_v0->unk50;
+            temp_v0->flags = 0x1A593;
+            temp_v0->target = o;
+            func_00621600(temp_v0, 0x23, 0);
+            func_00560400((s32)temp_v0, (void **)(frame + 0x48), (s32)(u16)temp_v0->unk206);
+            func_00620C50(temp_v0, (EffectDef *) FIELD(frame, u8 *, 0x48), (EffectPartDef *)FIELD(frame, s32, 0x4C), -1);
+        }
+    }
+}
+#endif
 #endif
 
 extern void (*D_006D81B8[])(Obj250L *p);
@@ -105,6 +148,7 @@ f32 func_005B9320(Obj250L *p) {
 
 extern Vec3 D_006D81C8;         /* the print's place from the foot */
 
+#ifndef VERSION_F2
 void func_005B9130(Obj250L *p) {
     Vec3 v = D_006D81C8;
     f32 depth;
@@ -129,6 +173,37 @@ void func_005B9130(Obj250L *p) {
     p->draw = D_00343030;
     func_005B9250(p);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern Vec3 F2_D_0071A340;
+
+void func_005B9130(Obj250L *p) {
+    Vec3 v;
+    s32 temp_s0;
+
+    u8 *temp_s1;
+
+    FIELD(&v.x, s64, 0) = (s64)FIELD(&F2_D_0071A340, s64, 0);
+    FIELD(&v.x, f32, 8) = (f32)F2_D_0071A340.z;
+    p->unk1 = 1;
+    p->unk8[0] = 1;
+    if (p->unk5 == 1) {
+        p->unk23E = 2;
+        p->rot[1] = -0x8000;
+        v.z = -10.0f;
+    }
+    temp_s1 = p->target;
+    temp_s0 = FIELD(temp_s1, s32, 0x34) + 0x820;
+    func_0018F7C0(p->unk50.m[0]);
+    func_00340210(0, (s32)FIELD(temp_s1, s16, 0x92), 0, &p->unk50);
+    func_006215A0(&v.x, (s32)FIELD(temp_s1, s16, 0x92));
+    p->unk50.m[3][0] = v.x + FIELD(FIELD((temp_s0 + (p->unk4 * 4)), u8 *, 0), f32, 0x30);
+    p->unk50.m[3][1] = 10.0f + FIELD(temp_s1, f32, 0x3C);
+    p->unk50.m[3][2] = v.z + FIELD(FIELD((temp_s0 + (p->unk4 * 4)), u8 *, 0), f32, 0x38);
+    p->mtx = &p->unk50;
+    p->draw = F2_D_003463B0;
+    func_005B9250(p);
+}
+#endif
 
 typedef struct {
     s16 id[16];
@@ -280,6 +355,7 @@ void func_005B9670(DrawObjFull *o, s32 part, f32 *ofs, f32 *size, s32 kind, s32 
 
 /* Makes one (o's, or nobody's). */
 #ifdef NON_MATCHING   /* registers */
+#ifndef VERSION_F2
 Obj250L *func_005B97D0(DrawObjFull *o, s32 kind, f32 *at) {
     s32 id = D_006D81E0[kind].id;
     void *update = D_006D81E0[kind].update;
@@ -298,6 +374,30 @@ Obj250L *func_005B97D0(DrawObjFull *o, s32 kind, f32 *at) {
     }
     return p;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 F2_D_0071A350[];
+void func_00622660(Obj250L *p);
+
+Obj250L *func_005B97D0(DrawObjFull *o, s32 kind, f32 *at) {
+    Obj250L *temp_v0;
+
+    s32 temp_a3;
+
+    temp_a3 = F2_D_0071A350[kind];
+    temp_v0 = func_00620DB0((f32 *) ((o != NULL) ? o->unk50 : NULL), at, (s32)D_006DE480[temp_a3], (s16)temp_a3, 0, 0x1A193, func_00622660);
+    if (temp_v0 != NULL) {
+        temp_v0->unk4 = (u8)kind;
+        temp_v0->unk50.m[3][2] = 0.0f;
+        temp_v0->unk50.m[3][1] = 0.0f;
+        temp_v0->unk50.m[3][0] = 0.0f;
+        temp_v0->unk50.m[3][3] = 1.0f;
+        temp_v0->unk23E = 0;
+        temp_v0->owner = o;
+        func_005BA250(temp_v0);
+    }
+    return temp_v0;
+}
+#endif
 #endif
 
 /* at goes under o (or its part, but 0xFF), dx, dz further as o faces, a bit above. */

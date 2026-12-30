@@ -310,6 +310,7 @@ s32 func_0065C420(u32 *args) {
 extern u8 D_0048AE10[];         /* flags, a bit each */
 
 /* 0x49: if flag args[0] of D_0048AE10 is args[1] */
+#ifndef VERSION_F2
 s32 func_0065C4B0(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];
@@ -324,6 +325,34 @@ s32 func_0065C4B0(u32 *args) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_0048BEE8[];
+extern u8 D_0048BF51;
+ret_u16 func_001ADEF0(s32 n);
+
+s32 func_0065C4B0(u32 *args) {
+    u32 temp_a0;
+
+    u32 temp_s0;
+
+    temp_s0 = FIELD(args, u32, 0);
+    temp_a0 = (temp_s0 & 0xFF) + (((u32)(temp_s0 & 0xFF000000) >> 0x18) & (func_001ADEF0(0) & 0xFFFF));
+    *(&D_0048BEE8[D_0048BF51]) += 1;
+    if (FIELD(args, s32, 4) != 0) {
+        if (!(D_0048AE10[temp_a0 >> 3] & (1 << (temp_a0 & 7)))) {
+            func_0065AAF0();
+            return 2;
+        }
+
+        return 0;
+    }
+    if (D_0048AE10[temp_a0 >> 3] & (1 << (temp_a0 & 7))) {
+        func_0065AAF0();
+        return 2;
+    }
+    return 0;
+}
+#endif
 
 /* ---- the zones ---- */
 
@@ -1545,6 +1574,7 @@ extern void *D_006FD7C0[];
 extern void *D_006FD720[];
 extern void *D_00707F30[];
 
+#ifndef VERSION_F2
 void *func_005438C0(u8 n) {
     switch (D_00306590.unk1A) {
     case 1:
@@ -1561,6 +1591,29 @@ void *func_005438C0(u8 n) {
         return NULL;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 F2_D_0076AE20[];
+
+void *func_005438C0(u8 n) {
+    switch (D_00306590.unk1A) {
+    case 6:
+        return *(&D_006DA3A0[n & 0xFF]);
+    case 0xA:
+        return *(&D_006D4F20[n & 0xFF]);
+    case 0xF:
+        return *(&D_006FD7C0[n & 0xFF]);
+    case 0x1A:
+        return *(&D_006FD720[n & 0xFF]);
+    case 0x1E:
+        return *(&D_00707F30[n & 0xFF]);
+    case 0x28:
+        return *((u8 **) &F2_D_0076AE20[n & 0xFF]);
+    default:
+        return NULL;
+        break;
+    }
+}
+#endif
 
 Task *func_00543600(s32 last);
 
@@ -2873,6 +2926,7 @@ s32 func_00661C30(u32 *args) {
 /* 0x159 */
 s32 func_00661E90(u32 *args);
 #ifdef NON_MATCHING   /* registers */
+#ifndef VERSION_F2
 s32 func_00661E90(u32 *args) {
     IF_BEGINS();
     if (args[0] == 0) {
@@ -2882,6 +2936,24 @@ s32 func_00661E90(u32 *args) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_00661E90(u32 *args) {
+    *(&D_0048BEE8[D_0048BF51]) += 1;
+    if (*args != 0) {
+        if (!(FIELD(((u8 *)&D_00476DD0->unkBA0 + (D_0048BF60.unk1D * 0x1100)), s32, 0) & 0x20)) {
+            func_0065AAF0();
+            return 2;
+        }
+
+        return 0;
+    }
+    if (FIELD(((u8 *)&D_00476DD0->unkBA0 + (D_0048BF60.unk1D * 0x1100)), s32, 0) & 0x20) {
+        func_0065AAF0();
+        return 2;
+    }
+    return 0;
+}
+#endif
 #endif
 
 /* ---- items again ---- */
@@ -2896,6 +2968,7 @@ u8 func_005C14C0(DrawObjFull *o, u16 kind);
 void func_00650050(void);
 
 /* 0x170: item args[0] has args[1] left */
+#ifndef VERSION_F2
 s32 func_00662990(u32 *args) {
     u16 n;
     u16 kind = U16(0);
@@ -2918,6 +2991,44 @@ s32 func_00662990(u32 *args) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_00662990(u32 *args) {
+    u8 frame[0x50];
+    ItemSlot *temp_v0;
+    s16 var_s0;
+    s64 temp_s1;
+    s64 var_s1;
+
+    u16 temp_a1;
+
+    var_s0 = FIELD(args, s16, 4);
+    temp_a1 = FIELD(args, u16, 0);
+    if (D_0048BF60.unkC6 & 1) {
+        var_s1 = (s64)(s64)temp_a1 << 0x30;
+        if ((temp_a1 & 0xFFFF) != 0x1F) {
+            goto block_4;
+        }
+    } else {
+        var_s1 = (s64)(s64)temp_a1 << 0x30;
+block_4:
+        temp_s1 = var_s1 >> 0x30;
+        temp_v0 = func_00584500((s16)temp_s1, (u16 *)(frame + 0x4E));
+        if (temp_v0 != NULL) {
+            if (temp_v0->active != 0) {
+                if (func_00583E30(temp_v0->index)->max < var_s0) {
+                    var_s0 = func_00583E30(temp_v0->index)->max;
+                }
+                if ((func_00583EA0(temp_v0->index, 0x40000) != 0) && (var_s0 == 0)) {
+                    func_005628C0((s16)temp_s1);
+                } else {
+                    temp_v0->unk24 = var_s0;
+                }
+            }
+        }
+    }
+    return 0;
+}
+#endif
 
 /* 0x171 */
 s32 func_00662A90(u32 *args);

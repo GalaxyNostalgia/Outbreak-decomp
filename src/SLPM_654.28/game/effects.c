@@ -256,6 +256,7 @@ void func_00190ED0(Mat44 *dst, const Mat44 *src);
 
 /* A new effect id (variant) with flags and update, at ofs (from m when given: the effect keeps
    a copy of it); mask says which of its parts show. */
+#ifndef VERSION_F2
 Obj250L *func_00620DB0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags,
                        void *update) {
     void *def[2];
@@ -284,6 +285,43 @@ Obj250L *func_00620DB0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 fl
     }
     return p;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_003463B0[];
+void func_00620530(Obj250L *p);
+
+Obj250L *func_00620DB0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update) {
+    u8 frame[0xA0];
+    Obj250L *temp_v0;
+
+    Obj250L *var_s0;
+
+    temp_v0 = func_00620B70(id);
+    var_s0 = temp_v0;
+    if (temp_v0 != NULL) {
+        func_00621600(var_s0, id & 0xFFFF, (s16)variant);
+        if ((s32)(u16)var_s0->unk206 < 0xFF) {
+            func_00560400((s32)var_s0, (void **)(frame + 0x98), (s32)(u16)var_s0->unk206);
+            var_s0->update = update;
+            var_s0->unk4 = 0;
+            var_s0->draw = F2_D_003463B0;
+            var_s0->ofs[0] = FIELD(ofs, f32, 0);
+            var_s0->ofs[1] = FIELD(ofs, f32, 4);
+            var_s0->ofs[2] = FIELD(ofs, f32, 8);
+            var_s0->mtx = NULL;
+            if (m != NULL) {
+                func_00190ED0((Mat44 *)var_s0->unk50.m[0], m);
+                var_s0->mtx = &var_s0->unk50;
+            }
+            var_s0->flags = flags | 0xA000;
+            func_00620C50(var_s0, (EffectDef *) FIELD(frame, u8 *, 0x98), (EffectPartDef *)FIELD(frame, s32, 0x9C), mask);
+        } else {
+            func_00620530(var_s0);
+            var_s0 = NULL;
+        }
+    }
+    return var_s0;
+}
+#endif
 
 extern u8 D_00341EB0[];
 void func_00622DD0(Obj250L *p);
@@ -718,12 +756,31 @@ s32 func_005561A0(DrawObjFull *o, s32 slot) {
 }
 
 /* Effect p's kind; full size, white, all of it shown. */
+#ifndef VERSION_F2
 void func_006216E0(Obj250L *p, s16 kind) {
     p->unk23A = kind;
     p->unkB4[0] = p->unkB4[1] = p->unkB4[2] = 1.0f;
     p->colour[0] = p->colour[1] = p->colour[2] = p->colour[3] = 1.0f;
     *(f32 *)((u8 *)p + 0x220) = *(f32 *)((u8 *)p + 0x224) = 1.0f;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006216E0(Obj250L *p, s16 kind) {
+    p->unk23A = kind;
+    p->unkB4[2] = 1.0f;
+    p->unkB4[1] = 1.0f;
+    p->unkB4[0] = 1.0f;
+    p->colour[3] = 1.0f;
+    p->colour[2] = 1.0f;
+    p->colour[1] = 1.0f;
+    p->colour[0] = 1.0f;
+    FIELD(p, s32, 0x224) = 0x3F800000;
+    FIELD(p, s32, 0x220) = 0x3F800000;
+    p->unk50.m[3][3] = 1.0f;
+    p->unk50.m[2][2] = 1.0f;
+    p->unk50.m[1][1] = 1.0f;
+    p->unk50.m[0][0] = 1.0f;
+}
+#endif
 
 u16 func_005445D0(f32 *p);
 void func_006217F0(Obj250L *p);

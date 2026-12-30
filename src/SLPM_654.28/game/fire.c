@@ -93,11 +93,19 @@ void func_006CC9C0(Thing *t) {
     D_0023B390[t->act[1]](t);
 }
 
+#ifndef VERSION_F2
 void func_006CC9E0(Thing *t) {
     if (--t->unkE <= 0) {
         func_006CCC10(t, 2, 0);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 F2_D_0024A328[];
+
+void func_006CC9E0(Thing *t) {
+    ((s16 (*)(Thing *)) F2_D_0024A328[t->act[1]])(t);
+}
+#endif
 
 /* 2 */
 void func_006CCA20(Thing *t) {
@@ -107,6 +115,7 @@ void func_006CCA20(Thing *t) {
 /* The burst: its attack counts from the tenth frame to the ninetieth. */
 void func_006CCA40(Thing *t);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_006CCA40(Thing *t) {
     Vec3 at;
 
@@ -141,6 +150,13 @@ void func_006CCA40(Thing *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 F2_D_0024A32C[];
+
+void func_006CCA40(Thing *t) {
+    ((s16 (*)(Thing *)) F2_D_0024A32C[t->act[1]])(t);
+}
+#endif
 #endif
 
 /* 3, 4: it can't be hit. */
@@ -155,6 +171,7 @@ void func_006CCBC0(Thing *t) {
     D_0023B398[t->act[1]](t);
 }
 
+#ifndef VERSION_F2
 void func_006CCBE0(Thing *t) {
     t->visible = 0;
     t->unk54A = 5;
@@ -162,6 +179,13 @@ void func_006CCBE0(Thing *t) {
     t->unk32 = 0xFF;
     t->unkC94 |= 9;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 F2_D_0024A330[];
+
+void func_006CCBE0(Thing *t) {
+    ((s16 (*)(Thing *)) F2_D_0024A330[t->act[1]])(t);
+}
+#endif
 
 /* Goes on to action act, step `step`. */
 void func_006CCC10(Thing *t, u8 act, u8 step) {

@@ -66,6 +66,7 @@ void *memset(void *p, s32 c, u32 n);
 
 /* Back to holding the aim (2 / 1), or for a weapon that has to be brought up again to 2 / 9; other
    players' characters lower it (2 / 7). */
+#ifndef VERSION_F2
 void func_00556A00(DrawObjFull *o) {
     if (o->kind == D_0048BF60.unk1D || o->type == 1) {
         if (!(D_006E5940[(u16)o->unkCA8].flags & 2)) {
@@ -90,6 +91,32 @@ void func_00556A00(DrawObjFull *o) {
         func_00635920(o);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00556A00(DrawObjFull *o) {
+    if ((o->kind == D_0048BF60.unk1D) || (o->type == 1)) {
+        if (!(D_006E5940[(u16)o->unkCA8].flags & 2)) {
+            o->act[0] = 2;
+            o->act[1] = 1;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return;
+        }
+        func_00556800(o, 1);
+        o->act[0] = 2;
+        o->act[1] = 9;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return;
+    }
+    o->act[0] = 2;
+    o->act[1] = 1;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+}
+#endif
 
 /* 2 / 2, a shot: the firing motions, mixed for the aim's height (func_005A69B0); an automatic
    weapon (flag 8) fires again every D_0023ACC8 frames; one of flag 0x2000 is worked for the next
@@ -776,6 +803,7 @@ void func_00583630(u8 slot, f32 *pos, s16 *turn) {
 
 /* One of the stack in slot goes, func_00583630: 0 no item, 1 it was the last, 2 more left (offline
    with 0xC6 bit 0: never fewer). */
+#ifndef VERSION_F2
 s32 func_00583550(u8 slot, f32 *pos, s16 *turn) {
     ItemSlot *it = &D_003967D0[slot];
 
@@ -790,6 +818,23 @@ s32 func_00583550(u8 slot, f32 *pos, s16 *turn) {
     func_00583630(slot, pos, turn);
     return it->unk24 <= 0 ? 1 : 2;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_00583550(u8 slot, f32 *pos, s16 *turn) {
+    ItemSlot *temp_s0;
+
+    temp_s0 = &D_003967D0[slot & 0xFF];
+    if (temp_s0->active == 0) {
+        return 0;
+    }
+    if (D_0048BF60.unkC6 & 1) {
+        func_00583630(slot, pos, turn);
+        return 2;
+    }
+    temp_s0->unk24 -= 1;
+    func_00583630(slot, pos, turn);
+    return ((temp_s0->unk24 <= 0) ? 1 : 2);
+}
+#endif
 
 static inline void clear(u8 *p, s32 n) {
     if (p != NULL) {
@@ -1130,6 +1175,7 @@ s32 func_00555770(DrawObjFull *o) {
 
 /* Turning right (5): over when the aim or the direction (8) is let go; 0x20 attacks, 0x10 as at
    the aim. */
+#ifndef VERSION_F2
 s32 func_00555950(DrawObjFull *o) {
     if (o->type == 0 && func_0061D9A0(o)) {
         return 1;
@@ -1160,8 +1206,81 @@ s32 func_00555950(DrawObjFull *o) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_006E5945[];
+s32 F2_func_00556720(DrawObjFull *arg0);
+s32 func_0062D6A0(DrawObjFull *o);
+
+s32 func_00555950(DrawObjFull *o) {
+    s32 var_v0;
+
+    u32 temp_v1;
+
+    if (o->type == 0 && func_0061D9A0(o) != 0) {
+        return 1;
+    }
+    if (!(o->ctrl.cur & 0x440)) {
+        o->act[0] = 2;
+        o->act[1] = 9;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    temp_v1 = o->ctrl.pressed;
+    if (temp_v1 & 0x20) {
+        func_00555210(o);
+        return 1;
+    }
+    if ((temp_v1 & 0x10) && (func_00556680(o) != 0)) {
+        return 1;
+    }
+    if (o->ctrl.pressed & 0x800) {
+        if (!(o->ctrl.cur & 0x400)) {
+            return 0;
+        }
+        o->unk24 = func_0062D6A0(o);
+        if (o->unkCDC != 0xFF) {
+            o->act[0] = 2;
+            o->act[1] = 0xA;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        }
+        goto block_15;
+
+        return var_v0;
+    }
+block_15:
+    if (FIELD((D_006E5945 + ((u16)o->unkCA8 * 0x44)), u8, 0) != 0xC) {
+        if ((o->ctrl.cur & 0x800) && (o->ctrl.cur & 0xF)) {
+            o->act[0] = 2;
+            o->act[1] = 0x32;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            F2_func_00556720(o);
+            return 1;
+        }
+        goto block_20;
+    }
+block_20:
+    o->unkCDC = 0xFF;
+    if (!(o->ctrl.cur & 8)) {
+        o->act[0] = 2;
+        o->act[1] = 9;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 /* Turning left (6; direction 4). */
+#ifndef VERSION_F2
 s32 func_00555A40(DrawObjFull *o) {
     if (o->type == 0 && func_0061D9A0(o)) {
         return 1;
@@ -1192,6 +1311,74 @@ s32 func_00555A40(DrawObjFull *o) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_00555A40(DrawObjFull *o) {
+    s32 var_v0;
+
+    u32 temp_v1;
+
+    if (o->type == 0 && func_0061D9A0(o) != 0) {
+        return 1;
+    }
+    if (!(o->ctrl.cur & 0x440)) {
+        o->act[0] = 2;
+        o->act[1] = 9;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    temp_v1 = o->ctrl.pressed;
+    if (temp_v1 & 0x20) {
+        func_00555210(o);
+        return 1;
+    }
+    if ((temp_v1 & 0x10) && (func_00556680(o) != 0)) {
+        return 1;
+    }
+    if (o->ctrl.pressed & 0x800) {
+        if (!(o->ctrl.cur & 0x400)) {
+            return 0;
+        }
+        o->unk24 = func_0062D6A0(o);
+        if (o->unkCDC != 0xFF) {
+            o->act[0] = 2;
+            o->act[1] = 0xA;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        }
+        goto block_15;
+
+        return var_v0;
+    }
+block_15:
+    if (FIELD((D_006E5945 + ((u16)o->unkCA8 * 0x44)), u8, 0) != 0xC) {
+        if ((o->ctrl.cur & 0x800) && (o->ctrl.cur & 0xF)) {
+            o->act[0] = 2;
+            o->act[1] = 0x32;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            F2_func_00556720(o);
+            return 1;
+        }
+        goto block_20;
+    }
+block_20:
+    o->unkCDC = 0xFF;
+    if (!(o->ctrl.cur & 4)) {
+        o->act[0] = 2;
+        o->act[1] = 9;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 /* Kind 0xD, a run of blows: 0x20 again between two frames of the first (14 to 26) or the second
    (12 to 24) goes on to the next one, too early or late spoils it (steps 10, 11). */

@@ -394,6 +394,7 @@ void func_00634670(Npc *n);
 void func_005E9390(Npc *n);
 
 /* The NPCs in our scenario when the room starts. */
+#ifndef VERSION_F2
 void func_00651660(void) {
     Npc *n = D_0023BE04;
 
@@ -415,6 +416,32 @@ void func_00651660(void) {
         n = n->next;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0062F9B0(DrawObjFull *o, u8 mode);
+
+void func_00651660(void) {
+    DrawObjFull *var_s0;
+
+    var_s0 = (DrawObjFull *)D_0023BE04;
+    while (var_s0 != NULL) {
+        if (var_s0->active != 0) {
+            if (var_s0->unk1E2 != D_00476DD0[D_0048BF60.unk1D].unk1E2) {
+            } else {
+                func_005516D0((Npc *)var_s0);
+                var_s0->unkBA4 &= ~0x80;
+                if (var_s0->unkBA0 & 0x80000000) {
+                    func_0062D2C0((Npc *)var_s0);
+                }
+                func_00634670((Npc *)var_s0);
+                func_0062F9B0(var_s0, 6);
+                var_s0->unkFAB = 0;
+                func_005E9390((Npc *)var_s0);
+            }
+            var_s0 = var_s0->next;
+        }
+    }
+}
+#endif
 
 void func_005E9220(Npc *n);
 void func_00346B90(void *o);
@@ -795,6 +822,7 @@ void func_005F41F0(Npc *n, NpcCycle *b) {
     }
 }
 /* An NPC's life: 2 dead (0xBA0 & 0x20), 1 dying once its action is 3 or later, else 0. */
+#ifndef VERSION_F2
 s32 func_005F4080(Npc *n) {
     s32 f = n->unkBA0;
 
@@ -806,6 +834,21 @@ s32 func_005F4080(Npc *n) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_005F4080(Npc *n) {
+    if (n->unkBA0 & 0x40) {
+        return 2;
+    }
+    if (n->unkBA0 & 0x400) {
+        if (n->act[0] < 3) {
+            return 0;
+        }
+        n->unkFCC = 0;
+        return 1;
+    }
+    return 0;
+}
+#endif
 extern u16 D_0048AFB0[][6];
 extern u32 D_0048AD90[];
 void func_0068A6E0(Npc *n);
@@ -1170,6 +1213,7 @@ void func_0068AD40(Npc *n, DrawObjFull *p) {
 
 /* Following its player (0x1020): stays put near (100), walks up (func_0068AD40) further away,
    and gives up past 300. */
+#ifndef VERSION_F2
 void func_0068A780(Npc *n) {
     DrawObjFull *p;
     f32 d;
@@ -1193,6 +1237,80 @@ void func_0068A780(Npc *n) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_006F9420(DrawObjFull *arg0, u8 *arg1);
+
+void func_0068A780(Npc *n) {
+    DrawObjFull *temp_s0;
+    f32 temp_f0;
+    s16 temp_v0;
+
+    (&D_003614F0[n->slot])->flags2 |= 1;
+    n->unk54A &= 0xFFFE;
+    temp_v0 = FIELD(n, s16, 0xFD8);
+    if (temp_v0 != 0) {
+        FIELD(n, s16, 0xFD8) = (s16)(temp_v0 - 1);
+    }
+    n->unkFD8 = 300.0f;
+    if ((func_0068AF60(n) != 0) && (temp_s0 = &D_00476DD0[n->unk1020 - 1], (func_0068B0A0(n) != 0)) && (func_0068B130(n, temp_s0) != 0)) {
+        temp_f0 = func_00634380((Npc *)n, temp_s0->unk38);
+        if (!(temp_f0 <= 300.0f)) {
+            func_0068B150(n);
+            if (!(n->unkBA0 & 0x08000000)) {
+                if (n->unkFB7 != 0) {
+                    n->act[0] = 0;
+                    n->act[1] = 0;
+                    n->act[2] = 0;
+                    n->act[3] = 0;
+                    n->unkFB8[0] = 0;
+                }
+                n->unkFB7 = 0;
+                n->visible = 1;
+            }
+            n->unkFD0[3] = 0;
+            goto block_26;
+        }
+        if (temp_s0->unkBA0 & 0x02000000) {
+            if (func_0068B1B0(n) == 0) {
+                goto block_14;
+            }
+        } else {
+block_14:
+            if (!(temp_f0 <= 100.0f)) {
+                if (!(n->unkBA0 & 0x08000000)) {
+                    if (n->unkFB7 != 1) {
+                        n->act[0] = 0;
+                        n->act[1] = 0;
+                        n->act[2] = 0;
+                        n->act[3] = 0;
+                        n->unkFB8[0] = 0;
+                    }
+                    n->unkFB7 = 1;
+                    n->visible = 1;
+                }
+                if (FIELD(n, s16, 0xFD8) == 0) {
+                    F2_func_006F9420((DrawObjFull *) n, (u8 *)temp_s0);
+                }
+            } else {
+                if (!(n->unkBA0 & 0x08000000)) {
+                    if (n->unkFB7 != 0) {
+                        n->act[0] = 0;
+                        n->act[1] = 0;
+                        n->act[2] = 0;
+                        n->act[3] = 0;
+                        n->unkFB8[0] = 0;
+                    }
+                    n->unkFB7 = 0;
+                    n->visible = 1;
+                }
+                n->unkFD0[3] = 0;
+block_26:
+                FIELD(n, s16, 0xFD8) = 0;
+            }
+        }
+    }
+}
+#endif
 
 /* An NPC's scripted job (0x1150): each step calls func_0068A6E0 once it's done. */
 void func_0068A170(Npc *n) {
@@ -1373,6 +1491,7 @@ void func_0068A0D0(Npc *n);
 void func_0068A0E0(Npc *n);
 void func_0068A0F0(Npc *n);
 
+#ifndef VERSION_F2
 void func_00689E50(Npc *n) {
     switch (n->unkFCF) {
     case 0:
@@ -1405,6 +1524,49 @@ void func_00689E50(Npc *n) {
     func_0058DD50(n);
     func_005F4C10(n);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_00712E00(u8 *arg0);
+void F2_func_00712EB0(Npc *arg0);
+void F2_func_00712FA0(Npc *arg0);
+void F2_func_00712FB0(Npc *arg0);
+void F2_func_00712FC0(Npc *arg0);
+void F2_func_00712FD0(Npc *arg0);
+void F2_func_00712FE0(void);
+void F2_func_00712FF0(Npc *arg0);
+
+void func_00689E50(Npc *n) {
+    switch (n->unkFCF) {
+    case 0:
+        F2_func_00712E00((u8 *)n);
+        break;
+    case 1:
+        F2_func_00712EB0(n);
+        break;
+    case 2:
+        F2_func_00712FF0(n);
+        break;
+    case 3:
+        F2_func_00712FC0(n);
+        break;
+    case 5:
+        F2_func_00712FA0(n);
+        break;
+    case 6:
+        F2_func_00712FB0(n);
+        break;
+    case 7:
+        F2_func_00712FD0(n);
+        break;
+    case 4:
+        F2_func_00712FE0();
+        break;
+    }
+    func_00639CE0((Npc *)n);
+    func_005F4BE0(n);
+    func_0058DD50(n);
+    func_005F4C10(n);
+}
+#endif
 
 /* State 0: its record marked, everything reset, then state 1 (shown unless it is gone). */
 void func_00689F40(Npc *n) {
@@ -1437,6 +1599,7 @@ void func_00689F40(Npc *n) {
 }
 
 /* State 1: on to state 2 (in the network modes once func_0064FD50 allows it). */
+#ifndef VERSION_F2
 void func_00689FE0(Npc *n) {
     if (func_001AF510() == 1) {
         if (func_0064FD50(1, n->slot)) {
@@ -1466,6 +1629,37 @@ void func_00689FE0(Npc *n) {
     }
     func_005F41F0(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00689FE0(Npc *n) {
+    if ((func_001AF510() == 1) && ((&D_003614F0[n->slot])->unk2[1] == 0)) {
+        if (func_0064FD50(1, (s32)n->slot) != 0) {
+            n->unkFD0[3] = 0;
+            n->unkFD0[2] = 0;
+            n->unkFD0[1] = 0;
+            n->unkFD0[0] = 0;
+            n->act[3] = 0;
+            n->act[2] = 0;
+            n->act[1] = 0;
+            n->act[0] = 0;
+            n->unkFCF = 2;
+            n->visible = 1;
+            func_00652B50(n, 0);
+        }
+    } else {
+        n->unkFD0[3] = 0;
+        n->unkFD0[2] = 0;
+        n->unkFD0[1] = 0;
+        n->unkFD0[0] = 0;
+        n->act[3] = 0;
+        n->act[2] = 0;
+        n->act[1] = 0;
+        n->act[0] = 0;
+        n->unkFCF = 2;
+        n->visible = 1;
+    }
+    func_005F41F0(n, (NpcCycle *) n->unk10A4);
+}
+#endif
 
 void func_005F4380(Npc *n);
 void func_005F46A0(Npc *n);
@@ -1492,6 +1686,7 @@ void func_0068A0E0(Npc *n) {
 }
 
 /* State 2: alive (func_005F4080 0), or on to state 3 (1) or 4 (dead). */
+#ifndef VERSION_F2
 void func_0068A0F0(Npc *n) {
     s32 r = func_005F4080(n);
 
@@ -1509,6 +1704,29 @@ void func_0068A0F0(Npc *n) {
     }
     func_00652B50(n, 0);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_006F8410(Npc *arg0);
+
+void func_0068A0F0(Npc *n) {
+    s32 temp_v0;
+
+    temp_v0 = func_005F4080(n);
+    if (temp_v0 == 0) {
+        F2_func_006F8410(n);
+        func_005F41F0(n, (NpcCycle *) n->unk10A4);
+        return;
+    }
+    if (temp_v0 == 1) {
+        n->unkFCF = 3;
+    } else {
+        func_005403E0(0x50, 1);
+        n->unkFCF = 4;
+        n->unk544 = 0;
+        func_005F4B30(n->slot);
+    }
+    func_00652B50(n, 0);
+}
+#endif
 
 /* The NPC with model id (0xBB4), or NULL. */
 Npc *func_00651300(s32 id) {
@@ -1532,12 +1750,21 @@ void func_0068AD30(Npc *n) {
 }
 
 /* On to its next one (0x1150), from the start. */
+#ifndef VERSION_F2
 void func_0068A6E0(Npc *n) {
     ((u8 *)n)[0xFD0] = 0;
     n->unk1150++;
     ((u8 *)n)[0xFD2] = 0;
     ((u8 *)n)[0xFD3] = 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0068A6E0(Npc *n) {
+    n->unkFD0[0] = 0;
+    n->unk1150 += 1;
+    n->unkFD0[2] = 0;
+    n->unkFD0[3] = 0;
+}
+#endif
 
 extern u32 D_0048AD90[];        /* scene flags */
 
@@ -1737,6 +1964,7 @@ void func_005F4B70(u8 slot, u8 room, u8 door) {
 
 /* It comes in by door unk1154: from the door a few steps into the room, then it is itself again. */
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_005F4380(Npc *n) {
     f32 d;
 
@@ -1800,6 +2028,113 @@ void func_005F4380(Npc *n) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005F4380(Npc *n) {
+    f32 temp_f0;
+    s32 temp_a0;
+
+    u8 temp_a1;
+
+    temp_a1 = n->unkFD0[0];
+    switch (temp_a1) {
+    case 0:
+        n->visible = 0;
+        n->unkFD0[0] += 1;
+        n->unk102C = 0;
+        n->unkBA0 |= 0x4000;
+        n->unkBA0 &= 0xF7FFFFFF;
+        if (!(n->unkBA0 & 0x08000000)) {
+            if (n->unkFB7 != 0) {
+                n->act[0] = 0;
+                n->act[1] = 0;
+                n->act[2] = 0;
+                n->act[3] = 0;
+                n->unkFB8[0] = 0;
+            }
+            n->unkFB7 = 0;
+            n->visible = 1;
+        }
+        func_00551AB0(n->unk1156[2], (Npc *)n);
+        n->unk38[0] = n->unkABC[0];
+        n->unk38[1] = n->unkABC[1];
+        n->unk38[2] = n->unkABC[2];
+        n->unk92 = (s16)n->unkAC8;
+        n->unkFF4 = (u16)n->unk92;
+        n->unkFDC[0] = n->unk38[0];
+        n->unkFDC[1] = n->unk38[1];
+        n->unkFDC[2] = n->unk38[2];
+        n->unkFC4[0] = 5;
+        func_00347240(n->unkFDC, n->unkFF4, 160.0f);
+        func_00652B50(n, 1);
+        break;
+    case 1:
+        n->unkFD0[0] = temp_a1 + 1;
+    case 2:
+        n->unkBA0 &= 0xF7FFFFFF;
+        if (n->unkFC4[0] != 0) {
+            n->unkFC4[0]--;
+            return;
+        }
+        n->unkFD0[0] += 1;
+        if (!(n->unkBA0 & 0x08000000)) {
+            if (n->unkFB7 != 1) {
+                n->act[0] = 0;
+                n->act[1] = 0;
+                n->act[2] = 0;
+                n->act[3] = 0;
+                n->unkFB8[0] = 0;
+            }
+            n->unkFB7 = 1;
+            n->visible = 1;
+        }
+        n->visible = 1;
+    case 3:
+        temp_f0 = func_006343D0((Npc *)n, n->unkFDC);
+        temp_a0 = n->unkBA0 & 0x08000000;
+        if (temp_a0 != 0) {
+            n->unkFD0[0] += 1;
+            func_00652B50(n, 1);
+        case 4:
+            n->unkBA0 &= ~0x4000;
+            n->unkFCF = 2;
+            n->unkFD0[3] = 0;
+            n->unkFD0[2] = 0;
+            n->unkFD0[1] = 0;
+            n->unkFD0[0] = 0;
+            memset(&n->unkFF7[1], 0, 0x10);
+            return;
+        }
+        if (temp_f0 < 20.0f) {
+            n->unkBA0 &= ~0x4000;
+            n->unkFD0[0] += 1;
+            func_00652B50(n, 1);
+            return;
+        }
+        if (temp_a0 == 0) {
+            if (n->unkFB7 != 1) {
+                n->act[0] = 0;
+                n->act[1] = 0;
+                n->act[2] = 0;
+                n->act[3] = 0;
+                n->unkFB8[0] = 0;
+            }
+            n->unkFB7 = 1;
+            n->visible = 1;
+        }
+        break;
+    case 0xA:
+        n->unkFCF = 2;
+        n->visible = 1;
+        func_00652B50(n, 1);
+        n->unkFD0[3] = 0;
+        n->unkFD0[2] = 0;
+        n->unkFD0[1] = 0;
+        n->unkFD0[0] = 0;
+        memset(&n->unkFF7[1], 0, 0x10);
+        break;
+    }
+}
+#endif
 #endif
 
 #define FOLLOWED(n) (&D_00476DD0[(n)->unk1020 - 1])
@@ -1964,6 +2299,7 @@ void func_00652910(Npc *n) {
 /* Takes n out of the list and puts it with the free ones; 0 when all ten are free. */
 s32 func_006511E0(Npc *n);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_006511E0(Npc *n) {
     u8 kind;
 
@@ -1997,6 +2333,45 @@ s32 func_006511E0(Npc *n) {
     n->kind = kind;
     return 1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_006511E0(Npc *n) {
+    u8 temp_s0;
+
+    if (D_0023BDFC == 0xA) {
+        return 0;
+    }
+    temp_s0 = n->kind;
+    D_00386BA0[D_0023BDFC] = n;
+    D_0023BDFC += 1;
+    if (D_0023BE04 == (void *)n) {
+        if (n->next == NULL) {
+            D_0023BE00 = NULL;
+            D_0023BE04 = NULL;
+        } else {
+            n->next->prev = NULL;
+            D_0023BE04 = (Npc *)((DrawObjFull *) n->next);
+        }
+        memset(n, 0, 0x1180);
+        n->kind = temp_s0;
+    } else if (D_0023BE00 == n) {
+        if (n->prev == NULL) {
+            D_0023BE00 = NULL;
+            D_0023BE04 = NULL;
+        } else {
+            n->prev->next = NULL;
+            D_0023BE00 = n->prev;
+        }
+        memset(n, 0, 0x1180);
+        n->kind = temp_s0;
+    } else {
+        n->prev->next = n->next;
+        n->next->prev = n->prev;
+        memset(n, 0, 0x1180);
+        n->kind = temp_s0;
+    }
+    return 1;
+}
+#endif
 #endif
 
 extern u8 D_0071A030[];

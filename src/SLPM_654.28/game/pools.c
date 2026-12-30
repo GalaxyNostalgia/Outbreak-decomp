@@ -9,11 +9,17 @@ void *memset(void *p, int v, __SIZE_TYPE__ n);
 /* GAME.BIN: the game's object pools. Most are an array of objects, a table of pointers to them and
    three counters (in use, free, and a third) that start empty. */
 
-extern u8 D_00476DD0[0x8700];
+extern u8 D_00476DD0[GAME(0x8700, 0x8800)];
 
+#ifndef VERSION_F2
 void func_00638BE0(void) {
     memset(D_00476DD0, 0, sizeof(D_00476DD0));
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00638BE0(void) {
+    memset(D_00476DD0, 0, 0x8800);
+}
+#endif
 
 typedef struct {
     u8 unk0[3];
@@ -306,12 +312,14 @@ void func_0058A910(void) {
     memset(D_00387650, 0, sizeof(D_00387650));
 }
 
+F2_ONLY(s32 func_001AF4D0(void);)
 void func_00588A80(void) {
     Obj110 *p;
     Unk387650 *q;
     s32 i;
     s32 j;
     u8 t;
+    F2_ONLY(u8 own = D_0048BF60.unk1D;)          /* (File 2: alone, each player's jobs run as if he were the one here) */
 
     p = D_00387670[0];
     if (D_0048BF60.state == 4) {
@@ -326,6 +334,7 @@ void func_00588A80(void) {
             }
         }
         for (i = 0; i < 3; i++) {
+            F2_ONLY(if (func_001AF4D0() == 1) { D_0048BF60.unk1D = i; })
             for (j = 0; j < 10; j++, p++) {
                 if (p->active == 0 || p->unk3 == 0) {
                     memset(p, 0, sizeof(Obj110));
@@ -340,6 +349,7 @@ void func_00588A80(void) {
     } else {
         p = D_00387670[1];
         for (i = 1; i < 3; i++) {
+            F2_ONLY(if (func_001AF4D0() == 1) { D_0048BF60.unk1D = i; })
             for (j = 0; j < 10; j++, p++) {
                 if (p->active != 0 && p->fn != NULL && p->unk3 != 0) {
                     t = p->unk3;
@@ -352,6 +362,7 @@ void func_00588A80(void) {
         func_0058A910();
         memset(D_00387670, 0, sizeof(D_00387670));
     }
+    F2_ONLY(D_0048BF60.unk1D = own;)
 }
 
 /* The tasks: 0x20 objects of 0xC0 bytes (D_003E6A30) with a free stack, in a list from
@@ -752,20 +763,42 @@ extern s16 D_0023BD7C;
 extern u8 D_003839B0[0x100];
 extern u8 D_0035FFD0[0xB10];
 
+#ifndef VERSION_F2
 void func_005BBF30(void) {
     D_0023BD78 = 0;
     D_0023BD7C = 0;
     memset(D_003839B0, 0, sizeof(D_003839B0));
     memset(D_0035FFD0, 0, sizeof(D_0035FFD0));
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_00755BA0[];
+
+void func_005BBF30(void) {
+    D_0023BD78 = 0;
+    D_0023BD7C = 0;
+    memset(D_003839B0, 0, 0x100);
+    memset((u8 *)&D_0035FFD0, 0, 0xB10);
+    memset(F2_D_00755BA0, 0, 0x80);
+}
+#endif
 
 extern s16 D_003AEF56[];
 extern s8 D_003AEF75[];
 
+#ifndef VERSION_F2
 void func_0058E400(void) {
     D_003AEF56[0] = 0;
     D_003AEF75[0] = 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_003B31F7[];
+
+void func_0058E400(void) {
+    *D_003AEF56 = 0;
+    *D_003AEF75 = 0;
+    *F2_D_003B31F7 = 0;
+}
+#endif
 
 /* Returns an object to the free list. */
 s32 func_00620530(Obj250L *p) {
@@ -836,6 +869,7 @@ void func_00345D00(Obj250L *o);
 extern u8 D_00343330[];         /* (SUBMAIN.BIN) the callback */
 
 #ifdef NON_MATCHING   /* the vector's element addresses are kept in registers in the original */
+#ifndef VERSION_F2
 void func_006208B0(void) {
     Obj250L *o;
     Mat44 m;
@@ -868,6 +902,44 @@ void func_006208B0(void) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_003466B0[];
+void F2_func_00626BB0(u8 *arg0);
+
+void func_006208B0(void) {
+    Vec3 v;
+    s32 sp5C;
+
+    Obj250L *var_s3;
+
+    var_s3 = *D_0023BDD8;
+    if (var_s3 != NULL) {
+        do {
+            if (((var_s3->owner == NULL) || ((u8)var_s3->owner->drawn != 0)) && (var_s3->unk0 != 0) && (var_s3->unk1 != 0)) {
+                if (var_s3->flags & 0x8000) {
+                    if (var_s3->flags & 0x2000) {
+                        F2_func_00626BB0((u8 *) var_s3);
+                    } else {
+                        v.x = var_s3->pos.x;
+                        v.y = var_s3->pos.y;
+                        v.z = var_s3->pos.z;
+                        sp5C = 0x3F800000;
+                        if (var_s3->mtx != NULL) {
+                            v.x += var_s3->mtx->m[3][0];
+                            v.y += var_s3->mtx->m[3][1];
+                            v.z += var_s3->mtx->m[3][2];
+                        }
+                        func_001B1460(F2_D_003466B0, var_s3, &v.x);
+                    }
+                } else if (func_00346F60(&var_s3->pos) == 1) {
+                    func_00345D00(var_s3);
+                }
+            }
+            var_s3 = var_s3->next;
+        } while (var_s3 != NULL);
+    }
+}
+#endif
 #endif
 
 #ifdef NON_MATCHING   /* the vector's element addresses are kept in registers in the original */
@@ -928,6 +1000,12 @@ typedef struct {
 } ThingFlags;
 
 /* Whether thing t counts (not hidden: 0xC94 & 8). */
+#ifndef VERSION_F2
 s8 func_0060EF10(ThingFlags *t) {
     return !((t->flags & 8) != 0);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s8 func_0060EF10(ThingFlags *t) {
+    return (s8)(s8)((FIELD(t, s32, 0xCB0) & 8) == 0);
+}
+#endif

@@ -41,6 +41,7 @@ s32 func_0062E0F0(DrawObjFull *o);
 /* n off o's health (how 0) or onto it (1). */
 s8 func_0062E4F0(DrawObjFull *o, s32 n, s8 how);
 #ifdef NON_MATCHING   /* temporaries in v0 where the original keeps it free */
+#ifndef VERSION_F2
 s8 func_0062E4F0(DrawObjFull *o, s32 n, s8 how) {
     switch (how) {
     case 0:
@@ -64,6 +65,45 @@ s8 func_0062E4F0(DrawObjFull *o, s32 n, s8 how) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s8 func_0062E4F0(DrawObjFull *o, s32 n, s8 how) {
+    s32 var_a1;
+
+    s64 temp_v1;
+
+    var_a1 = n;
+    temp_v1 = (s8)(how);
+    switch (temp_v1) {
+    case 0:
+        if (o->unkBA0 & 0x10000000) {
+            return 0;
+        }
+        if ((D_0048BF60.unkC6 & 8) && (((s16)(var_a1)) < 0)) {
+            var_a1 = (s32)((s16)((s32)((f32)var_a1 * 0.75f)));
+        }
+        o->unk544 -= var_a1;
+        if (o->unk544 <= 0) {
+            o->unk544 = 0;
+            return 1;
+        }
+        if (o->unk546 < o->unk544) {
+            o->unk544 = o->unk546;
+        }
+        return 0;
+    case 1:
+        if (D_0048BF60.unkC6 & 8) {
+            var_a1 = (s32)((s16)((s32)((f32)var_a1 * 0.75f)));
+        }
+        o->unk544 += var_a1;
+        if (o->unk546 < o->unk544) {
+            o->unk544 = o->unk546;
+        }
+        return 0;
+    default:
+        return 0;
+    }
+}
+#endif
 #endif
 
 /* The same for ours (a player's by its own game, an NPC's by whose it is); one in another room
@@ -248,6 +288,7 @@ s32 func_0062EFC0(DrawObjFull *o) {
 
 /* o falls (action 0x60, down but alive), or dies when the hit killed outright (hit flag 8, or
    0xBA0 & 0x800). */
+#ifndef VERSION_F2
 void func_0062E1E0(DrawObjFull *o, s32 a) {
     if ((o->unkBA0 & GAME(0x800, 0x200000)) || (HIT(o, 0x143, u8) & 8)) {
         o->unkBA0 |= GAME(0x40000800, 0x210000);
@@ -263,6 +304,33 @@ void func_0062E1E0(DrawObjFull *o, s32 a) {
         func_0064C620(o, 1);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0062E1E0(DrawObjFull *o, s32 a) {
+    if ((o->unkBA0 & 0x200000) || (o->unkF4[0x4F] & 8)) {
+        o->unk544 = 0;
+        o->unkBA0 |= 0x210000;
+        func_005C5A90(o, 0);
+        o->unk54F = 0xA0;
+        o->act[0] = 4;
+        o->act[1] = 0;
+        o->act[2] = (u8)a;
+        o->act[3] = 0;
+        func_00635920(o);
+        func_0064C620(o, 1);
+        func_005C5A90(o, 0);
+        return;
+    }
+    o->unk544 = 0;
+    o->unkBA0 &= ~0x68;
+    o->unkBA0 |= 8;
+    o->act[0] = 1;
+    o->act[1] = 0x60;
+    o->act[2] = (u8)a;
+    o->act[3] = 0;
+    func_00635920(o);
+    func_0064C620(o, 1);
+}
+#endif
 
 void func_0062E2D0(DrawObjFull *o) {
     o->unkBA0 |= GAME(0x400, 0x10);

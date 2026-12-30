@@ -183,6 +183,7 @@ void func_001AEE30(void);
 /* State 2: playing (or the map, while unkC4). */
 void func_005CDB90(void);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_005CDB90(void) {
 #ifdef PLATFORM_PC   /* as after a typewriter */
     if (pc_quick_leave()) {
@@ -282,6 +283,97 @@ map:
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_00306647;
+extern u8 F2_D_00491371;
+void F2_func_005CED80(void);
+void func_001AE8E0(s32 i);
+
+void func_005CDB90(void) {
+    DrawObjFull *var_s0;
+    s32 var_s1;
+
+    s32 var_v0;
+
+    D_0048BF60.unk2A = 0;
+    F2_D_00491371 = D_0048BF60.unkC4;
+    if ((D_0048BF60.unkA7 == 1) && (D_0048BF60.unkA6 == 1)) {
+        func_001AE8E0(0);
+        D_0048BF60.unk2A = 1;
+        func_001AE8E0(0);
+        func_005CDAD0();
+        func_001AD470();
+        func_001AC210();
+        func_001AEC00();
+        func_005CE710(0xC);
+        return;
+    }
+    if (D_0048BF60.unkC4 != 0) {
+        var_s1 = 0;
+        var_s0 = D_00476DD0;
+        do {
+            func_001AFC60(var_s0);
+            var_s1 += 1;
+            var_s0 = (DrawObjFull *)((u8 *)var_s0 + 0x1100);
+        } while (var_s1 < 8);
+        func_006AE420(4, D_0048BF60.unk1D);
+        func_006AC510();
+        if ((func_001AF500() != 1) && (D_0023BB98 == 0) && (F2_D_00491371 != D_0048BF60.unkC4)) {
+            return;
+        }
+        F2_func_005CED80();
+        return;
+    }
+    func_005CDE40();
+    if (func_005CDFA0() == 0) {
+        if (func_005CDFB0() == 0) {
+            func_005CDFC0();
+            D_0048BF60.unk18 += 1;
+            FIELD(&D_0048BF60, s32, 0xC8) += 1;
+            if (D_00306590.unk18 != 0) {
+                func_006AE930();
+                func_006AC8A0();
+                D_0048BF60.unk2B = 1;
+                func_005CE710(3);
+                if (func_001AF500() == 1) {
+                    if (D_00306647 != 0) {
+                        var_v0 = FIELD(&D_0048BF60, s32, 0xC8) + 0x96;
+                        D_0048BF60.unk18 += 0x96;
+                    } else {
+                        var_v0 = FIELD(&D_0048BF60, s32, 0xC8) + 0x168;
+                        D_0048BF60.unk18 += 0x168;
+                    }
+                    FIELD(&D_0048BF60.unkC7[1], s32, 0) = var_v0;
+                }
+            }
+            if (D_0048BF60.unk29 == 0) {
+                F2_func_005CED80();
+                return;
+            }
+            func_001AE8E0(0);
+            D_0048BF60.unk2B = 1;
+            D_0048BF60.unkA6 = 1;
+            func_005CDAD0();
+            func_001AD470();
+            func_001AC210();
+            func_001AEC00();
+            func_005CE710(0xC);
+            return;
+        }
+        func_001AE8E0(0);
+        func_005CDAD0();
+        func_001AD470();
+        func_001AC210();
+        func_001AEC00();
+        func_005CE710(0xC);
+        return;
+    }
+    func_001AE8E0(0);
+    func_00650050();
+    func_005CDAD0();
+    func_005CE710(4);
+}
+#endif
 #endif
 
 void func_005BAB70(void);
@@ -294,6 +386,7 @@ void func_00341AB0(void);
 void func_001B2C90(void);
 
 /* State 8: back in the room (after a movie, say). */
+#ifndef VERSION_F2
 void func_005CDA50(void) {
     D_00306590.unk10[2] = 1;
     D_0048BF60.unk64 = 1;
@@ -310,6 +403,68 @@ void func_005CDA50(void) {
     func_001B2C90();
     D_00306590.unk10[2] = 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_002F88B0[0x30];
+extern u8 D_002F88B3[];
+extern u8 D_002F88B6[];
+extern u8 D_002F88B8;
+extern u8 D_002F88BC;
+extern u16 D_002F88C0;
+extern u8 D_002FAF7D;
+extern u8 D_0048AEA5[];
+extern u8 F2_D_00308072;
+extern u8 F2_D_00308074;
+extern u8 F2_D_00308075;
+void F2_func_001C6940(void);
+void F2_func_00351EF0(void);
+s32 func_0034B080(s32 x);
+
+void func_005CDA50(void) {
+    DrawObjFull *var_a5;
+    s32 var_a4;
+    u8 *temp_a3;
+
+    u8 *temp_v1;
+
+    D_00306590.unk10[2] = 1;
+    D_0048BF60.unk64 = 1;
+    *D_0048AEA5 = D_002FAF7D;
+    func_005BAB70();
+    func_0034EBC0();
+    *D_002F88D0 = 0;
+    func_005BAC20();
+    D_0048BF60.unk64 = 0;
+    func_00345480();
+    func_0034F050();
+    func_001B9C30(0x10, 0xFF000000);
+    func_005CE710(2);
+    func_00341AB0();
+    func_001B2C90();
+    D_00306590.unk10[2] = 0;
+    var_a4 = 1;
+    F2_D_00308074 = 1;
+    var_a5 = (DrawObjFull *)((u8 *)D_00476DD0 + 0x1100);
+    F2_D_00308072 = D_0048BF60.unkBA;
+    *D_002F88B3 = (u8)D_00306590.unk1A;
+    D_002F88B8 = D_00476DD0->unkB98;
+    D_002F88BC = D_00476DD0->costume;
+    D_002F88C0 = D_00476DD0->unkBB4;
+    do {
+        temp_a3 = &D_002F88B0[var_a4];
+        temp_v1 = D_002F88B0 + (var_a4 * 2);
+        var_a4 += 1;
+        FIELD(temp_a3, u8, 0x18) = (u8)var_a5->unkB98;
+        FIELD(temp_a3, u8, 0x1A) = (u8)var_a5->costume;
+        FIELD(temp_v1, u16, 0x1C) = (u16)var_a5->unkBB4;
+        var_a5 = (DrawObjFull *)((u8 *)var_a5 + 0x1100);
+    } while (var_a4 < 4);
+    F2_D_00308075 = (u8)D_0048BF60.unkBF - 1;
+    *D_002F88B6 = func_0034B080(D_00306590.unk1A & 0xFFFF);
+    D_00306590.unkB = 1;
+    F2_func_00351EF0();
+    F2_func_001C6940();
+}
+#endif
 
 void func_00341B20(void);
 
@@ -341,6 +496,7 @@ void func_001AF000(s32 cmd, u8 *data, s32 a, s32 size);
 /* Once a frame: the game over count-down (state in unkAA, timer unkAB). */
 void func_005D3010(void);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_005D3010(void) {
     u8 msg[6];
 
@@ -378,4 +534,46 @@ void func_005D3010(void) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005D3010(void) {
+    u8 frame[0x30];
+
+    u8 temp_v1;
+
+    if (D_0023BB98 == 0) {
+        switch ((s8)D_0048BF60.unkA8[2]) {
+        case 0:
+            if (D_0048BF60.unkA7 != 0) {
+                D_0048BF60.unkA8[2] = (s8)D_0048BF60.unkA8[2] + 1;
+            case 1:
+                func_001BA7A0(5);
+                func_001AD680(0, 0, 0xA);
+                func_001AD680(0, 0, 0xA);
+                D_0048BF60.unkA8[2] = (s8)D_0048BF60.unkA8[2] + 1;
+                D_0048BF60.unkA8[3] = 0x50;
+                return;
+            }
+            break;
+        case 2:
+            temp_v1 = (s8)D_0048BF60.unkA8[3] - 1;
+            D_0048BF60.unkA8[3] = temp_v1;
+            if ((s8)(s64)temp_v1 <= 0) {
+                D_0048BF60.unkA6 = 1;
+                if (func_001AF510() == 1) {
+                    FIELD(frame, s8, 0x28) = 4;
+                    FIELD(frame, s8, 0x29) = 6;
+                    FIELD(frame, s8, 0x2A) = 0;
+                    FIELD(frame, s8, 0x2B) = 0;
+                    FIELD(frame, s8, 0x2D) = 0;
+                    FIELD(frame, u8, 0x2C) = D_0048BF60.unk1D;
+                    func_001AF000(6, (frame + 0x28), 0, 4);
+                    return;
+                }
+                D_0048BF60.unkB6 |= (1 << D_0048BF60.unk1D) & 0xFF;
+            }
+            break;
+        }
+    }
+}
+#endif
 #endif

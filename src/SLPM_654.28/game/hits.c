@@ -241,6 +241,7 @@ extern u8 *D_003937A0[0x40];    /* the objects that can be hit this frame */
    lists it among the targets (when it has a hit shape, 0x1D8). */
 void func_005ABA30(u8 *o);
 #ifdef NON_MATCHING   /* the original leaves nops in its branch delay slots */
+#ifndef VERSION_F2
 void func_005ABA30(u8 *o) {
     u8 w;
 
@@ -259,6 +260,27 @@ void func_005ABA30(u8 *o) {
         (*(u16 *)&D_0023BE08)++;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005ABA30(u8 *o) {
+    s32 temp_a2;
+
+    FIELD(o, s32, 0x138) = 0;
+    FIELD(o, s16, 0x14E) = 0;
+    FIELD(o, s8, 0x13C) = 0;
+    FIELD(o, s8, 0x13F) = 0;
+    FIELD(o, s8, 0x116) = 0;
+    FIELD(o, s8, 0x11B) = 0;
+    temp_a2 = FIELD(o, u8, 0x32);
+    if (temp_a2 != 0) {
+        if ((temp_a2 & 0xFF) != 0xFF) {
+            FIELD(o, u8, 0x32) = (u8) (temp_a2 - 1);
+        }
+    } else if (((s32) (u16) D_0023BE08 < 0x40) && (FIELD(o, s32, 0x1D8) != 0)) {
+        D_003937A0[(u16) D_0023BE08] = o;
+        D_0023BE08 = (u16) D_0023BE08 + 1;
+    }
+}
+#endif
 #endif
 
 /* A character's hit spheres (0x1D8, ended by radius -1): offset from a bone, radius, bone. */
@@ -277,6 +299,7 @@ typedef struct {
 /* Where o's hit spheres are this frame (into 0x1DC, their number into 0x1E0), by its bones. */
 void func_005AB840(u8 *o);
 #ifdef NON_MATCHING   /* the original keeps &p.y and &p.z in s registers */
+#ifndef VERSION_F2
 void func_005AB840(u8 *o) {
     HitSphere *h = *(HitSphere **)(o + 0x1D8);
     f32 *out;
@@ -298,11 +321,42 @@ void func_005AB840(u8 *o) {
     }
     o[0x1E0] = n;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005AB840(u8 *o) {
+    u8 frame[0x90];
+    f32 *temp_s6;
+    f32 *var_s4;
+    s32 var_s2;
+    u8 *var_s3;
+
+    var_s4 = FIELD(o, f32 *, 0x1D8);
+    if (var_s4 != NULL) {
+        var_s3 = FIELD(o, u8 *, 0x1DC);
+        var_s2 = 0;
+        while (FIELD(var_s4, f32, 0xC) != -1.0f) {
+            if (var_s2 >= 6) {
+                var_s4 = (f32 *)((u8 *)var_s4 + 0x14);
+            } else {
+                temp_s6 = FIELD((FIELD(o, s32, 0x34) + (FIELD(var_s4, s32, 0x10) * 4)), f32 *, 0x820);
+                func_001913A0((f32 *)(frame + 0x80), var_s4, temp_s6);
+                var_s2 += 1;
+                var_s4 = (f32 *)((u8 *)var_s4 + 0x14);
+                FIELD(var_s3, f32, 0) = (f32) (FIELD(frame, f32, 0x80) + FIELD(temp_s6, f32, 0x30));
+                FIELD(var_s3, f32, 4) = (f32) (FIELD(frame, f32, 0x84) + FIELD(temp_s6, f32, 0x34));
+                FIELD(var_s3, f32, 8) = (f32) (FIELD(frame, f32, 0x88) + FIELD(temp_s6, f32, 0x38));
+                var_s3 = (u8 *)((u8 *)var_s3 + 0xC);
+            }
+        }
+        FIELD(o, s8, 0x1E0) = var_s2;
+    }
+}
+#endif
 #endif
 
 /* The same for a thing, by its own matrix (0x50). */
 void func_005AB930(u8 *o);
 #ifdef NON_MATCHING   /* the original keeps &p.y and &p.z in s registers; loop layout */
+#ifndef VERSION_F2
 void func_005AB930(u8 *o) {
     HitSphere *h = *(HitSphere **)(o + 0x1D8);
     f32 *out;
@@ -324,6 +378,36 @@ void func_005AB930(u8 *o) {
     }
     o[0x1E0] = n;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005AB930(u8 *o) {
+    u8 frame[0x90];
+    f32 *var_s4;
+    s32 var_s2;
+    u8 *temp_s6;
+    u8 *var_s3;
+
+    var_s4 = FIELD(o, f32 *, 0x1D8);
+    if (var_s4 != NULL) {
+        var_s3 = FIELD(o, u8 *, 0x1DC);
+        var_s2 = 0;
+        while (FIELD(var_s4, f32, 0xC) != -1.0f) {
+            temp_s6 = o + 0x50;
+            if (var_s2 >= 6) {
+                var_s4 = (f32 *)((u8 *)var_s4 + 0x14);
+            } else {
+                func_001913A0((f32 *)(frame + 0x80), var_s4, (f32 *) temp_s6);
+                var_s2 += 1;
+                var_s4 = (f32 *)((u8 *)var_s4 + 0x14);
+                FIELD(var_s3, f32, 0) = (f32) (FIELD(frame, f32, 0x80) + FIELD(temp_s6, f32, 0x30));
+                FIELD(var_s3, f32, 4) = (f32) (FIELD(frame, f32, 0x84) + FIELD(temp_s6, f32, 0x34));
+                FIELD(var_s3, f32, 8) = (f32) (FIELD(frame, f32, 0x88) + FIELD(temp_s6, f32, 0x38));
+                var_s3 = (u8 *)((u8 *)var_s3 + 0xC);
+            }
+        }
+        FIELD(o, s8, 0x1E0) = var_s2;
+    }
+}
+#endif
 #endif
 
 extern Hit *D_00386750[0x40];   /* the free ones */
@@ -457,6 +541,7 @@ void func_001913A0(f32 *out, const f32 *v, const f32 *m);
    2 with k + 0x10) and walls (0x2FFFF); else the map (result 2). A reaction (func_005ACBE0)
    unless def2 says none for the result. Counts the hits. */
 #ifdef NON_MATCHING   /* first draft: same accesses, registers and stack differ */
+#ifndef VERSION_F2
 s32 func_005AA9B0(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done) {
     HitShape *s = d->shape;
     Vec3 to;
@@ -541,6 +626,145 @@ s32 func_005AA9B0(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_004747C1[];
+extern u8 F2_D_00476DD0[];
+
+s32 func_005AA9B0(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done) {
+    u8 frame[0xE0];
+    f32 *temp_s0;
+    f32 *temp_s1;
+    f32 var_f0;
+    f32 var_f12;
+    f32 var_f12_2;
+    f32 var_f12_3;
+    s32 var_s0;
+    s32 var_s6;
+    s32 temp_v0;
+    s32 temp_v0_2;
+    s32 temp_v0_3;
+    s32 temp_v1;
+    s32 temp_a0;
+    s32 temp_a0_2;
+
+    var_s6 = 0;
+    temp_s1 = FIELD(d, f32 *, 4);
+    if ((FIELD(o, u8, 2) == 2) && (FIELD(o, u8, 8) == 3)) {
+        return 0;
+    }
+    temp_v1 = FIELD(temp_s1, u16, 0xE);
+    if (temp_v1 == 0xFFFF) {
+        func_001913A0((f32 *)(frame + 0xB8), temp_s1, (f32 *) (o + 0x50));
+        FIELD(frame, f32, 0xB8) += FIELD(o, f32, 0x38);
+        FIELD(frame, f32, 0xBC) += FIELD(o, f32, 0x3C);
+        var_f0 = FIELD(frame, f32, 0xC0) + FIELD(o, f32, 0x40);
+    } else {
+        temp_s0 = FIELD((FIELD(o, s32, 0x34) + (temp_v1 * 4)), f32 *, 0x820);
+        func_001913A0((f32 *)(frame + 0xB8), temp_s1, temp_s0);
+        FIELD(frame, f32, 0xB8) += FIELD(temp_s0, f32, 0x30);
+        FIELD(frame, f32, 0xBC) += FIELD(temp_s0, f32, 0x34);
+        var_f0 = FIELD(frame, f32, 0xC0) + FIELD(temp_s0, f32, 0x38);
+    }
+    FIELD(frame, f32, 0xC0) = var_f0;
+    if (FIELD(h, u8, 0x2B) == 0) {
+        FIELD((frame + 0xC8), s64, 0) = (s64) FIELD((frame + 0xB8), s64, 0);
+        FIELD((frame + 0xC8), f32, 8) = (f32) FIELD((frame + 0xB8), f32, 8);
+        FIELD(h, u8, 0x2B) = 1U;
+    } else {
+        FIELD((frame + 0xC8), f32, 0) = FIELD(h, f32, 0x30);
+        FIELD((frame + 0xC8), f32, 4) = (f32) FIELD(h, f32, 0x34);
+        FIELD((frame + 0xC8), f32, 8) = (f32) FIELD(h, f32, 0x38);
+    }
+    FIELD(h, f32, 0x30) = (f32) FIELD((frame + 0xB8), f32, 0);
+    FIELD(h, f32, 0x34) = (f32) FIELD((frame + 0xB8), f32, 4);
+    FIELD(h, f32, 0x38) = (f32) FIELD((frame + 0xB8), f32, 8);
+    temp_v0 = FIELD(temp_s1, u16, 0xC);
+    if ((s32) temp_v0 >= 0) {
+        var_f12 = (f32) temp_v0;
+    } else {
+        var_f12 = 2.0f * (f32) ((temp_v0 >> 1) | (temp_v0 & 1));
+    }
+    if (func_0054AB30(var_f12, h, (f32 *)(frame + 0xC8), (f32 *)(frame + 0xB8)) == 0) {
+        temp_a0 = FIELD(h, u8, 0x19);
+        if (temp_a0 & 0x50) {
+            var_s0 = 0;
+            if (!(FIELD(FIELD(h, u8 *, 0x14), u8, 0x16) & 8)) {
+                temp_v0_2 = FIELD(temp_s1, u16, 0xC);
+                if ((s32) temp_v0_2 >= 0) {
+                    var_f12_2 = (f32) temp_v0_2;
+                } else {
+                    var_f12_2 = 2.0f * (f32) ((temp_v0_2 >> 1) | (temp_v0_2 & 1));
+                }
+                if (func_0054DB30(var_f12_2, (f32 *)(frame + 0xC8), (f32 *)(frame + 0xB8), (f32 *)((u8 *)(u8 *)h + 0x1C), (f32 *)(frame + 0xA8), ((!(temp_a0 & 0x40) ? 0x4002 : 0x4000) & 0xFFFF) + 0x20000, 0, (u32 *)(frame + 0xD8)) == 1) {
+                    *k = (s32) ((u32) (((u32) (FIELD(frame, u32, 0xD8) & 0xFFFF0000) >> 0x10) & 0xF00) >> 8);
+                    if (FIELD(frame, u32, 0xD8) & 2) {
+                        if (FIELD((D_004747C1 + (*k * 0x60)), u8, 0) == 0) {
+                            var_s6 = 1;
+                        }
+                    } else {
+                        var_s6 = 2;
+                        *k += 0x10;
+                    }
+                    FIELD(h, u8, 0x1B) = 1U;
+                    *done = 1;
+                    if ((o != NULL) && (FIELD(frame, u32, 0xD8) & 0x4000) && (FIELD(((*k * 2) + (F2_D_00476DD0 + 0x910 + (D_00306590.unk1C << 6))), s16, 0) != 0)) {
+                        FIELD(o, u8, 0x11B) = (u8) (FIELD(o, u8, 0x11B) | 1);
+                    }
+                    var_s0 = 1;
+                    if (o != NULL) {
+                        if (FIELD(o, u8, 2) == 9) {
+                            FIELD(o, f32, 0x154) = (f32) FIELD(h, f32, 0x1C);
+                            FIELD(o, f32, 0x158) = (f32) FIELD(h, f32, 0x20);
+                            FIELD(o, f32, 0x15C) = (f32) FIELD(h, f32, 0x24);
+                            FIELD(o, f32, 0x160) = (f32) FIELD((frame + 0xA8), f32, 0);
+                            FIELD(o, f32, 0x164) = (f32) FIELD((frame + 0xA8), f32, 4);
+                            FIELD(o, f32, 0x168) = (f32) FIELD((frame + 0xA8), f32, 8);
+                        }
+                        var_s0 = 1;
+                    }
+                }
+            }
+            if (!(var_s0 & 0xFF)) {
+                temp_v0_3 = FIELD(temp_s1, u16, 0xC);
+                if ((s32) temp_v0_3 >= 0) {
+                    var_f12_3 = (f32) temp_v0_3;
+                } else {
+                    var_f12_3 = 2.0f * (f32) ((temp_v0_3 >> 1) | (temp_v0_3 & 1));
+                }
+                if (func_0054DB30(var_f12_3, (f32 *)(frame + 0xC8), (f32 *)(frame + 0xB8), (f32 *)((u8 *)(u8 *)h + 0x1C), (f32 *)(frame + 0xA8), 0x2FFFF, 0x4002, (u32 *)(frame + 0xD8)) == 1) {
+                    FIELD(h, u8, 0x1B) = 1U;
+                    *done = 1;
+                    if ((o != NULL) && (FIELD(o, u8, 2) == 9)) {
+                        FIELD(o, f32, 0x154) = (f32) FIELD(h, f32, 0x1C);
+                        FIELD(o, f32, 0x158) = (f32) FIELD(h, f32, 0x20);
+                        FIELD(o, f32, 0x15C) = (f32) FIELD(h, f32, 0x24);
+                        FIELD(o, f32, 0x160) = (f32) FIELD((frame + 0xA8), f32, 0);
+                        FIELD(o, f32, 0x164) = (f32) FIELD((frame + 0xA8), f32, 4);
+                        FIELD(o, f32, 0x168) = (f32) FIELD((frame + 0xA8), f32, 8);
+                    }
+                }
+            }
+        }
+        if ((FIELD(h, u8, 0x1B) == 0) && (FIELD(h, u8, 0x19) & 0x20) && (func_0054D420((f32 *)((const f32 *)(frame + 0xC8)), (f32 *)((const f32 *)(frame + 0xB8)), (f32 *)(frame + 0x98), (f32 *)(frame + 0x88), 0, 0, (frame + 0xDF)) == 1)) {
+            FIELD(h, u8, 0x1B) = 2U;
+            *done = 1;
+            if ((FIELD(o, u8, 2) == 9) && (FIELD(frame, u8, 0xDF) == 0x81)) {
+                FIELD(o, s8, 0x188) = 1;
+            }
+        }
+        temp_a0_2 = FIELD(h, u8, 0x1B);
+        if ((temp_a0_2 != 0) && !(FIELD(FIELD(h, u8 *, 0x14), u8, 0x16) & (1 << temp_a0_2))) {
+            func_005ACBE0(h, (f32 *)(frame + 0x98), (f32 *)(frame + 0xA8), (f32 *)(frame + 0x88), FIELD(frame, u8, 0xDF));
+        }
+    } else {
+        *done = 1;
+    }
+    if (*done != 0) {
+        FIELD(h, u8, 0x28) = (u8) (FIELD(h, u8, 0x28) + 1);
+    }
+    return var_s6;
+}
+#endif
 #endif
 
 extern u8 D_0023A7CC[];         /* by object type: the attack flags (Hit.unk19) that reach it */
@@ -562,6 +786,7 @@ void func_00548DF0(u8 *t);
 
 /* Whether a still point p with radius rr touches the sphere at c (radius r): out the point on
    the sphere toward p (from its centre). */
+#ifndef VERSION_F2
 s32 func_0054AA40(f32 r, f32 rr, f32 *c, f32 *p, f32 *out) {
     f32 v[4];
 
@@ -577,6 +802,23 @@ s32 func_0054AA40(f32 r, f32 rr, f32 *c, f32 *p, f32 *out) {
     out[2] = v[2] * r;
     return 1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0054AA40(f32 r, f32 rr, f32 *c, f32 *to, f32 *at) {
+    Vec3 v;
+
+    if ((r + rr) < func_00191A70(func_001916E0(c, to))) {
+        return 0;
+    }
+    v.x = FIELD(to, f32, 0) - FIELD(c, f32, 0);
+    v.y = FIELD(to, f32, 4) - FIELD(c, f32, 4);
+    v.z = FIELD(to, f32, 8) - FIELD(c, f32, 8);
+    func_00191750(&v.x);
+    FIELD(at, f32, 0) = FIELD(c, f32, 0) + (v.x * r);
+    FIELD(at, f32, 4) = (f32)(FIELD(c, f32, 4) + (v.y * r));
+    FIELD(at, f32, 8) = (f32)(FIELD(c, f32, 8) + (v.z * r));
+    return 1;
+}
+#endif
 
 void func_00340410(f32 *out, const f32 *a, const f32 *b);
 f32 func_001917C0(const f32 *a, const f32 *b);
@@ -885,6 +1127,8 @@ void func_00548E40(u8 *t, Hit *h) {
    took already this frame, the attack's details (func_00548D80 / func_00548E40; func_00548DF0
    for a strong one). Returns how many it reached. */
 #ifdef NON_MATCHING   /* first draft (checked with accesscmp): registers, the damage stores' addressing */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 s32 func_0054AB30(f32 r, Hit *h, f32 *from, f32 *to) {
     f32 at[4];
     f32 best_at[4];
@@ -1020,6 +1264,150 @@ s32 func_0054AB30(f32 r, Hit *h, f32 *from, f32 *to) {
     return n;
 }
 #endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 F2_func_0054B2B0(u8 *arg0, u8 *arg1);
+f32 F2_func_0054C600(u8 *arg0, u8 *arg1, u8 *arg2, f32 fparg0);
+
+s32 func_0054AB30(f32 r, Hit *h, f32 *from, f32 *to) {
+    u8 frame[0x110];
+    f32 *var_s2;
+    f32 temp_f0;
+    f32 temp_f20;
+    f32 temp_f20_2;
+    f32 var_f0;
+    f32 var_f21;
+    s32 var_s7;
+    s32 var_v0;
+    u8 *temp_s1;
+    u8 *var_s0;
+    s32 temp_v1;
+    s32 temp_v1_2;
+    s32 var_s5;
+    u8 *var_fp;
+
+    var_s7 = 0;
+    var_f21 = 0.0f;
+    FIELD(frame, u32, 0xE0) = 0;
+    while (FIELD(frame, u32, 0xE0) < (u16) D_0023BE08) {
+        temp_s1 = D_003937A0[FIELD(frame, u32, 0xE0)];
+        if (F2_func_0054B2B0((u8 *)h, temp_s1) != 0) {
+            var_s2 = FIELD(temp_s1, f32 *, 0x1DC);
+            var_fp = FIELD(temp_s1, u8 *, 0x1D8);
+            if ((FIELD(from, f32, 0) == FIELD(to, f32, 0)) && (FIELD(from, f32, 4) == FIELD(to, f32, 4)) && (FIELD(from, f32, 8) == FIELD(to, f32, 8))) {
+                FIELD(frame, s32, 0xB0) = 1;
+            } else {
+                FIELD(frame, s32, 0xB0) = 0;
+            }
+            FIELD(frame, s32, 0xC0) = 0;
+            var_s5 = 0;
+            while (var_s5 < (u8) FIELD(temp_s1, u8, 0x1E0)) {
+                if (FIELD(frame, s32, 0xC0) == 0) {
+                    if (FIELD(frame, s32, 0xB0) != 0) {
+                        var_v0 = func_0054AA40(FIELD(var_fp, f32, 0xC), r, var_s2, to, (f32 *)(frame + 0x100));
+                    } else {
+                        var_v0 = func_00549BB0(FIELD(var_fp, f32, 0xC), r, from, to, var_s2, (f32 *)(frame + 0x100));
+                    }
+                    if (var_v0 != 0) {
+                        temp_f0 = func_00191A70(func_001916E0(from, (const f32 *)(frame + 0x100)));
+                        if (FIELD(FIELD(h, u8 *, 0x14), u8, 0xD) & 1) {
+                            FIELD(frame, s32, 0xC0) = 1;
+                            FIELD(temp_s1, u8, 0x13F) = (u8) (FIELD(temp_s1, u8, 0x13F) + 1);
+                            temp_v1 = FIELD(FIELD(h, u8 *, 0x14), u8, 6);
+                            temp_f20 = F2_func_0054C600(temp_s1, (u8 *)h, (frame + 0x10F), 0);
+                            if ((s32) FIELD(temp_s1, u8, 0x13C) < (s32) temp_v1) {
+                                FIELD(temp_s1, u8, 0x13C) = temp_v1;
+                                FIELD(temp_s1, u8, 0x142) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x13);
+                                FIELD(temp_s1, u8, 0x143) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x17);
+                                FIELD(temp_s1, u8, 0x151) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x1B);
+                                func_00548D80(temp_s1, h);
+                                FIELD(temp_s1, u8, 0x13D) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 4);
+                                FIELD(temp_s1, u8, 0x140) = FIELD(frame, u8, 0x10F);
+                                FIELD(temp_s1, u8, 0x141) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x12);
+                                FIELD(temp_s1, u8, 0x14C) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 7);
+                                FIELD(temp_s1, u8, 0x14D) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 8);
+                                FIELD(temp_s1, f32, 0x12C) = (f32) (FIELD(from, f32, 0) - FIELD(var_s2, f32, 0));
+                                FIELD(temp_s1, f32, 0x130) = (f32) (FIELD(from, f32, 4) - FIELD(var_s2, f32, 4));
+                                FIELD(temp_s1, f32, 0x134) = (f32) (FIELD(from, f32, 8) - FIELD(var_s2, f32, 8));
+                                func_00191750((f32 *) (temp_s1 + 0x12C));
+                                FIELD(temp_s1, s32, 0x11C) = (s32) FIELD(h, s32, 8);
+                                FIELD(temp_s1, s32, 0x144) = (s32) FIELD(h, s32, 0x2C);
+                                func_00548E40(temp_s1, h);
+                                FIELD(temp_s1, f32, 0x120) = (f32) FIELD((frame + 0x100), f32, 0);
+                                FIELD(temp_s1, f32, 0x124) = (f32) FIELD((frame + 0x100), f32, 4);
+                                FIELD(temp_s1, f32, 0x128) = (f32) FIELD((frame + 0x100), f32, 8);
+                                FIELD(temp_s1, u8, 0x13E) = var_s5;
+                                if (!(temp_f20 <= 1.0f)) {
+                                    func_00548DF0(temp_s1);
+                                }
+                            }
+                        } else {
+                            if (var_s7 == 0) {
+                                var_f21 = temp_f0;
+                                FIELD(frame, s32, 0xDC) = (s32) var_s5;
+                                var_s0 = temp_s1;
+                                FIELD(frame, f32, 0xF0) = FIELD(frame, f32, 0x100);
+                                FIELD(frame, f32, 0xF4) = FIELD(frame, f32, 0x104);
+                                var_f0 = FIELD(frame, f32, 0x108);
+                                goto block_21;
+                            }
+                            if (temp_f0 < var_f21) {
+                                var_f21 = temp_f0;
+                                FIELD(frame, s32, 0xDC) = (s32) var_s5;
+                                var_s0 = temp_s1;
+                                FIELD(frame, f32, 0xF0) = FIELD(frame, f32, 0x100);
+                                FIELD(frame, f32, 0xF4) = FIELD(frame, f32, 0x104);
+                                var_f0 = FIELD(frame, f32, 0x108);
+block_21:
+                                FIELD(frame, f32, 0xF8) = var_f0;
+                            }
+                        }
+                        var_s7 += 1;
+                    }
+                }
+                var_s5 += 1;
+                var_s2 = (f32 *)((u8 *)var_s2 + 0xC);
+                var_fp = (u8 *)((u8 *)var_fp + 0x14);
+            }
+        }
+        FIELD(frame, u32, 0xE0) += 1;
+    }
+    if (var_s7 != 0) {
+        if (!(FIELD(FIELD(h, u8 *, 0x14), u8, 0xD) & 1)) {
+            FIELD(var_s0, u8, 0x13F) = (u8) (FIELD(var_s0, u8, 0x13F) + 1);
+            temp_v1_2 = FIELD(FIELD(h, u8 *, 0x14), u8, 6);
+            temp_f20_2 = F2_func_0054C600(var_s0, (u8 *)h, (frame + 0x10F), 0);
+            if ((s32) FIELD(var_s0, u8, 0x13C) < (s32) temp_v1_2) {
+                FIELD(var_s0, u8, 0x13C) = temp_v1_2;
+                FIELD(var_s0, u8, 0x142) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x13);
+                FIELD(var_s0, u8, 0x143) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x17);
+                FIELD(var_s0, u8, 0x151) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x1B);
+                func_00548D80(var_s0, h);
+                FIELD(var_s0, u8, 0x13D) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 4);
+                FIELD(var_s0, u8, 0x140) = FIELD(frame, u8, 0x10F);
+                FIELD(var_s0, u8, 0x141) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x12);
+                FIELD(var_s0, u8, 0x14C) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 7);
+                FIELD(var_s0, u8, 0x14D) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 8);
+                FIELD(var_s0, s32, 0x11C) = (s32) FIELD(h, s32, 8);
+                FIELD(var_s0, s32, 0x144) = (s32) FIELD(h, s32, 0x2C);
+                func_00548E40(var_s0, h);
+                FIELD(var_s0, f32, 0x120) = (f32) FIELD((frame + 0xF0), f32, 0);
+                FIELD(var_s0, f32, 0x124) = (f32) FIELD((frame + 0xF0), f32, 4);
+                FIELD(var_s0, f32, 0x128) = (f32) FIELD((frame + 0xF0), f32, 8);
+                FIELD(var_s0, f32, 0x12C) = (f32) (FIELD(from, f32, 0) - FIELD(var_s2, f32, 0));
+                FIELD(var_s0, f32, 0x130) = (f32) (FIELD(from, f32, 4) - FIELD(var_s2, f32, 4));
+                FIELD(var_s0, f32, 0x134) = (f32) (FIELD(from, f32, 8) - FIELD(var_s2, f32, 8));
+                func_00191750((f32 *) (var_s0 + 0x12C));
+                FIELD(var_s0, s8, 0x13E) = (s8) FIELD(frame, s32, 0xDC);
+                if (!(temp_f20_2 <= 1.0f)) {
+                    func_00548DF0(var_s0);
+                }
+            }
+        }
+    }
+    return var_s7;
+}
+#endif
+#endif
 
 /* Whether the line a-b touches the sphere at c (radius r): out where it first enters it (a itself
    when it starts inside). */
@@ -1062,6 +1450,8 @@ s32 func_00549A20(f32 r, f32 *a, f32 *b, f32 *c, f32 *out) {
 /* A player's attack d on another player's character (as func_00578300, but the share comes from
    one table for all). */
 #ifdef NON_MATCHING   /* the clamp's and the reaction step's layout; one compare into at (as func_00578300) */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 s32 func_005785B0(f32 f, u8 *t, u8 *a, HitDef2 *d, u8 *k) {
     extern s16 D_007074B0[][3][2];
     s16 range;
@@ -1119,6 +1509,62 @@ s32 func_005785B0(f32 f, u8 *t, u8 *a, HitDef2 *d, u8 *k) {
     }
     return dmg;
 }
+#endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s16 D_007074B0[][3][2];
+
+s32 func_005785B0(f32 f, u8 *t, u8 *a, HitDef2 *d, u8 *k) {
+    f32 temp_f0;
+    f32 temp_f0_2;
+    f32 temp_f0_3;
+    f32 var_f1;
+    s64 var_v0;
+    u8 temp_v1;
+    u8 temp_v1_2;
+
+    u8 *temp_v0;
+
+    temp_v1 = FIELD(d, u8, 0x13);
+    if ((s32)temp_v1 >= 0xC8) {
+        *k = FIELD(d, u8, 0x11);
+        return (s32)FIELD(d, s16, 2);
+    }
+    if ((s32)temp_v1 >= 0x90) {
+        *k = 0;
+        return 0;
+    }
+    temp_f0 = func_001916E0((f32 *) (t + 0x38), (f32 *) (a + 0x38));
+    if (temp_f0 < 140.0f) {
+        var_v0 = 0;
+    } else if (temp_f0 < 600.0f) {
+        var_v0 = 1;
+    } else {
+        var_v0 = 2;
+    }
+    temp_v0 = (u8 *)D_007074B0 + ((((s16)(var_v0)) + (FIELD(d, u8, 0x13) * 3)) * 4);
+    *k = (u8)FIELD(temp_v0, s16, 2);
+    var_f1 = (f32)((s16)(((s32)(D_00700090[FIELD(d, u8, 0x13)] * FIELD(temp_v0, s16, 0)) / 100))) * FIELD(a, f32, 0xBDC) * f;
+    if (D_0048BF60.unkC6 & 8) {
+        var_f1 *= 2.0f;
+    }
+    temp_f0_2 = (f32) -0x7FFF;
+    if (var_f1 < temp_f0_2) {
+        var_f1 = temp_f0_2;
+    } else {
+        temp_f0_3 = (f32)0x7FFF;
+        if (!(var_f1 <= temp_f0_3)) {
+            var_f1 = temp_f0_3;
+        }
+    }
+    if (!(f <= 1.0f)) {
+        temp_v1_2 = *k;
+        if ((s32)temp_v1_2 < 2) {
+            *k = temp_v1_2 + 1;
+        }
+    }
+    return (s32)((s16)((s32)var_f1));
+}
+#endif
 #endif
 
 /* Whether h can reach an object of o's kind (0x19: the kinds; characters turned (0xBA0 bit 7)
@@ -1259,6 +1705,7 @@ static s32 limb_on(u8 *o, f32 *from, f32 *to, f32 *at) {
    what nothing hides. out gets where. A bullet that goes on leaves blood behind them
    (func_005419D0). Returns how many it reached. */
 #ifdef NON_MATCHING   /* first draft (checked with accesscmp) */
+#ifndef VERSION_F2
 s32 func_00549EA0(f32 r, Hit *h, f32 *from, f32 *to, f32 *out) {
     f32 at[4];
     f32 best_at[4];
@@ -1389,6 +1836,220 @@ s32 func_00549EA0(f32 r, Hit *h, f32 *from, f32 *to, f32 *out) {
     }
     return n;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 F2_func_0054B2B0(u8 *arg0, u8 *arg1);
+f32 F2_func_0054C600(u8 *arg0, u8 *arg1, u8 *arg2, f32 fparg0);
+s32 func_001AF500(void);
+
+s32 func_00549EA0(f32 r, Hit *h, f32 *from, f32 *to, f32 *out) {
+    u8 frame[0x120];
+    f32 *var_fp;
+    f32 temp_f0;
+    f32 temp_f20;
+    f32 temp_f20_2;
+    f32 var_f0;
+    f32 var_f0_2;
+    f32 var_f20;
+    f32 var_f21;
+    s32 var_s5;
+    s32 var_v0;
+    u32 var_s7;
+    u8 *temp_s1;
+    u8 *var_s0;
+    s32 temp_v1;
+    s32 temp_v1_2;
+    s32 temp_v1_3;
+    s32 temp_v1_4;
+
+    var_s5 = 0;
+    var_f21 = 0.0f;
+    FIELD(frame, u32, 0xB0) = 0;
+    while (FIELD(frame, u32, 0xB0) < (u16) D_0023BE08) {
+        temp_s1 = D_003937A0[FIELD(frame, u32, 0xB0)];
+        if (F2_func_0054B2B0((u8 *)h, temp_s1) != 0) {
+            var_f20 = 0.0f;
+            var_s7 = 0;
+            FIELD(frame, u8 *, 0xE0) = FIELD(temp_s1, u8 *, 0x1D8);
+            var_fp = FIELD(temp_s1, f32 *, 0x1DC);
+            FIELD(frame, s32, 0xD0) = 0;
+            while (var_s7 < (u8) FIELD(temp_s1, u8, 0x1E0)) {
+                if (!(FIELD(FIELD(h, u8 *, 0x14), u8, 0x16) & 0x20) || (func_00549860(from, var_fp, 0x2FFFF, 0, (s32 *)(frame + 0x118)) != 1)) {
+                    if (!(r <= 0.0f)) {
+                        var_v0 = func_00549BB0(FIELD(FIELD(frame, u8 *, 0xE0), f32, 0xC), r, from, to, var_fp, (f32 *)(frame + 0x108));
+                    } else {
+                        var_v0 = func_00549A20(FIELD(FIELD(frame, u8 *, 0xE0), f32, 0xC), from, to, var_fp, (f32 *)(frame + 0x108));
+                    }
+                    if (var_v0 != 0) {
+                        temp_f0 = func_00191A70(func_001916E0(from, (const f32 *)(frame + 0x108)));
+                        if (FIELD(FIELD(h, u8 *, 0x14), u8, 0xD) & 1) {
+                            if (FIELD(frame, s32, 0xD0) == 0) {
+                                var_f20 = temp_f0;
+                                FIELD(frame, u32, 0xCC) = var_s7;
+                                var_s0 = temp_s1;
+                                FIELD(frame, f32, 0xF8) = FIELD(frame, f32, 0x108);
+                                FIELD(frame, f32, 0xFC) = FIELD(frame, f32, 0x10C);
+                                var_f0 = FIELD(frame, f32, 0x110);
+                                goto block_14;
+                            }
+                            if (temp_f0 < var_f20) {
+                                var_f20 = temp_f0;
+                                FIELD(frame, u32, 0xCC) = var_s7;
+                                var_s0 = temp_s1;
+                                FIELD(frame, f32, 0xF8) = FIELD(frame, f32, 0x108);
+                                FIELD(frame, f32, 0xFC) = FIELD(frame, f32, 0x10C);
+                                var_f0 = FIELD(frame, f32, 0x110);
+block_14:
+                                FIELD(frame, f32, 0x100) = var_f0;
+                            }
+                            FIELD(frame, s32, 0xD0) += 1;
+                        } else {
+                            if (var_s5 == 0) {
+                                var_f21 = temp_f0;
+                                FIELD(frame, u32, 0xCC) = var_s7;
+                                var_s0 = temp_s1;
+                                FIELD(frame, f32, 0xF8) = FIELD(frame, f32, 0x108);
+                                FIELD(frame, f32, 0xFC) = FIELD(frame, f32, 0x10C);
+                                var_f0_2 = FIELD(frame, f32, 0x110);
+                                goto block_20;
+                            }
+                            if (temp_f0 < var_f21) {
+                                var_f21 = temp_f0;
+                                FIELD(frame, u32, 0xCC) = var_s7;
+                                var_s0 = temp_s1;
+                                FIELD(frame, f32, 0xF8) = FIELD(frame, f32, 0x108);
+                                FIELD(frame, f32, 0xFC) = FIELD(frame, f32, 0x10C);
+                                var_f0_2 = FIELD(frame, f32, 0x110);
+block_20:
+                                FIELD(frame, f32, 0x100) = var_f0_2;
+                            }
+                        }
+                        var_s5 += 1;
+                    }
+                }
+                var_s7 += 1;
+                var_fp = (f32 *)((u8 *)var_fp + 0xC);
+                FIELD(frame, u8 *, 0xE0) += 0x14;
+            }
+            if ((FIELD(frame, s32, 0xD0) != 0) && (FIELD(FIELD(h, u8 *, 0x14), u8, 0xD) & 1)) {
+                FIELD(var_s0, u8, 0x13F) = (u8) (FIELD(var_s0, u8, 0x13F) + 1);
+                temp_v1 = FIELD(FIELD(h, u8 *, 0x14), u8, 6);
+                temp_f20 = F2_func_0054C600(var_s0, (u8 *)h, (frame + 0x11F), 0);
+                if ((s32) FIELD(var_s0, u8, 0x13C) < (s32) temp_v1) {
+                    FIELD(var_s0, u8, 0x13C) = temp_v1;
+                    FIELD(var_s0, u8, 0x142) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x13);
+                    FIELD(var_s0, u8, 0x143) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x17);
+                    FIELD(var_s0, u8, 0x151) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x1B);
+                    func_00548D80(var_s0, h);
+                    FIELD(var_s0, u8, 0x13D) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 4);
+                    FIELD(var_s0, u8, 0x140) = FIELD(frame, u8, 0x11F);
+                    FIELD(var_s0, u8, 0x141) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x12);
+                    FIELD(var_s0, u8, 0x14C) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 7);
+                    FIELD(var_s0, u8, 0x14D) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 8);
+                    func_00548E40(var_s0, h);
+                    FIELD(var_s0, f32, 0x120) = (f32) FIELD((frame + 0xF8), f32, 0);
+                    FIELD(var_s0, f32, 0x124) = (f32) FIELD((frame + 0xF8), f32, 4);
+                    FIELD(var_s0, f32, 0x128) = (f32) FIELD((frame + 0xF8), f32, 8);
+                    FIELD(out, f32, 0) = FIELD((frame + 0xF8), f32, 0);
+                    FIELD(out, f32, 4) = (f32) FIELD((frame + 0xF8), f32, 4);
+                    FIELD(out, f32, 8) = (f32) FIELD((frame + 0xF8), f32, 8);
+                    FIELD(var_s0, f32, 0x12C) = (f32) (FIELD(to, f32, 0) - FIELD(from, f32, 0));
+                    FIELD(var_s0, f32, 0x130) = (f32) (FIELD(to, f32, 4) - FIELD(from, f32, 4));
+                    FIELD(var_s0, f32, 0x134) = (f32) (FIELD(to, f32, 8) - FIELD(from, f32, 8));
+                    func_00191750((f32 *) (var_s0 + 0x12C));
+                    FIELD(var_s0, s8, 0x13E) = (s8) FIELD(frame, u32, 0xCC);
+                    if (!(temp_f20 <= 1.0f)) {
+                        func_00548DF0(var_s0);
+                    }
+                }
+            }
+        }
+        FIELD(frame, u32, 0xB0) += 1;
+    }
+    if ((var_s5 != 0) && !(FIELD(FIELD(h, u8 *, 0x14), u8, 0xD) & 1)) {
+        FIELD(var_s0, u8, 0x13F) = (u8) (FIELD(var_s0, u8, 0x13F) + 1);
+        temp_v1_2 = FIELD(FIELD(h, u8 *, 0x14), u8, 6);
+        temp_f20_2 = F2_func_0054C600(var_s0, (u8 *)h, (frame + 0x11F), 0);
+        if ((s32) FIELD(var_s0, u8, 0x13C) < (s32) temp_v1_2) {
+            FIELD(var_s0, u8, 0x13C) = temp_v1_2;
+            FIELD(var_s0, u8, 0x142) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x13);
+            FIELD(var_s0, u8, 0x143) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x17);
+            FIELD(var_s0, u8, 0x151) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x1B);
+            func_00548D80(var_s0, h);
+            FIELD(var_s0, u8, 0x13D) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 4);
+            FIELD(var_s0, u8, 0x140) = FIELD(frame, u8, 0x11F);
+            FIELD(var_s0, u8, 0x141) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x12);
+            FIELD(var_s0, u8, 0x14C) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 7);
+            FIELD(var_s0, u8, 0x14D) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 8);
+            FIELD(var_s0, s32, 0x11C) = (s32) FIELD(h, s32, 8);
+            FIELD(var_s0, s32, 0x144) = (s32) FIELD(h, s32, 0x2C);
+            func_00548E40(var_s0, h);
+            FIELD(var_s0, f32, 0x120) = (f32) FIELD((frame + 0xF8), f32, 0);
+            FIELD(var_s0, f32, 0x124) = (f32) FIELD((frame + 0xF8), f32, 4);
+            FIELD(var_s0, f32, 0x128) = (f32) FIELD((frame + 0xF8), f32, 8);
+            FIELD(out, f32, 0) = FIELD((frame + 0xF8), f32, 0);
+            FIELD(out, f32, 4) = (f32) FIELD((frame + 0xF8), f32, 4);
+            FIELD(out, f32, 8) = (f32) FIELD((frame + 0xF8), f32, 8);
+            FIELD(var_s0, f32, 0x12C) = (f32) (FIELD(to, f32, 0) - FIELD(from, f32, 0));
+            FIELD(var_s0, f32, 0x130) = (f32) (FIELD(to, f32, 4) - FIELD(from, f32, 4));
+            FIELD(var_s0, f32, 0x134) = (f32) (FIELD(to, f32, 8) - FIELD(from, f32, 8));
+            func_00191750((f32 *) (var_s0 + 0x12C));
+            FIELD(var_s0, s8, 0x13E) = (s8) FIELD(frame, u32, 0xCC);
+            if (!(temp_f20_2 <= 1.0f)) {
+                func_00548DF0(var_s0);
+            }
+        }
+    }
+    if (var_s5 != 0) {
+        if (!(r <= 0.0f) && !(FIELD(FIELD(h, u8 *, 0x14), u8, 0x16) & 1) && (var_s0 != NULL)) {
+            temp_v1_3 = FIELD(var_s0, u8, 2);
+            if (temp_v1_3 == 0) {
+                if (!(FIELD(var_s0, s32, 0xBB8) & 8)) {
+                    goto block_43;
+                }
+                goto block_46;
+            }
+block_43:
+            if ((temp_v1_3 == 2) && (FIELD(var_s0, s32, 0xCB0) & 0x1000)) {
+block_46:
+                return var_s5;
+            }
+            if (D_0048BF60.unkC6 & 1) {
+                if (func_001AF500() == 1) {
+                    temp_v1_4 = FIELD(FIELD(h, u8 *, 0x14), u8, 0x13);
+                    if (temp_v1_4 != 0xB) {
+                        if (temp_v1_4 == 0xF) {
+                            goto block_52;
+                        }
+                        goto block_53;
+                    }
+block_52:
+                    return var_s5;
+                }
+block_53:
+                goto block_54;
+            }
+block_54:
+            func_00340410((f32 *)(frame + 0x108), to, from);
+            if (FIELD(frame, f32, 0x108) == 0.0f) {
+                if ((FIELD(frame, f32, 0x10C) == 0.0f) && (FIELD(frame, f32, 0x110) == 0.0f)) {
+                    FIELD(frame, f32, 0x108) = 1.0f;
+                } else {
+                    goto block_59;
+                }
+            } else {
+block_59:
+                func_00191750((f32 *)(frame + 0x108));
+            }
+            func_005419D0(out, (f32 *)(frame + 0x108));
+            goto block_61;
+        }
+block_61:
+
+        return var_s5;
+    }
+    return var_s5;
+}
+#endif
 #endif
 
 /* Where a shot goes: from a point (on a bone, or the attacker's body), a direction, a length. */
@@ -1431,6 +2092,7 @@ static s32 no_help(ShotShape *s, u8 *shot) {
    and at the walls; then the targets on it (func_00549EA0), else what the wall shows
    (func_005ACBE0). *done when it hit anything. */
 #ifdef NON_MATCHING   /* first draft (checked with accesscmp) */
+#ifndef VERSION_F2
 s32 func_005AAE60(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done) {
     ShotShape *s = (ShotShape *)d->shape;
     s32 r = 0;
@@ -1508,6 +2170,154 @@ s32 func_005AAE60(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_005AAE60(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done) {
+    u8 frame[0x110];
+    f32 *temp_s0;
+    f32 *temp_s1;
+    f32 var_f0;
+    f32 var_f12;
+    f32 var_f2;
+    f32 var_f2_2;
+    f32 var_f2_3;
+    f32 var_f2_4;
+    f32 var_f2_5;
+    f32 var_f2_6;
+    s32 var_s6;
+    s32 temp_v0;
+    s32 temp_v0_2;
+    s32 temp_v0_3;
+    s32 temp_v0_4;
+    s32 temp_v0_5;
+    s32 temp_v0_6;
+    s32 temp_v0_7;
+    s32 temp_v1;
+    s32 temp_a0;
+    s32 temp_v1_2;
+
+    var_s6 = 0;
+    temp_s1 = FIELD(d, f32 *, 4);
+    temp_v1 = FIELD(temp_s1, u16, 0x1C);
+    if (temp_v1 == 0xFFFF) {
+        func_001913A0((f32 *)(frame + 0xF8), temp_s1, (f32 *) (o + 0x50));
+        FIELD(frame, f32, 0xF8) += FIELD(o, f32, 0x38);
+        FIELD(frame, f32, 0xFC) += FIELD(o, f32, 0x3C);
+        FIELD(frame, f32, 0x100) += FIELD(o, f32, 0x40);
+        func_001913A0((f32 *)(frame + 0xE8), (const f32 *)((u8 *)temp_s1 + 0xC), (f32 *) (o + 0x50));
+        temp_v0 = FIELD(temp_s1, u16, 0x1A);
+        if ((s32) temp_v0 >= 0) {
+            var_f2 = (f32) temp_v0;
+        } else {
+            var_f2 = 2.0f * (f32) ((temp_v0 >> 1) | (temp_v0 & 1));
+        }
+        FIELD(frame, f32, 0xE8) = FIELD(frame, f32, 0xF8) + (FIELD(frame, f32, 0xE8) * var_f2);
+        temp_v0_2 = FIELD(temp_s1, u16, 0x1A);
+        if ((s32) temp_v0_2 >= 0) {
+            var_f2_2 = (f32) temp_v0_2;
+        } else {
+            var_f2_2 = 2.0f * (f32) ((temp_v0_2 >> 1) | (temp_v0_2 & 1));
+        }
+        FIELD(frame, f32, 0xEC) = FIELD(frame, f32, 0xFC) + (FIELD(frame, f32, 0xEC) * var_f2_2);
+        temp_v0_3 = FIELD(temp_s1, u16, 0x1A);
+        if ((s32) temp_v0_3 >= 0) {
+            var_f2_3 = (f32) temp_v0_3;
+        } else {
+            var_f2_3 = 2.0f * (f32) ((temp_v0_3 >> 1) | (temp_v0_3 & 1));
+        }
+        var_f0 = FIELD(frame, f32, 0x100) + (FIELD(frame, f32, 0xF0) * var_f2_3);
+    } else {
+        temp_s0 = FIELD((FIELD(o, s32, 0x34) + (temp_v1 * 4)), f32 *, 0x820);
+        func_001913A0((f32 *)(frame + 0xF8), temp_s1, temp_s0);
+        FIELD(frame, f32, 0xF8) += FIELD(temp_s0, f32, 0x30);
+        FIELD(frame, f32, 0xFC) += FIELD(temp_s0, f32, 0x34);
+        FIELD(frame, f32, 0x100) += FIELD(temp_s0, f32, 0x38);
+        func_001913A0((f32 *)(frame + 0xE8), (const f32 *)((u8 *)temp_s1 + 0xC), temp_s0);
+        temp_v0_4 = FIELD(temp_s1, u16, 0x1A);
+        if ((s32) temp_v0_4 >= 0) {
+            var_f2_4 = (f32) temp_v0_4;
+        } else {
+            var_f2_4 = 2.0f * (f32) ((temp_v0_4 >> 1) | (temp_v0_4 & 1));
+        }
+        FIELD(frame, f32, 0xE8) = FIELD(frame, f32, 0xF8) + (FIELD(frame, f32, 0xE8) * var_f2_4);
+        temp_v0_5 = FIELD(temp_s1, u16, 0x1A);
+        if ((s32) temp_v0_5 >= 0) {
+            var_f2_5 = (f32) temp_v0_5;
+        } else {
+            var_f2_5 = 2.0f * (f32) ((temp_v0_5 >> 1) | (temp_v0_5 & 1));
+        }
+        FIELD(frame, f32, 0xEC) = FIELD(frame, f32, 0xFC) + (FIELD(frame, f32, 0xEC) * var_f2_5);
+        temp_v0_6 = FIELD(temp_s1, u16, 0x1A);
+        if ((s32) temp_v0_6 >= 0) {
+            var_f2_6 = (f32) temp_v0_6;
+        } else {
+            var_f2_6 = 2.0f * (f32) ((temp_v0_6 >> 1) | (temp_v0_6 & 1));
+        }
+        var_f0 = FIELD(frame, f32, 0x100) + (FIELD(frame, f32, 0xF0) * var_f2_6);
+    }
+    FIELD(frame, f32, 0xF0) = var_f0;
+    func_00341250((f32 *)(frame + 0xF8), (f32 *)(frame + 0xE8));
+    temp_v1_2 = FIELD(h, u8, 0x19);
+    if ((temp_v1_2 & 0x50) && (func_005494C0((const f32 *)(frame + 0xF8), (const f32 *)(frame + 0xE8), (f32 *)((u8 *)(u8 *)h + 0x1C), (f32 *)(frame + 0xD8), 0x2FFFF, 0, (u32 *)((s32 *)(frame + 0x108))) == 1)) {
+        if ((FIELD(frame, s32, 0x108) & 0xFFFF & ((!(temp_v1_2 & 0x40) ? 0x4002 : 0x4000) & 0xFFFF & 0xFFFF)) && !(FIELD(FIELD(h, u8 *, 0x14), u8, 0x16) & 8)) {
+            *k = (s32) ((u32) (((u32) (FIELD(frame, s32, 0x108) & 0xFFFF0000) >> 0x10) & 0xF00) >> 8);
+            if (FIELD(frame, s32, 0x108) & 2) {
+                if (FIELD((D_004747C1 + (*k * 0x60)), u8, 0) == 0) {
+                    var_s6 = 1;
+                }
+            } else {
+                var_s6 = 2;
+                *k += 0x10;
+            }
+            FIELD((frame + 0xE8), f32, 0) = FIELD(h, f32, 0x1C);
+            FIELD((frame + 0xE8), f32, 4) = (f32) FIELD(h, f32, 0x20);
+            FIELD((frame + 0xE8), f32, 8) = (f32) FIELD(h, f32, 0x24);
+            FIELD(h, u8, 0x1B) = 1U;
+            *done = 1;
+            if ((o != NULL) && (FIELD(frame, s32, 0x108) & 0x4000) && (FIELD(((*k * 2) + (F2_D_00476DD0 + 0x910 + (D_00306590.unk1C << 6))), s16, 0) != 0)) {
+                FIELD(o, u8, 0x11B) = (u8) (FIELD(o, u8, 0x11B) | 1);
+            }
+        } else {
+            FIELD((frame + 0xE8), f32, 0) = FIELD(h, f32, 0x1C);
+            FIELD((frame + 0xE8), f32, 4) = (f32) FIELD(h, f32, 0x20);
+            FIELD((frame + 0xE8), f32, 8) = (f32) FIELD(h, f32, 0x24);
+            FIELD(h, u8, 0x1B) = 1U;
+            *done = 1;
+        }
+    }
+    if ((FIELD(h, u8, 0x19) & 0x20) && (func_0054D420((f32 *)((const f32 *)(frame + 0xF8)), (f32 *)((const f32 *)(frame + 0xE8)), (f32 *)(frame + 0xB8), (f32 *)(frame + 0xC8), 0, 0, (frame + 0x10F)) == 1)) {
+        FIELD((frame + 0xE8), s64, 0) = (s64) FIELD((frame + 0xB8), s64, 0);
+        FIELD((frame + 0xE8), f32, 8) = (f32) FIELD((frame + 0xB8), f32, 8);
+        FIELD(h, u8, 0x1B) = 2U;
+        *done = 1;
+        var_s6 = 0;
+        if ((FIELD(o, u8, 2) == 9) && (FIELD(frame, u8, 0x10F) == 0x81)) {
+            FIELD(o, s8, 0x188) = 1;
+        }
+    }
+    temp_v0_7 = FIELD(temp_s1, u16, 0x18);
+    if ((s32) temp_v0_7 >= 0) {
+        var_f12 = (f32) temp_v0_7;
+    } else {
+        var_f12 = 2.0f * (f32) ((temp_v0_7 >> 1) | (temp_v0_7 & 1));
+    }
+    if (func_00549EA0(var_f12, h, (f32 *)(frame + 0xF8), (f32 *)(frame + 0xE8), (f32 *)(frame + 0xA8)) != 0) {
+        FIELD(h, u8, 0x1B) = 0U;
+        *done = 1;
+        var_s6 = 0;
+        FIELD((frame + 0xE8), s64, 0) = (s64) FIELD((frame + 0xA8), s64, 0);
+        FIELD((frame + 0xE8), f32, 8) = (f32) FIELD((frame + 0xA8), f32, 8);
+    } else {
+        temp_a0 = FIELD(h, u8, 0x1B);
+        if ((temp_a0 != 0) && !(FIELD(FIELD(h, u8 *, 0x14), u8, 0x16) & (1 << temp_a0))) {
+            func_005ACBE0(h, (f32 *)(frame + 0xB8), (f32 *)(frame + 0xD8), (f32 *)(frame + 0xC8), FIELD(frame, u8, 0x10F));
+        }
+    }
+    if (*done != 0) {
+        FIELD(h, u8, 0x28) = (u8) (FIELD(h, u8, 0x28) + 1);
+    }
+    return var_s6;
+}
+#endif
 #endif
 
 /* An attack that hit no one but the room: its result noted on the attacker (0x116; no targets in
@@ -1621,6 +2431,7 @@ s32 func_006BDEA0(f32 r, f32 len, f32 wide, f32 *c, f32 *apex, f32 *dir, f32 *ou
    func_0054AB30, by func_006BDEA0; def2's 0x20: only what nothing hides. */
 s32 func_0054B5C0(f32 wide, f32 len, Hit *h, f32 *from, f32 *dir);
 #ifdef NON_MATCHING   /* first draft (checked with accesscmp) */
+#ifndef VERSION_F2
 s32 func_0054B5C0(f32 wide, f32 len, Hit *h, f32 *from, f32 *dir) {
     f32 at[4];
     f32 best_at[4];
@@ -1733,6 +2544,136 @@ s32 func_0054B5C0(f32 wide, f32 len, Hit *h, f32 *from, f32 *dir) {
     }
     return n;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0054B5C0(f32 wide, f32 len, Hit *h, f32 *from, f32 *dir) {
+    u8 frame[0xF0];
+    f32 *var_s2;
+    f32 temp_f0;
+    f32 temp_f20;
+    f32 temp_f20_2;
+    f32 var_f0;
+    f32 var_f21;
+    s32 var_s6;
+    u32 var_s7;
+    u8 *temp_s1;
+    u8 *var_s0;
+    s32 temp_v1;
+    s32 temp_v1_2;
+    s32 var_s5;
+    u8 *var_fp;
+
+    var_s7 = 0;
+    var_s6 = 0;
+    var_s0 = NULL;
+    var_f21 = 0.0f;
+    FIELD(frame, f32 *, 0xC4) = dir;
+    while (var_s7 < (u16) D_0023BE08) {
+        temp_s1 = D_003937A0[var_s7];
+        if (F2_func_0054B2B0((u8 *)h, temp_s1) != 0) {
+            var_fp = FIELD(temp_s1, u8 *, 0x1D8);
+            FIELD(frame, s32, 0xB0) = 0;
+            var_s2 = FIELD(temp_s1, f32 *, 0x1DC);
+            var_s5 = 0;
+            while (var_s5 < (u8) FIELD(temp_s1, u8, 0x1E0)) {
+                if ((FIELD(frame, s32, 0xB0) == 0) && (!(FIELD(FIELD(h, u8 *, 0x14), u8, 0x16) & 0x20) || (func_00549860(from, var_s2, 0x2FFFF, 0, (s32 *)(frame + 0xE8)) != 1)) && (func_006BDEA0(FIELD(var_fp, f32, 0xC), len, wide, var_s2, from, FIELD(frame, f32 *, 0xC4), (f32 *)(frame + 0xD8)) == 1)) {
+                    temp_f0 = func_00191A70(func_001916E0(from, (const f32 *)(frame + 0xD8)));
+                    if (FIELD(FIELD(h, u8 *, 0x14), u8, 0xD) & 1) {
+                        FIELD(frame, s32, 0xB0) = 1;
+                        FIELD(temp_s1, u8, 0x13F) = (u8) (FIELD(temp_s1, u8, 0x13F) + 1);
+                        temp_v1 = FIELD(FIELD(h, u8 *, 0x14), u8, 6);
+                        temp_f20 = F2_func_0054C600(temp_s1, (u8 *)h, (frame + 0xEF), 0);
+                        if ((s32) FIELD(temp_s1, u8, 0x13C) < (s32) temp_v1) {
+                            FIELD(temp_s1, u8, 0x13C) = temp_v1;
+                            FIELD(temp_s1, u8, 0x142) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x13);
+                            FIELD(temp_s1, u8, 0x143) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x17);
+                            FIELD(temp_s1, u8, 0x151) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x1B);
+                            func_00548D80(temp_s1, h);
+                            FIELD(temp_s1, u8, 0x13D) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 4);
+                            FIELD(temp_s1, u8, 0x140) = FIELD(frame, u8, 0xEF);
+                            FIELD(temp_s1, u8, 0x141) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x12);
+                            FIELD(temp_s1, u8, 0x14C) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 7);
+                            FIELD(temp_s1, u8, 0x14D) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 8);
+                            FIELD(temp_s1, f32, 0x12C) = (f32) (FIELD(from, f32, 0) - FIELD(var_s2, f32, 0));
+                            FIELD(temp_s1, f32, 0x130) = (f32) (FIELD(from, f32, 4) - FIELD(var_s2, f32, 4));
+                            FIELD(temp_s1, f32, 0x134) = (f32) (FIELD(from, f32, 8) - FIELD(var_s2, f32, 8));
+                            func_00191750((f32 *) (temp_s1 + 0x12C));
+                            FIELD(temp_s1, s32, 0x11C) = (s32) FIELD(h, s32, 8);
+                            FIELD(temp_s1, s32, 0x144) = (s32) FIELD(h, s32, 0x2C);
+                            func_00548E40(temp_s1, h);
+                            FIELD(temp_s1, f32, 0x120) = (f32) FIELD((frame + 0xD8), f32, 0);
+                            FIELD(temp_s1, f32, 0x124) = (f32) FIELD((frame + 0xD8), f32, 4);
+                            FIELD(temp_s1, f32, 0x128) = (f32) FIELD((frame + 0xD8), f32, 8);
+                            FIELD(temp_s1, u8, 0x13E) = var_s5;
+                            if (!(temp_f20 <= 1.0f)) {
+                                func_00548DF0(temp_s1);
+                            }
+                        }
+                    } else {
+                        if (var_s6 == 0) {
+                            var_f21 = temp_f0;
+                            FIELD(frame, s32, 0xC0) = (s32) var_s5;
+                            var_s0 = temp_s1;
+                            FIELD(frame, f32, 0xC8) = FIELD(frame, f32, 0xD8);
+                            FIELD(frame, f32, 0xCC) = FIELD(frame, f32, 0xDC);
+                            var_f0 = FIELD(frame, f32, 0xE0);
+                            goto block_15;
+                        }
+                        if (temp_f0 < var_f21) {
+                            var_f21 = temp_f0;
+                            FIELD(frame, s32, 0xC0) = (s32) var_s5;
+                            var_s0 = temp_s1;
+                            FIELD(frame, f32, 0xC8) = FIELD(frame, f32, 0xD8);
+                            FIELD(frame, f32, 0xCC) = FIELD(frame, f32, 0xDC);
+                            var_f0 = FIELD(frame, f32, 0xE0);
+block_15:
+                            FIELD(frame, f32, 0xD0) = var_f0;
+                        }
+                    }
+                    var_s6 += 1;
+                }
+                var_s5 += 1;
+                var_s2 = (f32 *)((u8 *)var_s2 + 0xC);
+                var_fp = (u8 *)((u8 *)var_fp + 0x14);
+            }
+        }
+        var_s7 += 1;
+    }
+    if (var_s6 != 0) {
+        if (!(FIELD(FIELD(h, u8 *, 0x14), u8, 0xD) & 1)) {
+            FIELD(var_s0, u8, 0x13F) = (u8) (FIELD(var_s0, u8, 0x13F) + 1);
+            temp_v1_2 = FIELD(FIELD(h, u8 *, 0x14), u8, 6);
+            temp_f20_2 = F2_func_0054C600(var_s0, (u8 *)h, (frame + 0xEF), 0);
+            if ((s32) FIELD(var_s0, u8, 0x13C) < (s32) temp_v1_2) {
+                FIELD(var_s0, u8, 0x13C) = temp_v1_2;
+                FIELD(var_s0, u8, 0x142) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x13);
+                FIELD(var_s0, u8, 0x143) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x17);
+                FIELD(var_s0, u8, 0x151) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x1B);
+                func_00548D80(var_s0, h);
+                FIELD(var_s0, u8, 0x13D) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 4);
+                FIELD(var_s0, u8, 0x140) = FIELD(frame, u8, 0xEF);
+                FIELD(var_s0, u8, 0x141) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 0x12);
+                FIELD(var_s0, u8, 0x14C) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 7);
+                FIELD(var_s0, u8, 0x14D) = (u8) FIELD(FIELD(h, u8 *, 0x14), u8, 8);
+                FIELD(var_s0, s32, 0x11C) = (s32) FIELD(h, s32, 8);
+                FIELD(var_s0, s32, 0x144) = (s32) FIELD(h, s32, 0x2C);
+                func_00548E40(var_s0, h);
+                FIELD(var_s0, f32, 0x120) = (f32) FIELD((frame + 0xC8), f32, 0);
+                FIELD(var_s0, f32, 0x124) = (f32) FIELD((frame + 0xC8), f32, 4);
+                FIELD(var_s0, f32, 0x128) = (f32) FIELD((frame + 0xC8), f32, 8);
+                FIELD(var_s0, f32, 0x12C) = (f32) (FIELD(from, f32, 0) - FIELD(var_s2, f32, 0));
+                FIELD(var_s0, f32, 0x130) = (f32) (FIELD(from, f32, 4) - FIELD(var_s2, f32, 4));
+                FIELD(var_s0, f32, 0x134) = (f32) (FIELD(from, f32, 8) - FIELD(var_s2, f32, 8));
+                func_00191750((f32 *) (var_s0 + 0x12C));
+                FIELD(var_s0, s8, 0x13E) = (s8) FIELD(frame, s32, 0xC0);
+                if (!(temp_f20_2 <= 1.0f)) {
+                    func_00548DF0(var_s0);
+                }
+            }
+        }
+    }
+    return var_s6;
+}
+#endif
 #endif
 
 /* The room's things and doors in a shot's way (flag 0x10), as in func_005AAE60: to is cut there. */
@@ -1758,6 +2699,7 @@ s32 func_0054B5C0(f32 wide, f32 len, Hit *h, f32 *from, f32 *dir) {
 /* Attack kind 4, a spread of shot: like kind 3, but a cone (ShotShape.radius at its end), narrower
    when a wall cuts it short. */
 #ifdef NON_MATCHING   /* first draft (checked with accesscmp) */
+#ifndef VERSION_F2
 s32 func_005AB3C0(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done) {
     ShotShape *s = (ShotShape *)d->shape;
     s32 r = 0;
@@ -1822,6 +2764,129 @@ s32 func_005AB3C0(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_005AB3C0(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done) {
+    u8 frame[0x130];
+    Vec3 v3;
+    Vec3 v2;
+    Vec3 v;
+    f32 *temp_s2;
+    f32 *temp_s7;
+    f32 var_f0;
+    f32 var_f12;
+    f32 var_f20;
+    f32 var_f21;
+    s32 var_fp;
+    u16 temp_v0;
+    u16 temp_v0_2;
+    u16 temp_v0_3;
+    u16 temp_v1;
+    u8 temp_a0;
+
+    u8 temp_v1_2;
+
+    var_fp = 0;
+    temp_s2 = FIELD(d, f32 *, 4);
+    temp_v1 = FIELD(temp_s2, u16, 0x1C);
+    if (temp_v1 == 0xFFFF) {
+        func_001913A0(&v3.x, temp_s2, (f32 *) (o + 0x50));
+        v3.x += FIELD(o, f32, 0x38);
+        v3.y += FIELD(o, f32, 0x3C);
+        v3.z += FIELD(o, f32, 0x40);
+        func_001913A0(&v2.x, (const f32 *)((u8 *)temp_s2 + 0xC), (f32 *) (o + 0x50));
+    } else {
+        temp_s7 = FIELD((FIELD(o, s32, 0x34) + (temp_v1 * 4)), f32 *, 0x820);
+        func_001913A0(&v3.x, temp_s2, temp_s7);
+        v3.x += FIELD(temp_s7, f32, 0x30);
+        v3.y += FIELD(temp_s7, f32, 0x34);
+        v3.z += FIELD(temp_s7, f32, 0x38);
+        func_001913A0(&v2.x, (const f32 *)((u8 *)temp_s2 + 0xC), temp_s7);
+    }
+    temp_v0 = FIELD(temp_s2, u16, 0x1A);
+    if ((s32)temp_v0 >= 0) {
+        var_f21 = (f32)temp_v0;
+    } else {
+        var_f21 = 2.0f * (f32)((temp_v0 >> 1) | (temp_v0 & 1));
+    }
+    temp_v0_2 = FIELD(temp_s2, u16, 0x18);
+    if ((s32)temp_v0_2 >= 0) {
+        var_f20 = (f32)temp_v0_2;
+    } else {
+        var_f20 = 2.0f * (f32)((temp_v0_2 >> 1) | (temp_v0_2 & 1));
+    }
+    v.x = v3.x + (v2.x * var_f21);
+    v.y = v3.y + (v2.y * var_f21);
+    v.z = v3.z + (v2.z * var_f21);
+    FIELD((frame + 0xE8), s64, 0) = (s64)FIELD(&v.x, s64, 0);
+    FIELD((frame + 0xE8), f32, 8) = (f32)FIELD(&v.x, f32, 8);
+    temp_v1_2 = FIELD(h, u8, 0x19);
+    if ((temp_v1_2 & 0x50) && (func_005494C0(&v3.x, &v.x, (f32 *)((u8 *)(u8 *)h + 0x1C), (f32 *)(frame + 0xD8), 0x2FFFF, 0, (u32 *)((s32 *)(frame + 0x128))) == 1)) {
+        if ((FIELD(frame, s32, 0x128) & 0xFFFF & ((!(temp_v1_2 & 0x40) ? 0x4002 : 0x4000) & 0xFFFF & 0xFFFF)) && !(FIELD(FIELD(h, u8 *, 0x14), u8, 0x16) & 8)) {
+            *k = (s32)((u32)(((u32)(FIELD(frame, s32, 0x128) & 0xFFFF0000) >> 0x10) & 0xF00) >> 8);
+            if (FIELD(frame, s32, 0x128) & 2) {
+                if (FIELD((D_004747C1 + (*k * 0x60)), u8, 0) == 0) {
+                    var_fp = 1;
+                }
+            } else {
+                var_fp = 2;
+                *k += 0x10;
+            }
+            FIELD((frame + 0xE8), f32, 0) = FIELD(h, f32, 0x1C);
+            FIELD((frame + 0xE8), f32, 4) = (f32)FIELD(h, f32, 0x20);
+            FIELD((frame + 0xE8), f32, 8) = (f32)FIELD(h, f32, 0x24);
+            FIELD(h, u8, 0x1B) = 1;
+            *done = 1;
+            if ((o != NULL) && (FIELD(frame, s32, 0x128) & 0x4000) && (FIELD(((*k * 2) + (F2_D_00476DD0 + 0x910 + (D_00306590.unk1C << 6))), s16, 0) != 0)) {
+                FIELD(o, u8, 0x11B) = (u8)(FIELD(o, u8, 0x11B) | 1);
+            }
+        } else {
+            FIELD((frame + 0xE8), f32, 0) = FIELD(h, f32, 0x1C);
+            FIELD((frame + 0xE8), f32, 4) = (f32)FIELD(h, f32, 0x20);
+            FIELD((frame + 0xE8), f32, 8) = (f32)FIELD(h, f32, 0x24);
+            FIELD(h, u8, 0x1B) = 1;
+            *done = 1;
+        }
+    }
+    var_f12 = var_f20;
+    if (FIELD(h, u8, 0x19) & 0x20) {
+        if (func_0054D420(&v3.x, (f32 *)((const f32 *)(frame + 0xE8)), (f32 *)(frame + 0xB8), (f32 *)(frame + 0xC8), 0, 0, (frame + 0x12F)) == 1) {
+            FIELD(&v.x, s64, 0) = (s64)FIELD((frame + 0xB8), s64, 0);
+            FIELD(&v.x, f32, 8) = (f32)FIELD((frame + 0xB8), f32, 8);
+            FIELD(h, u8, 0x1B) = 2;
+            *done = 1;
+            var_fp = 0;
+            if (FIELD(o, u8, 2) == 9) {
+                if (FIELD(frame, u8, 0x12F) == 0x81) {
+                    FIELD(o, s8, 0x188) = 1;
+                }
+            }
+            temp_v0_3 = FIELD(temp_s2, u16, 0x1A);
+            var_f21 = func_001916E0(&v3.x, &v.x);
+            if ((s32)temp_v0_3 >= 0) {
+                var_f0 = (f32)temp_v0_3;
+            } else {
+                var_f0 = 2.0f * (f32)((temp_v0_3 >> 1) | (temp_v0_3 & 1));
+            }
+            var_f20 *= var_f21 / var_f0;
+        }
+        var_f12 = var_f20;
+    }
+    if (func_0054B5C0(var_f12, var_f21, h, &v3.x, &v2.x) != 0) {
+        FIELD(h, u8, 0x1B) = 0;
+        var_fp = 0;
+        *done = 1;
+    } else {
+        temp_a0 = FIELD(h, u8, 0x1B);
+        if ((temp_a0 != 0) && !(FIELD(FIELD(h, u8 *, 0x14), u8, 0x16) & (1 << temp_a0))) {
+            func_005ACBE0(h, (f32 *)(frame + 0xB8), (f32 *)(frame + 0xD8), (f32 *)(frame + 0xC8), FIELD(frame, u8, 0x12F));
+        }
+    }
+    if (*done != 0) {
+        FIELD(h, u8, 0x28) += 1;
+    }
+    return var_fp;
+}
+#endif
 #endif
 
 /* Where a cut goes: as ShotShape without a radius. */
@@ -1846,6 +2911,7 @@ s32 func_00194960(DebugLine *l);
 
 /* Attack kind 1, a line with no radius: as kind 3 (shown when the debug flag 0x3D is set). */
 #ifdef NON_MATCHING   /* first draft (checked with accesscmp) */
+#ifndef VERSION_F2
 s32 func_005AA410(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done) {
     LineShape *s = (LineShape *)d->shape;
     s32 r = 0;
@@ -1911,4 +2977,159 @@ s32 func_005AA410(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_004747C1[];
+extern u8 F2_D_00476DD0[];
+
+s32 func_005AA410(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done) {
+    u8 frame[0x170];
+    f32 *temp_s0;
+    f32 *temp_s1;
+    f32 var_f0;
+    f32 var_f2;
+    f32 var_f2_2;
+    f32 var_f2_3;
+    f32 var_f2_4;
+    f32 var_f2_5;
+    f32 var_f2_6;
+    s32 var_s6;
+    s32 temp_v0;
+    s32 temp_v0_2;
+    s32 temp_v0_3;
+    s32 temp_v0_4;
+    s32 temp_v0_5;
+    s32 temp_v0_6;
+    s32 temp_v1;
+    s32 temp_a0;
+    s32 temp_v1_2;
+
+    var_s6 = 0;
+    temp_s1 = FIELD(d, f32 *, 4);
+    temp_v1 = FIELD(temp_s1, u16, 0x1A);
+    if (temp_v1 == 0xFFFF) {
+        func_001913A0((f32 *)(frame + 0x158), temp_s1, (f32 *) (o + 0x50));
+        FIELD(frame, f32, 0x158) += FIELD(o, f32, 0x38);
+        FIELD(frame, f32, 0x15C) += FIELD(o, f32, 0x3C);
+        FIELD(frame, f32, 0x160) += FIELD(o, f32, 0x40);
+        func_001913A0((f32 *)(frame + 0x148), (const f32 *)((u8 *)temp_s1 + 0xC), (f32 *) (o + 0x50));
+        temp_v0 = FIELD(temp_s1, u16, 0x18);
+        if ((s32) temp_v0 >= 0) {
+            var_f2 = (f32) temp_v0;
+        } else {
+            var_f2 = 2.0f * (f32) ((temp_v0 >> 1) | (temp_v0 & 1));
+        }
+        FIELD(frame, f32, 0x148) = FIELD(frame, f32, 0x158) + (FIELD(frame, f32, 0x148) * var_f2);
+        temp_v0_2 = FIELD(temp_s1, u16, 0x18);
+        if ((s32) temp_v0_2 >= 0) {
+            var_f2_2 = (f32) temp_v0_2;
+        } else {
+            var_f2_2 = 2.0f * (f32) ((temp_v0_2 >> 1) | (temp_v0_2 & 1));
+        }
+        FIELD(frame, f32, 0x14C) = FIELD(frame, f32, 0x15C) + (FIELD(frame, f32, 0x14C) * var_f2_2);
+        temp_v0_3 = FIELD(temp_s1, u16, 0x18);
+        if ((s32) temp_v0_3 >= 0) {
+            var_f2_3 = (f32) temp_v0_3;
+        } else {
+            var_f2_3 = 2.0f * (f32) ((temp_v0_3 >> 1) | (temp_v0_3 & 1));
+        }
+        var_f0 = FIELD(frame, f32, 0x160) + (FIELD(frame, f32, 0x150) * var_f2_3);
+    } else {
+        temp_s0 = FIELD((FIELD(o, s32, 0x34) + (temp_v1 * 4)), f32 *, 0x820);
+        func_001913A0((f32 *)(frame + 0x158), temp_s1, temp_s0);
+        FIELD(frame, f32, 0x158) += FIELD(temp_s0, f32, 0x30);
+        FIELD(frame, f32, 0x15C) += FIELD(temp_s0, f32, 0x34);
+        FIELD(frame, f32, 0x160) += FIELD(temp_s0, f32, 0x38);
+        func_001913A0((f32 *)(frame + 0x148), (const f32 *)((u8 *)temp_s1 + 0xC), temp_s0);
+        temp_v0_4 = FIELD(temp_s1, u16, 0x18);
+        if ((s32) temp_v0_4 >= 0) {
+            var_f2_4 = (f32) temp_v0_4;
+        } else {
+            var_f2_4 = 2.0f * (f32) ((temp_v0_4 >> 1) | (temp_v0_4 & 1));
+        }
+        FIELD(frame, f32, 0x148) = FIELD(frame, f32, 0x158) + (FIELD(frame, f32, 0x148) * var_f2_4);
+        temp_v0_5 = FIELD(temp_s1, u16, 0x18);
+        if ((s32) temp_v0_5 >= 0) {
+            var_f2_5 = (f32) temp_v0_5;
+        } else {
+            var_f2_5 = 2.0f * (f32) ((temp_v0_5 >> 1) | (temp_v0_5 & 1));
+        }
+        FIELD(frame, f32, 0x14C) = FIELD(frame, f32, 0x15C) + (FIELD(frame, f32, 0x14C) * var_f2_5);
+        temp_v0_6 = FIELD(temp_s1, u16, 0x18);
+        if ((s32) temp_v0_6 >= 0) {
+            var_f2_6 = (f32) temp_v0_6;
+        } else {
+            var_f2_6 = 2.0f * (f32) ((temp_v0_6 >> 1) | (temp_v0_6 & 1));
+        }
+        var_f0 = FIELD(frame, f32, 0x160) + (FIELD(frame, f32, 0x150) * var_f2_6);
+    }
+    FIELD(frame, f32, 0x150) = var_f0;
+    func_00341250((f32 *)(frame + 0x158), (f32 *)(frame + 0x148));
+    temp_v1_2 = FIELD(h, u8, 0x19);
+    if ((temp_v1_2 & 0x50) && (func_005494C0((const f32 *)(frame + 0x158), (const f32 *)(frame + 0x148), (f32 *)((u8 *)(u8 *)h + 0x1C), (f32 *)(frame + 0x138), 0x2FFFF, 0, (u32 *)((s32 *)(frame + 0x168))) == 1)) {
+        if ((FIELD(frame, s32, 0x168) & 0xFFFF & ((!(temp_v1_2 & 0x40) ? 0x4002 : 0x4000) & 0xFFFF & 0xFFFF)) && !(FIELD(FIELD(h, u8 *, 0x14), u8, 0x16) & 8)) {
+            *k = (s32) ((u32) (((u32) (FIELD(frame, s32, 0x168) & 0xFFFF0000) >> 0x10) & 0xF00) >> 8);
+            if (FIELD(frame, s32, 0x168) & 2) {
+                if (FIELD((D_004747C1 + (*k * 0x60)), u8, 0) == 0) {
+                    var_s6 = 1;
+                }
+            } else {
+                var_s6 = 2;
+                *k += 0x10;
+            }
+            FIELD((frame + 0x148), f32, 0) = FIELD(h, f32, 0x1C);
+            FIELD((frame + 0x148), f32, 4) = (f32) FIELD(h, f32, 0x20);
+            FIELD((frame + 0x148), f32, 8) = (f32) FIELD(h, f32, 0x24);
+            FIELD(h, u8, 0x1B) = 1U;
+            *done = 1;
+            if ((o != NULL) && (FIELD(frame, s32, 0x168) & 0x4000) && (FIELD(((*k * 2) + (F2_D_00476DD0 + 0x910 + (D_00306590.unk1C << 6))), s16, 0) != 0)) {
+                FIELD(o, u8, 0x11B) = (u8) (FIELD(o, u8, 0x11B) | 1);
+            }
+        } else {
+            FIELD((frame + 0x148), f32, 0) = FIELD(h, f32, 0x1C);
+            FIELD((frame + 0x148), f32, 4) = (f32) FIELD(h, f32, 0x20);
+            FIELD((frame + 0x148), f32, 8) = (f32) FIELD(h, f32, 0x24);
+            FIELD(h, u8, 0x1B) = 1U;
+            *done = 1;
+        }
+    }
+    if ((FIELD(h, u8, 0x19) & 0x20) && (func_0054D420((f32 *)((const f32 *)(frame + 0x158)), (f32 *)((const f32 *)(frame + 0x148)), (f32 *)(frame + 0x118), (f32 *)(frame + 0x128), 0, 0, (frame + 0x16F)) == 1)) {
+        FIELD((frame + 0x148), s64, 0) = (s64) FIELD((frame + 0x118), s64, 0);
+        FIELD((frame + 0x148), f32, 8) = (f32) FIELD((frame + 0x118), f32, 8);
+        FIELD(h, u8, 0x1B) = 2U;
+        *done = 1;
+        var_s6 = 0;
+        if ((FIELD(o, u8, 2) == 9) && (FIELD(frame, u8, 0x16F) == 0x81)) {
+            FIELD(o, s8, 0x188) = 1;
+        }
+    }
+    if (func_00549EA0(0.0f, h, (f32 *)(frame + 0x158), (f32 *)(frame + 0x148), (f32 *)(frame + 0x108)) != 0) {
+        FIELD(h, u8, 0x1B) = 0U;
+        *done = 1;
+        var_s6 = 0;
+        FIELD((frame + 0x148), s64, 0) = (s64) FIELD((frame + 0x108), s64, 0);
+        FIELD((frame + 0x148), f32, 8) = (f32) FIELD((frame + 0x108), f32, 8);
+    } else {
+        temp_a0 = FIELD(h, u8, 0x1B);
+        if ((temp_a0 != 0) && !(FIELD(FIELD(h, u8 *, 0x14), u8, 0x16) & (1 << temp_a0))) {
+            func_005ACBE0(h, (f32 *)(frame + 0x118), (f32 *)(frame + 0x138), (f32 *)(frame + 0x128), FIELD(frame, u8, 0x16F));
+        }
+    }
+    if (func_001B6980(0x3D) != 0) {
+        func_0018F7C0((f32 *)(frame + 0xC0));
+        func_001AE9C0(0x1A, (void *)((u32) (frame + 0xC0)));
+        FIELD(frame, s32, 0xBC) = 0xFFFF0000;
+        FIELD(frame, s32, 0xB8) = 0xFFFF0000;
+        FIELD((frame + 0xA0), s64, 0) = (s64) FIELD((frame + 0x158), s64, 0);
+        FIELD((frame + 0xA0), f32, 8) = (f32) FIELD((frame + 0x158), f32, 8);
+        FIELD((frame + 0xAC), f32, 0) = (f32) FIELD((frame + 0x148), f32, 0);
+        FIELD((frame + 0xAC), f32, 4) = (f32) FIELD((frame + 0x148), f32, 4);
+        FIELD((frame + 0xAC), f32, 8) = (f32) FIELD((frame + 0x148), f32, 8);
+        func_00194960((DebugLine *)(frame + 0xA0));
+    }
+    if (*done != 0) {
+        FIELD(h, u8, 0x28) = (u8) (FIELD(h, u8, 0x28) + 1);
+    }
+    return var_s6;
+}
+#endif
 #endif

@@ -492,6 +492,7 @@ void func_00683720(u8 n) {
 /* Door bit of room gives way (another player's news). */
 void func_00540C00(u8 room, u8 bit);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_00540C00(u8 room, u8 bit) {
     if (bit >= 0x10) {
         return;
@@ -506,6 +507,37 @@ void func_00540C00(u8 room, u8 bit) {
         func_00683720(bit);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_0048AFB8[];
+extern u8 F2_D_0047972B[];
+extern u8 F2_D_00479736[];
+
+void func_00540C00(u8 room, u8 bit) {
+    s32 temp_a1;
+    s32 temp_a1_2;
+    s32 temp_a3;
+
+    s32 temp_a4;
+
+    temp_a4 = bit & 0xFF;
+    if (temp_a4 < 0x10) {
+        temp_a3 = room & 0xFF;
+        if (FIELD((D_0048AFB8 + (temp_a3 * 0xC)), u16, 0) & (1 << temp_a4)) {
+            if (temp_a3 == D_00306590.unk1C) {
+                temp_a1 = temp_a4 * 0x60;
+                FIELD((F2_D_0047972B + temp_a1), s8, 0) = 0;
+                FIELD((F2_D_00479736 + temp_a1), s16, 0) = 0;
+                func_006838D0(bit);
+            }
+        } else if (temp_a3 == D_00306590.unk1C) {
+            temp_a1_2 = temp_a4 * 0x60;
+            FIELD((F2_D_0047972B + temp_a1_2), s8, 0) = 0;
+            FIELD((F2_D_00479736 + temp_a1_2), s16, 0) = 0;
+            func_00683720(bit);
+        }
+    }
+}
+#endif
 #endif
 
 /* (Nothing.) */

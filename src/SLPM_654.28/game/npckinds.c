@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef VERSION_F2
+#include "enemy.h"
+#endif
 #include "options.h"
 #include "game.h"
 #include "object.h"
@@ -201,6 +204,7 @@ void func_0068B720(Npc *n) {
 }
 
 /* (model 0x64) Five stops: waits for us at each, walks on, fires at what follows; the other: to a door. */
+#ifndef VERSION_F2
 void func_0068B8F0(Npc *n) {
     if (n->unkBB4 == 0x64) {
         switch (n->unk1150) {
@@ -242,6 +246,14 @@ void func_0068B8F0(Npc *n) {
         func_0068C160(n);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_006A0AB0(Npc *arg0);
+
+void func_0068B8F0(Npc *n) {
+    n->unkBA0 |= 0x10000000;
+    F2_func_006A0AB0(n);
+}
+#endif
 
 static void func_0068BA00(Npc *n) {
     NPC_ON(n)
@@ -447,6 +459,7 @@ void func_0068FC60(Npc *n) {
     NPC_WAKE(n)
 }
 
+#ifndef VERSION_F2
 void func_0068FDD0(Npc *n) {
     if (n->unk1E2 == 1) {
         switch (n->unk1150) {
@@ -474,6 +487,23 @@ void func_0068FDD0(Npc *n) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00690A90(Npc *n);
+
+void func_0068FDD0(Npc *n) {
+    switch (n->unk1150) {
+    case 0:
+        func_00690A90(n);
+        break;
+    case 1:
+        func_0068FFA0(n);
+        break;
+    case 2:
+        func_00690380(n);
+        break;
+    }
+}
+#endif
 
 static void func_0068FEE0(Npc *n) {
     NPC_ON(n)
@@ -572,6 +602,7 @@ typedef struct {
 extern TwoStops D_006FBB30;
 extern Vec3 D_006FBB48;
 
+#ifndef VERSION_F2
 void func_00690380(Npc *n) {
     TwoStops s = D_006FBB30;
     Vec3 in = D_006FBB48;
@@ -610,6 +641,53 @@ void func_00690380(Npc *n) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00690380(Npc *n) {
+    NpcRecord *temp_a5;
+    u8 temp_a4;
+
+    u8 var_v1;
+
+    temp_a4 = n->unkFD0[2];
+    temp_a5 = &D_003614F0[n->slot];
+    switch (temp_a4) {
+    case 0:
+        if (!(n->unkBA0 & 0x08000000)) {
+            if (n->unkFB7 != 3) {
+                n->act[0] = 0;
+                n->act[1] = 0;
+                n->act[2] = 0;
+                n->act[3] = 0;
+                n->unkFB8[0] = 0;
+            }
+            n->unkFB7 = 3;
+            n->visible = 1;
+        }
+        n->unkFD0[2] += 1;
+        n->unkFCC = 1;
+        n->unkFF4 = (u16)n->unk92;
+        break;
+    case 1:
+        if (FIELD(((u8 *)&D_00476DD0->unkBA0 + (D_0048BF60.unk1D * 0x1100)), s32, 0) & 0x02000000) {
+            var_v1 = temp_a5->flags & 0xFE;
+block_15:
+            temp_a5->flags = var_v1;
+        } else {
+            if ((s8)n->unkFCC == 0) {
+                n->unkFD0[2] = temp_a4 + 1;
+                n->visible = 0;
+                return;
+            }
+        case 3:;
+        }
+        break;
+    case 2:
+        var_v1 = temp_a5->flags & 0xFE;
+        goto block_15;
+        break;
+    }
+}
+#endif
 
 /* Its record keeps where it is. */
 void func_00690620(Npc *n) {
@@ -655,6 +733,7 @@ void func_006908D0(Npc *n) {
     }
 }
 
+#ifndef VERSION_F2
 void func_00690910(Npc *n) {
     if (n->unk1E2 == 0x50) {
         switch (n->unk1150) {
@@ -684,6 +763,118 @@ void func_00690910(Npc *n) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_00740CC0[];
+
+void func_00690910(Npc *n) {
+    u8 frame[0x30];
+    NpcRecord *temp_v1;
+    s32 temp_a1;
+
+    u8 var_v1;
+
+    FIELD((frame + 0x20), s64, 0) = (s64)FIELD(F2_D_00740CC0, s64, 0);
+    FIELD((frame + 0x20), f32, 8) = (f32)FIELD(F2_D_00740CC0, f32, 8);
+    temp_v1 = &D_003614F0[n->slot];
+    switch (n->unkFD0[2]) {
+    case 0:
+        if (!(n->unkBA0 & 0x08000000)) {
+            if (n->unkFB7 != 0) {
+                n->act[0] = 0;
+                n->act[1] = 0;
+                n->act[2] = 0;
+                n->act[3] = 0;
+                n->unkFB8[0] = 0;
+            }
+            n->unkFB7 = 0;
+            n->visible = 1;
+        }
+        n->unkFD0[2] += 1;
+        n->unk1156[9] = 1;
+        break;
+    case 1:
+        temp_a1 = n->unk4[1] + 0x1A;
+        if ((1 << (temp_a1 & 0x1F)) & FIELD(((u8 *)(u8 *)&D_0048AC10 + ((temp_a1 >> 5) * 4)), s32, 0)) {
+            n->unk1156[9] = 0;
+            if (n->unkBB4 == 0x65) {
+                var_v1 = n->unkFD0[2] + 1;
+block_33:
+                n->unkFD0[2] = var_v1;
+            } else {
+                n->unkFD0[2] = 4;
+                n->unkFD4 = (s16)FIELD(temp_v1, u16, 0x54);
+                FIELD(n, u16, 0xFF2) = (u16)FIELD(temp_v1, u16, 0x56);
+                FIELD(n, u16, 0xFF2) = 0;
+                n->unk113D[0x12] = 1;
+                n->unkFCC = 1;
+                n->unkFB7 = 0xFF;
+                if (!(n->unkBA0 & 0x08000000)) {
+                    if (n->unkFB7 != 8) {
+                        n->act[0] = 0;
+                        n->act[1] = 0;
+                        n->act[2] = 0;
+                        n->act[3] = 0;
+                        n->unkFB8[0] = 0;
+                    }
+                    n->unkFB7 = 8;
+                    n->visible = 1;
+                    return;
+                }
+            }
+        } else {
+        }
+        break;
+    case 2:
+        func_0068AE50(n, (f32 *)(frame + 0x20));
+        if (!(n->unkBA0 & 0x08000000)) {
+            if (n->unkFB7 != 1) {
+                n->act[0] = 0;
+                n->act[1] = 0;
+                n->act[2] = 0;
+                n->act[3] = 0;
+                n->unkFB8[0] = 0;
+            }
+            n->unkFB7 = 1;
+            n->visible = 1;
+        }
+        if (func_00634380((Npc *)n, (f32 *)(frame + 0x20)) < 20.0f) {
+            n->unkFD0[2] += 1;
+            if (!(n->unkBA0 & 0x08000000)) {
+                if (n->unkFB7 != 0) {
+                    n->act[0] = 0;
+                    n->act[1] = 0;
+                    n->act[2] = 0;
+                    n->act[3] = 0;
+                    n->unkFB8[0] = 0;
+                }
+                n->unkFB7 = 0;
+                n->visible = 1;
+            }
+        }
+        break;
+    case 3:
+        if (!(n->unkBA0 & 0x08000000)) {
+            if (n->unkFB7 != 0) {
+                n->act[0] = 0;
+                n->act[1] = 0;
+                n->act[2] = 0;
+                n->act[3] = 0;
+                n->unkFB8[0] = 0;
+            }
+            n->unkFB7 = 0;
+            n->visible = 1;
+        }
+        n->unk1156[9] = 1;
+        break;
+    case 4:
+        var_v1 = 3;
+        if ((s8)n->unkFCC == 0) {
+            goto block_33;
+        }
+        break;
+    }
+}
+#endif
 
 void func_00690A90(Npc *n) {
     switch (NPC_STEP(n)) {
@@ -700,6 +891,7 @@ void func_00690A90(Npc *n) {
 extern Vec3 D_006FBB58;
 extern Vec3 D_006FBB68;
 
+#ifndef VERSION_F2
 void func_00690B20(Npc *n) {
     Vec3 v = D_006FBB58;
 
@@ -710,6 +902,32 @@ void func_00690B20(Npc *n) {
         func_0068FEE0(n);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00690B20(Npc *n) {
+    Vec3 v;
+
+    FIELD(&v.x, s64, 0) = (s64)FIELD(&D_006FBB58, s64, 0);
+    FIELD(&v.x, f32, 8) = (f32)D_006FBB58.z;
+    n->goal[0] = v.x;
+    n->goal[1] = v.y;
+    n->goal[2] = v.z;
+    func_0068AE50(n, n->goal);
+    if (!(n->unkBA0 & 0x08000000)) {
+        if (n->unkFB7 != 1) {
+            n->act[0] = 0;
+            n->act[1] = 0;
+            n->act[2] = 0;
+            n->act[3] = 0;
+            n->unkFB8[0] = 0;
+        }
+        n->unkFB7 = 1;
+        n->visible = 1;
+    }
+    if (!(func_00634380((Npc *)n, n->goal) >= 20.0f)) {
+        func_0068FEE0(n);
+    }
+}
+#endif
 
 /* Out of the door, and into room 0x4C. */
 void func_00690BF0(Npc *n) {
@@ -774,6 +992,7 @@ void func_00692170(Npc *n) {
     NPC_WAKE(n)
 }
 
+#ifndef VERSION_F2
 void func_006922E0(Npc *n) {
     if (n->unk1E2 == 8) {
         switch (n->unk1150) {
@@ -794,6 +1013,24 @@ void func_006922E0(Npc *n) {
         func_00692A20(n);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006922E0(Npc *n) {
+    switch (n->unk1150) {
+    case 0:
+        func_006923B0(n);
+        break;
+    case 1:
+        func_00692480(n);
+        break;
+    case 2:
+        func_00692560(n);
+        break;
+    case 3:
+        func_00692820(n);
+        break;
+    }
+}
+#endif
 
 static void func_00692390(Npc *n) {
     NPC_ON(n)
@@ -802,6 +1039,7 @@ static void func_00692390(Npc *n) {
 extern char D_0070C180[];       /* the demo's file */
 
 /* Not there until event 2; then put on its spot and its scene is loaded. */
+#ifndef VERSION_F2
 void func_006923B0(Npc *n) {
     NPC_WAKE(n)
     if (D_0048AD90[0] & 4) {
@@ -815,7 +1053,31 @@ void func_006923B0(Npc *n) {
         n->visible = 0;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 F2_D_0048FE74;
+void F2_func_00703840(u8 *arg0);
 
+void func_006923B0(Npc *n) {
+    n->unkBA0 |= 0x4000;
+    if (!(n->unkBA0 & 0x08000000)) {
+        if (n->unkFB7 != 0) {
+            n->act[0] = 0;
+            n->act[1] = 0;
+            n->act[2] = 0;
+            n->act[3] = 0;
+            n->unkFB8[0] = 0;
+        }
+        n->unkFB7 = 0;
+        n->visible = 1;
+    }
+    if (F2_D_0048FE74 & 0x400) {
+        F2_func_00703840((u8 *)n);
+        func_00690620(n);
+    }
+}
+#endif
+
+#ifndef VERSION_F2
 void func_00692480(Npc *n) {
     switch (NPC_STEP(n)) {
     case 0:
@@ -833,6 +1095,33 @@ void func_00692480(Npc *n) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00692480(Npc *n) {
+    n->unkBA0 |= 0x4000;
+    n->unk54A &= 0xFFFE;
+    n->unkBA0 |= 0x10000000;
+    n->unk31[1] = 0xFF;
+    n->unkFD4 = 0x65B;
+    FIELD(n, s16, 0xFF2) = 0;
+    n->unk113D[0x12] = 1;
+    n->unkFCC = 1;
+    n->unkFB7 = 0xFF;
+    if (!(n->unkBA0 & 0x08000000)) {
+        if (n->unkFB7 != 8) {
+            n->act[0] = 0;
+            n->act[1] = 0;
+            n->act[2] = 0;
+            n->act[3] = 0;
+            n->unkFB8[0] = 0;
+        }
+        n->unkFB7 = 8;
+        n->visible = 1;
+    }
+    n->unk544 = 2;
+    F2_func_00703840((u8 *)n);
+    func_00690620(n);
+}
+#endif
 
 extern s16 D_006FC0E0[];        /* the scene's cuts: when, */
 extern s8 D_0023B030[6];         /* what is said (-1 nothing), */
@@ -840,6 +1129,7 @@ extern u8 D_0023B038[6];         /* and through which camera */
 
 /* The scene. */
 #ifdef NON_MATCHING   /* registers, delay slots */
+#ifndef VERSION_F2
 void func_00692560(Npc *n) {
     s16 timer;
     s8 line;
@@ -898,11 +1188,22 @@ void func_00692560(Npc *n) {
         n->unkFC4[0]++;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00692560(Npc *n) {
+    n->unkBA0 |= 0x4000;
+    n->unk54A &= 0xFFFE;
+    if ((s8)n->unkFCC == 0) {
+        F2_func_00703840((u8 *)n);
+        func_00690620(n);
+    }
+}
+#endif
 #endif
 
 extern Vec3 D_006FC0F0;
 
 /* Leaves for room 0xB. */
+#ifndef VERSION_F2
 void func_00692820(Npc *n) {
     Vec3 in = D_006FC0F0;
     NpcRecord *r = &D_003614F0[n->slot];
@@ -944,6 +1245,22 @@ void func_00692820(Npc *n) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00692820(Npc *n) {
+    n->unkBA0 |= 0x4000;
+    if (!(n->unkBA0 & 0x08000000)) {
+        if (n->unkFB7 != 0) {
+            n->act[0] = 0;
+            n->act[1] = 0;
+            n->act[2] = 0;
+            n->act[3] = 0;
+            n->unkFB8[0] = 0;
+        }
+        n->unkFB7 = 0;
+        n->visible = 1;
+    }
+}
+#endif
 
 extern Vec3 D_006FC100[3];      /* its beat, */
 extern u8 D_0023B048[3];         /* where it stops */
@@ -1059,6 +1376,7 @@ void func_00692FA0(Npc *n) {
     }
 }
 
+#ifndef VERSION_F2
 void func_00693040(Npc *n) {
     switch (NPC_STEP(n)) {
     case 0:
@@ -1077,6 +1395,60 @@ void func_00693040(Npc *n) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_0048AD94;
+
+void func_00693040(Npc *n) {
+    u8 temp_a3;
+
+    temp_a3 = n->unkFD0[2];
+    switch (temp_a3) {
+    case 0:
+        n->unkFD4 = 0x64D;
+        FIELD(n, s16, 0xFF2) = 0;
+        n->unk113D[0x12] = 1;
+        n->unkFCC = 1;
+        n->unkFB7 = 0xFF;
+        if (!(n->unkBA0 & 0x08000000)) {
+            if (n->unkFB7 != 8) {
+                n->act[0] = 0;
+                n->act[1] = 0;
+                n->act[2] = 0;
+                n->act[3] = 0;
+                n->unkFB8[0] = 0;
+            }
+            n->unkFB7 = 8;
+            n->visible = 1;
+        }
+        n->unkFD0[2] += 1;
+        break;
+    case 1:
+        if ((D_00306590.unk1A != 1) && (n->unkBB4 == 0x79) && (D_0048AD94 & 0x100)) {
+            n->unkFD0[2] = temp_a3 + 1;
+        }
+        if ((s8)n->unkFCC == 0) {
+            n->unkFD4 = 0x64D;
+            FIELD(n, s16, 0xFF2) = 0;
+            n->unk113D[0x12] = 1;
+            n->unkFCC = 1;
+            n->unkFB7 = 0xFF;
+            if (!(n->unkBA0 & 0x08000000)) {
+                if (n->unkFB7 != 8) {
+                    n->act[0] = 0;
+                    n->act[1] = 0;
+                    n->act[2] = 0;
+                    n->act[3] = 0;
+                    n->unkFB8[0] = 0;
+                }
+                n->unkFB7 = 8;
+                n->visible = 1;
+            }
+        }
+    case 2:
+        break;
+    }
+}
+#endif
 
 /* ---- model 0x67 (room 0x16) ---- */
 

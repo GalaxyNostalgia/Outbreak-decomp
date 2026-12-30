@@ -115,6 +115,7 @@ void func_0055C4B0(DrawObjFull *o) {
 /* A player drops what they hold (how 0: ours, 1: another's); the number of things, -1 if none. */
 
 /* Action 4: down for good, by act[1]. */
+#ifndef VERSION_F2
 void func_00596660(DrawObjFull *o) {
     o->unkBA0 |= GAME(0x20000, 0x4000000);
     if (o->unkC7C != 0) {
@@ -170,6 +171,80 @@ void func_00596660(DrawObjFull *o) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 F2_func_005A33A0();
+
+void func_00596660(DrawObjFull *o) {
+    o->unkBA0 |= 0x04000000;
+    o->unkBA0 &= 0xF7FFFFFF;
+    if (o->unkC7C != 0) {
+        func_00581560(o->unkC7C);
+        o->unkC7C = 0;
+        o->unkCA8 = 0;
+    }
+    if (!(o->unkBA4 & 0x02000000)) {
+        func_005C5A90(o, 0);
+    }
+    if ((o->act[1] > 0) && (o->act[2] == 0)) {
+        if (func_001AF540(o) == 1) {
+            if (o->act[1] != 7) {
+                func_0034B7D0(0x26, 0, 0);
+            }
+        } else if (o->type == 0) {
+            func_0034B7D0(0xC, (((o->unkB98 & 0xF) << 0xC) | (o->unkBB4 & 0xFFF)) & 0xFFFF, 0);
+        }
+    }
+    switch (o->act[1]) {
+    case 0:
+        func_00599D80(o);
+        break;
+    case 1:
+        func_0059A300(o);
+        break;
+    case 2:
+        func_0059A4D0(o);
+        break;
+    case 3:
+        func_0059A5C0(o);
+        break;
+    case 4:
+        func_0059A8D0(o);
+        break;
+    case 5:
+        func_0059A9E0(o);
+        break;
+    case 6:
+        func_0059AAC0(o);
+        break;
+    case 7:
+        func_0059ABA0(o);
+        break;
+    case 8:
+        func_0059AC60(o);
+        break;
+    case 9:
+        F2_func_005A33A0(o);
+        break;
+    case 0xA:
+        func_0059AED0(o);
+        break;
+    case 0xB:
+        func_0059AFB0(o);
+        break;
+    default:
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        func_005A4490(o, 0x2050, 0.0f, 10.0f);
+        func_0055C4E0((DrawObjFull *)o);
+        break;
+    }
+}
+#endif
 
 /* Falls and lies, then (0xA on) waits for help or the end: unkC5C frames from one crawl to the next. */
 #ifdef NON_MATCHING   /* cvt.w.s */

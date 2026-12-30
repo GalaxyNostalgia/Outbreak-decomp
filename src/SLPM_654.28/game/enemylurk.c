@@ -161,6 +161,7 @@ void func_006BAF40(Thing *t) {
 }
 
 /* Action 1: in hiding. */
+#ifndef VERSION_F2
 void func_006BB110(Thing *t) {
     if (t->unkB9C != 1) {
         func_00604750(t, t->unkBCC, t->unkBD0, t->unkC8C, t->unkD55);
@@ -168,6 +169,14 @@ void func_006BB110(Thing *t) {
     func_00604000(t, 0xFA0);
     D_0023B240[t->act[1]](t);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006BB110(Thing *t) {
+    if (t->unkB9C != 1) {
+        func_00604750(t, t->unkBCC, t->unkBD0, t->unkC8C, t->unkD55);
+    }
+    ((s16 (*)(Thing *)) D_0023B240[t->act[1]])(t);
+}
+#endif
 
 void func_006BB180(Thing *t) {
     t->unk32 = 0xFF;
@@ -197,12 +206,21 @@ void func_006BB230(Thing *t) {
     }
 }
 
+#ifndef VERSION_F2
 void func_006BB2F0(Thing *t) {
     t->unk32 = 0xFF;
     t->unkC94 |= 0x209;
     t->visible = 0;
     D_0023B278[t->act[2]](t);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006BB2F0(Thing *t) {
+    t->unk32 = 0xFF;
+    t->unkC94 |= 0x209;
+    t->visible = 0;
+    ((s16 (*)(Thing *)) D_0023B278[t->act[2]])(t);
+}
+#endif
 
 void func_006BB330(Thing *t) {
     t->act[2]++;
@@ -250,6 +268,7 @@ void func_006BB450(Thing *t) {
 }
 
 /* Told (1) that someone is in its arms: holds them; else back after 300 frames with nobody near. */
+#ifndef VERSION_F2
 void func_006BB4E0(Thing *t) {
     func_0055C030(t, 1.0f);
     if (TOLD(t) == 1) {
@@ -272,6 +291,32 @@ void func_006BB4E0(Thing *t) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006BB4E0(Thing *t) {
+    func_0055C030(t, 1.0f);
+    if (t->unkB1E == 1) {
+        if (func_00579C10(t) != 0) {
+            if (t->unkB1F == 0) {
+                t->unkC39 = 0;
+            } else {
+                t->unkC39 = 1;
+            }
+            func_006BBB60(t, 2, 1);
+            t->unkC94 |= 0x2000;
+        }
+    } else if (!(t->unkBD4 < 500.0f)) {
+        if (t->unkE != 0) {
+            t->unkE--;
+            if (t->unkE <= 0) {
+                t->parts[0x21] |= 1;
+                func_006BBB60(t, 3, 0);
+            }
+        } else {
+            t->unkE = (s16)(0x12C / (s32)D_0023BF7C);
+        }
+    }
+}
+#endif
 
 /* Its motion for the side they are on (unkC39). */
 #define SIDE_MOTION(t, a, b) \
@@ -284,6 +329,7 @@ void func_006BB4E0(Thing *t) {
     } while (0)
 
 /* Holds its target (their motion 0xB0); goes back when they get loose. */
+#ifndef VERSION_F2
 void func_006BB5E0(Thing *t) {
     u8 *o = t->target;
 
@@ -293,6 +339,19 @@ void func_006BB5E0(Thing *t) {
     }
     D_006FFFD0[t->act[2]](t);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006BB5E0(Thing *t) {
+    t->unk54A = 0x2C;
+    t->unkC94 |= 0x2000;
+    if (FIELD(t->target, u8, 0x54B) != 0xB0) {
+        if ((t->act[2] >= 2) && (t->act[2] < 5)) {
+            func_006BBB60(t, 3, 0);
+            t->unkC94 &= ~0x2000;
+        }
+    }
+    ((s16 (*)(Thing *)) D_006FFFD0[t->act[2]])(t);
+}
+#endif
 
 void func_006BB660(Thing *t) {
     t->act[2]++;
@@ -300,6 +359,7 @@ void func_006BB660(Thing *t) {
     HURT(t) |= 1;
 }
 
+#ifndef VERSION_F2
 void func_006BB6A0(Thing *t) {
     u8 *o = t->target;
 
@@ -313,6 +373,30 @@ void func_006BB6A0(Thing *t) {
         func_006BBB60(t, 3, 0);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006BB6A0(Thing *t) {
+    u8 *temp_s0;
+
+    temp_s0 = t->target;
+    if (FIELD(temp_s0, u8, 0x54B) == 0xB0) {
+        t->act[2] += 2;
+        t->unkE = 3;
+        if (t->unkC39 != 0) {
+            func_006BBF30(t, 4);
+        } else {
+            func_006BBF30(t, 7);
+        }
+        func_0055C4E0(t);
+        FIELD(temp_s0, s8, 0xB36) = 0x62;
+        return;
+    }
+    t->unk10--;
+    if (t->unk10 <= 0) {
+        func_006BBB60(t, 3, 0);
+        t->unkC94 &= ~0x2000;
+    }
+}
+#endif
 
 void func_006BB750(Thing *t) {
     if (TOLD(t) == 6) {
@@ -537,6 +621,7 @@ s32 func_006BBC80(Thing *t, s32 n) {
 }
 
 /* Its motion goes on, or motion starts (over 10 frames). */
+#ifndef VERSION_F2
 void func_006BBF30(Thing *t, s32 motion) {
     f32 blend = 10.0f * D_0023BF7C;
 
@@ -549,8 +634,33 @@ void func_006BBF30(Thing *t, s32 motion) {
         func_0055C030(t, 1.0f);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_0057CB50(DrawObjFull *arg0, s64 arg1, f32 fparg0, f32 fparg1);
+
+void func_006BBF30(Thing *t, s32 motion) {
+    f32 var_f0;
+
+    f32 var_f13;
+
+    if ((s32)D_0023BF7C >= 0) {
+        var_f0 = (f32)D_0023BF7C;
+    } else {
+        var_f0 = 2.0f * (f32)(((u8)D_0023BF7C >> 1) | (D_0023BF7C & 1));
+    }
+    var_f13 = 10.0f * var_f0;
+    if (t->unk520 != motion) {
+        if (t->act[0] == 0) {
+            var_f13 = 0.0f;
+        }
+        F2_func_0057CB50((DrawObjFull *) t, (s16)((s64)motion), 0.0f, var_f13);
+        return;
+    }
+    func_0055C030(t, 1.0f);
+}
+#endif
 
 /* Hurt: back in. */
+#ifndef VERSION_F2
 s32 func_006BBFC0(Thing *t) {
     s32 r = 0;
 
@@ -567,6 +677,15 @@ s32 func_006BBFC0(Thing *t) {
     t->act[3] = 0;
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_006BBFC0(Thing *t) {
+    t->act[0] = 3;
+    t->act[1] = 0;
+    t->act[2] = 0;
+    t->act[3] = 0;
+    return 1;
+}
+#endif
 
 /* Dead. */
 void func_006BC010(Thing *t) {

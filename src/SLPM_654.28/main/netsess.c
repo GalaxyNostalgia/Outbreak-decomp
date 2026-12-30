@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef VERSION_F2
+#include "options.h"
+#endif
 #include "netsess.h"
 #ifdef PLATFORM_PC
 #include "pcport.h"
@@ -418,6 +421,7 @@ s32 func_001C91C0(s32 len) {
 
 /* A message of ours. */
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_001C9240(u8 *p, s32 len) {
     if (func_001CAB90(&D_00316930) <= len + 2) {
         BROKEN
@@ -427,10 +431,48 @@ s32 func_001C9240(u8 *p, s32 len) {
         S.messages++;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_003181D4;
+extern s32 D_00318204;
+extern s32 D_00318330;
+extern u16 D_00318338;
+extern s32 F2_D_0024955C;
+extern s32 F2_D_0024AE1C;
+extern s32 F2_D_00325940;
+
+s32 func_001C9240(u8 *p, s32 len) {
+    s32 temp_s0;
+
+    s32 var_v0;
+
+    var_v0 = func_001CAB90(&D_00316930);
+    if ((len + 2) >= var_v0) {
+        func_001CA4F0(5, 0, 0);
+        D_00318330 = 0x15;
+        if ((s32)D_00318338 >= F2_D_0024955C) {
+            D_00318330 = 0x10;
+            return var_v0;
+        }
+
+        return var_v0;
+    }
+    func_001CAC80(&D_00316930, ((D_003181D4 << 0xC) | (len & 0xFFF)) & 0xFFFF);
+    func_001CAC60(&D_00316930, p, len);
+    temp_s0 = F2_D_0024AE1C;
+    var_v0 = func_001CAB70(&D_00316930);
+    if (temp_s0 < var_v0) {
+        F2_D_0024AE1C = var_v0;
+        F2_D_00325940 = (FIELD(&D_00306590, u8, 0x1C) | (FIELD(&D_00306590, u8, 0x1D) << 8)) + ((FIELD(&D_00306590, u8, 0x1A) | (FIELD(&D_00306590, u8, 0x1B) << 8)) * 0x3E8);
+    }
+    D_00318204 += 1;
+    return var_v0;
+}
+#endif
 #endif
 
 /* Our messages into a packet: one of our own at the most, or a piece of it. */
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_001C9320(void) {
     NetBufX q;
     f32 over;
@@ -492,6 +534,93 @@ s32 func_001C9320(void) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern f32 D_00239C90;
+extern s32 D_00316934;
+extern s32 D_00316938;
+extern s32 D_0031693C;
+extern f32 D_003181E0;
+extern s32 D_00318244[];
+extern s32 D_00318248[];
+extern f32 D_00318314;
+extern s32 D_0031831C;
+
+s32 func_001C9320(void) {
+    u8 frame[0x70];
+    f32 temp_f1;
+    f32 temp_f2;
+    s32 temp_a1;
+    s32 temp_s0;
+    s32 temp_s2;
+    s32 temp_s3;
+    s32 temp_v0;
+    s32 var_s0;
+    s32 var_s1;
+    s32 var_v1;
+    u32 temp_s2_2;
+
+    u8 temp_s1;
+
+    if (D_003181E0 <= D_00318314) {
+        temp_f2 = D_00318314 - D_003181E0;
+        temp_f1 = 600.0f * temp_f2;
+        if (!(temp_f1 >= 2.1474836e9f)) {
+            var_v1 = (s32)temp_f1;
+        } else {
+            var_v1 = (s32)(temp_f1 - 2.1474836e9f) | 0x80000000;
+        }
+        D_0031831C = var_v1;
+        if (!(temp_f2 <= D_00239C90)) {
+            return 0;
+        }
+        goto block_6;
+    }
+block_6:
+    temp_s1 = D_003181D4;
+    temp_s0 = func_001CAB90(&D_00317990);
+    temp_v0 = func_001CAB90(&D_003120B0[temp_s1]);
+    temp_a1 = temp_s1 * 0x3C;
+    if (((FIELD(((u8 *)D_00318244 + temp_a1), s32, 0) + FIELD(((u8 *)D_00318248 + temp_a1), s32, 0)) < 8) && (temp_s0 >= 0xC9) && (temp_v0 >= 0xC9)) {
+        var_s1 = 0;
+        var_s0 = 0;
+        if (func_001CAB80(&D_00316930) != 0) {
+            func_001CAB50((NetBufX *)(frame + 0x50), &D_00316930);
+loop_16:
+            if (func_001CAB70((NetBufX *)(frame + 0x50)) != 0) {
+                temp_s2 = func_001CACB0((NetBufX *)(frame + 0x50)) & 0xFFFF;
+                temp_s3 = temp_s2 & 0xFFF;
+                func_001CAD50((NetBufX *)(frame + 0x50), temp_s3);
+                if ((temp_s3 + 4 + var_s1) < 0xC9) {
+                    var_s1 += temp_s3 + 2;
+                    if (((temp_s2 >> 0xC) & 0xF) != 0xF) {
+                    } else {
+                        goto loop_16;
+                    }
+                } else if (var_s1 == 0) {
+                    var_s0 = temp_s3 - 0xC4;
+                    var_s1 = 0xC6;
+                }
+            }
+        }
+        if (var_s1 != 0) {
+            if (var_s0 != 0) {
+                func_001CA8D0((u8 *) D_00316938, var_s1, 0x50);
+                temp_s2_2 = D_0031693C - var_s1;
+                func_00107C00((void *)(D_00316938 + 2), (const void *)(D_00316938 + var_s1), temp_s2_2);
+                D_0031693C = temp_s2_2 + 2;
+                D_00316934 = 0;
+                FIELD(frame, s16, 0x6E) = (var_s0 & 0xFFF) | 0xF000;
+                memcpy((u8 *) D_00316938, (frame + 0x6E), 2);
+            } else {
+                func_001CA8D0((u8 *) D_00316938, var_s1, 0x40);
+                func_001CACE0(&D_00316930, var_s1);
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 #endif
 
 /* Does everyone who is here have something in his queue? (one is enough to go on: the rest is looked at one by one) */
@@ -521,6 +650,7 @@ s32 func_001C9620(void) {
 /* Takes a piece from each queue; whole messages go to the game. */
 s32 func_001C9680(void);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_001C9680(void) {
     s32 i;
     s32 k;
@@ -620,6 +750,156 @@ s32 func_001C9680(void) {
     }
     return 1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_003181D5;
+extern u8 D_003181DE;
+extern u8 D_003181DF;
+
+s32 func_001C9680(void) {
+    NetBufX *temp_s3;
+    s32 temp_a1;
+    s32 temp_s4;
+    s32 temp_s4_2;
+    s32 temp_s4_3;
+    s32 temp_s4_4;
+    s32 temp_s4_5;
+    s32 temp_s6;
+    s32 temp_s6_2;
+    s32 temp_v0;
+    s32 temp_v1;
+    s32 var_s4;
+    s32 var_s5;
+    s32 var_v0;
+
+    u8 *temp_s0;
+
+    var_s5 = 0;
+    if (func_001C95C0() == 0) {
+        return 0;
+    }
+loop_45:
+    if (var_s5 >= (s32)D_003181D5) {
+        return 1;
+    }
+    temp_s0 = (u8 *)&D_003181D0 + (var_s5 * 0x3C);
+    if (FIELD(temp_s0, s32, 0x74) != 0) {
+        temp_s3 = &D_003120B0[var_s5];
+        func_001CAC00(temp_s3);
+        temp_a1 = FIELD(temp_s0, s32, 0x7C);
+        if (temp_a1 != 0) {
+            func_001CAD50(temp_s3, temp_a1);
+        }
+        temp_s4 = func_001CACC0(temp_s3) & 0xFF;
+        temp_v1 = func_001CACC0(temp_s3) & 0xFF & 0xF0;
+        switch (temp_v1) {
+        case 0x40:
+            if ((FIELD(temp_s0, u8, 0x4C) == 2) && (FIELD(temp_s0, s32, 0x74) == 1)) {
+                FIELD(temp_s0, u8, 0x4C) = 0;
+                D_003181DF -= 1;
+                D_003181DE = func_001C9620();
+                func_001CAA70(var_s5 & 0xFF, D_003181DE);
+                func_001CAC30(temp_s3);
+                FIELD(temp_s0, s32, 0x80) += 1;
+                FIELD(temp_s0, s32, 0x74) = 0;
+                FIELD(temp_s0, s32, 0x7C) = 0;
+                FIELD(temp_s0, s32, 0x78) = 0;
+                func_001CAC00(temp_s3);
+                var_s5 += 1;
+                goto loop_45;
+            }
+            func_001CAC00(temp_s3);
+            if (FIELD(temp_s0, s32, 0x78) != 0) {
+                var_s4 = 0;
+                while (var_s4 < FIELD(temp_s0, s32, 0x78)) {
+                    temp_s6 = func_001CACC0(temp_s3) & 0xFF;
+                    func_001CACC0(temp_s3);
+                    var_v0 = temp_s6 & 0xFF;
+                    if (var_s4 > 0) {
+                        func_001CACB0(temp_s3);
+                        var_v0 = (temp_s6 - 2) & 0xFF & 0xFF;
+                    }
+                    temp_s6_2 = var_v0 - 2;
+                    func_001CAC60(&D_00316110, func_001CABA0(temp_s3), temp_s6_2);
+                    func_001CAD50(temp_s3, temp_s6_2);
+                    var_s4 += 1;
+                }
+                temp_s4_2 = func_001CACC0(temp_s3) & 0xFF;
+                func_001CACC0(temp_s3);
+                func_001CACB0(temp_s3);
+                temp_v0 = temp_s4_2 & 0xFF;
+                if (temp_v0 < 5) {
+                    func_001CA4F0(5, 0, 0);
+                    D_00318330 = 0x15;
+                    if ((s32)D_00318338 >= F2_D_0024955C) {
+                        D_00318330 = 0x10;
+                    }
+                    return 0;
+                }
+                temp_s4_3 = temp_v0 - 4;
+                if (temp_s4_3 > 0) {
+                    func_001CAC60(&D_00316110, func_001CABA0(temp_s3), temp_s4_3);
+                    func_001CAD50(temp_s3, temp_s4_3);
+                }
+                goto block_27;
+            }
+            temp_s4_4 = func_001CACC0(temp_s3) & 0xFF;
+            func_001CACC0(temp_s3);
+            temp_s4_5 = (temp_s4_4 & 0xFF) - 2;
+            if (temp_s4_5 != 0) {
+                func_001CAC60(&D_00316110, func_001CABA0(temp_s3), temp_s4_5);
+                func_001CAD50(temp_s3, temp_s4_5);
+            }
+block_27:
+            func_001CACE0(temp_s3, -1);
+            FIELD(temp_s0, s32, 0x80) += 1;
+            FIELD(temp_s0, s32, 0x74) -= 1;
+            FIELD(temp_s0, s32, 0x7C) = 0;
+            FIELD(temp_s0, s32, 0x78) = 0;
+            if ((FIELD(temp_s0, s32, 0x74) != 0) || (FIELD(temp_s0, s32, 0x78) != 0)) {
+                if (temp_s3->b.len == 0) {
+                    func_001CA4F0(5, 0, 0);
+                    D_00318330 = 0x15;
+                    if ((s32)D_00318338 >= F2_D_0024955C) {
+                        D_00318330 = 0x10;
+                    }
+                    return 0;
+                }
+                func_001CAC00(temp_s3);
+                var_s5 += 1;
+                goto loop_45;
+            }
+            func_001CAC00(temp_s3);
+            var_s5 += 1;
+            goto loop_45;
+        case 0x50:
+            FIELD(temp_s0, s32, 0x7C) += (temp_s4 & 0xFF);
+            FIELD(temp_s0, s32, 0x78) += 1;
+            FIELD(temp_s0, s32, 0x74) -= 1;
+            if (((FIELD(temp_s0, s32, 0x74) != 0) || (FIELD(temp_s0, s32, 0x78) != 0)) && (temp_s3->b.len == 0)) {
+                func_001CA4F0(5, 0, 0);
+                D_00318330 = 0x15;
+                if ((s32)D_00318338 >= F2_D_0024955C) {
+                    D_00318330 = 0x10;
+                }
+                return 0;
+            }
+            func_001CAC00(temp_s3);
+            var_s5 += 1;
+            goto loop_45;
+        default:
+            func_001CA4F0(5, 0, 0);
+            D_00318330 = 0x15;
+            if ((s32)D_00318338 >= F2_D_0024955C) {
+                D_00318330 = 0x10;
+            }
+            return 0;
+        }
+    } else {
+        var_s5 += 1;
+        goto loop_45;
+    }
+}
+#endif
 #endif
 
 /* The next message for the game: where it is, whose; its length. */
@@ -647,6 +927,7 @@ void func_001C9B80(void) {
 
 /* Sends what is to be sent; once a second at least something. */
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_001C9B90(void) {
     s32 n;
     s32 r;
@@ -678,10 +959,64 @@ void func_001C9B90(void) {
         S.sent = S.now;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_00317998;
+extern u8 D_003181D6;
+extern f32 D_003181EC;
+extern f32 D_003181F0;
+extern s32 D_00318208;
+extern u16 D_0031820E;
+extern f32 D_00318318;
+
+void func_001C9B90(void) {
+    f32 temp_f1;
+    f32 var_f0;
+    s32 temp_v0;
+
+    s32 temp_v0_2;
+
+    if (D_003181D6 != 7) {
+        if (((func_001CAB80(&D_00317990) == 0) && !((D_003181EC - D_003181F0) <= 1.0f)) || (D_0023BBE4 != 0)) {
+            func_001CAC90(&D_00317990, 2);
+            func_001CAC90(&D_00317990, ((D_003181D4 & 0xF) | 0xF0) & 0xFF);
+            D_0023BBE4 = 0;
+        }
+loop_13:
+        temp_v0 = func_001CA540(&D_00317990);
+        if (temp_v0 == 0) {
+        } else if (temp_v0 != 0) {
+            temp_v0_2 = func_001C5940(FIELD((u8 *)&D_003181D0, s32, 0), (u8 *) D_00317998, (s16)temp_v0);
+            if (temp_v0_2 < -1) {
+                func_001CA4F0(2, temp_v0_2, 0);
+                D_00318330 = 4;
+                if ((s32)D_00318338 >= F2_D_0024955C) {
+                    D_00318330 = 0x10;
+                }
+            } else {
+                temp_f1 = (f32)temp_v0 * D_00318318;
+                D_00318208 += temp_v0;
+                D_0031820E += temp_v0 & 0xFFFF;
+                if (!(D_003181E0 <= D_00318314)) {
+                    var_f0 = D_003181E0 + temp_f1;
+                } else {
+                    var_f0 = D_00318314 + temp_f1;
+                }
+                D_00318314 = var_f0;
+                func_001CACE0(&D_00317990, temp_v0);
+                D_003181F0 = D_003181EC;
+                goto loop_13;
+            }
+        } else {
+            goto loop_13;
+        }
+    }
+}
+#endif
 #endif
 
 /* Takes the packets that have come. */
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_001C9D60(void) {
     NetBufX q;
     u16 h;
@@ -819,6 +1154,217 @@ void func_001C9D60(void) {
     while (func_001C9680() != 0) {
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_00318210;
+extern u16 D_00318216;
+extern f32 F2_D_00249558;
+
+void func_001C9D60(void) {
+    u8 frame[0xC0];
+    NetBufX *temp_s5;
+    f32 temp_f0;
+    s32 temp_a0;
+    s32 temp_s0;
+    s32 temp_s1;
+    s32 temp_s2;
+    s32 temp_s3;
+    s32 temp_s6;
+    s32 temp_v0;
+    s32 temp_v1_3;
+    s32 var_s0;
+    s32 var_v0;
+    s32 var_v0_2;
+    s32 var_v0_3;
+    s32 var_v1;
+    s32 var_v1_2;
+    s8 temp_s0_3;
+    u16 temp_v1_2;
+    u8 *temp_a0_2;
+    u8 *temp_a1;
+    u8 *temp_v1;
+    u8 *temp_v1_4;
+    u8 *temp_v1_5;
+
+    u8 *var_s0_2;
+
+    if (D_003181D6 == 7) {
+        return;
+    }
+loop_2:
+    var_v0 = D_003181B0.b.len;
+    if (var_v0 == 0) {
+        var_v0 = func_001CC680(D_003181B0.b.data, FIELD(&D_003181B0, s16, 0x10));
+        if (var_v0 > 0) {
+            FIELD(((u8 *)&D_003181D0 + (D_003181D4 * 0x3C)), f32, 0x54) = (f32)D_003181EC;
+        }
+    }
+    var_s0 = 0;
+    if (var_v0 != 0) {
+        if (var_v0 > 0) {
+            D_003181B0.b.len = var_v0;
+            D_00318210 += var_v0;
+            D_00318216 += var_v0 & 0xFFFF;
+            func_001CAC00(&D_003181B0);
+loop_60:
+            if (func_001CAB70(&D_003181B0) == 0) {
+                func_001CACE0(&D_003181B0, -1);
+                goto loop_2;
+            }
+            func_001CAB50((NetBufX *)(frame + 0x90), &D_003181B0);
+            temp_s3 = func_001CACC0((NetBufX *)(frame + 0x90)) & 0xFF;
+            temp_v0 = func_001CACC0((NetBufX *)(frame + 0x90)) & 0xFF;
+            temp_s1 = temp_v0 & 0xF;
+            temp_s2 = temp_v0 & 0xF0;
+            if ((temp_s1 < 0) || (temp_s1 >= (s32)D_003181D5)) {
+                func_001CA4F0(5, 0, 0);
+                D_00318330 = 0x15;
+                if ((s32)D_00318338 >= F2_D_0024955C) {
+                    D_00318330 = 0x10;
+                }
+            } else {
+                if (temp_s2 != 0x60) {
+                    if (temp_s1 == D_003181D4) {
+                        func_001CA4F0(5, 0, 0);
+                        D_00318330 = 0x15;
+                        if ((s32)D_00318338 >= F2_D_0024955C) {
+                            D_00318330 = 0x10;
+                            return;
+                        }
+                        return;
+                    }
+                    if (FIELD(((u8 *)&D_003181D0 + (temp_s1 * 0x3C)), u8, 0x4C) == 0) {
+                        func_001CAD50(&D_003181B0, temp_s3 & 0xFF);
+                    } else {
+                        goto block_21;
+                    }
+                    goto loop_60;
+                }
+block_21:
+                if (temp_s2 != 0x60) {
+                    temp_v1 = (u8 *)&D_003181D0 + (temp_s1 * 0x3C);
+                    FIELD(temp_v1, s32, 0x50) += 1;
+                    FIELD(temp_v1, f32, 0x54) = (f32)D_003181EC;
+                }
+                var_v0_2 = temp_s1 * 0x10;
+                switch (temp_s2) {
+                default:
+                    var_v1 = temp_s1 * 0x10;
+                    switch (temp_s2) {
+                    default:
+                        temp_s0 = temp_s3 & 0xFF;
+                        switch (temp_s2) {
+                        case 0xF0:
+                            break;
+                        case 0x60:
+                            func_001CAC70((NetBufX *)(frame + 0x90), (frame + 0xB2), 2);
+                            func_001CAC70((NetBufX *)(frame + 0x90), (frame + 0xB2), 2);
+                            temp_v1_2 = FIELD(frame, u16, 0xB2);
+                            temp_v1_3 = ((temp_v1_2 << 8) & 0xFF00) | (((s32)temp_v1_2 >> 8) & 0xFF);
+                            switch (temp_v1_3) {
+                            case 0x1032:
+                                break;
+                            case 0x1021:
+                                D_0023BBE4 = 1;
+                                break;
+                            }
+                            break;
+                        case 0x90:
+                            temp_a0 = func_001CACC0((NetBufX *)(frame + 0x90)) & 0xFF;
+                            switch (temp_a0) {
+                            case 4:
+                                temp_v1_4 = (u8 *)&D_003181D0 + (temp_s1 * 0x3C);
+                                FIELD(temp_v1_4, u8, 0x4E) += 1;
+                                break;
+                            case 0:
+                                func_001CA760(1);
+                                break;
+                            default:
+                                temp_v1_5 = (u8 *)&D_003181D0 + (temp_s1 * 0x3C);
+                                FIELD(temp_v1_5, u8, 0x4D) = (u8)(FIELD(temp_v1_5, u8, 0x4D) | ((1 << temp_a0) & 0xFF));
+                                break;
+                            }
+                            break;
+                        case 0x20:
+                            func_001CAC90(&D_00317990, (temp_s0 + 1) & 0xFF);
+                            func_001CAC90(&D_00317990, ((D_003181D4 & 0xF) | 0x30) & 0xFF);
+                            func_001CAC90(&D_00317990, temp_s1 & 0xFF);
+                            func_001CC220(&D_00317990.b, func_001CABA0((NetBufX *)(frame + 0x90)), temp_s0 - 2);
+                            break;
+                        }
+                        break;
+                    case 0x30:
+                        if (D_003181D4 == (func_001CACC0((NetBufX *)(frame + 0x90)) & 0xFF)) {
+                            temp_s0_3 = func_001CACC0((NetBufX *)(frame + 0x90)) & 0xFF;
+                            temp_a0_2 = (u8 *)&D_003181D0 + (temp_s1 * 0x3C);
+                            temp_f0 = 1000.0f * (D_003181EC - func_001CACD0((NetBufX *)(frame + 0x90)));
+                            if (!(temp_f0 >= 2.1474836e9f)) {
+                                var_v1_2 = (s32)temp_f0;
+                            } else {
+                                var_v1_2 = (s32)(temp_f0 - 2.1474836e9f) | 0x80000000;
+                            }
+                            FIELD(((u8 *)temp_a0_2 + (temp_s0_3 * 2)), s16, 0x5E) = (s16)var_v1_2;
+                            FIELD(temp_a0_2, s8, 0x5C) = temp_s0_3;
+                        }
+                        break;
+                    case 0x40:
+                        var_v1 = temp_s1 * 0x10;
+                    case 0x50:
+                        var_s0_2 = (u8 *)&D_003181D0 + ((var_v1 - temp_s1) * 4);
+                        FIELD(var_s0_2, s32, 0x58) += 1;
+                        func_001CAC60(&D_003120B0[temp_s1], func_001CABA0(&D_003181B0), temp_s3 & 0xFF);
+                        var_v0_3 = FIELD(var_s0_2, s32, 0x74) + 1;
+                        goto block_58;
+                    }
+                    break;
+                case 0x70:
+                    var_v0_2 = temp_s1 * 0x10;
+                    goto block_57;
+                    break;
+                case 0x80:
+                    block_57:
+                                        temp_s6 = temp_s3 & 0xFF;
+                                        var_s0_2 = (u8 *)&D_003181D0 + ((var_v0_2 - temp_s1) * 4);
+                                        temp_s5 = &D_003120B0[temp_s1];
+                                        FIELD(var_s0_2, s32, 0x58) += 1;
+                                        func_001CAC90(temp_s5, (temp_s6 - 1) & 0xFF);
+                                        func_001CAC90(temp_s5, ((temp_s2 - 0x30) | temp_s1) & 0xFF);
+                                        func_001CAC60(temp_s5, func_001CABA0(&D_003181B0) + 2, temp_s6 - 3);
+                                        var_v0_3 = FIELD(var_s0_2, s32, 0x74) + 1;
+                    block_58:
+                                        FIELD(var_s0_2, s32, 0x74) = var_v0_3;
+                    break;
+                }
+                func_001CAD50(&D_003181B0, temp_s3 & 0xFF);
+                goto loop_60;
+            }
+        } else {
+            func_001CA4F0(2, var_v0, 0);
+            D_00318330 = 3;
+            if ((s32)D_00318338 >= F2_D_0024955C) {
+                D_00318330 = 0x10;
+            }
+            var_s0 = 0;
+            goto block_66;
+        }
+    } else {
+block_66:
+        while (var_s0 < (s32)D_003181D5) {
+            if (var_s0 != D_003181D4) {
+                temp_a1 = (u8 *)&D_003181D0 + (var_s0 * 0x3C);
+                if ((FIELD(temp_a1, u8, 0x4C) == 1) && !((D_003181EC - FIELD(temp_a1, f32, 0x54)) <= F2_D_00249558)) {
+                    FIELD(temp_a1, u8, 0x4C) = 0;
+                    D_003181DF -= 1;
+                    D_003181DE = func_001C9620();
+                    func_001CAA70(var_s0 & 0xFF, D_003181DE);
+                }
+            }
+            var_s0 += 1;
+        }
+        do {
+        } while (func_001C9680() != 0);
+    }
+}
+#endif
 #endif
 
 void func_001CA4B0(u8 state) {

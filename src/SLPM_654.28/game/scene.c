@@ -1497,6 +1497,7 @@ void func_0067ACB0(void);
 void func_0067B310(void);
 void func_0067B420(u16 room);
 
+#ifndef VERSION_F2
 void func_0067B2C0(void) {
     func_0067ACB0();
     func_0067B420(D_00306590.unk1A);
@@ -1505,6 +1506,79 @@ void func_0067B2C0(void) {
     D_007160FC[0] = 0;
     func_0067B310();
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_00753B38[];
+extern u8 F2_D_00753B50[];
+extern u8 F2_D_00753B68[];
+s32 func_001A96E0(const char *name, void *buf);
+s32 func_001CFBB0(const char *name, void *buf, s32 flags, s32 byNumber);
+void *func_0067AD30(s8 a, s8 b, s16 type);
+s32 sprintf(char *s, const char *f, ...);
+
+void func_0067B2C0(void) {
+    u8 frame[0x80];
+    s32 temp_s1;
+    s32 temp_s2;
+    s32 var_s2;
+    s8 temp_a0;
+    s8 temp_a0_2;
+    u8 *temp_v0;
+
+    u8 *var_s0;
+
+    func_0067ACB0();
+    temp_s2 = D_00306590.unk4C;
+    if (D_00306590.unk17 == 0) {
+        sprintf((char *)(frame + 0x40), (const char *)F2_D_00753B38, F2_D_00753B50, D_00306590.unk1A);
+        if (func_001CFBB0((const char *)(frame + 0x40), (u8 *) temp_s2, 1, 0) <= 0) {
+            return;
+        }
+        goto block_4;
+    }
+    sprintf((char *)(frame + 0x40), (const char *)F2_D_00753B68, D_00306590.unk1A);
+    if (func_001A96E0((const char *)(frame + 0x40), (u8 *) temp_s2) != 0) {
+block_4:
+        temp_s1 = FIELD(temp_s2, s32, 4);
+        var_s0 = (u8 *)(temp_s2 + 8);
+        if (FIELD(temp_s2, s32, 0) == 3) {
+            var_s2 = 0;
+            if (temp_s1 == 0) {
+                return;
+            }
+loop_13:
+            if (var_s2 < temp_s1) {
+                temp_v0 = func_0067AD30((s8)FIELD(var_s0, u8, 0), (s8)FIELD(var_s0, u8, 1), 0);
+                if (temp_v0 != NULL) {
+                    FIELD(temp_v0, u8, 4) = (u8)FIELD(var_s0, u8, 0xD);
+                    FIELD(temp_v0, u8, 5) = (u8)FIELD(var_s0, u8, 0xE);
+                    FIELD(temp_v0, u8, 6) = (u8)FIELD(var_s0, u8, 0xF);
+                    temp_a0 = FIELD(var_s0, s8, 3);
+                    FIELD(temp_v0, s8, 0x16) = temp_a0;
+                    FIELD(temp_v0, s8, 0x29) = temp_a0;
+                    temp_a0_2 = FIELD(var_s0, s8, 4);
+                    FIELD(temp_v0, s8, 0x17) = temp_a0_2;
+                    FIELD(temp_v0, s8, 0x2A) = temp_a0_2;
+                    FIELD(temp_v0, s16, 0x14) = (s16)(FIELD(var_s0, u8, 5) & 3);
+                    FIELD(temp_v0, s8, 0x18) = (s8)(FIELD(var_s0, u8, 6) & 0xF);
+                    FIELD(temp_v0, s32, 0x20) = (s32)(FIELD(var_s0, s32, 0x10) | 1);
+                    FIELD(temp_v0, s8, 0x24) = (s8)FIELD(var_s0, s8, 0xA);
+                    FIELD(temp_v0, s8, 0x25) = (s8)FIELD(var_s0, s8, 0xB);
+                    FIELD(temp_v0, u8, 0x26) = (u8)FIELD(var_s0, u8, 0xC);
+                    FIELD(temp_v0, s8, 0x1D) = (s8)FIELD(var_s0, s8, 7);
+                    FIELD(temp_v0, s8, 0x1E) = (s8)FIELD(var_s0, s8, 8);
+                    FIELD(temp_v0, s8, 0x1F) = (s8)FIELD(var_s0, s8, 9);
+                    if (FIELD(temp_v0, u8, 6) != 0xFF) {
+                        FIELD(temp_v0, s32, 0x20) = (s32)(FIELD(temp_v0, s32, 0x20) | 8);
+                    }
+                    var_s2 += 1;
+                    var_s0 = (u8 *)((u8 *)var_s0 + 0x14);
+                    goto loop_13;
+                }
+            }
+        }
+    }
+}
+#endif
 
 /* The characters' light for drawing in room group g: the brightest at the group's point (or the
    own light set, func_00681FD0). */

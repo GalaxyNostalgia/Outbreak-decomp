@@ -204,6 +204,7 @@ void func_00554440(Shot *t);
 void func_005544E0(Shot *t);
 
 /* A shot each frame: ends when its time (0x12) is up, else by its kind. */
+#ifndef VERSION_F2
 void func_00552940(Shot *t) {
     if (--t->unk12 == 0) {
         func_00552BA0(t);
@@ -276,6 +277,98 @@ void func_00552940(Shot *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_00552730(u8 *arg0);
+void F2_func_00553F40(Shot *arg0);
+void F2_func_00553FE0(Shot *arg0);
+void F2_func_005540D0(Shot *arg0);
+void F2_func_005541A0(Shot *arg0);
+void F2_func_00554250(Shot *arg0);
+void F2_func_005542A0(Shot *arg0);
+
+void func_00552940(Shot *t) {
+    t->unk12--;
+    if (t->unk12 == 0) {
+        func_00552BA0(t);
+        return;
+    }
+    switch (t->kind) {
+    case 0:
+        func_00552BB0(t);
+        break;
+    case 1:
+        func_00552BF0(t);
+        break;
+    case 2:
+        F2_func_00552730((u8 *)t);
+        break;
+    case 3:
+        func_00552BB0(t);
+        break;
+    case 4:
+        func_00552BB0(t);
+        break;
+    case 5:
+        func_00552BB0(t);
+        break;
+    case 6:
+        func_00552DF0(t);
+        break;
+    case 9:
+        func_005539F0(t);
+        break;
+    case 0xB:
+        func_00553EF0(t);
+        break;
+    case 0xC:
+        func_00552FA0(t);
+        break;
+    case 0xD:
+        func_005531F0(t);
+        break;
+    case 0xE:
+        func_00553300(t);
+        break;
+    case 0xF:
+        func_00553FD0(t);
+        break;
+    case 0x10:
+        func_00553390(t);
+        break;
+    case 0x11:
+        func_005534E0(t);
+        break;
+    case 0x12:
+        func_00554280(t);
+        break;
+    case 0x13:
+        func_00553990(t);
+        break;
+    case 0x14:
+        func_00554440(t);
+        break;
+    case 0x15:
+        F2_func_00553F40(t);
+        break;
+    case 0x16:
+        F2_func_00553FE0(t);
+        break;
+    case 0x65:
+        F2_func_005540D0(t);
+        break;
+    case 0x66:
+        F2_func_005541A0(t);
+        break;
+    case 0x67:
+        F2_func_00554250(t);
+        break;
+    case 0x68:
+        F2_func_005542A0(t);
+
+        break;
+    }
+}
+#endif
 
 /* Moves shot t by its velocity, turned as it is. */
 void func_00553170(Shot *t);
@@ -303,6 +396,7 @@ typedef struct {
 } MtxWords;
 
 /* A blob of thing t's spit at pos (its kinds: D_006D56A0), if the thing is where we are. */
+#ifndef VERSION_F2
 void func_005524F0(Thing *t, f32 *m, f32 *pos, s16 *rot, u8 kind, u8 which) {
     extern Spit D_006D56A0[];
     extern u16 D_003065AC[];
@@ -332,8 +426,67 @@ void func_005524F0(Thing *t, f32 *m, f32 *pos, s16 *rot, u8 kind, u8 which) {
         func_005A9960(p, D_006D56A0[kind].attack, 1);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s16 D_0023BDA4;
+extern u8 D_00341EB0[];
+extern u8 D_006D56A2[];
+extern u8 F2_D_00717590[];
+extern u8 F2_D_00717591[];
+
+void func_005524F0(Thing *t, f32 *m, f32 *pos, s16 *rot, u8 kind, u8 which) {
+    Mat44 *var_a3;
+    Shot *temp_v0;
+    f32 *var_s4;
+    f32 temp_v1;
+    s32 temp_v0_2;
+
+    s32 var_a2;
+
+    var_s4 = m;
+    if ((t->scenario == D_00306590.unk1C) && ((kind & 0xFF) < 0xB)) {
+        temp_v0 = func_00551E30(1);
+        if (temp_v0 != NULL) {
+            temp_v0->active = 1;
+            temp_v0->type = 9;
+            temp_v0_2 = (kind & 0xFF) * 4;
+            temp_v0->item = kind;
+            var_a3 = &temp_v0->mtx;
+            var_a2 = 8;
+            temp_v0->kind = (u8)FIELD((F2_D_00717590 + temp_v0_2), s8, 0);
+            temp_v0->weapon = which;
+            temp_v0->unk30 = (u8)FIELD((F2_D_00717591 + temp_v0_2), s8, 0);
+            temp_v0->update = func_00552940;
+            temp_v0->draw = D_00341EB0;
+            temp_v0->owner = t;
+            temp_v0->unk24 = t;
+            temp_v0->unk31 = 0x40 - D_0023BDA4;
+            temp_v0->unk12 = 0xB4;
+            temp_v0->pos[0] = FIELD(pos, f32, 0);
+            temp_v0->pos[1] = FIELD(pos, f32, 4);
+            temp_v0->pos[2] = FIELD(pos, f32, 8);
+            temp_v0->rot[0] = FIELD(rot, s16, 0);
+            temp_v0->rot[1] = FIELD(rot, s16, 2);
+            temp_v0->rot[2] = FIELD(rot, s16, 4);
+            temp_v0->rot[3] = FIELD(rot, s16, 6);
+            do {
+                var_a2 -= 1;
+                temp_v1 = FIELD(var_s4, f32, 4);
+                var_a3->m[0][0] = FIELD(var_s4, f32, 0);
+                var_s4 = (f32 *)((u8 *)var_s4 + 8);
+                var_a3->m[0][1] = temp_v1;
+                var_a3 = (Mat44 *)((u8 *)var_a3 + 8);
+            } while (var_a2 > 0);
+            temp_v0->vel[1] = 0.0f;
+            temp_v0->vel[0] = 0.0f;
+            temp_v0->vel[2] = 0.0f;
+            func_005A9960((Thing *) temp_v0, (s32)FIELD((D_006D56A2 + temp_v0_2), u8, 0), 1);
+        }
+    }
+}
+#endif
 
 /* The same without its sound. */
+#ifndef VERSION_F2
 void func_00552680(Thing *t, f32 *m, f32 *pos, s16 *rot, u8 kind, u8 which) {
     extern Spit D_006D56A0[];
     extern u16 D_003065AC[];
@@ -362,6 +515,57 @@ void func_00552680(Thing *t, f32 *m, f32 *pos, s16 *rot, u8 kind, u8 which) {
         p->vel[2] = p->vel[0] = p->vel[1] = 0.0f;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00552680(Thing *t, f32 *m, f32 *pos, s16 *rot, u8 kind, u8 which) {
+    Mat44 *var_a2;
+    Shot *temp_v0;
+    f32 *var_s4;
+    f32 temp_v1;
+    s32 temp_a1;
+
+    s32 var_a1;
+
+    var_s4 = m;
+    if ((t->scenario == D_00306590.unk1C) && ((kind & 0xFF) < 0xB)) {
+        temp_v0 = func_00551E30(1);
+        if (temp_v0 != NULL) {
+            temp_v0->active = 1;
+            temp_v0->type = 9;
+            temp_a1 = (kind & 0xFF) * 4;
+            temp_v0->item = kind;
+            var_a2 = &temp_v0->mtx;
+            var_a1 = 8;
+            temp_v0->kind = (u8)FIELD((F2_D_00717590 + temp_a1), s8, 0);
+            temp_v0->weapon = which;
+            temp_v0->unk30 = (u8)FIELD((F2_D_00717591 + temp_a1), s8, 0);
+            temp_v0->update = func_00552940;
+            temp_v0->draw = D_00341EB0;
+            temp_v0->owner = t;
+            temp_v0->unk24 = t;
+            temp_v0->unk31 = 0x40 - D_0023BDA4;
+            temp_v0->unk12 = 0xB4;
+            temp_v0->pos[0] = FIELD(pos, f32, 0);
+            temp_v0->pos[1] = FIELD(pos, f32, 4);
+            temp_v0->pos[2] = FIELD(pos, f32, 8);
+            temp_v0->rot[0] = FIELD(rot, s16, 0);
+            temp_v0->rot[1] = FIELD(rot, s16, 2);
+            temp_v0->rot[2] = FIELD(rot, s16, 4);
+            temp_v0->rot[3] = FIELD(rot, s16, 6);
+            do {
+                var_a1 -= 1;
+                temp_v1 = FIELD(var_s4, f32, 4);
+                var_a2->m[0][0] = FIELD(var_s4, f32, 0);
+                var_s4 = (f32 *)((u8 *)var_s4 + 8);
+                var_a2->m[0][1] = temp_v1;
+                var_a2 = (Mat44 *)((u8 *)var_a2 + 8);
+            } while (var_a1 > 0);
+            temp_v0->vel[1] = 0.0f;
+            temp_v0->vel[0] = 0.0f;
+            temp_v0->vel[2] = 0.0f;
+        }
+    }
+}
+#endif
 
 /* A blob spat at our character: falls faster and faster; where it lands it breaks into four. */
 void func_00552FA0(Shot *t) {

@@ -293,6 +293,7 @@ u16 func_005799C0(Thing *t, s8 i) {
 }
 
 /* Whether neither t nor its target stands on a floor whose id has bit 0 set. */
+#ifndef VERSION_F2
 s8 func_00579C60(Thing *t) {
     Thing *o = t->target;
 
@@ -304,3 +305,20 @@ s8 func_00579C60(Thing *t) {
     }
     return !(o->unk176 & 1);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s8 func_00579C60(Thing *t) {
+    u8 *temp_v1;
+
+    temp_v1 = t->target;
+    if ((t == NULL) || (temp_v1 == NULL)) {
+        return 0;
+    }
+    if (t->unk176 & 1) {
+        return 0;
+    }
+    if (FIELD(temp_v1, u16, 0x176) & 1) {
+        return 0;
+    }
+    return (s8) ((s8)(((FIELD(temp_v1, s32, 0xBB8) & 0x2000) == 0)));
+}
+#endif

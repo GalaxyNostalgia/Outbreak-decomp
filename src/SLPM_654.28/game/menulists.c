@@ -51,6 +51,7 @@ typedef struct {
 /* Opens file n (all of them counted). */
 s32 func_006B6B20(s32 n);
 #ifdef NON_MATCHING   /* the entry's register reused for the file's start */
+#ifndef VERSION_F2
 s32 func_006B6B20(s32 n) {
     u8 *p;
     FileText *e;
@@ -81,11 +82,50 @@ s32 func_006B6B20(s32 n) {
     MW->textEnd = (s32)(p + end);
     return 1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 F2_D_0076A6B8;
+
+s32 func_006B6B20(s32 n) {
+    s32 temp_s0;
+    s32 temp_s1;
+    s32 temp_s2;
+    s32 var_v1;
+
+    u8 *var_a0;
+
+    FIELD(D_0023BFBC, s8, 0x307E) = 0;
+    FIELD(D_0023BFBC, s8, 0x307F) = 0;
+    FIELD(D_0023BFBC, u8 *, 0x3100) = NULL;
+    if (F2_D_0076A6B8 == 0) {
+        return 0;
+    }
+    temp_s2 = (s32)D_0023BFB4;
+    if (D_0023BFB4 == 0) {
+        return 0;
+    }
+    var_a0 = (u8 *)(D_0023BFB4 + 4);
+    var_v1 = 0;
+    while (var_v1 < n) {
+        var_v1 += 1;
+        var_a0 = (u8 *)(temp_s2 + FIELD(var_a0, s32, 0));
+    }
+    temp_s1 = FIELD(var_a0, s32, 0);
+    temp_s0 = FIELD(var_a0, s32, 4);
+    FIELD(D_0023BFBC, u8 *, 0x3100) = (u8 *) ((u8 *)var_a0 + 0xC);
+    func_006B6330((char *)((s8 *) (D_0023BFBC + 0x3080)), (u8 *)temp_s2, FIELD(var_a0, s32, 8), FIELD(var_a0, s32, 0xC));
+    FIELD(D_0023BFBC, s8, 0x307E) = (s8)(temp_s0 & 0xFFFF);
+    FIELD(D_0023BFBC, s8, 0x3108) = (s8)((u32)(temp_s0 & 0xFFFF0000) >> 0x10);
+    FIELD(D_0023BFBC, s32, 0x3104) = (s32)(temp_s2 + temp_s1);
+    FIELD(D_0023BFBC, s8, 0x3077) = (s8)n;
+    return 1;
+}
+#endif
 #endif
 
 /* Opens file n of the ones read (all of them once 0x5B says so). */
 void func_006B69D0(s32 n);
 #ifdef NON_MATCHING   /* the entry's register reused for the file's start */
+#ifndef VERSION_F2
 void func_006B69D0(s32 n) {
     u8 *p;
     FileText *e;
@@ -128,6 +168,64 @@ void func_006B69D0(s32 n) {
     MW->filePic = (pages & 0xFFFF0000) >> 16;
     MW->textEnd = (s32)(p + end);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 F2_D_0076A6B8;
+
+void func_006B69D0(s32 n) {
+    s32 *var_s2;
+    s32 temp_s0;
+    s32 temp_s1;
+    s32 temp_s3;
+    s32 var_s0;
+    s32 var_v1;
+    s32 var_s3;
+
+    FIELD(D_0023BFBC, s8, 0x307E) = 0;
+    FIELD(D_0023BFBC, s8, 0x307F) = 0;
+    FIELD(D_0023BFBC, u8 *, 0x3100) = NULL;
+    FIELD(D_0023BFBC, s8, 0x3077) = -1;
+    if (F2_D_0076A6B8 != 0) {
+        temp_s1 = (s32)D_0023BFB4;
+        if (D_0023BFB4 != 0) {
+            var_s2 = (s32 *)(D_0023BFB4 + 4);
+            var_v1 = 0;
+            if (func_001B6980(0x5B) == 0) {
+                var_s0 = 0;
+                var_s3 = 0;
+loop_9:
+                if (var_s3 >= FIELD(D_0023BFBC, s16, 0x3078)) {
+
+                } else if (func_005409B0((u32) var_s3) == 1) {
+                    if (var_s0 == n) {
+                        FIELD(D_0023BFBC, s8, 0x3077) = var_s3;
+                    } else {
+                        var_s0 += 1;
+                        goto block_8;
+                    }
+                } else {
+block_8:
+                    var_s3 += 1;
+                    var_s2 = (s32 *)(temp_s1 + *var_s2);
+                    goto loop_9;
+                }
+            } else {
+                while (var_v1 < n) {
+                    var_v1 += 1;
+                    var_s2 = (s32 *)(temp_s1 + *var_s2);
+                }
+                FIELD(D_0023BFBC, s8, 0x3077) = (s8) n;
+            }
+            temp_s3 = FIELD(var_s2, s32, 0);
+            temp_s0 = FIELD(var_s2, s32, 4);
+            FIELD(D_0023BFBC, u8 *, 0x3100) = (u8 *) ((u8 *)var_s2 + 0xC);
+            func_006B6330((char *)((s8 *) (D_0023BFBC + 0x3080)), (u8 *)temp_s1, FIELD(var_s2, s32, 8), FIELD(var_s2, s32, 0xC));
+            FIELD(D_0023BFBC, s8, 0x307E) = (s8) (temp_s0 & 0xFFFF);
+            FIELD(D_0023BFBC, s8, 0x3108) = (s8) ((u32) (temp_s0 & 0xFFFF0000) >> 0x10);
+            FIELD(D_0023BFBC, s32, 0x3104) = (s32) (temp_s1 + temp_s3);
+        }
+    }
+}
+#endif
 #endif
 
 /* How many files were read. */
@@ -204,6 +302,7 @@ void func_006B92B0(void) {
 /* The files page's input: the list, then a file's pages. */
 void func_006B32D0(void);
 #ifdef NON_MATCHING   /* branch targets keep their first instruction (a return inside the switch) */
+#ifndef VERSION_F2
 void func_006B32D0(void) {
     MapScreen *m = &SCR;
 
@@ -263,6 +362,165 @@ void func_006B32D0(void) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_00720BA4[];
+
+void func_006B32D0(void) {
+    s16 temp_a1;
+    s16 temp_v1_2;
+    s32 var_v1;
+    s32 var_v1_2;
+    u8 temp_a0;
+    u8 temp_a0_2;
+    u8 temp_v1;
+
+    u8 temp_v1_3;
+
+    if (func_006AEF40() != 1) {
+        if ((D_00720BE0.unk0[0] == 1) || (D_00720BE0.unk0[0] == 2)) {
+            if (D_00720BE0.pad & 0x400) {
+                D_00720BE0.unk33C0 = 1;
+                return;
+            }
+            if (D_00720BE0.pad & 0x800) {
+                D_00720BE0.unk33C0 = 2;
+                return;
+            }
+            goto block_9;
+        }
+block_9:
+        switch (D_00720BE0.unk0[0]) {
+        case 0:
+            *D_00720BA4 = 1;
+            FIELD(D_0023BFBC, s8, 0x3074) = 0;
+            FIELD(D_0023BFBC, s8, 0x3075) = 0;
+            FIELD(D_0023BFBC, u8, 0x3076) = 0;
+            FIELD(D_0023BFBC, s8, 0x3077) = 0xFF;
+            FIELD(D_0023BFBC, s16, 0x307A) = (s16)(func_006B6C00() & 0xFF);
+            FIELD(D_0023BFBC, s16, 0x307C) = 0;
+            D_00720BE0.unk0[0] += 1;
+            return;
+        case 1:
+            if (FIELD(D_0023BFBC, s16, 0x307A) != 0) {
+                D_00720BE0.unk0[0] += 1;
+                return;
+            }
+            if (D_00720BE0.pad & 0x8010) {
+                func_006AE930();
+                return;
+            }
+            break;
+        case 2:
+            var_v1 = D_00720BE0.repeat & 2;
+            if (D_00720BE0.repeat & 1) {
+                temp_v1 = FIELD(D_0023BFBC, u8, 0x3076);
+                if (temp_v1 != 0) {
+                    FIELD(D_0023BFBC, u8, 0x3076) = (u8)(temp_v1 - 1);
+                    func_001B6EC0();
+                    return;
+                }
+                temp_v1_2 = FIELD(D_0023BFBC, s16, 0x307C);
+                if (temp_v1_2 != 0) {
+                    FIELD(D_0023BFBC, s16, 0x307C) = (s16)(temp_v1_2 - 1);
+                    func_001B6EC0();
+                    return;
+                }
+                var_v1 = D_00720BE0.repeat & 2;
+                goto block_25;
+            }
+block_25:
+            if (var_v1 != 0) {
+                temp_a0 = FIELD(D_0023BFBC, u8, 0x3076);
+                if (temp_a0 != 5) {
+                    if (temp_a0 != (FIELD(D_0023BFBC, s16, 0x307A) - 1)) {
+                        FIELD(D_0023BFBC, u8, 0x3076) = (u8)(temp_a0 + 1);
+                        func_001B6EC0();
+                        return;
+                    }
+                    if (D_00720BE0.pad & 0x8010) {
+                        func_006AE930();
+                        return;
+                    }
+                    if (D_00720BE0.pad & 0x20) {
+                        FIELD(D_0023BFBC, u8, 0x307F) = 0;
+                        D_00720BE0.unk0[0] += 1;
+                        func_006B69D0(FIELD(D_0023BFBC, u8, 0x3076) + FIELD(D_0023BFBC, s16, 0x307C));
+                        func_001B6EA0();
+                        return;
+                    }
+                    break;
+                }
+                temp_a1 = FIELD(D_0023BFBC, s16, 0x307C);
+                if ((temp_a1 + 5) != (FIELD(D_0023BFBC, s16, 0x307A) - 1)) {
+                    FIELD(D_0023BFBC, s16, 0x307C) = (s16)(temp_a1 + 1);
+                    func_001B6EC0();
+                    return;
+                }
+                if (D_00720BE0.pad & 0x8010) {
+                    func_006AE930();
+                    return;
+                }
+                if (D_00720BE0.pad & 0x20) {
+                    FIELD(D_0023BFBC, u8, 0x307F) = 0;
+                    D_00720BE0.unk0[0] += 1;
+                    func_006B69D0(FIELD(D_0023BFBC, u8, 0x3076) + FIELD(D_0023BFBC, s16, 0x307C));
+                    func_001B6EA0();
+                    return;
+                }
+                break;
+            }
+            if (D_00720BE0.pad & 0x8010) {
+                func_006AE930();
+                return;
+            }
+            if (D_00720BE0.pad & 0x20) {
+                FIELD(D_0023BFBC, u8, 0x307F) = 0;
+                D_00720BE0.unk0[0] += 1;
+                func_006B69D0(FIELD(D_0023BFBC, u8, 0x3076) + FIELD(D_0023BFBC, s16, 0x307C));
+                func_001B6EA0();
+                return;
+            }
+            break;
+        case 3:
+            if (D_00720BE0.pad & 0x8000) {
+                func_006AE930();
+                return;
+            }
+            if (D_00720BE0.pad & 0x10) {
+                D_00720BE0.unk0[0] -= 1;
+                func_001B6EB0();
+                return;
+            }
+            var_v1_2 = D_00720BE0.repeat & 4;
+            if (D_00720BE0.repeat & 8) {
+                temp_a0_2 = FIELD(D_0023BFBC, u8, 0x307F);
+                if (temp_a0_2 != (FIELD(D_0023BFBC, u8, 0x307E) - 1)) {
+                    FIELD(D_0023BFBC, u8, 0x307F) = (u8)(temp_a0_2 + 1);
+                    func_001B6E80(0xA, 0);
+                    return;
+                }
+                var_v1_2 = D_00720BE0.repeat & 4;
+                if (var_v1_2 != 0) {
+                    temp_v1_3 = FIELD(D_0023BFBC, u8, 0x307F);
+                    if (temp_v1_3 != 0) {
+                        FIELD(D_0023BFBC, u8, 0x307F) = (u8)(temp_v1_3 - 1);
+                        func_001B6E80(0xA, 0);
+                    }
+                }
+                break;
+            }
+            if (var_v1_2 != 0) {
+                temp_v1_3 = FIELD(D_0023BFBC, u8, 0x307F);
+                if (temp_v1_3 != 0) {
+                    FIELD(D_0023BFBC, u8, 0x307F) = (u8)(temp_v1_3 - 1);
+                    func_001B6E80(0xA, 0);
+                }
+            }
+            break;
+        }
+    }
+}
+#endif
 #endif
 
 extern u8 D_0048AEA9[];         /* how many special items we have */

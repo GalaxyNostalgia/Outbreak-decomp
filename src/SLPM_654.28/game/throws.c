@@ -390,6 +390,7 @@ extern u8 D_006D5610[6][3];
 /* Kind 9: an item thrown, till it lies: what it hits, it bounces off; some break. */
 void func_005539F0(Shot *t);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_005539F0(Shot *t) {
     ItemObj *o = D_003967D0[t->item].obj;
     f32 v[4];
@@ -479,6 +480,145 @@ void func_005539F0(Shot *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern void *D_003967EC[][15];
+extern u8 D_006D55F1[];
+extern u8 D_006D55F2[];
+
+void func_005539F0(Shot *t) {
+    u8 frame[0x70];
+    f32 *temp_a0_3;
+    f32 temp_f0;
+    f32 var_f0;
+    f32 var_f1;
+    s32 temp_s0;
+    s32 var_a1;
+    s32 temp_a0_2;
+    u8 *temp_v1_2;
+    s32 temp_a0;
+    s32 temp_a1;
+    s32 temp_v1;
+    u8 *temp_s2;
+
+    temp_s2 = *D_003967EC[t->item];
+    if (temp_s2 != NULL) {
+        if (FIELD(temp_s2, s32, 0x23C) & 0x20000) {
+            goto block_3;
+        }
+    } else {
+block_3:
+        t->act[0] = 0xFF;
+    }
+    temp_a0 = t->act[0];
+    if (temp_a0 != 2) {
+        if (temp_a0 != 1) {
+            if (temp_a0 != 0) {
+                goto block_57;
+            }
+            t->act[0] = temp_a0 + 1;
+            t->visible = 0;
+            t->unkC = 0x3C;
+            t->vel[0] = FIELD(temp_s2, f32, 0x20C);
+            t->vel[1] = FIELD(temp_s2, f32, 0x210);
+            t->vel[2] = FIELD(temp_s2, f32, 0x214);
+            FIELD(t, s16, 0x98) = (s16) FIELD(temp_s2, s16, 0x224);
+            FIELD(t, s16, 0x9A) = (s16) FIELD(temp_s2, s16, 0x226);
+            FIELD(t, s16, 0x9C) = (s16) FIELD(temp_s2, s16, 0x228);
+            FIELD(t, s16, 0x9E) = (s16) FIELD(temp_s2, s16, 0x22A);
+            FIELD(temp_s2, s16, 0x21E) = (s16) (FIELD(temp_s2, s16, 0x21E) + t->rot[1]);
+            goto block_9;
+        }
+block_9:
+        t->unkC -= (s16)((1 << D_00306590.unkC));
+        if (t->unkC < 0) {
+            t->act[0] += 1;
+        } else {
+            temp_a1 = t->unk116;
+            if (temp_a1 != 0) {
+                temp_a0_2 = FIELD(temp_s2, u16, 0x36);
+                if ((temp_a0_2 != 0x9B) && (temp_a0_2 != 0x9E) && (temp_a0_2 != 0x9D) && (temp_a0_2 != 0x9F) && (temp_a0_2 != 0x9C)) {
+                    if (temp_a0_2 != 0x72) {
+                        if ((t->unk117[0] == 0xFF) && (t->unk117[1] == 0xFF) && (t->unk117[2] == 0xFF) && (t->unk117[3] == 0xFF)) {
+                            if ((temp_a1 & 0xFF) == 1) {
+                                func_00191820((f32 *)(frame + 0x50), (f32 *) &t->unk140[0x20], t->vel);
+                                func_003405D0(2.0f, (f32 *)(frame + 0x50), (const f32 *)(frame + 0x50));
+                                func_00191820((f32 *)(frame + 0x50), (const f32 *)(frame + 0x50), (f32 *) &t->unk140[0x20]);
+                                func_00340560((f32 *)(frame + 0x50), (const f32 *)(frame + 0x50), t->vel);
+                                t->vel[0] = D_00239CF0 * FIELD(frame, f32, 0x50);
+                                var_f0 = D_00239CF0 * FIELD(frame, s32, 0x58);
+                                goto block_43;
+                            }
+                            t->act[0] += 1;
+                        } else {
+                            t->vel[0] *= D_00239D54;
+                            var_f0 = t->vel[2] * D_00239D54;
+block_43:
+                            t->vel[2] = var_f0;
+                        }
+                    } else {
+                        FIELD((frame + 0x60), f32, 0) = t->pos[0];
+                        FIELD((frame + 0x60), f32, 4) = (f32) t->pos[1];
+                        FIELD((frame + 0x60), f32, 8) = (f32) t->pos[2];
+                        FIELD(frame, f32, 0x64) = 3.0f + func_005E5B40((const f32 *)(frame + 0x60), (frame + 0x6F), 0xFF);
+                        if (FIELD(frame, u8, 0x6F) != 0xFF) {
+                            func_00552080(t->owner, 0, 0x14U, 0x6AU, NULL, (const f32 *)(frame + 0x60), 2);
+                            func_00680410((Thing *) t->owner, (f32 *)(frame + 0x60));
+                        }
+                        goto block_21;
+                    }
+                } else {
+block_21:
+                    var_a1 = 0;
+loop_33:
+                    if (var_a1 < 6) {
+                        temp_s0 = var_a1 * 3;
+                        if (FIELD(temp_s2, u16, 0x36) == *D_006D55F0[var_a1]) {
+                            if ((t->unk117[0] == 0xFF) && (t->unk117[1] == 0xFF) && (t->unk117[2] == 0xFF) && (t->unk117[3] == 0xFF) && ((temp_v1 = t->unk116, (temp_v1 == 1)) || (temp_v1 == 2))) {
+                                func_001B8C60((u8 *) t, FIELD((D_006D55F2 + temp_s0), u8, 0));
+                            }
+                            temp_v1_2 = D_006D55F1 + temp_s0;
+                            if (*temp_v1_2 != 0) {
+                                t->unk115 &= 0xFE;
+                                func_005A9960((Thing *) t, (s32) *temp_v1_2, 0U);
+                            }
+                        } else {
+                            var_a1 += 1;
+                            goto loop_33;
+                        }
+                    }
+                    t->act[0] += 1;
+                }
+                t->unk116 = 0;
+            }
+        }
+        temp_f0 = func_005E5B40(t->pos, (frame + 0x6F), 0xFF);
+        if ((t->vel[1] < 0.0f) && (FIELD(frame, u8, 0x6F) != 0xFF) && (t->pos[1] < temp_f0) && (temp_s2 != NULL)) {
+            FIELD(temp_s2, s32, 0x23C) = (s32) (FIELD(temp_s2, s32, 0x23C) | 0x40000000);
+        }
+        if (D_00306590.unkC != 0) {
+            var_f1 = 2.0f;
+        } else {
+            var_f1 = 1.0f;
+        }
+        temp_a0_3 = t->pos;
+        t->vel[1] -= var_f1;
+        func_003404F0((f32 *)temp_a0_3, (const f32 *)temp_a0_3, (const f32 *)((Vec3 *) t->vel));
+        FIELD(temp_s2, f32, 0x200) = (f32) t->pos[0];
+        FIELD(temp_s2, f32, 0x204) = (f32) t->pos[1];
+        FIELD(temp_s2, f32, 0x208) = (f32) t->pos[2];
+        FIELD(temp_s2, s16, 0x21C) = (s16) (FIELD(temp_s2, s16, 0x21C) + FIELD(t, s16, 0x98));
+        FIELD(temp_s2, s16, 0x21E) = (s16) (FIELD(temp_s2, s16, 0x21E) + FIELD(t, s16, 0x9A));
+        FIELD(temp_s2, s16, 0x220) = (s16) (FIELD(temp_s2, s16, 0x220) + FIELD(t, s16, 0x9C));
+        return;
+    }
+    if (temp_s2 != NULL) {
+        FIELD(temp_s2, s32, 0x23C) = (s32) (FIELD(temp_s2, s32, 0x23C) | 0x40000000);
+    }
+block_57:
+    t->unk115 |= 1;
+    t->unk12 = 1;
+}
+#endif
 #endif
 
 /* Kind 0xF: flies straight on till it hits something; what it was says what comes then. */

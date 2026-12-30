@@ -147,6 +147,7 @@ s32 func_0060E5B0(Thing *t, s8 *point, s16 *turn, f32 *pos) {
 /* Another console has it elsewhere: whether it's to be slid there (under 500 away, on its walk). */
 s32 func_0067AB60(Thing *t);
 #ifdef NON_MATCHING   /* branch layout */
+#ifndef VERSION_F2
 s32 func_0067AB60(Thing *t) {
     f32 d;
 
@@ -190,6 +191,87 @@ s32 func_0067AB60(Thing *t) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0067AB60(Thing *t) {
+    f32 temp_f0;
+    s32 var_v0;
+    s32 temp_v1;
+
+    var_v0 = 0;
+    if (t->pull.act[0] != 1) {
+        goto block_9;
+    }
+    temp_v1 = t->pull.act[1];
+    if (temp_v1 >= 0x16U) {
+        goto block_9;
+    }
+    switch (temp_v1) {
+    case 0: goto swNone_0;
+    case 1: goto swNone_1;
+    case 4: goto swNone_4;
+    case 5: goto swNone_5;
+    case 6: goto swNone_6;
+    case 10: goto swNone_10;
+    case 11: goto swNone_11;
+    case 12: goto swNone_12;
+    case 13: goto swNone_13;
+    case 14: goto swNone_14;
+    case 17: goto swNone_17;
+    case 18: goto swNone_18;
+    case 19: goto swNone_19;
+    case 20: goto swNone_20;
+    case 21: goto swNone_21;
+    case 2: goto swNone_2;
+    case 3: goto swNone_3;
+    case 7: goto swNone_7;
+    case 8: goto swNone_8;
+    case 9: goto swNone_9;
+    case 15: goto swNone_15;
+    case 16: goto swNone_16;
+    }
+swNone_0:;
+swNone_1:;
+swNone_4:;
+swNone_5:;
+swNone_6:;
+swNone_10:;
+swNone_11:;
+swNone_12:;
+swNone_13:;
+swNone_14:;
+swNone_17:;
+swNone_18:;
+swNone_19:;
+swNone_20:;
+swNone_21:;
+    func_00340560((Vec3 *)t->pull.step, (Vec3 *)t->pull.pos, (Vec3 *)t->pos);
+    temp_f0 = func_00191690(t->pull.step);
+    t->pull.turn = t->pull.rot - t->rot[1];
+    if (temp_f0 < 500.0f) {
+        goto block_5;
+    }
+    return 0;
+block_5:
+    if (!(temp_f0 <= 200.0f)) {
+        goto block_7;
+    }
+    t->pull.walk = 0;
+    goto block_8;
+block_7:
+    t->pull.walk = 1;
+block_8:
+    var_v0 = 1;
+swNone_2:;
+swNone_3:;
+swNone_7:;
+swNone_8:;
+swNone_9:;
+swNone_15:;
+swNone_16:;
+block_9:
+    return var_v0;
+}
+#endif
 #endif
 
 /* It is slid there (func_0066A7A0). */

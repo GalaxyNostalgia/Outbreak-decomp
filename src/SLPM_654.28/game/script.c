@@ -402,6 +402,7 @@ extern u8 D_0048AEA5[];
 
 s32 func_00685060(void);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_00685060(void) {
     u8 *script = D_00306590.script;
     s32 *table = ((s32 **)script)[0x18];
@@ -420,6 +421,26 @@ s32 func_00685060(void) {
     }
     return script[table[i] + D_00306590.unk1C];
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_00685060(void) {
+    s32 temp_a0;
+
+    s32 var_a1;
+
+    temp_a0 = FIELD(D_00306590.script, s32, 0x60);
+    var_a1 = 0;
+    if (temp_a0 == 0) {
+        return -1;
+    }
+    while (FIELD((temp_a0 + (var_a1 * 4)), s32, 0) != -1) {
+        var_a1 += 1;
+    }
+    if (var_a1 < (s32) *D_0048AEA5) {
+        return -1;
+    }
+    return (s32)(s8)(&D_00306590.script[FIELD((temp_a0 + (*D_0048AEA5 * 4)), s32, 0)])[D_00306590.unk1C];
+}
+#endif
 #endif
 
 void *memcpy(void *d, const void *s, u32 n);

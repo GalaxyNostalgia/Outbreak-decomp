@@ -1012,6 +1012,7 @@ void func_00595250(Zone *z) {
 /* Kind 0x82: beside a placed thing one can climb on. */
 void func_00595530(Zone *z);
 #ifdef NON_MATCHING   /* registers (z and o swapped) */
+#ifndef VERSION_F2
 void func_00595530(Zone *z) {
     DrawObjFull *o = z->who;
 
@@ -1024,6 +1025,28 @@ void func_00595530(Zone *z) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 F2_func_0068ABA0(s32 arg0, s32 arg1, s32 arg2);
+
+void func_00595530(Zone *z) {
+    u8 *temp_s1;
+
+    temp_s1 = (u8 *)z->who;
+    if ((s8)F2_func_0068ABA0((s32)FIELD(z, u8, 0x44), (s32)((u8 *)temp_s1 + 0x38), (s32)FIELD(temp_s1, u8, 3)) != 0) {
+        if (FIELD(temp_s1, s32, 0xBB8) & 0x01000000) {
+            if (FIELD(temp_s1, u8, 0xCC0) != FIELD(z, u8, 0x44)) {
+                goto block_4;
+            }
+        } else {
+block_4:
+            FIELD(temp_s1, s8, 0xC84) = 1;
+            FIELD(temp_s1, s8, 0xC85) = 1;
+            FIELD(temp_s1, u8, 0xC86) = (u8)FIELD(z, u8, 0x45);
+            FIELD(temp_s1, u8, 0xCC0) = (u8)FIELD(z, u8, 0x44);
+        }
+    }
+}
+#endif
 #endif
 
 /* Which side (1 z up, 2 x up, 4 z down, 8 x down) of the zone o at pos faces, and to, 50 in from it. */
@@ -1164,6 +1187,7 @@ s32 func_0067D190(u8 item, u8 side) {
 /* Kind 0x83: on top of a placed thing: the way down one faces. */
 void func_005955B0(Zone *z);
 #ifdef NON_MATCHING   /* registers (z and o swapped) */
+#ifndef VERSION_F2
 void func_005955B0(Zone *z) {
     DrawObjFull *o = z->who;
     f32 to[4];
@@ -1194,6 +1218,46 @@ void func_005955B0(Zone *z) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 F2_func_0068ACB0(s32 arg0, s32 arg1);
+
+void func_005955B0(Zone *z) {
+    f32 sp40;
+    s32 temp_a0;
+    s32 temp_s2;
+    s32 var_v1;
+
+    u8 *temp_s1;
+
+    temp_s1 = (u8 *)z->who;
+    if (((FIELD(temp_s1, s32, 0xBB8) & 0x01000000) || (FIELD(temp_s1, u8, 0xCC0) != FIELD(z, u8, 0x44))) && (temp_s2 = func_0054D5A0((f32 *)((u8 *)temp_s1 + 0x38), FIELD(temp_s1, s16, 0x92), z, &sp40) & 0xFF, ((s8)F2_func_0068ACB0((s32)((u8 *)temp_s1 + 0x38), temp_s2) != 0))) {
+        FIELD(temp_s1, s8, 0xC84) = 1;
+        temp_a0 = temp_s2 & 0xFF;
+        FIELD(temp_s1, s8, 0xC85) = 2;
+        FIELD(temp_s1, u8, 0xCC0) = (u8)FIELD(z, u8, 0x44);
+        switch (temp_a0) {
+        default:
+            var_v1 = 0x4000;
+            if (temp_a0 != 2) {
+                return;
+            }
+            FIELD(temp_s1, s32, 0xAC8) = var_v1;
+            break;
+        case 8:
+            var_v1 = 0xC000;
+            FIELD(temp_s1, s32, 0xAC8) = var_v1;
+            break;
+        case 1:
+            FIELD(temp_s1, s32, 0xAC8) = 0;
+            return;
+        case 4:
+            var_v1 = 0x8000;
+            FIELD(temp_s1, s32, 0xAC8) = var_v1;
+            break;
+        }
+    }
+}
+#endif
 #endif
 
 /* Kind 0x84: behind a broken door (z->u.part.door): through it. */

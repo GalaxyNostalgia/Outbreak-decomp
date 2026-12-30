@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef VERSION_F2
+#include "weapon.h"
+#endif
 #include "options.h"
 #include "game.h"
 #include "object.h"
@@ -38,6 +41,7 @@ void func_001AF000(s32 to, void *msg, s32 kind, s32 a3);
 /* Whether o (action 1) is in one of the steps that count as standing for the others. */
 s32 func_006332D0(DrawObjFull *o);
 #ifdef NON_MATCHING   /* the return blocks' order */
+#ifndef VERSION_F2
 s32 func_006332D0(DrawObjFull *o) {
     if (o->act[0] != 1) {
         return 0;
@@ -101,6 +105,30 @@ s32 func_006332D0(DrawObjFull *o) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_006332D0(DrawObjFull *o) {
+    switch (o->act[0]) {
+    case 1:
+        if ((o->act[1] != 0x83) && (o->act[1] != 0x82) && (o->act[1] != 0x81) && (o->act[1] != 0xD1) && (o->act[1] != 0xD0) && (o->act[1] != 0xCD) && (o->act[1] != 0x55) && (o->act[1] != 0x54) && (o->act[1] != 0x53) && (o->act[1] != 0x52) && (o->act[1] != 0x51) && (o->act[1] != 0x50) && (o->act[1] != 0x4F) && (o->act[1] != 0x4E) && (o->act[1] != 0x4D) && (o->act[1] != 0x4C) && (o->act[1] != 0x4B) && (o->act[1] != 0x4A) && (o->act[1] != 0x7C) && (o->act[1] != 0x7B) && (o->act[1] != 0x7A) && (o->act[1] != 0x79) && (o->act[1] != 0x78) && (o->act[1] != 0x77) && (o->act[1] != 0x76) && (o->act[1] != 0x75) && (o->act[1] != 0x74) && (o->act[1] != 0x24) && (o->act[1] != 0xA0) && (o->act[1] != 0x9F) && (o->act[1] != 0x9E) && (o->act[1] != 0x9D) && (o->act[1] != 0x9C) && (o->act[1] != 0x9B) && (o->act[1] != 0x9A) && (o->act[1] != 0x99) && (o->act[1] != 0x98) && (o->act[1] != 0x31) && (o->act[1] != 0xB) && (o->act[1] != 0xA) && (o->act[1] != 9) && (o->act[1] != 8) && (o->act[1] != 7) && (o->act[1] != 6) && (o->act[1] != 5) && (o->act[1] != 4) && (o->act[1] != 3) && (o->act[1] != 2) && (o->act[1] != 1) && (o->act[1] != 0)) {
+        default:
+            return 0;
+        }
+        return 1;
+    case 2:
+        switch (o->act[1]) {
+        case 0x32:
+        case 1:
+            return 1;
+        case 2:
+            if (D_006E5940[(u16)o->unkCA8].flags & 8) {
+                return 1;
+            }
+            return 0;
+        }
+        break;
+    }
+}
+#endif
 #endif
 DrawObjFull *func_00634C00(s32 i);
 void func_0018D630(void *dst, void *src, s32 size);
@@ -615,6 +643,7 @@ s32 func_005C74D0(TalkCond *c, DrawObjFull *p) {
 DrawObjFull *func_00651300(s16 id);
 
 /* Kind 0x16: the state (0xBA0) of the one p talks to (0xDC2: a player, or an NPC by id). */
+#ifndef VERSION_F2
 s32 func_005C7CC0(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q;
     s32 f;
@@ -668,6 +697,73 @@ s32 func_005C7CC0(TalkCond *c, DrawObjFull *p) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_005C7CC0(TalkCond *c, DrawObjFull *p) {
+    DrawObjFull *var_v0;
+    s32 temp_a0;
+
+    u8 temp_v1;
+
+    if (p->unkDC7 < 0) {
+        if (p->unkDC2 < 0) {
+            
+                        return 0;
+        }
+        var_v0 = &D_00476DD0[p->unkDC2];
+        goto block_6;
+    }
+    var_v0 = (DrawObjFull *)(func_00651300((s32)p->unkDC2));
+    if (var_v0 == NULL) {
+        
+                    return 0;
+    }
+block_6:
+    temp_v1 = FIELD(c, u8, 1);
+    temp_a0 = var_v0->unkBA0;
+    if (temp_v1 == 0) {
+        switch (FIELD(c, u32, 4)) {
+        case 0:
+            return (temp_a0 & 0x6B) == 0;
+        case 1:
+            return (temp_a0 & 1) != 0;
+        case 2:
+            return (temp_a0 & 2) != 0;
+        case 3:
+            
+                        return 0;
+        case 4:
+            return (temp_a0 & 8) != 0;
+        case 5:
+            return (temp_a0 & 0x40) != 0;
+        case 6:
+            return (temp_a0 & 0x20) != 0;
+        default:
+            
+                        return 0;
+        }
+    } else if (temp_v1 == 1) {
+        switch (FIELD(c, u32, 4)) {
+        case 0:
+            return (temp_a0 & 0x6B) != 0;
+        case 1:
+            return (temp_a0 & 1) == 0;
+        case 2:
+            return (temp_a0 & 2) == 0;
+        default:
+
+            return 0;
+        case 4:
+            return (temp_a0 & 8) == 0;
+        case 5:
+            return (temp_a0 & 0x40) == 0;
+        case 6:
+            return (temp_a0 & 0x20) == 0;
+        }
+    } else {
+        return 0;
+    }
+}
+#endif
 
 /* Kind 0x13: p's health against val (op c->not: ==, !=, <, >, <=, >=). */
 s32 func_005C7980(TalkCond *c, DrawObjFull *p) {
@@ -840,6 +936,7 @@ s32 func_005C7290(TalkCond *c, DrawObjFull *p) {
 }
 
 /* Kind 0x1A: the one p talks to stands on floor kind val (0x54F). */
+#ifndef VERSION_F2
 s32 func_005C7FB0(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q;
 
@@ -859,10 +956,35 @@ s32 func_005C7FB0(TalkCond *c, DrawObjFull *p) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_005C7FB0(TalkCond *c, DrawObjFull *p) {
+    DrawObjFull *var_v0;
+
+    if (p->unkDC7 < 0) {
+        if (p->unkDC2 < 0) {
+            return 0;
+        }
+        var_v0 = &D_00476DD0[p->unkDC2];
+        if (FIELD(c, s32, 4) != 0) {
+            return FIELD(c, u16, 2) == var_v0->unk54F;
+        }
+        return FIELD(c, u16, 2) != var_v0->unk54F;
+    }
+    var_v0 = (DrawObjFull *)(func_00651300((s32)p->unkDC2));
+    if (var_v0 == NULL) {
+        return 0;
+    }
+    if (FIELD(c, s32, 4) != 0) {
+        return FIELD(c, u16, 2) == var_v0->unk54F;
+    }
+    return FIELD(c, u16, 2) != var_v0->unk54F;
+}
+#endif
 
 /* Kind 0x14: the health of the one p talks to (read as a player's even for an NPC) against val. */
 s32 func_005C7A30(TalkCond *c, DrawObjFull *p);
 #ifdef NON_MATCHING   /* where &p->unkDC2 is taken (the original after each test) */
+#ifndef VERSION_F2
 s32 func_005C7A30(TalkCond *c, DrawObjFull *p) {
     s16 *who = &p->unkDC2;
     DrawObjFull *q;
@@ -892,9 +1014,57 @@ s32 func_005C7A30(TalkCond *c, DrawObjFull *p) {
         return 0;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_005C7A30(TalkCond *c, DrawObjFull *p) {
+    DrawObjFull *var_v0;
+    f32 temp_f1;
+    s32 temp_a0;
+    s32 var_v1;
+
+    u8 temp_v0;
+
+    if (p->unkDC7 < 0) {
+        if (p->unkDC2 < 0) {
+            return 0;
+        }
+        var_v0 = &D_00476DD0[p->unkDC2];
+        goto block_6;
+    }
+    var_v0 = (DrawObjFull *)(func_00651300((s32)p->unkDC2));
+    if (var_v0 == NULL) {
+        return 0;
+    }
+block_6:
+    temp_f1 = 100.0f * ((f32)var_v0->unk544 / (f32)var_v0->unk546);
+    if (!(temp_f1 >= 2.1474836e9f)) {
+        var_v1 = (s32)temp_f1;
+    } else {
+        var_v1 = (s32)(temp_f1 - 2.1474836e9f) | 0x80000000;
+    }
+    temp_v0 = FIELD(c, u8, 1);
+    temp_a0 = var_v1 & 0xFFFF;
+    switch (temp_v0) {
+    case 0:
+        return (temp_a0 & 0xFFFF) == FIELD(c, s32, 4);
+    case 1:
+        return (temp_a0 & 0xFFFF) != FIELD(c, s32, 4);
+    case 2:
+        return (temp_a0 & 0xFFFF) < FIELD(c, s32, 4);
+    case 3:
+        return FIELD(c, s32, 4) < (temp_a0 & 0xFFFF);
+    case 4:
+        return FIELD(c, s32, 4) >= (temp_a0 & 0xFFFF);
+    case 5:
+        return (temp_a0 & 0xFFFF) >= FIELD(c, s32, 4);
+    default:
+        return 0;
+    }
+}
+#endif
 #endif
 
 /* The slot holding item id: the character's four (0xC84), then the 0x20 extra ones (0xC88). */
+#ifndef VERSION_F2
 u8 func_005C14C0(DrawObjFull *o, u16 id) {
     u32 i;
     u8 k;
@@ -913,6 +1083,43 @@ u8 func_005C14C0(DrawObjFull *o, u16 id) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+u8 func_005C14C0(DrawObjFull *o, u16 id) {
+    ItemSlot *temp_a2;
+    ItemSlot *temp_a3;
+    s32 temp_a4;
+    u32 var_a2;
+
+    u32 var_a3;
+
+    temp_a4 = id & 0xFFFF;
+    var_a3 = 0;
+loop_6:
+    if (var_a3 >= 4) {
+        var_a2 = 0;
+loop_13:
+        if (var_a2 >= 0x20) {
+            return 0;
+        }
+        if (o->unkC88[var_a2] != 0) {
+            temp_a3 = &D_003967D0[o->unkC88[var_a2]];
+            if ((temp_a3->active != 0) && (temp_a4 == temp_a3->unk6)) {
+                return o->unkC88[var_a2];
+            }
+        }
+        var_a2 += 1;
+        goto loop_13;
+    }
+    if (o->unkC84[var_a3] != 0) {
+        temp_a2 = &D_003967D0[o->unkC84[var_a3]];
+        if ((temp_a2->active != 0) && (temp_a4 == temp_a2->unk6)) {
+            return o->unkC84[var_a3];
+        }
+    }
+    var_a3 += 1;
+    goto loop_6;
+}
+#endif
 
 s32 func_00583EA0(u8 slot, s32 mask);
 /* Whether o is busy (not standing, or in an action that can't be cut) for picking up item: a
@@ -1020,6 +1227,7 @@ s16 func_005C1240(DrawObjFull *o) {
 
 
 /* Where o keeps item slot: 0-3 its four, 0x80 + n the extra ones; 0xFF nowhere. */
+#ifndef VERSION_F2
 u8 func_005C1570(DrawObjFull *o, u8 slot) {
     u32 i;
 
@@ -1035,6 +1243,38 @@ u8 func_005C1570(DrawObjFull *o, u8 slot) {
     }
     return 0xFF;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+u8 func_005C1570(DrawObjFull *obj, u8 slot) {
+    s32 temp_a1;
+    u32 var_v1;
+
+    u32 var_v1_2;
+
+    temp_a1 = slot & 0xFF;
+    var_v1 = 0;
+    if (temp_a1 == 0) {
+        return 0xFF;
+    }
+loop_6:
+    if (var_v1 >= 4) {
+        var_v1_2 = 0;
+loop_11:
+        if (var_v1_2 >= 0x20) {
+            return 0xFF;
+        }
+        if (obj->unkC88[var_v1_2] == temp_a1) {
+            return (var_v1_2 | 0x80) & 0xFF;
+        }
+        var_v1_2 += 1;
+        goto loop_11;
+    }
+    if (obj->unkC84[var_v1] == temp_a1) {
+        return var_v1 & 0xFF;
+    }
+    var_v1 += 1;
+    goto loop_6;
+}
+#endif
 void func_00581560(u8 slot);
 
 /* Takes item slot out of o's slots (func_005C1570: its place, bit 0x80 the extra ones); 1 if it
@@ -1279,6 +1519,7 @@ s8 func_0060EF10(DrawObjFull *t);
 
 /* Kind 0x11: whether a (shown, func_0060EF10) thing is within (op c->not) 800 of p across the
    floor, as val says. */
+#ifndef VERSION_F2
 s32 func_005C7650(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q = D_0023BDF4;
     s32 f;
@@ -1327,9 +1568,67 @@ s32 func_005C7650(TalkCond *c, DrawObjFull *p) {
     }
     return c->val == f;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_005C7650(TalkCond *c, DrawObjFull *p) {
+    DrawObjFull *var_s1;
+    f32 temp_f0;
+    f32 temp_f0_2;
+    f32 temp_f2;
+    s32 var_s0;
+
+    u8 temp_v0;
+
+    var_s1 = D_0023BDF4;
+    var_s0 = 0;
+    while (var_s1 != NULL) {
+        if ((var_s1->active != 0) && (var_s1->visible != 0) && !(FIELD(var_s1, s32, 0xCB0) & 1) && (func_0060EF10(var_s1) != 0)) {
+            temp_f2 = var_s1->unk38[0] - p->unk38[0];
+            temp_f0 = var_s1->unk38[2] - p->unk38[2];
+            temp_f0_2 = func_00341860((temp_f2 * temp_f2) + (temp_f0 * temp_f0));
+            temp_v0 = FIELD(c, u8, 1);
+            switch (temp_v0) {
+            case 0:
+                if (temp_f0_2 <= 800.0f) {
+block_18:
+                    var_s0 = 1;
+                }
+                break;
+            case 1:
+                if (!(temp_f0_2 <= 800.0f)) {
+                    goto block_18;
+                }
+                break;
+            case 2:
+                if (temp_f0_2 < 800.0f) {
+                    goto block_18;
+                }
+                break;
+            case 3:
+                if (!(temp_f0_2 <= 800.0f)) {
+                    goto block_18;
+                }
+                break;
+            case 4:
+                if (temp_f0_2 <= 800.0f) {
+                    goto block_18;
+                }
+                break;
+            case 5:
+                if (!(temp_f0_2 < 800.0f)) {
+                    goto block_18;
+                }
+                break;
+            }
+        }
+        var_s1 = var_s1->next;
+    }
+    return FIELD(c, s32, 4) == var_s0;
+}
+#endif
 
 /* Kind 0x12: whether a (shown, func_0060EF10) thing is within (op c->not) arg of p across the
    floor, as val says. */
+#ifndef VERSION_F2
 s32 func_005C77F0(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q = D_0023BDF4;
     f32 r = c->arg;
@@ -1379,6 +1678,71 @@ s32 func_005C77F0(TalkCond *c, DrawObjFull *p) {
     }
     return c->val == f;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_005C77F0(TalkCond *c, DrawObjFull *p) {
+    DrawObjFull *var_s1;
+    f32 temp_f0;
+    f32 temp_f0_2;
+    f32 temp_f2;
+    f32 var_f20;
+    s32 var_s0;
+    u16 temp_v0;
+
+    u8 temp_v0_2;
+
+    temp_v0 = FIELD(c, u16, 2);
+    var_s1 = D_0023BDF4;
+    if ((s32)temp_v0 >= 0) {
+        var_f20 = (f32)temp_v0;
+    } else {
+        var_f20 = 2.0f * (f32)((temp_v0 >> 1) | (temp_v0 & 1));
+    }
+    var_s0 = 0;
+    while (var_s1 != NULL) {
+        if ((var_s1->active != 0) && (var_s1->visible != 0) && !(FIELD(var_s1, s32, 0xCB0) & 1) && (func_0060EF10(var_s1) != 0)) {
+            temp_f2 = var_s1->unk38[0] - p->unk38[0];
+            temp_f0 = var_s1->unk38[2] - p->unk38[2];
+            temp_f0_2 = func_00341860((temp_f2 * temp_f2) + (temp_f0 * temp_f0));
+            temp_v0_2 = FIELD(c, u8, 1);
+            switch (temp_v0_2) {
+            case 0:
+                if (temp_f0_2 <= var_f20) {
+block_21:
+                    var_s0 = 1;
+                }
+                break;
+            case 1:
+                if (!(temp_f0_2 <= var_f20)) {
+                    goto block_21;
+                }
+                break;
+            case 2:
+                if (temp_f0_2 < var_f20) {
+                    goto block_21;
+                }
+                break;
+            case 3:
+                if (!(temp_f0_2 <= var_f20)) {
+                    goto block_21;
+                }
+                break;
+            case 4:
+                if (temp_f0_2 <= var_f20) {
+                    goto block_21;
+                }
+                break;
+            case 5:
+                if (!(temp_f0_2 < var_f20)) {
+                    goto block_21;
+                }
+                break;
+            }
+        }
+        var_s1 = var_s1->next;
+    }
+    return FIELD(c, s32, 4) == var_s0;
+}
+#endif
 
 /* Kind 0x2E: p's talk command (0xDA9) is val (or not); none, or 0x80 ones, never. */
 s16 func_005C9210(TalkCond *c, DrawObjFull *p) {

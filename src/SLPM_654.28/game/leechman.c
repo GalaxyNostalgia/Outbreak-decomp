@@ -344,8 +344,6 @@ void func_0059B5A0(Thing *t) {
 #endif
 
 /* (1, 0): stands (steps 5 and 0xA on: up from a walk or an attack first). */
-void func_0059B810(Thing *t);
-#ifdef NON_MATCHING   /* first draft */
 void func_0059B810(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -382,7 +380,6 @@ void func_0059B810(Thing *t) {
         break;
     }
 }
-#endif
 
 /* (1, 1): looks about. */
 void func_0059B990(Thing *t) {
@@ -2127,12 +2124,28 @@ void func_00581320(u8 i);
 void func_00561810(u8 i);
 
 /* Item i, a bag of blood, is used up. */
+#ifndef VERSION_F2
 void func_005858C0(u16 i) {
     if (D_003967D0[i].unk6 == 0x3200) {
         func_00581320(i);
         func_00561810(i);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u16 D_003967D6[][0x1E];
+
+void func_005858C0(u16 i) {
+    s32 temp_a1;
+
+    u16 temp_a0;
+
+    temp_a1 = i & 0xFFFF;
+    if ((D_003967D0[temp_a1].active != 0) && ((temp_a0 = *D_003967D6[temp_a1], (temp_a0 == 0x2CF7)) || (temp_a0 == 0x2B01) || (temp_a0 == 0xA1))) {
+        func_00581320(i & 0xFF);
+        func_00561810(i & 0xFF);
+    }
+}
+#endif
 
 #ifdef NON_MATCHING   /* first draft */
 void func_00585880(u8 i) {
@@ -2144,6 +2157,7 @@ void func_00585880(u8 i) {
 /* The item id lying in room: its slot (0: none). */
 u8 func_00585920(u8 room, u16 id);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 u8 func_00585920(u8 room, u16 id) {
     ItemSlot *e = D_003967D0;
     s32 i;
@@ -2155,6 +2169,28 @@ u8 func_00585920(u8 room, u16 id) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+u8 func_00585920(u8 room, u16 id) {
+    ItemSlot *var_a3;
+    s32 var_a4;
+
+    s64 var_v0;
+
+    var_v0 = 0;
+    var_a3 = D_003967D0;
+    var_a4 = 0;
+    do {
+        if (var_a3->active != 0) {
+            if (((u16)var_a3->owner == 0) && (var_a3->flags & 1) && ((u8)var_a3->unk1 == (room & 0xFF)) && (var_a3->unk6 == (id & 0xFFFF)) && ((u16)var_a3->owner == 0)) {
+                var_v0 = (s8)((var_v0 + 1));
+            }
+        }
+        var_a4 += 1;
+        var_a3 = (ItemSlot *)((u8 *)var_a3 + 0x3C);
+    } while (var_a4 < 0x100);
+    return (u8)var_v0;
+}
+#endif
 #endif
 
 /* The others are told that t goes to room (a: how; 0x33 by its place, which D_0071A000's message has). */

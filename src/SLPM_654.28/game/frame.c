@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef VERSION_F2
+#include "enemy.h"
+#endif
 #ifdef PLATFORM_PC
 #include "pcport.h"
 #endif
@@ -264,6 +267,7 @@ void func_006833D0(u8 i);
 void func_005A7660(void);
 
 /* Clears byte 2 of the room's 16 texture animations (0x60 each at 0x4730). */
+#ifndef VERSION_F2
 void func_005A7630(void) {
     s32 i;
 
@@ -271,9 +275,23 @@ void func_005A7630(void) {
         (D_00470090 + 0x4730 + i * 0x60)[2] = 0;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005A7630(void) {
+    s32 temp_v1;
+    s32 var_a1;
+
+    var_a1 = 0xF;
+    do {
+        temp_v1 = var_a1 * 0x60;
+        var_a1 -= 1;
+        FIELD(((u8 *)&D_00470090 + temp_v1), s8, 0x4F42) = 0;
+    } while (var_a1 >= 0);
+}
+#endif
 
 void func_005A78C0(void);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_005A78C0(void) {
     s32 i;
     u8 *e;
@@ -298,6 +316,60 @@ void func_005A78C0(void) {
         ((s16 *)(D_00470090 + 0x4700))[i] = 0;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_00470924[];
+
+void func_005A78C0(void) {
+    s32 var_a1;
+    s32 var_a1_2;
+    s32 var_s0;
+    s32 var_v0;
+    s32 temp_v1_2;
+    u8 *temp_s1;
+    u8 *temp_v1;
+    u8 *temp_v1_3;
+
+    if (*D_00470924 != -1) {
+        var_a1 = 0;
+        do {
+            temp_v1 = (u8 *)&D_00470090 + (var_a1 * 4);
+            var_a1 += 1;
+            FIELD(temp_v1, s32, 0x920) = (s32) FIELD((u8 *)&D_00470090, s32, 0x894);
+        } while (var_a1 < 0x80);
+    }
+    var_s0 = 0;
+    if (func_001B6980(0x64) != 0) {
+        if ((D_00306590.unk1A == 1) && (D_00306590.unk1C == 0x19)) {
+            func_00663560();
+        }
+        var_s0 = 0;
+    }
+    var_v0 = 0 * 2;
+    do {
+        temp_s1 = (u8 *)&D_00470090 + ((var_v0 + var_s0) << 5);
+        if ((FIELD(temp_s1, u8, 0x4F4B) != 0) && (FIELD(temp_s1, u8, 0x4F43) == 0)) {
+            func_006833D0(var_s0 & 0xFF);
+            FIELD(temp_s1, u8, 0x4F4B) = 0U;
+            temp_v1_2 = FIELD(temp_s1, u8, 0x4F55);
+            if ((temp_v1_2 == 0x80) || (temp_v1_2 == 0)) {
+                FIELD(temp_s1, s16, 0x4F56) = 0x28;
+            } else {
+                FIELD(temp_s1, s16, 0x4F56) = 0;
+                FIELD(temp_s1, u8, 0x4F55) = 0U;
+            }
+        }
+        var_s0 += 1;
+        var_v0 = var_s0 * 2;
+    } while (var_s0 < 0x10);
+    func_005A7660();
+    var_a1_2 = 0x1F;
+    do {
+        temp_v1_3 = (u8 *)&D_00470090 + (var_a1_2 * 2);
+        var_a1_2 -= 1;
+        FIELD(temp_v1_3, s16, 0x4F00) = 0;
+    } while (var_a1_2 >= 0);
+}
+#endif
 #endif
 
 extern u32 D_003938E8[];
@@ -575,19 +647,39 @@ void func_006838D0(u8 n) {
 
 extern u8 D_006ED800[];
 
+#ifndef VERSION_F2
 void func_00683C90(u8 i) {
     RoomSwitch *e = SWITCH(i);
 
     e->unk4 = 1;
     e->unk9 = D_006ED840[e->anim][e->step] << 2;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00683C90(u8 i) {
+    u8 *temp_a2;
 
+    temp_a2 = (u8 *)&D_00470090 + ((i & 0xFF) * 0x60);
+    FIELD(temp_a2, s8, 0x4F44) = 1;
+    FIELD(temp_a2, s8, 0x4F49) = (s8)(D_006ED840[FIELD(temp_a2, u8, 0x4F47)][FIELD(temp_a2, u8, 0x4F48)] * 4);
+}
+#endif
+
+#ifndef VERSION_F2
 void func_00683CF0(u8 v, u8 i) {
     RoomSwitch *e = SWITCH(i);
 
     e->unk4 = 1;
     e->unk9 = D_006ED800[v] << 2;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00683CF0(u8 v, u8 i) {
+    u8 *temp_a2;
+
+    temp_a2 = (u8 *)&D_00470090 + ((i & 0xFF) * 0x60);
+    FIELD(temp_a2, s8, 0x4F44) = 1;
+    FIELD(temp_a2, s8, 0x4F49) = (s8)(D_006ED800[v & 0xFF] * 4);
+}
+#endif
 
 extern u32 D_0023BE14;          /* players */
 void func_00540750(DrawObjFull *o);
@@ -604,6 +696,8 @@ typedef struct {
 
 /* Each frame: the players' pending func_00540750, then the switches' animations. */
 #ifdef NON_MATCHING   /* regalloc in the switch loop (the original keeps the field addresses off D_00470090 + i * 0x60) */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 void func_005A7660(void) {
     s32 i;
     u8 p;
@@ -657,6 +751,88 @@ void func_005A7660(void) {
     }
 }
 #endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_00476DC5[];
+
+void func_005A7660(void) {
+    DrawObjFull *temp_a0;
+    s32 temp_a0_2;
+    s32 var_s0_2;
+    u32 var_s0;
+    u8 *temp_a0_3;
+    u8 *temp_a1;
+    u8 *temp_a3;
+    u8 *temp_a5;
+    s32 temp_a0_4;
+    s32 temp_a1_2;
+    u8 *temp_v0;
+    u8 *temp_v1;
+
+    if (func_001AF4D0() == 1) {
+        var_s0 = 0;
+        while (var_s0 < (u32) D_0023BE14) {
+            temp_v0 = (u8 *)&D_00470090 + var_s0;
+            if (FIELD(temp_v0, u8, 0x7545) != 0) {
+                temp_a0 = &D_00476DD0[var_s0];
+                if (temp_a0->unk54F != 0x32) {
+                    FIELD(temp_v0, u8, 0x7545) = 0U;
+                    func_00540750(temp_a0);
+                }
+            }
+            var_s0 += 1;
+        }
+    } else {
+        temp_a1 = &D_00476DC5[D_0048BF60.unk1D];
+        if ((*temp_a1 != 0) && (FIELD(((u8 *)&D_00476DD0->unk54F + (D_0048BF60.unk1D * 0x1100)), u8, 0) != 0x32)) {
+            *temp_a1 = 0;
+            func_00540750(&D_00476DD0[D_0048BF60.unk1D]);
+        }
+    }
+    var_s0_2 = 0;
+    do {
+        func_00682810(var_s0_2 & 0xFF);
+        temp_v1 = (u8 *)&D_00470090 + (var_s0_2 * 0x60);
+        temp_a0_2 = FIELD(temp_v1, s16, 0x4F56);
+        if (temp_a0_2 != 0) {
+            FIELD(temp_v1, s16, 0x4F56) = (s16) (temp_a0_2 - 1);
+            if (FIELD(temp_v1, s16, 0x4F56) == 0) {
+                FIELD(temp_v1, s8, 0x4F55) = 0;
+            }
+        }
+        if (FIELD(temp_v1, u8, 0x4F43) == 2) {
+            temp_a0_3 = D_006ED840[FIELD(temp_v1, u8, 0x4F47)];
+            if ((FIELD(temp_v1, u8, 0x4F42) != 0) && (FIELD(temp_v1, u8, 0x4F41) == 2)) {
+                temp_a5 = &temp_a0_3[FIELD(temp_v1, u8, 0x4F48)];
+                temp_a1_2 = FIELD(temp_a5, u8, 1);
+                if (temp_a1_2 != 0xFF) {
+                    if (*D_006ED780[temp_a1_2] != 2) {
+                        FIELD(temp_v1, u8, 0x4F43) = 1U;
+                        func_00683CF0(temp_a0_3[FIELD(temp_v1, u8, 0x4F48)], var_s0_2 & 0xFF);
+                    }
+                } else {
+                    FIELD(temp_v1, u8, 0x4F41) = (u8) D_006ED780[FIELD(temp_a5, u8, -1)][1];
+                    goto block_25;
+                }
+            } else {
+                FIELD(temp_v1, u8, 0x4F48) = (u8) (FIELD(temp_v1, u8, 0x4F48) + 1);
+                temp_a3 = &temp_a0_3[FIELD(temp_v1, u8, 0x4F48)];
+                temp_a0_4 = FIELD(temp_a3, u8, 0);
+                if (temp_a0_4 != 0xFF) {
+                    FIELD(temp_v1, u8, 0x4F41) = (u8) *D_006ED780[temp_a0_4];
+                    FIELD(temp_v1, u8, 0x4F43) = 1U;
+                    func_00683C90(var_s0_2 & 0xFF);
+                } else {
+                    FIELD(temp_v1, u8, 0x4F41) = (u8) D_006ED780[FIELD(temp_a3, u8, -1)][1];
+block_25:
+                    FIELD(temp_v1, u8, 0x4F43) = 0U;
+                }
+            }
+        }
+        var_s0_2 += 1;
+    } while (var_s0_2 < 0x10);
+}
+#endif
+#endif
 
 /* A task (func_00543800's, kind 5 in D_0023BDE8's list) that makes a kind-5 zone's effect
    at its point until event flag (or flag, bit 15) unk52 is set. */
@@ -700,6 +876,7 @@ void func_005A8D50(Zone *z) {
     }
 }
 
+#ifndef VERSION_F2
 void func_005A8DA0(ZoneTask *t) {
     Zone *z = t->owner;
     u16 f = z->unk52;
@@ -737,6 +914,72 @@ void func_005A8DA0(ZoneTask *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_0048AEA9[];
+extern u8 F2_D_00719910[];
+void F2_func_005AFE00(f32 *arg0, s16 *arg1, void *arg2);
+
+void func_005A8DA0(ZoneTask *t) {
+    u8 frame[0x40];
+    s32 temp_v1;
+    s32 var_a3;
+    s32 temp_a0;
+    s32 temp_a0_2;
+    u8 *temp_s0;
+
+    temp_s0 = FIELD(t, u8 *, 0x28);
+    FIELD(frame, u128, 0x30) = FIELD(F2_D_00719910, u128, 0);
+    temp_a0 = FIELD(temp_s0, u16, 0x52);
+    if (temp_a0 & 0x8000) {
+        if (func_00540A10(temp_a0 & 0x1FFF) != 0) {
+            goto block_11;
+        }
+    } else if (temp_a0 & 0x4000) {
+        var_a3 = 0;
+        while (var_a3 < (s32) *D_0048AEA9) {
+            if (FIELD(((u8 *)(u8 *)&D_0048AC10 + (var_a3 * 2)), u16, 0x12F6) == (FIELD(temp_s0, u16, 0x52) & 0x1FFF)) {
+                FIELD(t, u8, 8) = 3U;
+            }
+            var_a3 += 1;
+        }
+    } else if (func_005409B0((u32) temp_a0) != 0) {
+block_11:
+        FIELD(t, u8, 8) = 3U;
+    }
+    temp_a0_2 = FIELD(t, u8, 8);
+    if (temp_a0_2 != 2) {
+        if (temp_a0_2 != 1) {
+            if (temp_a0_2 != 0) {
+                func_005436F0(t);
+            } else {
+                FIELD(t, u8, 8) = (u8) (temp_a0_2 + 1);
+                FIELD(t, s16, 0xC) = 0;
+                FIELD(t, s16, 0xE) = 0;
+                goto block_17;
+            }
+        } else {
+block_17:
+            temp_v1 = FIELD(t, s16, 0xC) - 1;
+            FIELD(t, s16, 0xC) = temp_v1;
+            if (((s16)(temp_v1)) < 0) {
+                if (FIELD(temp_s0, u16, 0x52) & 0x4000) {
+                    F2_func_005AFE00((f32 *)((u8 *)(u8 *)t + 0x70), (s16 *)((u8 *)(u8 *)t + 0xE), (frame + 0x30));
+                } else {
+                    func_005AD2D0((f32 *)((u8 *)(u8 *)t + 0x70), (s16 *)((u8 *)(u8 *)t + 0xE));
+                }
+                FIELD(t, u8, 8) = (u8) (FIELD(t, u8, 8) + 1);
+                FIELD(t, s16, 0xC) = 0;
+            }
+        }
+    } else {
+        FIELD(t, s16, 0xC) = (s16) (FIELD(t, s16, 0xC) + 1);
+        if (FIELD(t, s16, 0xC) >= 4) {
+            FIELD(t, s16, 0xC) = (s16) (FIELD(t, s16, 0xE) & 0xFFF);
+            FIELD(t, u8, 8) = 1U;
+        }
+    }
+}
+#endif
 
 /* The switches' keyframes (a value at a frame) and timed events. */
 typedef struct {
@@ -1165,6 +1408,7 @@ s32 func_00551600(u8 id) {
    (unkAB9); a hurt player opens it slower. An enemy (type 2) has some of its own. */
 void func_00682FC0(DrawObjFull *o, u8 id);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_00682FC0(DrawObjFull *o, u8 id) {
     u8 i = (u8)func_00551600(id);
     RoomSwitch *e;
@@ -1280,6 +1524,187 @@ void func_00682FC0(DrawObjFull *o, u8 id) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00682FC0(DrawObjFull *o, u8 id) {
+    s32 temp_a3;
+    s8 var_v1_2;
+    u8 *temp_a1;
+    u8 *temp_a2;
+    u8 var_v1;
+    u8 var_v1_3;
+
+    u8 *temp_s1;
+
+    temp_a3 = func_00551600(id) & 0xFF;
+    if (!(*D_0048AFB4[D_00306590.unk1C] & (1 << temp_a3))) {
+        temp_s1 = (u8 *)&D_00470090 + (temp_a3 * 0x60) + 0x4F40;
+        if (o->type == 0) {
+            if (D_0048BF60.unk1D != o->kind) {
+                if (FIELD(temp_s1, u8, 4) != 0) {
+                    return;
+                }
+                goto block_6;
+            }
+            goto block_7;
+        }
+        if (FIELD(temp_s1, u8, 4) == 0) {
+block_6:
+block_7:
+            func_005A79E0(id, (Mat44 *)((u8 *)temp_s1 + 0x20));
+            FIELD(temp_s1, u8, 6) = id;
+            FIELD(temp_s1, s8, 3) = 1;
+            FIELD(temp_s1, u8, 4) = 1;
+            switch (o->type) {
+            case 0:
+            case 1:
+                var_v1 = 0x24;
+                if (o->unkAB9 != 0x33) {
+                    var_v1 = 0x17;
+                    if (o->unkAB9 != 0x30) {
+                        var_v1 = 9;
+                        if (o->unkAB9 != 0x2F) {
+                            var_v1 = 0x23;
+                            switch (o->unkAB9) {
+                            default:
+                                var_v1 = 7;
+                                if (o->unkAB9 != 0x20) {
+                                    var_v1 = 6;
+                                    if (o->unkAB9 != 0x1E) {
+                                        var_v1 = 5;
+                                        if (o->unkAB9 != 0x1D) {
+                                            var_v1 = 0x16;
+                                            if (o->unkAB9 != 0x29) {
+                                                var_v1 = 4;
+                                                if (o->unkAB9 != 0x1A) {
+                                                    var_v1 = 3;
+                                                    if (o->unkAB9 != 5) {
+                                                        var_v1 = 2;
+                                                        if (o->unkAB9 != 6) {
+                                                            var_v1 = 1;
+                                                            switch (o->unkAB9) {
+                                                            case 2:
+                                                                FIELD(temp_s1, u8, 7) = 0;
+                                                                break;
+                                                            case 1:
+                                                                goto block_41;
+                                                            }
+                                                        } else {
+                                                            goto block_41;
+                                                        }
+                                                    } else {
+                                                        goto block_41;
+                                                    }
+                                                } else {
+                                                    goto block_41;
+                                                }
+                                            } else {
+                                                goto block_41;
+                                            }
+                                        } else {
+                                            goto block_41;
+                                        }
+                                    } else {
+                                        goto block_41;
+                                    }
+                                } else {
+                                    goto block_41;
+                                }
+                                break;
+                            case 0x1F:
+                                var_v1 = 8;
+                                goto block_41;
+                            case 0x2E:
+                                var_v1 = 0x23;
+                            case 0x34:
+                                goto block_41;
+                            }
+                        } else {
+                            goto block_41;
+                        }
+                    } else {
+                        goto block_41;
+                    }
+                } else {
+block_41:
+                    FIELD(temp_s1, u8, 7) = var_v1;
+                }
+                temp_a2 = D_006ED840[FIELD(temp_s1, u8, 7)];
+                FIELD(temp_s1, u8, 8) = 0;
+                FIELD(temp_s1, u8, 0xA) = (u8)temp_a2[FIELD(temp_s1, u8, 8)];
+                FIELD(temp_s1, u8, 8) = (u8)(FIELD(temp_s1, u8, 8) + 1);
+                FIELD(temp_s1, u8, 1) = (u8) *D_006ED780[temp_a2[FIELD(temp_s1, u8, 8)]];
+                if (o->unkB9B != 2) {
+                    var_v1_2 = (u8)o->unkB99 + (temp_a2[FIELD(temp_s1, u8, 8)] * 4);
+                } else {
+                    var_v1_2 = (u8)o->unkB99 + ((temp_a2[FIELD(temp_s1, u8, 8)] * 4) + 2);
+                }
+                FIELD(temp_s1, s8, 9) = var_v1_2;
+                break;
+            case 2:
+                var_v1_3 = 8;
+                if (o->unkAB9 != 0x1F) {
+                    var_v1_3 = 7;
+                    if (o->unkAB9 != 0x20) {
+                        var_v1_3 = 6;
+                        if (o->unkAB9 != 0x1E) {
+                            var_v1_3 = 5;
+                            if (o->unkAB9 != 0x1D) {
+                                var_v1_3 = 0x16;
+                                if (o->unkAB9 != 0x29) {
+                                    var_v1_3 = 4;
+                                    if (o->unkAB9 != 0x1A) {
+                                        var_v1_3 = 3;
+                                        switch (o->unkAB9) {
+                                        default:
+                                            var_v1_3 = 0xB;
+                                            if (o->unkAB9 != 1) {
+                                                var_v1_3 = 0xA;
+                                                if (o->unkAB9 == 2) {
+                                                    goto block_65;
+                                                }
+                                            } else {
+                                                goto block_65;
+                                            }
+                                            break;
+                                        case 6:
+                                            FIELD(temp_s1, u8, 7) = 2;
+                                            break;
+                                        case 5:
+                                            goto block_65;
+                                            break;
+                                        }
+                                    } else {
+                                        goto block_65;
+                                    }
+                                } else {
+                                    goto block_65;
+                                }
+                            } else {
+                                goto block_65;
+                            }
+                        } else {
+                            goto block_65;
+                        }
+                    } else {
+                        goto block_65;
+                    }
+                } else {
+block_65:
+                    FIELD(temp_s1, u8, 7) = var_v1_3;
+                }
+                temp_a1 = D_006ED840[FIELD(temp_s1, u8, 7)];
+                FIELD(temp_s1, u8, 8) = 0;
+                FIELD(temp_s1, u8, 0xA) = (u8)temp_a1[FIELD(temp_s1, u8, 8)];
+                FIELD(temp_s1, u8, 8) = (u8)(FIELD(temp_s1, u8, 8) + 1);
+                FIELD(temp_s1, u8, 1) = (u8) *D_006ED780[temp_a1[FIELD(temp_s1, u8, 8)]];
+                var_v1_2 = temp_a1[FIELD(temp_s1, u8, 8)] * 4;
+                FIELD(temp_s1, s8, 9) = var_v1_2;
+                break;
+            }
+        }
+    }
+}
+#endif
 #endif
 
 /* The colour of the script's room part k (Room.unk920; -1: as it is). */

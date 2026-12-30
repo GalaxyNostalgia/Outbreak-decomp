@@ -83,6 +83,7 @@ void func_00540140(u16 id, s32 kind, s32 wait, s32 timer, s32 rank) {
 }
 
 /* Its task: waits, shows it, takes it away; at once when something else ended it. */
+#ifndef VERSION_F2
 void func_006844F0(LineTask *t) {
     if (D_0048BF60.unk3A == 0 || D_0048BF60.unk1E[0] != 0) {
         func_00687BD0(0, t->id);
@@ -108,10 +109,45 @@ void func_006844F0(LineTask *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006844F0(LineTask *t) {
+    s16 temp_v1;
+
+    s16 temp_v1_2;
+
+    if ((D_0048BF60.unk3A == 0) || (D_0048BF60.unk1E[0] != 0)) {
+        func_00687BD0((s32)FIELD(t, s16, 0xE), (s32)FIELD(t, s16, 0x12));
+        D_0048BF60.unk3A = 0;
+        FIELD(t, u8, 8) = 2;
+    }
+    switch (FIELD(t, u8, 8)) {
+    case 0:
+        temp_v1 = FIELD(t, s16, 0x10);
+        if (temp_v1 != 0) {
+            FIELD(t, s16, 0x10) = (s16)(temp_v1 - 1);
+            return;
+        }
+        func_00687B60((s32)FIELD(t, s16, 0xE), (s32)FIELD(t, s16, 0x12), (s32)FIELD(t, f32, 0x70), (s32)FIELD(t, f32, 0x74), (s32)FIELD(t, s16, 0xC), (s32)FIELD(t, u8, 5));
+        FIELD(t, u8, 8) = (u8)(FIELD(t, u8, 8) + 1);
+    case 1:
+        temp_v1_2 = FIELD(t, s16, 0xC) - 1;
+        FIELD(t, s16, 0xC) = temp_v1_2;
+        if (temp_v1_2 <= 0) {
+            FIELD(t, u8, 8) = (u8)(FIELD(t, u8, 8) + 1);
+            D_0048BF60.unk3A = 0;
+        }
+        break;
+    case 2:
+        func_005436F0(t);
+        break;
+    }
+}
+#endif
 
 /* A text's lines on screen, from (x, y) down; returns its list of lines. */
 s32 *func_00687CA0(Line *l, s32 rank);
 #ifdef NON_MATCHING   /* first drafts */
+#ifndef VERSION_F2
 s32 *func_00687CA0(Line *l, s32 rank) {
     u8 *file;
     LineEntry *e;
@@ -140,8 +176,58 @@ s32 *func_00687CA0(Line *l, s32 rank) {
     }
     return lines;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 *func_00687CA0(Line *l, s32 rank) {
+    s32 *temp_s2;
+    s32 *var_s3;
+    s32 temp_s0;
+    s32 var_s1;
+    u8 *temp_s5;
+    u8 *temp_v1_2;
+
+    u8 *var_a0;
+
+    var_a0 = (u8 *)l;
+    temp_s5 = var_a0;
+    switch (FIELD(var_a0, s32, 0)) {
+    case 0:
+        var_s3 = D_00306590.message;
+        var_a0 = (u8 *)var_s3 + 4;
+    default:
+        var_s1 = 0;
+        temp_v1_2 = (u8 *)var_a0 + (FIELD(temp_s5, s32, 4) * 8);
+        temp_s0 = FIELD(temp_v1_2, s32, 4);
+        temp_s2 = (s32 *)((u8 *)var_s3 + FIELD(temp_v1_2, s32, 0));
+loop_9:
+        if (var_s1 < temp_s0) {
+            func_001B3720(rank, FIELD(temp_s5, s32, 8), FIELD(temp_s5, s32, 0xC) + (var_s1 * FIELD(temp_s5, s32, 0x18)), FIELD(temp_s5, s32, 0x10), FIELD(temp_s5, s32, 0x14), (char *)((u8 *)var_s3 + FIELD(((u8 *)temp_s2 + (var_s1 * 4)), s32, 0)));
+            var_s1 += 1;
+            goto loop_9;
+        }
+        return temp_s2;
+    case 1:
+        var_s3 = (s32 *) D_00306590.speech;
+        var_a0 = (u8 *)var_s3 + 4;
+        var_s1 = 0;
+        temp_v1_2 = (u8 *)var_a0 + (FIELD(temp_s5, s32, 4) * 8);
+        temp_s0 = FIELD(temp_v1_2, s32, 4);
+        temp_s2 = (s32 *)((u8 *)var_s3 + FIELD(temp_v1_2, s32, 0));
+        
+        if (var_s1 < temp_s0) {
+            func_001B3720(rank, FIELD(temp_s5, s32, 8), FIELD(temp_s5, s32, 0xC) + (var_s1 * FIELD(temp_s5, s32, 0x18)), FIELD(temp_s5, s32, 0x10), FIELD(temp_s5, s32, 0x14), (char *)((u8 *)var_s3 + FIELD(((u8 *)temp_s2 + (var_s1 * 4)), s32, 0)));
+            var_s1 += 1;
+            goto loop_9;
+        }
+        return temp_s2;
+    case 2:
+        func_001B3720(rank, FIELD(temp_s5, s32, 8), FIELD(temp_s5, s32, 0xC), FIELD(temp_s5, s32, 0x10), FIELD(temp_s5, s32, 0x14), (char *)((u8 *)(F2_func_001C1610(FIELD(temp_s5, s32, 4)))));
+        return NULL;
+    }
+}
+#endif
 
 /* Takes a text's lines off the screen. */
+#ifdef NON_MATCHING   /* first draft */
 void func_00687BD0(s32 kind, s32 id) {
     u8 *file;
     LineEntry *e;
@@ -169,6 +255,7 @@ void func_00687BD0(s32 kind, s32 id) {
         func_001B38B0((char *)(file + lines[i]));
     }
 }
+#endif
 #endif
 
 void func_00687DC0(s32 kind, s32 id);

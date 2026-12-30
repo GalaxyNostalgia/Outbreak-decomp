@@ -95,6 +95,8 @@ void func_0060EB40(Thing *t, u16 *out);
    state kept in its set entry), *done counted up. Not for enemies of other scenarios. */
 void func_00606500(Thing *t, s8 se, u8 *done);
 #ifdef NON_MATCHING   /* written for the PC from the asm case by case (3048 insns); not attempted for matching */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 void func_00606500(Thing *t, s8 se, u8 *done) {
     EnemySet *e;
     u8 *p;
@@ -878,6 +880,254 @@ void func_00606500(Thing *t, s8 se, u8 *done) {
     }
 }
 #endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_0071A001;
+extern u8 D_0071A003;
+extern u8 D_0071A052[];
+void F2_func_006E8950(u8 *arg0, EnemySet *arg1);
+void F2_func_006E8D00(u8 *arg0, EnemySet *arg1);
+void F2_func_006E90D0(u8 *arg0, EnemySet *arg1);
+void F2_func_006E9580(void *arg0, EnemySet *arg1);
+void F2_func_006E9A60(void *arg0);
+void F2_func_006E9AD0(void *arg0, EnemySet *arg1);
+void F2_func_006E9EE0(void *arg0, EnemySet *arg1);
+void F2_func_006EA2C0(void *arg0, void *arg1);
+void F2_func_006EA340(void *arg0, void *arg1);
+void F2_func_006EA3E0(void *arg0, void *arg1);
+void F2_func_006EA670(void *arg0, void *arg1);
+void F2_func_006EA910(void *arg0, void *arg1);
+void F2_func_006EABC0(void *arg0, void *arg1);
+void F2_func_006EAD50(void *arg0, void *arg1);
+void F2_func_006EAFC0(void *arg0);
+void F2_func_006EB050(void *arg0, void *arg1);
+void F2_func_006EB1F0(s32 arg0);
+void F2_func_006EB390(void *arg0, void *arg1);
+void F2_func_006EB460(void *arg0, void *arg1);
+void F2_func_006EB630(void *arg0, void *arg1);
+void F2_func_006EB720(void *arg0, void *arg1);
+void F2_func_006EB9E0(void *arg0, void *arg1);
+void F2_func_006EBC80(void *arg0, void *arg1);
+void F2_func_006EBDD0(void *arg0);
+void F2_func_006EC020(void *arg0, void *arg1);
+void F2_func_006EC250(void *arg0, void *arg1);
+void F2_func_006EC4A0(void *arg0, void *arg1);
+void F2_func_006EC7E0(void *arg0, EnemySet *arg1);
+void F2_func_006ECA70(void *arg0, EnemySet *arg1);
+void F2_func_006ECD30(void *arg0, EnemySet *arg1);
+void F2_func_006ED170(void *arg0, void *arg1);
+void F2_func_006ED330(void *arg0, void *arg1);
+void F2_func_006ED570(void *arg0, void *arg1);
+void F2_func_006ED6E0(void *arg0, void *arg1);
+void F2_func_006ED740(void *arg0, void *arg1);
+void F2_func_006ED870(void *arg0, void *arg1);
+void F2_func_006ED940(void *arg0);
+void F2_func_006ED9B0(void *arg0);
+u16 F2_func_006EDAE0(void *arg0, void *arg1);
+void F2_func_006EDE40(void *arg0, void *arg1);
+void F2_func_006EE020(void *arg0, void *arg1);
+void F2_func_006EE220(void *arg0, void *arg1);
+void F2_func_006EE470(void *arg0, void *arg1);
+u8 F2_func_006EE5A0(void *arg0, void *arg1);
+void F2_func_006EE890(void *arg0, void *arg1);
+void F2_func_006EEA70(void *arg0, void *arg1);
+void F2_func_006EEB60(void *arg0, void *arg1);
+void F2_func_006EEDC0(void *arg0, void *arg1);
+void F2_func_006EF040(void *arg0, void *arg1);
+void F2_func_006EF170(void *arg0, void *arg1);
+void F2_func_006EF330(void *arg0, void *arg1);
+void F2_func_006EF530(void *arg0, void *arg1);
+void F2_func_006EF5F0(void *arg0, void *arg1);
+u8 F2_func_006EF970(void *arg0, void *arg1);
+void F2_func_006EFB60(EnemySet *arg0, void *arg1);
+void F2_func_006EFC10(s32 a0, s32 a1);
+void F2_func_006EFCF0(void *arg0, void *arg1);
+
+void func_00606500(Thing *t, s8 se, u8 *done) {
+    EnemySet *temp_v1;
+
+    if ((t->unkB9C != 1) && ((t->unkB9A == 0) || (t->scenario == FIELD((D_0071A052 + (t->set * 0x60)), u8, 0)))) {
+        *done += 1;
+        *D_0071A000 = (u8)se;
+        D_0071A001 = D_006DC780[se];
+        D_0071A003 = t->set;
+        temp_v1 = &D_0071A030[t->set];
+        switch (se) {
+        case 0:
+            F2_func_006E8950((u8 *)t, temp_v1);
+            return;
+        case 1:
+            F2_func_006E8D00((u8 *)t, temp_v1);
+            return;
+        case 2:
+            F2_func_006E90D0((u8 *)t, temp_v1);
+            return;
+        case 3:
+            F2_func_006E9580(t, temp_v1);
+            return;
+        case 4:
+            F2_func_006E9A60(t);
+            return;
+        case 6:
+            F2_func_006E9AD0(t, temp_v1);
+            return;
+        case 7:
+            F2_func_006E9EE0(t, temp_v1);
+            return;
+        case 8:
+            F2_func_006EA2C0(t, temp_v1);
+            return;
+        case 9:
+            F2_func_006EA340(t, temp_v1);
+            return;
+        case 0xA:
+            F2_func_006EA3E0(t, temp_v1);
+            return;
+        case 0xE:
+            F2_func_006EA670(t, temp_v1);
+            return;
+        case 0x11:
+            F2_func_006EA910(t, temp_v1);
+            return;
+        case 0x12:
+            F2_func_006EABC0(t, temp_v1);
+            return;
+        case 0x13:
+            F2_func_006EAD50(t, temp_v1);
+            return;
+        case 0x14:
+            F2_func_006EAFC0(t);
+            return;
+        case 0x18:
+            F2_func_006EB050(t, temp_v1);
+            return;
+        case 0x19:
+            F2_func_006EB1F0((s32)t);
+            return;
+        case 0x1C:
+            F2_func_006EB390(t, temp_v1);
+            return;
+        case 0x1D:
+            F2_func_006EB460(t, temp_v1);
+            return;
+        case 0x1E:
+            F2_func_006EB630(t, temp_v1);
+            return;
+        case 0x1F:
+            F2_func_006EB720(t, temp_v1);
+            return;
+        case 0x20:
+            F2_func_006EB9E0(t, temp_v1);
+            return;
+        case 0x21:
+            F2_func_006EBC80(t, temp_v1);
+            return;
+        case 0x22:
+            F2_func_006EBDD0(t);
+            return;
+        case 0x28:
+            F2_func_006EC020(t, temp_v1);
+            return;
+        case 0x29:
+            F2_func_006EC250(t, temp_v1);
+            return;
+        case 0x2A:
+            F2_func_006EC4A0(t, temp_v1);
+            return;
+        case 0x2B:
+            F2_func_006EC7E0(t, temp_v1);
+            return;
+        case 0x2C:
+            F2_func_006ECA70(t, temp_v1);
+            return;
+        case 0x2D:
+            F2_func_006ECD30(t, temp_v1);
+            return;
+        case 0x2E:
+            F2_func_006ED170(t, temp_v1);
+            return;
+        case 0x2F:
+            F2_func_006ED330(t, temp_v1);
+            return;
+        case 0x32:
+            F2_func_006ED570(t, temp_v1);
+            return;
+        case 0x34:
+            F2_func_006ED6E0(t, temp_v1);
+            return;
+        case 0x35:
+            F2_func_006ED740(t, temp_v1);
+            return;
+        case 0x37:
+            F2_func_006ED870(t, temp_v1);
+            return;
+        case 0x38:
+            F2_func_006ED940(t);
+            return;
+        case 0x39:
+            F2_func_006ED9B0(t);
+            return;
+        case 0x3B:
+            F2_func_006EDAE0(t, temp_v1);
+            return;
+        case 0x3C:
+            F2_func_006EDE40(t, temp_v1);
+            return;
+        case 0x3D:
+            F2_func_006EE020(t, temp_v1);
+            return;
+        case 0x3E:
+            F2_func_006EE220(t, temp_v1);
+            return;
+        case 0x3F:
+            F2_func_006EE470(t, temp_v1);
+            return;
+        case 0x40:
+            F2_func_006EE5A0(t, temp_v1);
+            return;
+        case 0x41:
+            F2_func_006EE890(t, temp_v1);
+            return;
+        case 0x42:
+            F2_func_006EEA70(t, temp_v1);
+            return;
+        case 0x43:
+            F2_func_006EEB60(t, temp_v1);
+            return;
+        case 0x44:
+            F2_func_006EEDC0(t, temp_v1);
+            return;
+        case 0x45:
+            F2_func_006EF040(t, temp_v1);
+            return;
+        case 0x46:
+            F2_func_006EF170(t, temp_v1);
+            return;
+        case 0x47:
+            F2_func_006EF330(t, temp_v1);
+            return;
+        case 0x48:
+            F2_func_006EF530(t, temp_v1);
+            return;
+        case 0x4A:
+            F2_func_006EF5F0(t, temp_v1);
+            return;
+        case 0x57:
+            F2_func_006EF970(t, temp_v1);
+            return;
+        case 0x58:
+            F2_func_006EFB60((EnemySet *) t, temp_v1);
+            return;
+        case 0x59:
+            F2_func_006EFC10((s32)t, (s32)temp_v1);
+            return;
+        case 0x5A:
+            F2_func_006EFCF0(t, temp_v1);
+            break;
+        }
+    }
+}
+#endif
+#endif
 
 s32 func_0064FD50(s32 type, s32 id);
 s32 func_001AF440(u16 room);
@@ -885,6 +1135,7 @@ void func_001AF000(s32 to, void *msg, s32 kind, s32 a3);
 
 /* The message func_00606500 filled sent on (kind 8), when the enemy's slot (or its scenario's
    room) is ours. */
+#ifndef VERSION_F2
 void func_006094A0(Thing *t) {
     s32 n;
 
@@ -913,6 +1164,55 @@ void func_006094A0(Thing *t) {
         func_001AF000(8, D_0071A000, 0, n);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006094A0(Thing *t) {
+    s32 var_s0;
+
+    var_s0 = 2;
+    switch (t->kind) {
+    case 0xF:
+    case 0x13:
+    case 0x14:
+    case 0x1D:
+    case 0x29:
+    case 0x2A:
+    case 0x2B:
+    case 0x2C:
+    case 0x2D:
+    case 0x33:
+    case 0x36:
+    case 0x3A:
+    case 0x40:
+        var_s0 = 3;
+        break;
+    case 0x21:
+        if (t->def == 0) {
+            var_s0 = 3;
+        }
+        break;
+    case 0x20:
+        var_s0 = 3;
+        if (*D_0071A000 == 0x23) {
+            var_s0 = 4;
+        }
+        break;
+    }
+    if (t->unkB9A != 0) {
+        if (func_0064FD50(2, (s32)t->set) == 0) {
+            return;
+        }
+        goto block_25;
+    }
+    if (D_0048BF60.unk1D == func_001AF440((s32)t->scenario)) {
+block_25:
+        if ((*D_0071A000 == 0x32) || (*D_0071A000 == 4)) {
+            func_001AF000(8, D_0071A000, 0, 4);
+            return;
+        }
+        func_001AF000(8, D_0071A000, 0, var_s0);
+    }
+}
+#endif
 
 s32 func_001AF510(void);
 

@@ -30,6 +30,7 @@ extern u8 D_0023AFA8[8];
 extern u8 D_0023AFB0[8];
 s32 func_006AC490(void);
 
+#ifndef VERSION_F2
 s32 func_006859A0(DrawObjFull *p) {
     s32 r;
     u32 dir;
@@ -60,9 +61,55 @@ s32 func_006859A0(DrawObjFull *p) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_003063E8[];
+extern s16 D_0030640A;
+extern u8 F2_D_00249F68[];
+extern u8 F2_D_00249F70[];
+s32 F2_func_006BBCB0(void);
+s32 F2_func_006BBD10(void);
+
+s32 func_006859A0(DrawObjFull *p) {
+    s32 var_v0;
+
+    u32 var_v1;
+
+    if ((F2_func_006BBD10() != -1) || (F2_func_006BBCB0() >= 0)) {
+        return 0;
+    }
+    var_v0 = 0;
+    if (D_003063E0.pressed & 0x2000) {
+        var_v1 = 4;
+        goto block_7;
+    }
+    if (D_003063E0.pressed & 0xF00000) {
+        var_v1 = (u32)((D_0030640A + 0x2000) & 0xFFFF) >> 0xE;
+block_7:
+        p->talk = 1;
+        if (*D_003063E8 & 0x80) {
+            p->talkCmd = (s8)F2_D_00249F70[var_v1];
+            goto block_12;
+        }
+        p->talkCmd = (s8)F2_D_00249F68[var_v1];
+        if (func_001AF4D0() == 1) {
+            var_v0 = 1;
+            if (p->talkCmd == 0x82) {
+                p->talkCmd = 0;
+                FIELD(p, s32, 0xDE4) = 0;
+                goto block_12;
+            }
+        } else {
+block_12:
+            var_v0 = 1;
+        }
+    }
+    return var_v0;
+}
+#endif
 
 void func_00685AA0(void);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_00685AA0(void) {
     DrawObjFull *p;
     Npc *n;
@@ -113,6 +160,104 @@ void func_00685AA0(void) {
     func_006871E0();
     func_00685CF0();
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_00730730[];
+f32 F2_func_0063BCD0(void *arg0);
+
+void func_00685AA0(void) {
+    DrawObjFull *var_s0_4;
+    DrawObjFull *var_s1;
+    DrawObjFull *var_s1_2;
+    DrawObjFull *var_s1_3;
+    s16 temp_v1;
+    s32 temp_a0;
+    u32 var_s0;
+    u32 var_s0_2;
+
+    u32 var_s0_3;
+
+    if (func_001AF4D0() == 0) {
+        if ((func_006859A0(&D_00476DD0[D_0048BF60.unk1D]) == 0) && (D_0048BF60.unkC0 & 0x100)) {
+            temp_a0 = D_0048BF60.unk1D * 0x1100;
+            FIELD(((u8 *)&D_00476DD0->talk + temp_a0), s8, 0) = 1;
+            if (*D_003063E8 & 0x80) {
+                FIELD(((u8 *)&D_00476DD0->talkCmd + temp_a0), s8, 0) = 8;
+            } else {
+                FIELD(((u8 *)&D_00476DD0->talkCmd + temp_a0), s8, 0) = 0;
+            }
+            FIELD((D_00476DD0->unkDD4 + temp_a0), s32, 0) = 0;
+        }
+    } else {
+        var_s0 = 0;
+        var_s1 = D_00476DD0;
+        while (var_s0 < (u32)D_0023BE14) {
+            if (var_s1->kind == 0) {
+                if ((func_006859A0(var_s1) == 0) && (D_0048BF60.unkC0 & 0x100)) {
+                    var_s1->talk = 1;
+                    if (*D_003063E8 & 0x80) {
+                        var_s1->talkCmd = 8;
+                    } else {
+                        var_s1->talkCmd = 0;
+                    }
+                    FIELD(var_s1, s32, 0xDE4) = 0;
+                }
+            } else if (FIELD(var_s1, u8, 0x10BC) != 0) {
+                if (func_006AC490() == 0) {
+                    var_s1->talk = 1;
+                    temp_v1 = FIELD((F2_D_00730730 + (FIELD(var_s1, u8, 0x10BC) * 2)), s16, -2);
+                    var_s1->talkCmd = (s8)temp_v1;
+                    if ((s8)(s64)temp_v1 == -1) {
+                        var_s1->talk = 0;
+                        var_s1->talkCmd = 0;
+                        FIELD(var_s1, s32, 0xDE4) = 0;
+                        goto block_25;
+                    }
+                    FIELD(var_s1, s32, 0xDC8) = (F2_func_0063BCD0(var_s1) < 90.0f) ? 0 : 1;
+                    FIELD(var_s1, s32, 0xDE4) = 0;
+                    if ((var_s1->talkCmd == 0) && (var_s1->unk1E2 != D_00476DD0[D_0048BF60.unk1D].unk1E2)) {
+                        var_s1->talk = 0;
+                        var_s1->talkCmd = 0;
+                        FIELD(var_s1, s32, 0xDE4) = 0;
+block_25:
+                        FIELD(var_s1, s32, 0xDC8) = 0;
+                    }
+                }
+                FIELD(var_s1, u8, 0x10BC) = 0;
+            }
+            var_s0 += 1;
+            var_s1 = (DrawObjFull *)((u8 *)var_s1 + 0x1100);
+        }
+    }
+    func_00686CF0();
+    if (func_001AF4D0() == 1) {
+        var_s0_2 = 0;
+        var_s1_2 = D_00476DD0;
+        while (var_s0_2 < (u32)D_0023BE14) {
+            func_00685D80(var_s1_2);
+            func_00686090(var_s1_2);
+            var_s0_2 += 1;
+            var_s1_2 = (DrawObjFull *)((u8 *)var_s1_2 + 0x1100);
+        }
+    } else {
+        func_00685D80(&D_00476DD0[D_0048BF60.unk1D]);
+        var_s0_3 = 0;
+        var_s1_3 = D_00476DD0;
+        while (var_s0_3 < (u32)D_0023BE14) {
+            func_00686090(var_s1_3);
+            var_s0_3 += 1;
+            var_s1_3 = (DrawObjFull *)((u8 *)var_s1_3 + 0x1100);
+        }
+    }
+    var_s0_4 = (DrawObjFull *)D_0023BE04;
+    while (var_s0_4 != NULL) {
+        func_00685D80(var_s0_4);
+        func_00686090(var_s0_4);
+        var_s0_4 = var_s0_4->next;
+    }
+    func_006871E0();
+    func_00685CF0();
+}
+#endif
 #endif
 
 extern DrawObjFull *D_00719578[];   /* the player talking */
@@ -177,6 +322,7 @@ extern u8 D_00719EF4[];         /* per character: its speech slot */
 /* Talk entry i of character who (8: the room's own, slot 4), from the room's speech data. */
 TalkEntry *func_00685190(s32 who, s32 i, s32 alt);
 #ifdef NON_MATCHING   /* the slot-4 return's last addu sits in its b's delay slot in the original */
+#ifndef VERSION_F2
 TalkEntry *func_00685190(s32 who, s32 i, s32 alt) {
     s32 *tbl;
 
@@ -210,12 +356,62 @@ TalkEntry *func_00685190(s32 who, s32 i, s32 alt) {
     }
     return (TalkEntry *)(D_00306590.speech + 0x6000 + who * 0x12800 + i);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_00719EC8;
+extern s32 D_00719EDC;
+extern u8 F2_D_007604F4[];
+
+TalkEntry *func_00685190(s32 who, s32 i, s32 alt) {
+    s32 **var_v0;
+    s32 *temp_v1;
+    s32 temp_a0_2;
+    s32 temp_a1;
+    s32 var_v1;
+
+    u8 temp_a0;
+
+    if (who == 8) {
+        if (alt != 0) {
+            var_v1 = D_00719EDC;
+        } else {
+            var_v1 = D_00719EC8;
+        }
+        if (var_v1 == 0) {
+            return NULL;
+        }
+        temp_a0_2 = FIELD((var_v1 + (i * 4)), s32, 0);
+        if (temp_a0_2 == 0) {
+            return NULL;
+        }
+        return (TalkEntry *)(&(D_00306590.speech + 0x50000)[temp_a0_2]);
+    }
+    temp_a0 = F2_D_007604F4[who];
+    if (temp_a0 == 0xFF) {
+        return NULL;
+    }
+    if (alt != 0) {
+        var_v0 = &D_00719ECC[temp_a0];
+    } else {
+        var_v0 = (s32 **) &D_00719EB8[temp_a0];
+    }
+    temp_v1 = *var_v0;
+    if (temp_v1 == NULL) {
+        return NULL;
+    }
+    temp_a1 = temp_v1[i];
+    if (temp_a1 == 0) {
+        return NULL;
+    }
+    return (TalkEntry *)(D_00306590.speech + 0x6000 + (temp_a0 * 0x12800) + temp_a1);
+}
+#endif
 #endif
 s8 func_005C6480(u8 *cond, DrawObjFull *p);
 
 /* Whether talk entry e may be said by p: its conditions (anded or ored as e->ops say), not
    blocked by its entry for p's character, and (unk3 2) not said to this player before; the
    kind's slot gets e->id + 1 then, else 0. */
+#ifndef VERSION_F2
 void func_00686F80(DrawObjFull *p, TalkEntry *e) {
     TalkEntry *c;
     s32 i;
@@ -257,6 +453,59 @@ void func_00686F80(DrawObjFull *p, TalkEntry *e) {
         D_007194C0.unkC4[e->kind] = e->id + 1;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_00719584[];
+
+void func_00686F80(DrawObjFull *p, TalkEntry *e) {
+    s32 var_s0;
+    s32 var_v1;
+    s8 temp_v0;
+    s8 var_s0_2;
+    u8 *var_a0;
+
+    u8 *var_v0;
+
+    var_s0 = 0;
+    do {
+        FIELD(((u8 *)(u8 *)e + var_s0), s8, 0x3A) = func_005C6480((u8 *)(u8 *)e + (var_s0 * 8) + 4, p);
+        var_s0 += 1;
+    } while (var_s0 < 6);
+    var_s0_2 = FIELD(e, s8, 0x3A);
+    var_v1 = 0;
+    var_a0 = (u8 *)e;
+    do {
+        temp_v0 = FIELD(var_a0, s8, 0x34);
+        if (temp_v0 == 0) {
+            var_s0_2 &= FIELD(var_a0, s8, 0x3B);
+        } else if ((s8)(s64)temp_v0 > 0) {
+            var_s0_2 |= FIELD(var_a0, s8, 0x3B);
+        }
+        var_v1 += 1;
+        var_a0 = (u8 *)(u8 *)e + var_v1;
+    } while (var_v1 < 5);
+    if (p->type == 0) {
+        var_v0 = (u8 *)(func_00685190((s32)p->kind, (s32)FIELD(e, s16, 0), 1));
+    } else {
+        var_v0 = (u8 *)(func_00685190(8, (s32)FIELD(e, s16, 0), 1));
+    }
+    if (var_v0 != NULL) {
+        if (FIELD(var_v0, s16, 8) != 0) {
+            var_s0_2 = 0;
+        }
+        if (FIELD(var_v0, s16, 0xA) >= func_00687130(p)) {
+            var_s0_2 = 0;
+        }
+    }
+    if ((FIELD(e, s8, 3) == 1) && (FIELD(e, s32, 0x40) >= 3)) {
+        var_s0_2 = 0;
+    }
+    if (var_s0_2 == 0) {
+        D_00719584[FIELD(e, s8, 2)] = 0;
+        return;
+    }
+    D_00719584[FIELD(e, s8, 2)] = FIELD(e, s16, 0) + 1;
+}
+#endif
 /* Kind 3's pick becomes the first of the list (func_00686CF0 fills it). */
 void func_00686F10(void) {
     D_007194C0.unkC4[3] = D_007194C0.unkE4[0];
@@ -288,6 +537,7 @@ f32 func_00634380(DrawObjFull *p, f32 *pos);
 
 /* Who p talks to: the nearest shown character or NPC in front of it (within a quarter turn
    each way) in its game, unless the last one (unkDC5) is still within 300. */
+#ifndef VERSION_F2
 void func_00686530(DrawObjFull *p) {
     s16 n;
     DrawObjFull *o;
@@ -364,12 +614,128 @@ void func_00686530(DrawObjFull *p) {
         p->unkDC7 = -1;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00686530(DrawObjFull *p) {
+    u8 frame[0xD0];
+    DrawObjFull *temp_a2;
+    DrawObjFull *var_a1;
+    DrawObjFull *var_s0_2;
+    f32 temp_f0;
+    f32 var_f20;
+    s32 temp_a0_4;
+    s32 temp_a0;
+    s32 temp_a0_2;
+    s32 var_v1_3;
+    s64 temp_a0_3;
+    s64 var_a0;
+    s64 var_a3;
+    s64 var_a4;
+    s64 var_s0;
+    s64 var_v1;
+    s64 var_v1_2;
+    s32 var_s2;
+    s32 var_s3;
+    u8 *temp_s1;
+
+    var_a4 = 0;
+    var_a3 = 0;
+    var_a0 = (s64)0 << 0x30;
+    do {
+        temp_a2 = &D_00476DD0[var_a0 >> 0x30];
+        var_v1 = var_a4 + 1;
+        if (temp_a2->active != 0) {
+            if (temp_a2->visible != 0) {
+                temp_a0 = ((s16)(var_a3)) * 4;
+                var_a3 = (s16)((var_a3 + 1));
+                FIELD((temp_a0 + (s32)frame), DrawObjFull *, 0x80) = temp_a2;
+            }
+            var_v1 = var_a4 + 1;
+        }
+        var_a4 = (s16)(var_v1);
+        var_a0 = (s64)var_a4 << 0x30;
+    } while (var_a4 < 8);
+    var_a1 = (DrawObjFull *)D_0023BE04;
+    while (var_a1 != NULL) {
+        if ((var_a1->active != 0) && (var_a1->visible != 0)) {
+            temp_a0_2 = ((s16)(var_a3)) * 4;
+            var_a3 = (s16)((var_a3 + 1));
+            FIELD((temp_a0_2 + (s32)frame), DrawObjFull *, 0x80) = var_a1;
+        }
+        var_a1 = var_a1->next;
+    }
+    var_f20 = 250.0f;
+    var_s0 = 0;
+    var_s3 = 0xFFFF & 0xFFFF;
+    var_s2 = var_s3;
+loop_24:
+    temp_a0_3 = (s16)(var_s0);
+    if (temp_a0_3 < ((s16)(var_a3))) {
+        temp_s1 = FIELD(((temp_a0_3 * 4) + (s32)frame), u8 *, 0x80);
+        var_v1_2 = var_s0 + 1;
+        if (FIELD(temp_s1, s8, 0) != 0) {
+            if (((FIELD(temp_s1, u8, 2) != 0) || (FIELD(temp_s1, u8, 3) != p->kind)) && (FIELD(temp_s1, u16, 0x1E2) == p->unk1E2) && !(FIELD(temp_s1, s32, 0xBB8) & 0x40)) {
+                temp_f0 = func_00634380(p, (f32 *)((u8 *)temp_s1 + 0x38));
+                if (!(var_f20 <= temp_f0)) {
+                    var_f20 = temp_f0;
+                    if (FIELD(temp_s1, u8, 2) == 0) {
+                        var_s3 = FIELD(temp_s1, u8, 3);
+                        var_s2 = 0xFFFF & 0xFFFF;
+                    } else {
+                        var_s3 = FIELD(temp_s1, u16, 0xBC8);
+                        var_s2 = p->kind;
+                    }
+                }
+            }
+            var_v1_2 = var_s0 + 1;
+        }
+        var_s0 = (s16)(var_v1_2);
+        goto loop_24;
+    }
+    var_v1_3 = var_s3 & 0xFFFF;
+    if (p->unkDC5 != 0) {
+        if (p->unkDC7 < 0) {
+            temp_a0_4 = p->unkDC2;
+            if ((temp_a0_4 >= 0) && (func_00634380(p, D_00476DD0[temp_a0_4].unk38) < 300.0f)) {
+                return;
+            }
+            goto block_36;
+        }
+        var_s0_2 = (DrawObjFull *)D_0023BE04;
+loop_35:
+        if (var_s0_2 == NULL) {
+block_36:
+            var_v1_3 = var_s3 & 0xFFFF;
+            goto block_37;
+        }
+        if ((var_s0_2->active == 0) || (var_s0_2->unkBB4 != p->unkDC2) || !(func_00634380(p, var_s0_2->unk38) < 300.0f)) {
+            var_s0_2 = var_s0_2->next;
+            goto loop_35;
+        }
+    } else {
+block_37:
+        p->unkDC5 = 0;
+        if (var_v1_3 < 0) {
+            p->unkDC2 = -1;
+            p->unkDC7 = -1;
+        } else {
+            p->unkDC2 = (s16) var_s3;
+            p->unkDC7 = (s8) var_s2;
+        }
+        if (p->type != 0) {
+            p->unkDC2 = -1;
+            p->unkDC7 = -1;
+        }
+    }
+}
+#endif
 
 extern s16 D_0071956A[];        /* (1-based) a talk entry asked for */
 
 /* For our own player: unkA of the talk entry asked for (D_0071956A), else 0x63. */
 s32 func_00687130(DrawObjFull *p);
 #ifdef NON_MATCHING   /* the 0x63 returns (the first jumps past ld ra) and D_0071956A's sign-extension in its own block */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 s32 func_00687130(DrawObjFull *p) {
     TalkEntry *e;
     u8 me;
@@ -393,9 +759,31 @@ s32 func_00687130(DrawObjFull *p) {
     return 0x63;
 }
 #endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_00687130(DrawObjFull *p) {
+    u8 *temp_v0;
+
+    if (p->type == 0) {
+        if (p->kind != D_0048BF60.unk1D) {
+            return 0x63;
+        }
+        if (*D_0071956A == 0) {
+            return 0x63;
+        }
+        temp_v0 = (u8 *)(func_00685190((s32)FIELD(((u8 *)&D_00476DD0->kind + (D_0048BF60.unk1D * 0x1100)), u8, 0), (s16)(s64) *D_0071956A - 1, 1));
+        if (temp_v0 == NULL) {
+            return 0x63;
+        }
+        return (s32)FIELD(temp_v0, s16, 0xA);
+    }
+    return 0x63;
+}
+#endif
+#endif
 
 /* Replies (kind 6): the first p's character may give now; 1 if it is to talk. */
 s32 func_00686BB0(DrawObjFull *p);
+#ifndef VERSION_F2
 s32 func_00686BB0(DrawObjFull *p) {
     TalkEntry *e;
     s32 i;
@@ -433,6 +821,66 @@ s32 func_00686BB0(DrawObjFull *p) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_0071959C;
+
+s32 func_00686BB0(DrawObjFull *p) {
+    s16 temp_a1;
+    s32 var_s1;
+    u8 *temp_v0;
+    u8 *var_v0_2;
+
+    if (p->talkCmd & 0x80) {
+        var_s1 = 0;
+        if (FIELD((((p->talkCmd & 0x7F) * 2) + (u8 *)p), s16, 0xDB0) != 0xFF) {
+            D_0071959C = 0;
+            p->unkDC0 = 1;
+            p->unkDBE = 0;
+            p->talk = 1;
+            FIELD(p, s32, 0xDE4) = 1;
+            FIELD(p, s32, 0xDC4) = (s32)FIELD((((p->talkCmd & 0x7F) * 2) + (u8 *)p), s16, 0xDB0);
+            p->unkDC1 = (s8)FIELD((((p->talkCmd & 0x7F) * 2) + (u8 *)p), s16, 0xDB8);
+            return 1;
+        }
+        goto block_4;
+    }
+    var_s1 = 0;
+block_4:
+loop_18:
+    if (var_s1 < 0xBB8) {
+        if ((p->type == 0) && (temp_v0 = (u8 *)(func_00685190((s32)p->kind, var_s1, 0)), (temp_v0 != NULL)) && (temp_a1 = FIELD(temp_v0, s16, 0), (temp_a1 >= 0)) && (FIELD(temp_v0, s8, 2) == 6)) {
+            if (p->type == 0) {
+                var_v0_2 = (u8 *)(func_00685190((s32)p->kind, (s32)temp_a1, 1));
+            } else {
+                var_v0_2 = (u8 *)(func_00685190(8, (s32)temp_a1, 1));
+            }
+            if (var_v0_2 != NULL) {
+                if (FIELD(var_v0_2, s16, 0xA) < func_00687130(p)) {
+                    goto block_15;
+                }
+                var_s1 += 1;
+                goto loop_18;
+            }
+block_15:
+            func_00686F80(p, (TalkEntry *)temp_v0);
+            if (D_0071959C != 0) {
+                FIELD(p, s32, 0xDC4) = (s32)D_0071959C;
+                D_0071959C = 0;
+                p->unkDC0 = 1;
+                p->unkDBE = 0;
+                p->talk = 1;
+            } else {
+                var_s1 += 1;
+                goto loop_18;
+            }
+        } else {
+            var_s1 += 1;
+            goto loop_18;
+        }
+    }
+    return ((p->talkCmd != 0) ? 1 : 0);
+}
+#endif
 
 void func_00686F10(void);
 s32 func_006862A0(DrawObjFull *p);
@@ -442,6 +890,7 @@ void func_00686F30(void);
 /* Says the first talk picked (D_007194C0.unkC4, by kind; kind 3 not for NPCs) that is due and
    whose listener can hear; once-only talks are used up. 1 if one was said. */
 #ifdef NON_MATCHING   /* keeps &unkC4[k] in a3 across func_00685190 (a leaf, once that matches) */
+#ifndef VERSION_F2
 s32 func_006862A0(DrawObjFull *p) {
     s32 k;
     s32 r;
@@ -510,12 +959,82 @@ s32 func_006862A0(DrawObjFull *p) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_00719584[];
+
+s32 func_006862A0(DrawObjFull *p) {
+    s32 *temp_v1_2;
+    s32 temp_v1;
+    s32 var_s1;
+    s32 var_s2;
+    s8 temp_v0_2;
+    u8 *temp_v0;
+    u8 *var_s3;
+
+    u8 *var_v0;
+
+    var_s2 = 0;
+    var_s1 = 0;
+loop_20:
+    if (var_s2 < 5) {
+        temp_v0 = (u8 *)&D_007194C0 + (var_s2 * 4);
+        temp_v1 = FIELD(temp_v0, s32, 0xC4);
+        if (temp_v1 > 0) {
+            if (p->type == 0) {
+                var_s3 = (u8 *)(func_00685190((s32)p->kind, temp_v1 - 1, 0));
+                var_v0 = (u8 *)(func_00685190((s32)p->kind, FIELD(temp_v0, s32, 0xC4) - 1, 1));
+                goto block_6;
+            }
+            if (var_s2 != 3) {
+                var_s3 = (u8 *)func_00685190(8, temp_v1 - 1, 0);
+                var_v0 = (u8 *)(func_00685190(8, FIELD(temp_v0, s32, 0xC4) - 1, 1));
+block_6:
+                if (((var_v0 == NULL) || (FIELD(var_v0, s16, 0xA) < func_00687130(p))) && (var_s3 != NULL)) {
+                    if (FIELD(var_s3, s8, 2) != 4) {
+                        temp_v0_2 = FIELD(var_s3, s8, 3);
+                        if (temp_v0_2 == 0) {
+                            FIELD(var_s3, s16, 0) = -1;
+                        } else if ((s8)(s64)temp_v0_2 == 1) {
+                            FIELD(var_s3, s32, 0x40) += 1;
+                            if (FIELD(var_s3, s32, 0x40) >= 0x64) {
+                                FIELD(var_s3, s32, 0x40) = 0x63;
+                            }
+                        }
+                    }
+                    if (var_s2 == 3) {
+                        func_00686F30();
+                    }
+                    var_s1 = 1;
+                    temp_v1_2 = &D_00719584[var_s2];
+                    FIELD(p, s32, 0xDC4) = (s32) *temp_v1_2;
+                    *temp_v1_2 = 0;
+                    p->unkDC0 = 1;
+                    p->unkDBE = 0;
+                    p->talk = 1;
+                } else {
+                    var_s2 += 1;
+                    goto loop_20;
+                }
+            } else {
+                var_s2 += 1;
+                goto loop_20;
+            }
+        } else {
+            var_s2 += 1;
+            goto loop_20;
+        }
+    }
+    return var_s1;
+}
+#endif
 #endif
 
 /* p answers o when o's last talk was to p (or to everyone): with one of the kind-4 entries
    o's talk lists as its replies. */
 s32 func_00686910(DrawObjFull *p, DrawObjFull *o);
 #ifdef NON_MATCHING   /* the original sets match with daddiu and tests it with one beqz to the end */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 s32 func_00686910(DrawObjFull *p, DrawObjFull *o) {
     s32 r;
     s32 match;
@@ -607,6 +1126,124 @@ s32 func_00686910(DrawObjFull *p, DrawObjFull *o) {
     return p->unkDC0;
 }
 #endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_00719588;
+extern s32 D_0071958C;
+extern s32 D_00719590[];
+extern s32 D_00719594;
+extern s32 D_00719598;
+extern s32 D_0071959C;
+extern s32 D_007195A0;
+
+s32 func_00686910(DrawObjFull *p, DrawObjFull *o) {
+    s16 temp_v1;
+    s32 temp_v1_2;
+    s32 var_a2;
+    s32 var_s0;
+    s32 var_v0_2;
+    s8 temp_a0;
+    s8 var_v0;
+    u16 temp_v1_3;
+    u8 temp_a1;
+    u8 *var_s1;
+
+    u8 *var_v0_3;
+
+    if (o == NULL) {
+        return 0;
+    }
+    if (o->active == 0) {
+        return 0;
+    }
+    temp_a1 = o->kind;
+    if (temp_a1 == p->kind) {
+        return 0;
+    }
+    temp_v1 = o->unkDC2;
+    var_a2 = 0;
+    if ((temp_v1 < 0) && (o->unkDC7 < 0)) {
+        goto block_17;
+    }
+    if (p->type == 0) {
+        if (o->unkDC7 < 0) {
+            if (p->unkB98 == FIELD(((u8 *)&D_00476DD0->unkB98 + (temp_v1 * 0x1100)), u8, 0)) {
+                goto block_17;
+            }
+        } else {
+            var_a2 = 0;
+        }
+    } else if (o->unkDC7 < 0) {
+        var_a2 = 0;
+    } else if (temp_v1 == p->unkBB4) {
+block_17:
+        var_a2 = 1;
+    }
+    var_v0 = 0;
+    if (var_a2 != 0) {
+        temp_v1_2 = FIELD(o, s32, 0xDC4);
+        if (temp_v1_2 == 0) {
+            return 0;
+        }
+        if (p->type == 0) {
+            if (o->type == 0) {
+                var_s1 = (u8 *)func_00685190(temp_a1 & 0xFF, temp_v1_2 - 1, 1);
+            } else {
+                var_s1 = (u8 *)func_00685190(8, temp_v1_2 - 1, 1);
+            }
+            goto block_28;
+        }
+        if (o->type == 0) {
+            var_s1 = (u8 *)func_00685190(temp_a1 & 0xFF, temp_v1_2 - 1, 1);
+block_28:
+            var_s0 = 0;
+            if (var_s1 == NULL) {
+                return 0;
+            }
+            var_v0_2 = 0 * 2;
+            do {
+                temp_v1_3 = FIELD(((u8 *)var_s1 + var_v0_2), u16, 0xC);
+                if (temp_v1_3 != 0) {
+                    if (p->type == 0) {
+                        var_v0_3 = (u8 *)(func_00685190((s32)p->kind, temp_v1_3 & 0xFFFF, 0));
+                    } else {
+                        var_v0_3 = (u8 *)func_00685190(8, temp_v1_3 & 0xFFFF, 0);
+                    }
+                    if ((var_v0_3 != NULL) && (FIELD(var_v0_3, s16, 0) >= 0)) {
+                        temp_a0 = FIELD(var_v0_3, s8, 2);
+                        if ((temp_a0 == 4) && (FIELD(((u8 *)&D_007194C0 + (temp_a0 * 4)), s32, 0xC4) == 0)) {
+                            func_00686F80(p, (TalkEntry *)var_v0_3);
+                        }
+                    }
+                }
+                var_s0 += 1;
+                var_v0_2 = var_s0 * 2;
+            } while (var_s0 < 4);
+            if (D_00719594 != 0) {
+                D_007195A0 = 0;
+                D_0071959C = 0;
+                D_00719598 = 0;
+                *D_00719590 = 0;
+                D_0071958C = 0;
+                D_00719588 = 0;
+                *D_00719584 = 0;
+                if (func_001AF4D0() == 1) {
+                    FIELD(o, s32, 0xDC4) = 0;
+                }
+            }
+            func_006862A0(p);
+            if (p->unkDC0 != 0) {
+                p->unkDC0 = 2;
+            }
+            var_v0 = p->unkDC0;
+
+            return (s32)var_v0;
+        }
+        return 0;
+    }
+    return (s32)var_v0;
+}
+#endif
+#endif
 
 /* Whether p answers someone who talked to it: our player answers the last talker (others
    answer us); NPCs answer unkB8, then unkB4. */
@@ -631,6 +1268,7 @@ s32 func_00686840(DrawObjFull *p) {
 }
 s32 func_006862A0(DrawObjFull *p);
 
+#ifndef VERSION_F2
 void func_00685D80(DrawObjFull *p) {
     s32 i;
     s32 k;
@@ -726,6 +1364,160 @@ void func_00685D80(DrawObjFull *p) {
     }
     p->talk = 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_00719584[];
+extern s32 D_00719588;
+extern s32 D_0071958C;
+extern s32 D_00719590[];
+extern s32 D_00719594;
+extern s32 D_00719598;
+extern s32 D_0071959C;
+extern s32 D_007195A0;
+
+void func_00685D80(DrawObjFull *p) {
+    DrawObjFull *temp_a6;
+    s32 temp_s1;
+    s32 var_a2;
+    s32 var_s0;
+    s32 var_v1;
+    u32 var_a3;
+    u8 temp_a5;
+    u8 *temp_a1;
+    u8 *temp_a1_2;
+    u8 *temp_a1_3;
+
+    u8 *var_v0;
+
+    if (p->type == 0) {
+        var_a2 = 0;
+        if (D_0048BF60.unk1D == p->kind) {
+            if (D_0048BF60.unkA7 != 0) {
+                p->talk = 0;
+                p->talkCmd = 0;
+                FIELD(p, s32, 0xDE4) = 0;
+                return;
+            }
+            FIELD(p, s32, 0xDC0) -= 1;
+            if (FIELD(p, s32, 0xDC0) > 0) {
+                p->talk = 0;
+                p->talkCmd = 0;
+                FIELD(p, s32, 0xDE4) = 0;
+                return;
+            }
+            FIELD(p, s32, 0xDC0) = 0;
+            var_a2 = 0;
+            goto block_7;
+        }
+block_7:
+        do {
+            temp_a1 = (u8 *)p + (var_a2 * 2);
+            var_a2 += 1;
+            FIELD(temp_a1, s16, 0xDB0) = 0xFF;
+            FIELD(temp_a1, s16, 0xDB8) = 0;
+        } while (var_a2 < 4);
+        var_a3 = 0;
+        var_v1 = 0;
+        while (var_a3 < (u32)D_0023BE14) {
+            temp_a6 = &D_00476DD0[var_a3];
+            temp_a5 = temp_a6->unkB98;
+            if ((p->unkB98 != temp_a5) || (p->unkBB4 != temp_a6->unkBB4)) {
+                if (temp_a6->unkBB4 != 0) {
+                    temp_a1_2 = (u8 *)p + (var_v1 * 2);
+                    FIELD(temp_a1_2, s16, 0xDB0) = (s16)(temp_a5 & 0xFF);
+                    FIELD(temp_a1_2, u16, 0xDB8) = (u16)temp_a6->unkBB4;
+                } else {
+                    temp_a1_3 = (u8 *)p + (var_v1 * 2);
+                    FIELD(temp_a1_3, s16, 0xDB0) = (s16)(temp_a5 & 0xFF);
+                    FIELD(temp_a1_3, s16, 0xDB8) = 0;
+                }
+                var_v1 += 1;
+            }
+            var_a3 += 1;
+        }
+        goto block_18;
+    }
+block_18:
+    if (p->active == 0) {
+        p->talk = 0;
+        p->talkCmd = 0;
+        FIELD(p, s32, 0xDE4) = 0;
+        return;
+    }
+    if (p->unkDBC != 0) {
+        p->unkDBC--;
+        if (p->unkDBC == 0) {
+            p->unkDC0 = 0;
+            p->unkDAA = 0;
+            p->unkDC5 = 0;
+        }
+    }
+    if (p->unkDC8 != 0) {
+        p->unkDD0 += 1;
+    }
+    if ((p->type == 0) && (func_001AF4D0() == 0) && (p->kind != D_0048BF60.unk1D)) {
+        p->talk = 0;
+        p->talkCmd = 0;
+        FIELD(p, s32, 0xDE4) = 0;
+        return;
+    }
+    if (p->talk != 0) {
+        if (func_006AC490() != 0) {
+            if ((F2_func_006BBD10() == -1) && (F2_func_006BBCB0() < 0)) {
+                p->talk = 0;
+                p->talkCmd = 0;
+                FIELD(p, s32, 0xDE4) = 0;
+                return;
+            }
+            goto block_35;
+        }
+block_35:
+        func_00686530(p);
+        D_007195A0 = 0;
+        D_0071959C = 0;
+        D_00719598 = 0;
+        D_00719594 = 0;
+        *D_00719590 = 0;
+        D_0071958C = 0;
+        D_00719588 = 0;
+        *D_00719584 = 0;
+        p->unkDC0 = 0;
+        p->unkDC8 = 1;
+        p->unkDCC = p->unkDD0;
+        p->unkDD0 = 0;
+        if (func_00686BB0(p) == 0) {
+            if (p->kind == D_0048BF60.unk1D) {
+                func_00686F10();
+            }
+            if (func_00686840(p) == 0) {
+                var_s0 = 0;
+                temp_s1 = (p->type != 0) ? 0x64 : 0xBB8;
+                while (var_s0 < temp_s1) {
+                    if (p->type == 0) {
+                        var_v0 = (u8 *)(func_00685190((s32)p->kind, var_s0, 0));
+                    } else {
+                        var_v0 = (u8 *)func_00685190(8, var_s0, 0);
+                    }
+                    if ((var_v0 != NULL) && (FIELD(var_v0, s16, 0) >= 0)) {
+                        if (p->type == 0) {
+                            if (FIELD(var_v0, s8, 2) < 3) {
+                                goto block_49;
+                            }
+                        } else if (FIELD(var_v0, s8, 2) < 0) {
+block_49:
+                            if (FIELD(((u8 *)&D_007194C0 + (FIELD(var_v0, s8, 2) * 4)), s32, 0xC4) == 0) {
+                                func_00686F80(p, (TalkEntry *)var_v0);
+                            }
+                        }
+                    }
+                    var_s0 += 1;
+                }
+                func_006862A0(p);
+            }
+        }
+        p->talk = 0;
+    }
+}
+#endif
 
 void func_00686290(DrawObjFull *p, s32 n) {
 }
@@ -735,6 +1527,7 @@ void func_0064C620(DrawObjFull *o, u8 kind);
 
 /* Each frame after the talk is picked: says it (func_00685590) when one was chosen; our player
    then waits a second (half online) before the next. */
+#ifndef VERSION_F2
 void func_00686090(DrawObjFull *p) {
     s32 r;
 
@@ -756,6 +1549,26 @@ void func_00686090(DrawObjFull *p) {
         func_00686290(p, 1);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00686090(DrawObjFull *p) {
+    s32 temp_v0;
+
+    if (p->unkDC0 != 0) {
+        func_00686290(p, 2);
+        temp_v0 = func_00685590(p);
+        if (p->type == 0) {
+            if ((p->kind == D_0048BF60.unk1D) && (temp_v0 != 0)) {
+                FIELD(p, s32, 0xDC0) = (s32)((D_00306590.unkC == 0) ? 0x3C : 0x1E);
+                func_0064C620(p, 0xB);
+            }
+        }
+        p->unkDAA = 1;
+        p->unkDC0 = 0;
+        return;
+    }
+    func_00686290(p, 1);
+}
+#endif
 
 /* The speeches being said (16 of 0x98 bytes, D_00718B40), and per channel which are heard
    (D_00718AC0: [0] the one playing). */

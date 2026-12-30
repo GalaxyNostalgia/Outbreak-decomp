@@ -633,6 +633,7 @@ void func_00601A10(Thing *t, f32 speed) {
 }
 
 /* Kind 2. */
+#ifndef VERSION_F2
 void func_0061F210(Thing *t, f32 speed) {
     switch (MOTION(t)) {
     case 0x64:
@@ -784,8 +785,156 @@ void func_0061F210(Thing *t, f32 speed) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0061F210(Thing *t, f32 speed) {
+    switch (((u16)t->layers[0].frame)) {
+    case 0x64:
+        func_00578DB0(0x16, t, 0, 0, speed);
+        func_00578DB0(0x22, t, 0, 0, speed);
+        func_00578DB0(0x32, t, 0, 0, speed);
+        func_00578DB0(0x7C, t, 0, 0, speed);
+        func_00578DB0(0x8E, t, 0, 0, speed);
+        func_00578DB0(0xB6, t, 0, 0, speed);
+        func_00578DB0(0xD0, t, 0, 0, speed);
+        break;
+    case 0x69:
+        func_00578DB0(0x2E, t, 0xC, 0, speed);
+        break;
+    case 0x6A:
+        func_00578DB0(0x24, t, 9, 2, speed);
+        func_00578DB0(0x3E, t, 9, 2, speed);
+        func_00578DB0(0x56, t, 9, 2, speed);
+        func_00578DB0(0x72, t, 9, 2, speed);
+        break;
+    case 0xC8:
+        func_00578DB0(0x1C, t, 0, 0, speed);
+        func_00578DB0(0x36, t, 0, 0, speed);
+        func_00578DB0(0x5A, t, 0, 0, speed);
+        func_00578DB0(0x76, t, 0, 0, speed);
+        func_00578DB0(0x96, t, 0, 0, speed);
+        func_00578DB0(0x46, t, 2, 2, speed);
+        break;
+    case 0xC9:
+        func_00578DB0(0x1C, t, 0, 0, speed);
+        func_00578DB0(0x32, t, 0, 0, speed);
+        func_00578DB0(0x40, t, 0, 0, speed);
+        func_00578DB0(0x5A, t, 0, 0, speed);
+        func_00578DB0(0x74, t, 0, 0, speed);
+        func_00578DB0(0x56, t, 2, 2, speed);
+        break;
+    case 0xCA:
+        func_00578DB0(0x1A, t, 1, 0, speed);
+        break;
+    case 0xCC:
+        func_00578DB0(0x22, t, 0, 0, speed);
+        func_00578DB0(0x24, t, 0, 0, speed);
+        break;
+    case 0xCD:
+    case 0xD2:
+        func_00578DB0(4, t, 0, 0, speed);
+        func_00578DB0(8, t, 0, 0, speed);
+        func_00578DB0(0x10, t, 0, 0, speed);
+        func_00578DB0(0x1A, t, 0, 0, speed);
+        break;
+    case 0xD5:
+        func_00578DB0(0xC, t, 0, 0, speed);
+        break;
+    case 0xD7:
+    case 0xD6:
+        func_00578DB0(0x1E, t, 1, 0, speed);
+        break;
+    case 0xD9:
+        func_00578DB0(0x14, t, 0, 0, speed);
+        func_00578DB0(0x30, t, 0, 0, speed);
+        func_00578DB0(0x54, t, 0, 0, speed);
+        break;
+    case 0x12C:
+        func_00578DB0(0xC, t, 8, 0, speed);
+        break;
+    case 0x12D:
+        func_00578DB0(0xE, t, 0, 0, speed);
+        func_00578DB0(0x12, t, 1, 0, speed);
+        func_00578DB0(0x18, t, 0, 0, speed);
+        func_00578DB0(0x22, t, 0, 0, speed);
+        break;
+    case 0x135:
+        func_00578DB0(6, t, 8, 0, speed);
+        func_00578DB0(0x14, t, 1, 0, speed);
+        func_00578DB0(0x20, t, 1, 0, speed);
+        break;
+    case 0x136:
+        func_00578DB0(0x16, t, 0, 0, speed);
+        func_00578DB0(0x4E, t, 0xF, 0, speed);
+        func_00578DB0(0x78, t, 0xF, 0, speed);
+        break;
+    case 0x193:
+        func_00578DB0(0x22, t, 4, 0, speed);
+        func_00578DB0(0x30, t, 4, 0, speed);
+        break;
+    case 0x194:
+        func_00578DB0(4, t, 0, 0, speed);
+        func_00578DB0(0xC, t, 0, 0, speed);
+        func_00578DB0(0x14, t, 0, 0, speed);
+        func_00578DB0(0x22, t, 0, 0, speed);
+        break;
+    case 0x195:
+        func_00578DB0(4, t, 0, 0, speed);
+        func_00578DB0(0xE, t, 0, 0, speed);
+        func_00578DB0(0x18, t, 0, 0, speed);
+        func_00578DB0(0x28, t, 4, 0, speed);
+        break;
+    case 0x197:
+        func_00578DB0(2, t, 7, 0, speed);
+        func_00578DB0(0x28, t, 4, 0, speed);
+        break;
+    case 0x199:
+        func_00578DB0(0x2A, t, 0, 0, speed);
+        func_00578DB0(0x62, t, 0, 0, speed);
+        func_00578DB0(0x68, t, 0, 0, speed);
+        func_00578DB0(0x7E, t, 0, 0, speed);
+        break;
+    case 0x19A:
+        func_00578DB0(0x48, t, 4, 0, speed);
+        break;
+    case 0x19D:
+        func_00578DB0(0x1E, t, 4, 0, speed);
+        func_00578DB0(0x2C, t, 4, 0, speed);
+        break;
+    case 0x19F:
+        func_00578DB0(0xC, t, 0, 0, speed);
+        func_00578DB0(0x14, t, 0, 0, speed);
+        func_00578DB0(0x2E, t, 0, 0, speed);
+        func_00578DB0(0x54, t, 4, 0, speed);
+        func_00578DB0(0x68, t, 4, 0, speed);
+        func_00578DB0(0x74, t, 4, 0, speed);
+        break;
+    case 0x1A1:
+        func_00578DB0(0x10, t, 0, 0, speed);
+        func_00578DB0(0x36, t, 0, 0, speed);
+        func_00578DB0(0x48, t, 0, 0, speed);
+        func_00578DB0(0x6C, t, 4, 0, speed);
+        func_00578DB0(0x80, t, 4, 0, speed);
+        func_00578DB0(0x8E, t, 4, 0, speed);
+        break;
+    case 0x1A2:
+        func_00578DB0(0xA, t, 8, 0, speed);
+        func_00578DB0(0x24, t, 0, 0, speed);
+        func_00578DB0(0x36, t, 0, 0, speed);
+        func_00578DB0(0x3C, t, 0, 0, speed);
+        break;
+    case 0x1A3:
+        func_00578DB0(0x24, t, 1, 0, speed);
+        func_00578DB0(0x2A, t, 1, 0, speed);
+        func_00578DB0(0x3E, t, 0, 0, speed);
+        func_00578DB0(0x4A, t, 0, 0, speed);
+        func_00578DB0(0x54, t, 0, 0, speed);
+        break;
+    }
+}
+#endif
 
 /* Kind 0. */
+#ifndef VERSION_F2
 void func_0061FBC0(Thing *t, f32 speed) {
     s16 temp_a0;
     switch (MOTION(t)) {
@@ -875,6 +1024,98 @@ void func_0061FBC0(Thing *t, f32 speed) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0061FBC0(Thing *t, f32 speed) {
+    switch (((u16)t->layers[0].frame)) {
+    case 0x64:
+    case 0x65:
+        if ((t->unk520 == 0) || (t->unk520 == 1)) {
+            func_00578DB0(0x5A, t, 8, 2, speed);
+        }
+        break;
+    case 0x68:
+    case 0x67:
+        func_00578DB0(0x70, t, 8, 2, speed);
+        break;
+    case 0x96:
+        func_00578DB0(0x24, t, 0, 2, speed);
+        func_00578DB0(0x30, t, 0, 2, speed);
+        func_00578DB0(0x5C, t, 0, 2, speed);
+        func_00578DB0(0x74, t, 0, 2, speed);
+        break;
+    case 0x97:
+        func_00578DB0(0xC, t, 0, 2, speed);
+        func_00578DB0(0x18, t, 0, 2, speed);
+        break;
+    case 0x98:
+        func_00578DB0(0x10, t, 0, 2, speed);
+        func_00578DB0(0x24, t, 0, 2, speed);
+        func_00578DB0(0x3C, t, 0, 2, speed);
+        break;
+    case 0x99:
+        func_00578DB0(0x14, t, 0, 2, speed);
+        func_00578DB0(0x22, t, 0, 2, speed);
+        func_00578DB0(0x36, t, 0, 2, speed);
+        func_00578DB0(0x46, t, 0, 2, speed);
+        break;
+    case 0x9A:
+    case 0x9B:
+        func_00578DB0(0x12, t, 0, 2, speed);
+        func_00578DB0(0x2A, t, 0, 2, speed);
+        break;
+    case 0x9D:
+    case 0x9C:
+        func_00578DB0(8, t, 0, 2, speed);
+        func_00578DB0(0xE, t, 0, 2, speed);
+        break;
+    case 0x9E:
+    case 0x9F:
+        func_00578DB0(0x14, t, 0, 2, speed);
+        func_00578DB0(0x2C, t, 0, 2, speed);
+        break;
+    case 0xA1:
+    case 0xA0:
+        func_00578DB0(0x14, t, 0, 2, speed);
+        func_00578DB0(0x24, t, 0, 2, speed);
+        func_00578DB0(0x3A, t, 0, 2, speed);
+        func_00578DB0(0x46, t, 0, 2, speed);
+        break;
+    case 0xCA:
+        if (t->unk520 == 0x14) {
+            func_00578DB0(2, t, 2, 0, speed);
+        }
+        break;
+    case 0xFB:
+    case 0xFA:
+        func_00578DB0(6, t, 0xA, 0, speed);
+        break;
+    case 0xFD:
+    case 0xFC:
+        func_00578DB0(0x20, t, 0xC, 0, speed);
+        break;
+    case 0x134:
+        func_00578DB0(6, t, 4, 0, speed);
+        break;
+    case 0x135:
+        func_00578DB0(0x3A, t, 2, 0, speed);
+        break;
+    case 0x136:
+        func_00578DB0(4, t, 7, 0, speed);
+        func_00578DB0(0xC6, t, 4, 0, speed);
+        break;
+    case 0x138:
+        func_00578DB0(0x14, t, 4, 0, speed);
+        break;
+    case 0x13A:
+        func_00578DB0(4, t, 7, 0, speed);
+        func_00578DB0(0xAE, t, 4, 0, speed);
+        break;
+    case 0x15E:
+        func_00578DB0(0x36, t, 0xD, 0, speed);
+        break;
+    }
+}
+#endif
 
 /* Kind 0x24. */
 void func_0062C340(Thing *t, f32 speed) {

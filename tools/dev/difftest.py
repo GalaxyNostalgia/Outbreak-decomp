@@ -221,6 +221,9 @@ def job(a):
             lib.em_trc(1 if os.environ.get('TRC')==f+':'+str(s) else 0)
             lib.em_pair(s*31+1,[0,0x41414141,0x01010101,0x43434343][s&3],lo,lo,hi,fn[f][0],(ctypes.c_int32*8)(*ia),(ctypes.c_float*8)(*fa),rk,GP,ctypes.c_long(60000),cov,out)
             o=list(out)
+            if o[0]==1:             # does the original do the same with other values in the registers that nobody has set?
+                lib.em_self(1); lib.em_pair(s*31+1,[0,0x41414141,0x01010101,0x43434343][s&3],lo,lo,hi,fn[f][0],(ctypes.c_int32*8)(*ia),(ctypes.c_float*8)(*fa),rk,GP,ctypes.c_long(60000),cov,out); lib.em_self(0)
+                if out[0]==1: bad['unset']+=1; continue
             if o[0]==0: ok+=1
             elif o[0]==1:
                 bad[o[1]]+=1
@@ -294,8 +297,12 @@ if True:
                     if re.search(r'\bf32\b',p) and '*' not in p or p in('void','') or j>7: continue
                     ARGK[(v[0]//4)*8+j]=0 if '*' in p or '[' in p else KIND.get(p.replace('const ','').split()[0],0); j+=1
     # what a callee only hands on (its own calls, a jump) counts too: by its prototype
+    exact_={}                       # (File 2: tools/dev/f2args.py knows it from the code: an argument that a prototype has and nobody reads is nobody's business)
+    if F2:
+        for f_ in sorted(glob.glob(R+'/build/f2auto/live_*.json'),key=lambda f_:f_.endswith(f'live_{sys.argv[1]}.json')): exact_.update(json.load(open(f_)))
     for o in allF:
         for k,v in allF[o].items():
+            if k in exact_: LV[v[0]//4]=exact_[k]; continue
             if k in PROT and '...' not in PROT[k][1]:
                 j=sum(1 for p in PROT[k][1] if p not in('void','') and not(re.search(r'\bf32\b',p) and '*' not in p))
                 if j<=8: LV[v[0]//4]|=(1<<j)-1

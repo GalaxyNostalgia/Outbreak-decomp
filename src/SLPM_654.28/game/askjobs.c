@@ -528,6 +528,7 @@ void func_00589320(Job *j) {
 /* (kind 4) The other end of it: helping (Mark can't). */
 void func_00589770(Job *j);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_00589770(Job *j) {
     DrawObjFull *o;
     Zone *z;
@@ -607,6 +608,103 @@ void func_00589770(Job *j) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_0070E2A0[];
+
+void func_00589770(Job *j) {
+    f32 sp90;
+    f32 sp80;
+    f32 sp40;
+    DrawObjFull *temp_s1;
+
+    s32 temp_s0;
+
+    if (j->step < 4) {
+        if (func_00589C90() != 0) {
+            j->step = 5;
+        } else {
+            D_0048BF60.unkB9 = 3;
+        }
+    }
+    temp_s0 = j->args[1];
+    temp_s1 = &D_00476DD0[D_0048BF60.unk1D];
+    switch (j->step) {
+    case 0:
+        func_0064E600(j->args[0], 1, 0x12C);
+        j->step += 1;
+        j->unk3 = 6;
+        func_00540CC0(temp_s1, 5);
+        break;
+    case 1:
+        if (temp_s1->unkBA0 & 0x04000000) {
+            j->step = 5;
+            func_00540CC0(temp_s1, 0);
+            return;
+        }
+        switch (func_0064EC30(j->args[0])) {
+        case 0:
+            j->step = 2;
+            break;
+        case 1:
+            func_00540CC0(temp_s1, 0);
+            j->step = 5;
+            break;
+        default:
+        case 2:
+            break;
+        }
+        break;
+    case 2:
+        if (temp_s1->unkBA0 & 0x04000000) {
+            j->step = 5;
+            func_00540CC0(temp_s1, 0);
+            return;
+        }
+        j->step = 3;
+        if ((temp_s1->unkB98 == 1) && (j->step == 3)) {
+            if (temp_s1->isNpc == 0) {
+                func_00574D20((char **)D_0070E2A0, 0x3C, 1);
+            }
+            j->step = 5;
+        }
+        if (j->step == 5) {
+            func_00540CC0(temp_s1, 0);
+        }
+        break;
+    case 3:
+        if (temp_s1->unkBA0 & 0x04000000) {
+            j->step = 5;
+            func_00540CC0(temp_s1, 0);
+            return;
+        }
+        func_00340310(0, (s16)FIELD(temp_s0, s32, 0x48), 0, &sp40);
+        func_0018FAB0(&sp80, (const f32 *)&D_00470090.partMtx[FIELD(temp_s0, s32, 0x78)]);
+        temp_s1->unkAC8 = FIELD(temp_s0, s32, 0x48);
+        temp_s1->unkABB = (s8)FIELD(temp_s0, s32, 0x78);
+        func_001913A0(&sp90, &D_006D7828.x, &sp40);
+        func_003404F0((f32 *)((Vec3 *) temp_s1->unkABC), (const f32 *)&sp80, (const f32 *)&sp90);
+        func_00540CC0(temp_s1, 3);
+        j->step = 4;
+        break;
+    case 6:
+        if ((u8) *D_0048BF50 == 0) {
+            if (temp_s1->unkBA4 & 0x40) {
+                j->step = (s8)j->unk3;
+                j->unk3 = 6;
+                return;
+            }
+            goto block_31;
+        }
+block_31:
+        func_00540CC0(temp_s1, 0);
+    case 5:
+        func_0064E600(j->args[0], 0, 0);
+        j->shown = 0;
+        func_00588E30(j);
+        break;
+    }
+}
+#endif
 #endif
 
 void func_00574C00(s32 id, s32 timer);

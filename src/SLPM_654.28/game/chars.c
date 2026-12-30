@@ -53,9 +53,15 @@ void func_005BB4B0(s32 slot, DrawObjFull *obj, s32 tex) {
 }
 #endif
 
+#ifndef VERSION_F2
 void func_005BB580(s32 kind) {
     func_001B0C60(D_004A8180[kind]);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005BB580(s32 kind) {
+    func_001B0C60((u8 *)D_004A8180 + (kind * 0x1F48));
+}
+#endif
 
 void func_005BB420(s32 slot, DrawObjFull *obj) {
     func_001D0440(slot * 8 + 0x1000);
@@ -118,6 +124,7 @@ extern f32 D_00712280[];
 s32 func_001AF4D0(void);
 void func_008220A0(DrawObjFull *obj);
 
+#ifndef VERSION_F2
 void func_00639100(DrawObjFull *obj) {
     if (obj->active != 0) {
         obj->unkD2C = -1;
@@ -131,6 +138,59 @@ void func_00639100(DrawObjFull *obj) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u32 D_006E6C70[];
+extern u8 F2_D_00308094;
+extern f32 F2_D_00728440[];
+s32 F2_func_007E9290();
+s32 func_001AF500(void);
+
+void func_00639100(DrawObjFull *obj) {
+    f32 temp_f1;
+    f32 var_f2;
+    s32 var_v1;
+
+    u32 temp_v0;
+
+    if (obj->active != 0) {
+        obj->unkD2C = -1;
+        obj->unkD28 = -1;
+        obj->unkBB0 = D_00712280[obj->unkB98];
+        if (func_001AF500() == 1) {
+            temp_v0 = D_006E6C70[obj->unkB98];
+            if ((s32)temp_v0 >= 0) {
+                var_f2 = (f32)temp_v0;
+            } else {
+                var_f2 = 2.0f * (f32)((temp_v0 >> 1) | (temp_v0 & 1));
+            }
+            temp_f1 = var_f2 * F2_D_00728440[F2_D_00308094 & 3];
+            if (!(temp_f1 >= 2.1474836e9f)) {
+                var_v1 = (s32)temp_f1;
+            } else {
+                var_v1 = (s32)(temp_f1 - 2.1474836e9f) | 0x80000000;
+            }
+            obj->unkBAC = var_v1;
+        }
+        obj->unkBB6 = 0;
+        obj->unkBB8 = 0;
+        obj->unkFB0[0xA] = 0;
+        if (func_001AF4D0() == 1) {
+            F2_func_007E9290(obj);
+        }
+        if ((D_00306590.unk1A != 0x1E) && (D_00306590.unk1A != 0x1D) && (D_00306590.unk1A != 0x1B) && (D_00306590.unk1A != 0x17) && (D_00306590.unk1A != 0x16) && (D_00306590.unk1A != 0x15)) {
+            if (D_00306590.unk1A != 0x14) {
+                if ((D_00306590.unk1A != 0x28) && (D_00306590.unk1A != 0x1A) && (D_00306590.unk1A != 0xF) && (D_00306590.unk1A != 0xA) && (D_00306590.unk1A != 6) && (D_00306590.unk1A != 0x29) && (D_00306590.unk1A != 0x23) && (D_00306590.unk1A != 0x1C) && (D_00306590.unk1A != 2) && (D_00306590.unk1A != 1) && (D_00306590.unk1A != 0)) {
+                }
+            } else {
+                obj->unkBA4 |= 0x1000;
+                if ((func_001AF4D0() == 1) && (obj->isNpc != 0)) {
+                    FIELD(obj, u16, 0x10BA) = (u16)(FIELD(obj, u16, 0x10BA) | 0x9FF);
+                }
+            }
+        }
+    }
+}
+#endif
 
 /* The room's geometry, when it isn't the one loaded. */
 extern u8 D_004700F0[];

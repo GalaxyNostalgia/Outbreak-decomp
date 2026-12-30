@@ -175,10 +175,22 @@ void func_0068F5E0(DrawObjFull *o) {
 }
 
 /* 0x19 */
+#ifndef VERSION_F2
 void func_0054E7E0(DrawObjFull *o) {
     GO_ON(o, 0xDF);
     func_0064C620(o, 3);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0054E7E0(DrawObjFull *o) {
+    o->act[0] = 1;
+    o->act[1] = 0xDF;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    o->act[3] = 1;
+    func_0064C620(o, 3);
+}
+#endif
 
 /* 0x1A */
 void func_005573E0(DrawObjFull *o) {

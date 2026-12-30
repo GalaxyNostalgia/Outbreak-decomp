@@ -95,6 +95,7 @@ void func_0060EB00(Thing *t) {
     }
 }
 
+#ifndef VERSION_F2
 void func_00664290(Thing *t) {
     f32 p[3];
     u8 kind;
@@ -159,6 +160,90 @@ void func_00664290(Thing *t) {
         t->act[3] = 0;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_0071A052[];
+void F2_func_00674F70(Thing *arg0);
+void F2_func_00688440(void *arg0, s32 arg1);
+
+void func_00664290(Thing *t) {
+    u8 frame[0x30];
+    Vec3 v;
+
+    s32 var_v0_2;
+
+    t->prevPos[0] = t->pos[0];
+    t->prevPos[1] = t->pos[1];
+    t->prevPos[2] = t->pos[2];
+    t->prevRot[0] = t->rot[0];
+    t->prevRot[1] = t->rot[1];
+    t->prevRot[2] = t->rot[2];
+    t->prevRot[3] = t->unk96;
+    t->unk54A = 0x10;
+    t->unkBA5 = 0;
+    t->unkC82 = 0;
+    t->unk32 = 0;
+    t->unkC36 = 0;
+    func_00579A40(t, t->target);
+    func_0060EB00(t);
+    if ((t->unk13F != 0) && (func_00678750(t, 0) != 0)) {
+        func_006782F0(t);
+        if (t->unkB9C == 0) {
+            func_00576690(t, (s32)(s8)((t->unk4 == 6) ? 0x2D : 0x2A));
+        }
+    }
+    FIELD(&v.x, f32, 0) = t->pos[0];
+    FIELD(&v.x, f32, 4) = (f32)t->pos[1];
+    FIELD(&v.x, f32, 8) = (f32)t->pos[2];
+    v.y += 200.0f;
+    func_005E5B40(&v.x, (frame + 0x2F), 0x81);
+    if ((FIELD(frame, u8, 0x2F) == 0x81) && (t->unk174 == 2)) {
+        t->unkD7D = 1;
+    } else {
+        t->unkD7D = 0;
+    }
+    func_0067A960(t);
+    t->unkC29 = t->unkBA3;
+    if ((t->hp <= 0) || ((t->unkB9B & 1) && (t->unkBAC[2] != 0))) {
+        t->unkC94 |= 1;
+        if (t->hp > 0) {
+            var_v0_2 = t->unkC94 & ~0x200;
+        } else {
+            var_v0_2 = t->unkC94 | 0x200;
+        }
+    } else {
+        t->unkC94 &= ~1;
+        var_v0_2 = t->unkC94 & ~0x200;
+    }
+    t->unkC94 = var_v0_2;
+    t->unkC94 &= ~0x908;
+    if (t->unk4 == 6) {
+        t->unkC94 |= 0x10;
+    }
+    ((s16 (*)(Thing *)) D_006E49E0[t->act[0]])(t);
+    if (t->visible == 1) {
+        func_005516D0((Thing *)t);
+    }
+    if (t->act[0] == 1) {
+        F2_func_00688440(t, 1);
+    } else {
+        F2_func_00688440(t, 0);
+    }
+    if (t->unkC82 == 0) {
+        func_0062CA30(t);
+    }
+    func_006031B0(t);
+    func_00577870(t, D_006E4C78, t->unkD1C);
+    func_006798F0(t);
+    func_00576690(t, (s32)t->unkC36);
+    F2_func_00674F70(t);
+    if ((t->act[0] != 0) && ((t->act[0] != 5) || (t->act[1] != 0x11)) && (D_00306590.unk1C != FIELD((D_0071A052 + (t->set * 0x60)), u8, 0))) {
+        t->act[0] = 5;
+        t->act[1] = 0x11;
+        t->act[2] = 0;
+        t->act[3] = 0;
+    }
+}
+#endif
 
 s32 func_0060EF30(Thing *t);
 s32 func_0067A830(Thing *t);
@@ -168,6 +253,7 @@ void func_0067A370(Thing *t, s8 n);
 /* While its enemy set is flagged (0x8) to wither: a thing standing (action 1, or 2 at step 7)
    loses 5 hp a frame and, when that would kill it (and func_0060EF30 allows), goes down. */
 #ifdef NON_MATCHING   /* branch layout around the hp checks */
+#ifndef VERSION_F2
 void func_0067A960(Thing *t) {
     s32 die = 0;
     u8 m;
@@ -216,6 +302,68 @@ void func_0067A960(Thing *t) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_0071A075[];
+
+void func_0067A960(Thing *t) {
+    s16 temp_a0_2;
+    s32 var_a2;
+
+    u8 var_a1;
+
+    var_a2 = 0;
+    if (FIELD((D_0071A075 + (t->set * 0x60)), u8, 0) & 8) {
+        switch (t->act[0]) {
+        case 2:
+            if (t->act[1] != 7) {
+                return;
+            }
+        case 1:
+            temp_a0_2 = t->hp;
+            if (temp_a0_2 != 0x7FFF) {
+                if (temp_a0_2 <= 0) {
+                    return;
+                }
+                t->hp = temp_a0_2 - 5;
+                if ((temp_a0_2 > 0) && (t->hp <= 0)) {
+                    if (func_0060EF30(t) != 0) {
+                        var_a2 = 1;
+                    } else {
+                        var_a2 = 0;
+                        t->hp = 1;
+                    }
+                }
+                if (var_a2 != 0) {
+                    if (t->unk4 == 6) {
+                        t->act[1] = 7;
+                        var_a1 = 8;
+                        t->unkBA3 = 2;
+                    } else if (t->unk4 == 9) {
+                        t->act[1] = 9;
+                        var_a1 = 9 & 0xFF;
+                        t->unkBA3 = 1;
+                    } else {
+                        t->act[1] = 2;
+                        t->unkBA3 = 1;
+                        var_a1 = 2;
+                        if (func_0067A830(t) != 0) {
+                            var_a1 = 0xB;
+                        }
+                    }
+                    func_00577CA0(t, var_a1);
+                    FIELD((D_0071A075 + (t->set * 0x60)), s8, 0) = 1;
+                    t->act[0] = 3;
+                    t->act[2] = 0;
+                    t->act[3] = 0;
+                    func_006782F0(t);
+                    func_0067A370(t, 1);
+                }
+            }
+            break;
+        }
+    }
+}
+#endif
 #endif
 
 extern f32 D_00239E7C;          /* -9.8 */
@@ -242,6 +390,7 @@ void *memset(void *p, s32 c, u32 n);
 /* Action 0: sets the thing up (its gravity, motion set and first action) when it appears. */
 void func_00664600(Thing *t);
 #ifdef NON_MATCHING   /* the 0xF..0x11 test (a switch range check in the original, uses at) */
+#ifndef VERSION_F2
 void func_00664600(Thing *t) {
     u8 k;
 
@@ -387,6 +536,231 @@ void func_00664600(Thing *t) {
 done:
     func_0067A370(t, 0);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_006DFD4C;
+extern s32 D_006DFD50;
+extern s32 D_006E0454;
+extern s32 D_006E0458;
+extern s32 D_006E045C;
+extern s32 D_006E0460;
+extern s32 D_006E0464;
+extern u8 D_0071A075[];
+extern u8 F2_D_007267F0[];
+
+void func_00664600(Thing *t) {
+    Vec4f *temp_v0;
+    Vec4f *temp_v0_2;
+    Vec4f *temp_v0_3;
+    Vec4f *temp_v0_5;
+    f32 var_v0;
+    s32 temp_a0;
+    s32 var_v0_2;
+    s32 var_v0_3;
+    u8 temp_v1_2;
+
+    u8 *temp_v0_4;
+
+    func_00340310(t->rot[0], t->rot[1], t->rot[2], t->mtx);
+    t->visible = 1;
+    t->unkF0 = 1.0f;
+    t->unkC80 = 0;
+    t->unk520 = -1;
+    t->unkC37 = 0;
+    t->unkC2E = 0;
+    t->unkBA5 = 1;
+    var_v0 = -2.25f;
+    if (t->def != 0x55) {
+        var_v0 = -7.5f;
+        switch (t->def) {
+        case 0x50:
+            t->unkAA8 = D_00239E7C;
+            break;
+        case 0x51:
+            goto block_8;
+        }
+    } else {
+block_8:
+        t->unkAA8 = var_v0;
+    }
+    t->unkC94 |= 0x201;
+    t->unkD45 = 0;
+    t->unkC9A = -1;
+    t->unkC9B = 0xFF;
+    t->unk190 = 0x20FFFF;
+    t->unk194 = 0;
+    if (func_006798B0(t) != 0) {
+        if (t->unk4 == 9) {
+            if (func_001AF4D0() == 1) {
+                var_v0_2 = D_006E0464;
+            } else {
+                var_v0_2 = D_006E045C;
+            }
+            t->unk1A8 = (u8 *) var_v0_2;
+            t->unk1D8 = (u8 *) D_006DFD4C;
+            temp_v0 = FIELD(*D_006F4C84, Vec4f *, 0);
+            t->unkC70.v[0] = temp_v0->v[0];
+            t->unkC70.v[1] = temp_v0->v[1];
+            t->unkC70.v[2] = temp_v0->v[2];
+            t->unkC70.v[3] = temp_v0->v[3];
+            t->unk1AC.v[0] = t->unkC70.v[0];
+            t->unk1AC.v[1] = t->unkC70.v[1];
+            t->unk1AC.v[2] = t->unkC70.v[2];
+            t->unk1AC.v[3] = t->unkC70.v[3];
+            t->unk1BC.v[0] = t->unk1AC.v[0];
+            t->unk1BC.v[1] = t->unk1AC.v[1];
+            t->unk1BC.v[2] = t->unk1AC.v[2];
+        } else {
+            t->unk1A8 = (u8 *) D_006E0454;
+            t->unk1D8 = (u8 *) D_006DFD4C;
+            temp_v0_2 = FIELD(*D_006F4C84, Vec4f *, 0);
+            t->unkC70.v[0] = temp_v0_2->v[0];
+            t->unkC70.v[1] = temp_v0_2->v[1];
+            t->unkC70.v[2] = temp_v0_2->v[2];
+            t->unkC70.v[3] = temp_v0_2->v[3];
+            t->unk1AC.v[0] = t->unkC70.v[0];
+            t->unk1AC.v[1] = t->unkC70.v[1];
+            t->unk1AC.v[2] = t->unkC70.v[2];
+            t->unk1AC.v[3] = t->unkC70.v[3];
+            t->unk1BC.v[0] = t->unk1AC.v[0];
+            t->unk1BC.v[1] = t->unk1AC.v[1];
+            t->unk1BC.v[2] = t->unk1AC.v[2];
+        }
+        t->unk1BC.v[3] = t->unk1AC.v[3];
+        t->unkB9B = 1;
+        t->unkD55 = 0xE;
+        t->unk552 = 0xE;
+        t->unk551 = 8;
+        t->pushA.arg = 3;
+        t->pushB.arg = 8;
+    } else {
+        temp_v1_2 = t->unk4;
+        if (temp_v1_2 == 6) {
+            t->unk1A8 = *D_006E0450;
+            t->unk1D8 = (u8 *) D_006DFD50;
+            temp_v0_3 = FIELD(*D_006F4C84, Vec4f *, 0);
+            t->unkC70.v[0] = temp_v0_3->v[0];
+            t->unkC70.v[1] = temp_v0_3->v[1];
+            t->unkC70.v[2] = temp_v0_3->v[2];
+            t->unkC70.v[3] = temp_v0_3->v[3];
+            t->unk1AC.v[0] = t->unkC70.v[0];
+            t->unk1AC.v[1] = t->unkC70.v[1];
+            t->unk1AC.v[2] = t->unkC70.v[2];
+            t->unk1AC.v[3] = t->unkC70.v[3];
+            t->unk1BC.v[0] = t->unk1AC.v[0];
+            t->unk1BC.v[1] = t->unk1AC.v[1];
+            t->unk1BC.v[2] = t->unk1AC.v[2];
+        } else if (temp_v1_2 == 9) {
+            if (func_001AF4D0() == 1) {
+                var_v0_3 = D_006E0460;
+            } else {
+                var_v0_3 = D_006E0458;
+            }
+            t->unk1A8 = (u8 *) var_v0_3;
+            t->unk1D8 = *D_006DFD48;
+            temp_v0_4 = FIELD(*D_006F4C84, u8 *, 4);
+            t->unkC70.v[0] = FIELD(temp_v0_4, f32, 0);
+            t->unkC70.v[1] = FIELD(temp_v0_4, f32, 4);
+            t->unkC70.v[2] = FIELD(temp_v0_4, f32, 8);
+            t->unkC70.v[3] = FIELD(temp_v0_4, f32, 0xC);
+            t->unk1AC.v[0] = t->unkC70.v[0];
+            t->unk1AC.v[1] = t->unkC70.v[1];
+            t->unk1AC.v[2] = t->unkC70.v[2];
+            t->unk1AC.v[3] = t->unkC70.v[3];
+            t->unk1BC.v[0] = t->unk1AC.v[0];
+            t->unk1BC.v[1] = t->unk1AC.v[1];
+            t->unk1BC.v[2] = t->unk1AC.v[2];
+        } else {
+            t->unk1A8 = *D_006E0450;
+            t->unk1D8 = *D_006DFD48;
+            temp_v0_5 = FIELD(*D_006F4C84, Vec4f *, 0);
+            t->unkC70.v[0] = temp_v0_5->v[0];
+            t->unkC70.v[1] = temp_v0_5->v[1];
+            t->unkC70.v[2] = temp_v0_5->v[2];
+            t->unkC70.v[3] = temp_v0_5->v[3];
+            t->unk1AC.v[0] = t->unkC70.v[0];
+            t->unk1AC.v[1] = t->unkC70.v[1];
+            t->unk1AC.v[2] = t->unkC70.v[2];
+            t->unk1AC.v[3] = t->unkC70.v[3];
+            t->unk1BC.v[0] = t->unk1AC.v[0];
+            t->unk1BC.v[1] = t->unk1AC.v[1];
+            t->unk1BC.v[2] = t->unk1AC.v[2];
+        }
+        t->unk1BC.v[3] = t->unk1AC.v[3];
+        t->unkB9B = 0;
+        t->unkD55 = 0x15;
+        t->unk551 = 0xA;
+        t->unk552 = 0x15;
+        t->unkBA8 = 0x18;
+        t->pushA.arg = 3;
+        t->pushB.arg = 0xA;
+    }
+    t->unkD2C = 0;
+    t->unkD40 = 0;
+    memset(t->unkBE8, 0, 4);
+    memset(&t->unkC, 0, 8);
+    func_005AF010(t, 3);
+    temp_a0 = t->set * 0x60;
+    if (D_00306590.unk1C != FIELD((D_0071A052 + temp_a0), u8, 0)) {
+        t->act[0] = 5;
+        t->act[1] = 0x11;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        t->visible = 0;
+        func_00679370(t, 0, 0);
+        return;
+    }
+    if (FIELD((D_0071A075 + temp_a0), u8, 0) & 3) {
+        func_00678E60(t, (s32)D_006E4CA0[t->unkB9E], 0);
+        if (FIELD((D_0071A075 + (t->set * 0x60)), u8, 0) & 1) {
+            t->act[2] = 5;
+            t->hp = 0;
+        } else {
+            t->act[2] = 6;
+        }
+        t->act[0] = 4;
+        t->act[1] = t->unkB9E;
+        t->act[3] = 0;
+        goto block_50;
+    }
+    if (t->unkC2B != 0) {
+        t->unk54A = 5;
+        func_00678E60(t, (s32)F2_D_007267F0[t->unkC2B], 0);
+        t->act[0] = 5;
+        t->act[1] = t->unkC2B;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        if (((u32)(t->unkC2B - 0xF) < 2) || (t->unkC2B == 0x11)) {
+            t->visible = 0;
+        }
+    } else {
+        func_00678E60(t, 0, 0);
+        if (FIELD((D_0071A075 + (t->set * 0x60)), u8, 0) & 8) {
+            func_00554600(t, 3);
+        }
+        t->unkBA3 = 0;
+        if (t->unk4 == 6) {
+            func_00677CA0(t);
+            return;
+        }
+        if (t->unk4 == 9) {
+            func_00678E60(t, 0x13, 0);
+            t->act[0] = 1;
+            t->act[1] = 0x19;
+            t->act[2] = 0;
+            t->act[3] = 0;
+            t->unkBA3 = 1;
+        } else {
+            t->act[0] = 1;
+            t->act[1] = 0;
+            t->act[2] = 0;
+            t->act[3] = 0;
+        }
+        func_006782F0(t);
+block_50:
+        func_0067A370(t, 0);
+    }
+}
+#endif
 #endif
 
 extern void (*D_006E4B60[])(Thing *t);
@@ -413,6 +787,7 @@ void func_00191590(f32 *v, f32 angle);
    in step 2, walks out of view); with the flag already set it stays hidden. */
 void func_00672060(Thing *t);
 #ifdef NON_MATCHING   /* the event flag tests (the original masks the flag number first) */
+#ifndef VERSION_F2
 void func_00672060(Thing *t) {
     Vec3f d;
 
@@ -463,6 +838,73 @@ void func_00672060(Thing *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00672060(Thing *t) {
+    Vec3 v;
+    f32 var_f2;
+    s32 temp_v1_2;
+
+    s32 temp_v1_4;
+
+    t->unk54A = 5;
+    t->unkBA5 = 1;
+    t->unk32 = 0xFF;
+    t->unkC94 |= 0x201;
+    t->unkC82 = 1;
+    t->unkC94 |= 8;
+    switch (t->act[2]) {
+    case 0:
+        if (t->unkBAC[5] != 0) {
+            temp_v1_2 = t->unkBAC[5] & 0xFF;
+            if (D_0048AD90[temp_v1_2 >> 5] & (1 << (temp_v1_2 & 0x1F))) {
+                t->act[2] = 3;
+            case 3:
+                t->visible = 0;
+                return;
+            }
+        }
+        t->act[2] += 1;
+        if ((s32)t->unkBAC[7] >= 0) {
+            var_f2 = (f32)t->unkBAC[7];
+        } else {
+            var_f2 = 2.0f * (f32)((t->unkBAC[7] >> 1) | (t->unkBAC[7] & 1));
+        }
+        t->unkCC = var_f2 / 10.0f;
+        if (t->unkCC <= 0.0f) {
+            t->unkCC = 1.0f;
+        }
+        t->unkD0 = t->unkCC / 2.5f;
+        func_00679280(t, 0x33, 0, (f32)((s32)(func_001ADEF0(1) & 0xFFFF) % 80));
+        func_0055C4E0(t);
+        break;
+    case 1:
+        func_0055C030(t, t->unkD0);
+        if (t->unkBAC[5] != 0) {
+            temp_v1_4 = t->unkBAC[5] & 0xFF;
+            if (D_0048AD90[temp_v1_4 >> 5] & (1 << (temp_v1_4 & 0x1F))) {
+                t->act[2] += 1;
+                if (func_001ADEF0(1) & 0xFFFF & 1) {
+                    func_00678E60(t, 0x3E, 0);
+                    return;
+                }
+                func_00678E60(t, 0x36, 0);
+            }
+        }
+        break;
+    case 2:
+        FIELD(&v.x, s64, 0) = (s64)FIELD((u8 *)&D_006E5670, s64, 0);
+        FIELD(&v.x, f32, 8) = (f32)FIELD((u8 *)&D_006E5670, f32, 8);
+        func_00191590(&v.x, (D_00239E18 * (f32)(u16)t->rot[1]) / 65536.0f);
+        t->pos[0] += v.x;
+        t->pos[2] += v.z;
+        if (((s8)(func_0055C030(t, t->unkCC))) > 0) {
+            t->act[2] += 1;
+            t->visible = 0;
+        }
+        break;
+    }
+}
+#endif
 #endif
 
 extern u8 D_0023BF7C;           /* frames per game frame */
@@ -472,6 +914,7 @@ void func_00602250(f32 *out, u8 i);
 
 /* An enemy set going: unkC2B cleared; with a, it heads to the nearest route node (unkC44)
    and plays sound 0x1E, else sound 0x32. */
+#ifndef VERSION_F2
 void func_0067A500(Thing *t, s32 a) {
     t->unkC2B = 0;
     if (a == 0) {
@@ -481,6 +924,20 @@ void func_0067A500(Thing *t, s32 a) {
     func_00602250(t->unkC44, func_006022A0(t->pos, -1));
     func_00576690(t, 0x1E);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_0071A05A[];
+
+void func_0067A500(Thing *t, s32 a) {
+    t->unkC2B = 0;
+    FIELD((D_0071A05A + (t->set * 0x60)), s8, 0) = 0;
+    if (a == 0) {
+        func_00576690(t, 0x32);
+        return;
+    }
+    func_00602250(t->unkC44, func_006022A0(t->pos, -1) & 0xFF);
+    func_00576690(t, 0x1E);
+}
+#endif
 void func_00678180(Thing *t, u8 act, u8 step);
 void func_0067A370(Thing *t, s8 n);
 
@@ -633,6 +1090,7 @@ void func_0066FF40(Thing *t) {
 }
 
 /* Like func_0066FF40, idling in motion 0x61 (from a random frame), then to action 4 step 4. */
+#ifndef VERSION_F2
 void func_00670410(Thing *t) {
     t->unk54A = 5;
     t->unkBA5 = 1;
@@ -663,6 +1121,46 @@ void func_00670410(Thing *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_0071A05E[];
+extern u8 D_0071A071[];
+
+void func_00670410(Thing *t) {
+    u8 temp_a2;
+
+    t->unk54A = 5;
+    t->unkBA5 = 1;
+    t->unk32 = 0xFF;
+    t->unkC94 |= 0x201;
+    temp_a2 = t->act[2];
+    switch (temp_a2) {
+    case 0:
+        t->act[2] = temp_a2 + 1;
+        t->unkBA3 = 6;
+        t->visible = 0;
+        func_00679280(t, 0x2F, 0, (f32)((s32)(func_001ADEF0(1) & 0xFFFF) % 70));
+        func_0055C4E0(t);
+        break;
+    case 1:
+        if (FIELD((D_0071A05E + (t->set * 0x60)), u8, 0) != 0) {
+            t->act[2] = temp_a2 + 1;
+            t->visible = 1;
+            func_005AF010(t, 3);
+            t->unkE = (s16)((s32)(((s16)(FIELD((D_0071A071 + (t->set * 0x60)), u8, 0))) * 0x3C) / (s32)D_0023BF7C);
+            func_0067A500(t, 0);
+        }
+        func_0055C030(t, 1.0f);
+        break;
+    case 2:
+        func_0055C030(t, 1.0f);
+        t->unkE--;
+        if (((s16)(t->unkE)) <= 0) {
+            func_00678180(t, 4, 4);
+        }
+        break;
+    }
+}
+#endif
 
 /* A hidden, waiting enemy (state 0x1F). */
 void func_00671730(Thing *t) {
@@ -752,6 +1250,7 @@ void func_00678280(Thing *t) {
 }
 
 /* An enemy's timers (unkC, unkE) for the action it starts. */
+#ifndef VERSION_F2
 void func_006782F0(Thing *t) {
     u8 s;
 
@@ -843,6 +1342,143 @@ void func_006782F0(Thing *t) {
     }
     func_00678280(t);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006782F0(Thing *t) {
+    s16 temp_a2;
+    s16 var_v0;
+    s32 temp_v0;
+    s32 temp_v0_2;
+    s32 var_v0_2;
+    s32 var_v0_3;
+    s32 var_v1;
+    s32 var_v1_2;
+    u8 temp_v1_4;
+
+    u8 temp_v1_6;
+
+    temp_a2 = t->unkE;
+    t->unkE = 0;
+    t->unkC = 0;
+    switch (t->act[0]) {
+    case 3:
+        break;
+    case 1:
+        switch (t->act[1]) {
+        case 0:
+        case 0x19:
+            var_v0 = func_00603480();
+            t->unkE = var_v0;
+            break;
+        case 1:
+        case 0x1A:
+            var_v0 = (s16)((s32)(((s32)(func_001ADEF0(1) & 0xFFFF) % 600) + 0x12C) / (s32)D_0023BF7C);
+            t->unkE = var_v0;
+            break;
+        case 0xD:
+            t->unkE = (func_001ADEF0(1) & 0xFFFF & 1) + 2;
+            var_v0 = t->unkE | ((s16)(((func_001ADEF0(1) & 0xFFFF & 7) << 8)));
+            t->unkE = var_v0;
+            break;
+        case 6:
+            t->unkC = (s16)(0x3C / (s32)D_0023BF7C);
+            temp_v0 = func_001ADEF0(1) & 0xFFFF;
+            var_v1 = temp_v0 & 3;
+            if (temp_v0 < 0) {
+                var_v0_2 = var_v1 * 0x10;
+                if (var_v1 != 0) {
+                    var_v1 -= 4;
+                    goto block_26;
+                }
+            } else {
+block_26:
+                var_v0_2 = var_v1 * 0x10;
+            }
+            var_v0 = ((var_v0_2 - var_v1) * 2) + 0x3C;
+            t->unkE = var_v0;
+            break;
+        case 0x1C:
+            t->unkC = (s16)(0xB4 / (s32)D_0023BF7C);
+            var_v0 = (((s32)(func_001ADEF0(1) & 0xFFFF) % 5) * 0x1E) + 0x78;
+            t->unkE = var_v0;
+            break;
+        case 4:
+            t->unkC = func_001ADEF0(1) & 0xFFFF & 7;
+            var_v0 = (func_001ADEF0(1) & 0xFFFF & 1) + 2;
+            t->unkE = var_v0;
+            break;
+        case 0xA:
+            t->unkC = func_001ADEF0(1) & 0xFFFF & 7;
+            temp_v0_2 = func_001ADEF0(1) & 0xFFFF;
+            var_v1_2 = temp_v0_2 & 3;
+            if (temp_v0_2 < 0) {
+                var_v0_3 = var_v1_2 * 0x10;
+                if (var_v1_2 != 0) {
+                    var_v1_2 -= 4;
+                    goto block_33;
+                }
+            } else {
+block_33:
+                var_v0_3 = var_v1_2 * 0x10;
+            }
+            var_v0 = ((var_v0_3 - var_v1_2) * 2) + 0x5A;
+            t->unkE = var_v0;
+            break;
+        case 0x18:
+            var_v0 = 0x1E;
+            t->unkE = var_v0;
+            break;
+        case 0x1D:
+            t->unkC = t->unk9A;
+            break;
+        case 0x1F:
+            t->unkC = (s16)(0x78 / (s32)D_0023BF7C);
+            var_v0 = (s16)((s32)(((func_001ADEF0(1) & 0xFFFF & 3) * 0x3C) + 0x3C) / (s32)D_0023BF7C);
+            t->unkE = var_v0;
+            break;
+        case 0x24:
+            var_v0 = (s16)(0x78 / (s32)D_0023BF7C);
+            t->unkE = var_v0;
+            break;
+        }
+    case 5:
+        break;
+    case 2:
+        if (t->act[1] == 1 || t->act[1] == 0) {
+            t->unkC = (func_001ADEF0(1) & 0xFFFF & 3) + 4;
+        }
+        break;
+    case 4:
+        if (t->unk4 == 6) {
+            var_v0 = func_00603260(t, t->unkC2A);
+            t->unkE = var_v0;
+            break;
+        }
+        if ((t->unkB9B & 1) && (t->hp < 0) && ((temp_v1_4 = t->act[1], (temp_v1_4 == 0)) || (temp_v1_4 == 2))) {
+            t->act[2] = (u8)((u32)(temp_v1_4 & 0xFF) >> 1);
+            t->act[1] = 7;
+        } else {
+            if (t->act[1] < 4) {
+                if (t->act[1] & 1) {
+                    goto block_53;
+                }
+                goto block_54;
+            }
+block_53:
+            if (t->act[1] == 9) {
+block_54:
+                if (((t->unkBE8[0] == 4) && (t->unkBE8[1] == 0)) || (temp_v1_6 = t->unkBE8[1], (temp_v1_6 == 2)) || (temp_v1_6 == 9)) {
+                    t->unkE = temp_a2;
+                } else {
+                    t->unkE = ((t->hp > 0) ? func_00603260(t, t->unkC2A) : -1);
+                    break;
+                }
+            }
+        }
+        break;
+    }
+    func_00678280(t);
+}
+#endif
 
 s32 func_0060EF30(Thing *t);
 
@@ -931,6 +1567,7 @@ typedef struct {
 } ThingNotice;
 
 /* Forgets everyone it noticed. */
+#ifndef VERSION_F2
 void func_006050D0(Thing *t) {
     s16 i, j;
 
@@ -941,6 +1578,31 @@ void func_006050D0(Thing *t) {
     }
     t->unkC30 = 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006050D0(Thing *t) {
+    s32 temp_a1;
+    s64 var_a1;
+    s64 var_a3;
+
+    s64 var_a4;
+
+    var_a4 = 0;
+    var_a1 = (s64)0 << 0x30;
+    do {
+        var_a3 = 0;
+loop_2:
+        temp_a1 = (s16)var_a3 * 2;
+        var_a3 = (s16)((var_a3 + 1));
+        FIELD(((u8 *)t + ((var_a1 >> 0x30) * 0x14) + temp_a1), s16, 0xC00) = 0;
+        if (var_a3 < 0xA) {
+            goto loop_2;
+        }
+        var_a4 = (s16)((var_a4 + 1));
+        var_a1 = (s64)var_a4 << 0x30;
+    } while (var_a4 < 3);
+    t->unkC30 = 0;
+}
+#endif
 extern u8 D_00386310[];
 
 /* Action 1 step 0: a hidden enemy (motion 0x32) waiting; when its unkE runs out and it's ours,
@@ -1045,6 +1707,7 @@ extern void (*D_006E4CF0[])(Thing *t);   /* by unk4 */
 
 /* An enemy's frame: func_00604750 (unless unkB9C is 1), func_00604000, then its unk4 kind's
    function. */
+#ifndef VERSION_F2
 void func_00664D00(Thing *t) {
     if (t->unkB9C != 1) {
         func_00604750(t, t->unkBCC, t->unkBD0, t->unkC8C, t->unkD55);
@@ -1052,6 +1715,16 @@ void func_00664D00(Thing *t) {
     func_00604000(t, 0xFA0);
     D_006E4CF0[t->unk4](t);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00664D00(Thing *t) {
+    if (t->unkB9C != 1) {
+        func_00604750(t, t->unkBCC, t->unkBD0, t->unkC8C, t->unkD55);
+    }
+    t->visible = 1;
+    func_00604000(t, 0xFA0);
+    ((s16 (*)(Thing *)) D_006E4CF0[t->unk4])(t);
+}
+#endif
 
 ret_u8 func_00688C10(void);
 ret_u8 func_00634640(DrawObjFull *p, s32 a);
@@ -1277,6 +1950,7 @@ extern s8 D_0023BF00;
    is), seen when near enough (closer than a, in its view c, and not hidden): func_00605140;
    else func_006054B0. The healthiest and the weakest one it sees are kept (D_0023BEF4..). */
 #ifdef NON_MATCHING   /* the loudness sum's scheduling, compares into $at, branch layout */
+#ifndef VERSION_F2
 void func_00604D40(Thing *t, DrawObjFull *o, u32 c, f32 *pos, s32 npc, u8 i, f32 a, f32 b) {
     f32 d;
     s16 *p;
@@ -1316,6 +1990,87 @@ void func_00604D40(Thing *t, DrawObjFull *o, u32 c, f32 *pos, s32 npc, u8 i, f32
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_0071A08C[];
+
+void func_00604D40(Thing *t, DrawObjFull *o, u32 c, f32 *pos, s32 npc, u8 i, f32 a, f32 b) {
+    f32 temp_f0;
+    s16 temp_v0;
+    s32 var_a1;
+    s32 var_a1_2;
+    s32 var_a2;
+    s32 var_a2_2;
+
+    u8 *temp_a3;
+
+    temp_f0 = func_005794A0(t, (s8)o->kind);
+    if (temp_f0 <= 800.0f) {
+        temp_v0 = D_006DC770[o->unkD10[0]];
+        if (temp_v0 != 0) {
+            temp_a3 = (u8 *)(((i & 0xFF) * 2) + (((npc & 0xFF) * 0x14) + t));
+            FIELD(temp_a3, s16, 0xC00) += (s16)(temp_v0 * FIELD((D_0071A08C + (t->set * 0x60)), u8, 0));
+            if (FIELD(temp_a3, s16, 0xC00) >= 0x2000) {
+                FIELD(temp_a3, s16, 0xC00) = 0x1FFF;
+            }
+        }
+    }
+    if (!(func_005797A0(t, (s8)o->kind) & 0xFF)) {
+        if (!(a < temp_f0)) {
+            if (!(func_00636F60(o) & 0xFF) && !(o->unkBA0 & 0x800)) {
+                if (c >= (u32)((((s16)func_00602F10(t, o->unk38[0], o->unk38[2]) & 0xFFFF) + ((c >> 1) & 0xFFFF)) & 0xFFFF)) {
+                    if (!(temp_f0 >= 2.1474836e9f)) {
+                        var_a2 = (s32)temp_f0;
+                    } else {
+                        var_a2 = (s32)(temp_f0 - 2.1474836e9f) | 0x80000000;
+                    }
+                    func_00605140(t, o, (u32)var_a2, t->unkC89, (u8)npc, i, 1.0f);
+                    if (t->unkC24_ & ((npc & 0xFF) + 1)) {
+                        if (D_0023BF08 < o->unk544) {
+                            D_0023BF00 = (s8)npc;
+                            D_0023BEFC = (s8)i;
+                            D_0023BF08 = o->unk544;
+                        }
+                        if (o->unk544 < D_0023BF04) {
+                            D_0023BEF8 = (s8)npc;
+                            D_0023BEF4 = (s8)i;
+                            D_0023BF04 = o->unk544;
+                        }
+                    }
+                } else {
+                    if (!(b < temp_f0)) {
+                        if (!(temp_f0 >= 2.1474836e9f)) {
+                            var_a2_2 = (s32)temp_f0;
+                        } else {
+                            var_a2_2 = (s32)(temp_f0 - 2.1474836e9f) | 0x80000000;
+                        }
+                        func_00605140(t, o, (u32)var_a2_2, t->unkC89, (u8)npc, i, 2.0f);
+                        return;
+                    }
+                    if (!(temp_f0 >= 2.1474836e9f)) {
+                        var_a1 = (s32)temp_f0;
+                    } else {
+                        var_a1 = (s32)(temp_f0 - 2.1474836e9f) | 0x80000000;
+                    }
+                    func_006054B0(t, (u32)var_a1, t->unkC8A, (u8)npc, i);
+                }
+            } else {
+                goto block_26;
+            }
+        } else {
+            goto block_27;
+        }
+    } else {
+block_26:
+block_27:
+        if (!(temp_f0 >= 2.1474836e9f)) {
+            var_a1_2 = (s32)temp_f0;
+        } else {
+            var_a1_2 = (s32)(temp_f0 - 2.1474836e9f) | 0x80000000;
+        }
+        func_006054B0(t, (u32)var_a1_2, t->unkC8A, (u8)npc, i);
+    }
+}
+#endif
 #endif
 
 extern u8 D_0023BEEC;               /* the target picked: an NPC */
@@ -1324,6 +2079,7 @@ extern f32 D_0023BEE0;              /* its distance */
 s32 func_00636F60(DrawObjFull *o);
 
 /* Whether player p can be a target: 1, or -1 when it's in another room or out of play. */
+#ifndef VERSION_F2
 s8 func_00604690(Thing *t, s16 p) {
     DrawObjFull *pl = &D_00476DD0[p];
 
@@ -1344,6 +2100,35 @@ s8 func_00604690(Thing *t, s16 p) {
     }
     return 1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s8 func_00604690(Thing *t, s16 p) {
+    DrawObjFull *temp_s0;
+
+    temp_s0 = &D_00476DD0[(s16)((s64)p)];
+    if (temp_s0->unk1E2 != t->scenario) {
+        return -1;
+    }
+    if (func_00634640(temp_s0, 0) != 0) {
+        return -1;
+    }
+    if (temp_s0->unkBA0 & 8) {
+        return -1;
+    }
+    if (func_00636F60(temp_s0) != 0) {
+        return -1;
+    }
+    if (temp_s0->unkBA4 & 0x10000) {
+        return -1;
+    }
+    if (temp_s0->unk54F == 0xA) {
+        return -1;
+    }
+    if (temp_s0->unkBD0 != 0) {
+        return -1;
+    }
+    return (temp_s0->unkCE8 & 0xFF000000) ? 1 : -1;
+}
+#endif
 extern u16 D_006FB590[];            /* by kind: its reach */
 extern f32 D_0023BEE8;
 
@@ -1453,6 +2238,8 @@ s16 func_005799C0(Thing *t, s8 i);
 /* Enemy t picks its target (unkBA4: 0 players, 1 players then NPCs, 2 NPCs then players):
    kept in unkC25/unkC26 and target, with its direction and distance. 0 when there's none. */
 #ifdef NON_MATCHING   /* one instruction left (the kind loads go through D_00476DD3 / D_003E8233 there) */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 s32 func_00604000(Thing *t, s32 a) {
     if (t->unkB9C == 1) {
         return 0;
@@ -1494,6 +2281,81 @@ s32 func_00604000(Thing *t, s32 a) {
     t->unkC94 |= 0x800;
     return 1;
 }
+#endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_003E8233[];
+extern Thing D_003FFCA0[];
+void F2_func_00612870(u8 *arg0, s64 arg1);
+
+s32 func_00604000(Thing *t, s32 a) {
+    s32 temp_a1;
+
+    if (t->unkB9C == 1) {
+        return 0;
+    }
+    D_0023BEEC = 0;
+    D_0023BEF0 = 0x7F;
+    D_0023BEE0 = (f32)0x05F5E0A0;
+    switch (t->unkBA4) {
+    case 0:
+        func_00604220(t, (s16)a);
+        break;
+    case 1:
+        func_00604220(t, (s16)a);
+        if (D_0023BEF0 == 0x7F) {
+            func_00604520(t, (s16)a);
+        }
+        break;
+    case 2:
+        func_00604520(t, (s16)a);
+        if (D_0023BEF0 == 0x7F) {
+            func_00604220(t, (s16)a);
+        }
+        break;
+    case 3:
+        F2_func_00612870((u8 *) t, (s64)a);
+        break;
+    case 4:
+        func_00604220(t, (s16)a);
+        if (D_0023BEF0 == 0x7F) {
+            F2_func_00612870((u8 *) t, (s64)a);
+        }
+        if (D_0023BEF0 == 0x7F) {
+            func_00604520(t, (s16)a);
+        }
+        break;
+    case 5:
+        F2_func_00612870((u8 *) t, (s64)a);
+        if (D_0023BEF0 == 0x7F) {
+            func_00604520(t, (s16)a);
+        }
+        break;
+    }
+    if (D_0023BEF0 == 0x7F) {
+        return 0;
+    }
+    t->unkC25 = (s8)D_0023BEEC;
+    t->unkC26 = D_0023BEF0;
+    switch (D_0023BEEC) {
+    case 0:
+        t->target = &D_00476DD0[D_0023BEF0];
+        t->unkBD8 = func_00579660(t, FIELD(((u8 *)&D_00476DD0->kind + (D_0023BEF0 * 0x1100)), s8, 0));
+        t->unkBD4 = func_005794A0(t, FIELD(((u8 *)&D_00476DD0->kind + (D_0023BEF0 * 0x1100)), s8, 0));
+        break;
+    case 1:
+        temp_a1 = D_0023BEF0 * 0x1180;
+        t->target = (u8 *)D_003E8230 + temp_a1;
+        t->unkBD8 = func_005799C0(t, FIELD((D_003E8233 + temp_a1), s8, 0));
+        t->unkBD4 = func_00579870(t, FIELD((D_003E8233 + (D_0023BEF0 * 0x1180)), s8, 0));
+        break;
+    case 2:
+        t->target = &D_003FFCA0[D_0023BEF0];
+        break;
+    }
+    t->unkC94 |= 0x800;
+    return 1;
+}
+#endif
 #endif
 
 extern void (*D_006E4A10[])(Thing *t);   /* kind 0's action-1... per step */
@@ -1822,6 +2684,7 @@ void func_00665870(Thing *t) {
 }
 
 /* ... its act[2] 0: motion unkC38 (picked again unless coming from action 1 step 0 or 6). */
+#ifndef VERSION_F2
 void func_00665890(Thing *t) {
     t->act[2]++;
     if (t->unkBE8[0] != 1 || (t->unkBE8[1] != 0 && t->unkBE8[1] != 6)) {
@@ -1831,6 +2694,20 @@ void func_00665890(Thing *t) {
     func_0055C4E0(t);
     t->unkC37 = 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00665890(Thing *t) {
+    u8 temp_v1;
+
+    t->act[2] += 1;
+    if ((t->unkBE8[0] != 1) || ((temp_v1 = t->unkBE8[1], (temp_v1 != 0)) && (temp_v1 != 6))) {
+        t->unkC38 = func_00679430(t);
+    }
+    func_00678E60(t, (s32)t->unkC38, 0);
+    func_0055C4E0(t);
+    t->unkC37 = 0;
+    t->unk10 = 0;
+}
+#endif
 
 u16 func_001ADEF0(s32 n);
 extern s16 D_006F7840[][8];         /* by kind, 8 frame counts at 60 fps */
@@ -1932,6 +2809,7 @@ void func_006659B0(Thing *t) {
    5. */
 s32 func_00679F30(Thing *t);
 #ifdef NON_MATCHING   /* the result shares v0 with the last tests' temps in the original */
+#ifndef VERSION_F2
 s32 func_00679F30(Thing *t) {
     DrawObjFull *p = t->target;
     s32 r;
@@ -1960,6 +2838,29 @@ s32 func_00679F30(Thing *t) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_00679F30(Thing *t) {
+    u8 *temp_a2;
+
+    temp_a2 = t->target;
+    if (temp_a2 == NULL) {
+        return 0;
+    }
+    if (FIELD(((t->unkC26 * 2) + (((u8)t->unkC25 * 0x14) + (u8 *)t)), s16, 0xC00) < 0xFA0) {
+        return 0;
+    }
+    if (t->act[0] == 0) {
+        return 0;
+    }
+    if (t->act[0] == 2) {
+        return 0;
+    }
+    if ((s32)(100.0f + t->pos[1]) < (s32)FIELD(temp_a2, f32, 0x3C)) {
+        return 0;
+    }
+    return (s32)((s8)(((FIELD(temp_a2, s32, 0xBB8) & 0x8DC8) == 0)));
+}
+#endif
 #endif
 s32 func_0067A010(Thing *t);
 extern s16 *D_006E5040[];           /* boxes: by unkBA7, x0 z0 x1 z1 */
@@ -2281,6 +3182,7 @@ extern s16 D_00472FB0[][0x18];      /* by room variant, by wall kind */
 
 /* A probe from t at ofs (turned by ang, from its height ofs[1]): 0 when it hits nothing, else
    the 2 bits D_00470090.unk898 keeps for the wall's kind (when the room has that kind). */
+#ifndef VERSION_F2
 s32 func_005E6200(Thing *t, f32 *ofs, s16 ang, f32 *hit, f32 *n) {
     f32 to[4];
     f32 m[16];
@@ -2303,9 +3205,49 @@ s32 func_005E6200(Thing *t, f32 *ofs, s16 ang, f32 *hit, f32 *n) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s16 D_00470928[];
+extern u8 F2_D_00476DD0[];
+
+s32 func_005E6200(Thing *t, f32 *ofs, s16 ang, f32 *hit, f32 *n) {
+    Vec3 v2;
+    Vec3 v;
+    s32 spBC;
+    f32 sp60;
+    s32 temp_v1;
+
+    u32 temp_a0;
+
+    func_0018F7C0(&sp60);
+    func_0018FB70(func_00191950(ang & 0xFFFF), &sp60);
+    func_001913A0(&v.x, ofs, &sp60);
+    FIELD(&v2.x, f32, 0) = t->pos[0];
+    FIELD(&v2.x, f32, 4) = (f32)t->pos[1];
+    FIELD(&v2.x, f32, 8) = (f32)t->pos[2];
+    v2.y += FIELD(ofs, f32, 4);
+    v.x += t->pos[0];
+    v.y += t->pos[1];
+    v.z += t->pos[2];
+    if (func_005494C0(&v2.x, &v.x, hit, n, -1, 0, (u32 *)&spBC) != 0) {
+        if (spBC & 0x4000) {
+            temp_a0 = (u32)(((u32)spBC >> 0x10) & 0xF00) >> 8;
+            spBC = (s32)temp_a0;
+            temp_v1 = temp_a0 * 2;
+            if (FIELD((temp_v1 + (F2_D_00476DD0 + 0x930 + (D_00306590.unk1C << 6))), s16, 0) > 0) {
+                return ((s32)(u16) *D_00470928 >> temp_v1) & 3;
+            }
+            return 0;
+        }
+
+        return 0;
+    }
+    return 0;
+}
+#endif
 
 /* Kind 1 picks its next idle action: 1 / 18 when something is right in front of it (a probe at
    110 up, 120 ahead), else 1 / 0..3 (0 on a coin flip, 2 / 3 by the turn flag, else 1). */
+#ifndef VERSION_F2
 void func_00676C30(Thing *t) {
     f32 hit[4];
     f32 n[4];
@@ -2332,12 +3274,36 @@ void func_00676C30(Thing *t) {
     func_006782F0(t);
     func_0067A370(t, 0);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00676C30(Thing *t) {
+    u8 frame[0x50];
+
+
+    FIELD(frame, s32, 0x24) = 0x42DC0000;
+    FIELD(frame, f32, 0x20) = 0.0f;
+    FIELD(frame, s32, 0x28) = 0x42F00000;
+    if (func_005E6200(t, (f32 *)(frame + 0x20), t->rot[1], (f32 *)(frame + 0x40), (f32 *)(frame + 0x30)) == 1) {
+        func_00678180(t, 1, 0x12);
+        return;
+    }
+    if (func_001ADEF0(1) & 0xFFFF & 1) {
+        t->unkBA0 = 0;
+    } else {
+        t->unkBA0 = 0xA;
+    }
+    t->act[0] = 1;
+    t->act[1] = t->unkBA0;
+    func_006782F0(t);
+    func_0067A370(t, 0);
+}
+#endif
 
 extern s16 D_006E5330[];            /* heading offsets, by unkC */
 extern s8 D_006E5230[][8];          /* by unkBA7, by unkE >> 8 */
 
 /* Its first step: heads for the target (around what's in the way through func_00602A20, else
    its direction plus an offset), motion 5 for a turn past a quarter, else 8; the next timers. */
+#ifndef VERSION_F2
 void func_00667370(Thing *t) {
     DrawObjFull *e = t->target;
     f32 from[3];
@@ -2372,6 +3338,50 @@ void func_00667370(Thing *t) {
     t->unkC = ((s8 *)D_006E5230 + ((t->unkE >> 8) & 7))[t->unkBA7 * 8];
     t->unkE = (u8)t->unkE;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00667370(Thing *t) {
+    Vec3 v2;
+    Vec3 v;
+    s32 sp4C;
+    s16 var_v0;
+    s64 temp_v0;
+
+    u8 *temp_s0;
+
+    temp_s0 = t->target;
+    t->act[2] += 1;
+    t->unkC40 = 1.5f;
+    FIELD(&v2.x, f32, 0) = t->pos[0];
+    FIELD(&v2.x, f32, 4) = (f32)t->pos[1];
+    FIELD(&v2.x, f32, 8) = (f32)t->pos[2];
+    FIELD(&v.x, f32, 0) = FIELD(temp_s0, f32, 0x38);
+    FIELD(&v.x, f32, 4) = (f32)FIELD(temp_s0, f32, 0x3C);
+    FIELD(&v.x, f32, 8) = (f32)FIELD(temp_s0, f32, 0x40);
+    v2.y += 20.0f;
+    v.y += 20.0f;
+    if (func_00549860(&v2.x, &v.x, 0x20FFFF, 0, &sp4C) == 1) {
+        t->unkC39 = 1;
+        t->unkC9B = func_00602A20(t->unkC44, (f32 *)((u8 *)temp_s0 + 0x38), t->pos);
+        var_v0 = func_00346C50(t->pos, t->unkC44);
+    } else {
+        t->unkC39 = 0;
+        var_v0 = t->unkBD8 + t->rot[1] + D_006E5330[t->unkC];
+    }
+    t->unk10 = var_v0;
+    temp_v0 = (s16)((t->unk10 - t->rot[1]));
+    if ((temp_v0 >= 0x4000) || (temp_v0 < -0x3FFF)) {
+        func_00678E60(t, 2, 0);
+        func_0055C4E0(t);
+        t->unkC37 = 0;
+    } else {
+        func_00678E60(t, 3, 0);
+        func_0055C4E0(t);
+        t->unkC37 = 1;
+    }
+    t->unkC = (s16)FIELD(((t->unkBA7 * 8) + &(*D_006E5230)[((s16)t->unkE >> 8) & 7]), s8, 0);
+    t->unkE = (s16)(u8)FIELD(t, s8, 0xE);
+}
+#endif
 
 /* Action dispatchers: a sub-step's function by act[n]. */
 extern void (*D_006E5200[])(Thing *t);
@@ -2408,9 +3418,17 @@ void func_006657A0(Thing *t) {
 }
 
 /* An enemy action: its act[1] step's function. */
+#ifndef VERSION_F2
 void func_00665810(Thing *t) {
     D_006E4A10[t->act[1]](t);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 F2_D_00726850[];
+
+void func_00665810(Thing *t) {
+    ((s16 (*)(Thing *)) F2_D_00726850[t->act[2]])(t);
+}
+#endif
 
 /* An enemy action: its act[2] step's function. */
 void func_00665A20(Thing *t) {
@@ -2552,6 +3570,7 @@ u8 func_00602480(f32 *out, const f32 *pos, s8 cur, s32 a, s8 group, s16 rot);
 /* Picks t's next route node into unkC44 (unkC9B; unkC9A the one before): how 0 from the node
    nearest it, else once it is within 50 of the current one; event 0x38 for a new one. In group
    node (-1, any, when unkB9A is set). */
+#ifndef VERSION_F2
 void func_0060E190(Thing *t, s32 how, s8 node) {
     s32 g;
     f32 dx;
@@ -2581,6 +3600,38 @@ void func_0060E190(Thing *t, s32 how, s8 node) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0060E190(Thing *t, s32 how, s8 node) {
+    f32 temp_f0;
+    f32 temp_f2;
+
+    s64 var_s1;
+
+    if (t->unkB9A != 0) {
+        var_s1 = -1;
+    } else {
+        var_s1 = (s8)((s64)node);
+    }
+    if (how == 0) {
+        t->unkC9B = func_006022A0(t->pos, (s8)(s8)var_s1);
+        t->unkC9A = (s8)t->unkC9B;
+        t->unkC9B = func_00602480(t->unkC44, t->pos, t->unkC9A, 0, (s8)(s8)var_s1, t->rot[1]);
+        if ((t->unkC9B != 0xFF) && (t->unkB9C != 1)) {
+            func_00576690(t, 0x38);
+        }
+    } else {
+        temp_f2 = t->unkC44[0] - t->pos[0];
+        temp_f0 = t->unkC44[2] - t->pos[2];
+        if (func_00341860((temp_f2 * temp_f2) + (temp_f0 * temp_f0)) <= 50.0f) {
+            t->unkC9A = (s8)t->unkC9B;
+            t->unkC9B = func_00602480(t->unkC44, t->pos, t->unkC9A, 0, (s8)(s8)var_s1, t->rot[1]);
+            if ((t->unkC9B != 0xFF) && (t->unkB9C != 1)) {
+                func_00576690(t, 0x38);
+            }
+        }
+    }
+}
+#endif
 
 /* A kind-0 enemy action's first step: motion 5, its route (func_0060E190) from node unkB9D, and
    unk10 the frame count left after the motion's length (-1 for 10 seconds or less). */
@@ -2619,6 +3670,7 @@ s32 func_00679460(Thing *t) {
    until its timer (unkE) runs out (func_00676B70); a motion frame with flag 0x800 moves on
    with a new timer, a turn flag changes the action to 1 / 2 or 1 / 3, and at unk10 frames left
    one of D_0023AE40's motions (step 3). The motion at the speed for unkBA1. */
+#ifndef VERSION_F2
 void func_00665B00(Thing *t) {
     s32 m;
 
@@ -2644,11 +3696,36 @@ void func_00665B00(Thing *t) {
     }
     func_0055C030(t, D_006F4DC0[t->unkBA1][0]);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00665B00(Thing *t) {
+    s32 temp_v0_2;
+
+    t->unkE--;
+    if (t->unkE < 0) {
+        func_00676B70(t);
+    } else {
+        func_0060E190(t, 1, t->unkB9D);
+        func_00679ED0(t, t->unkC44, t->unkBDA);
+        if (t->unkC94 & 0x800) {
+            t->act[2] += 1;
+            t->unkC = func_006033A0(t->unkC86);
+        } else if (t->unkE == t->unk10) {
+            temp_v0_2 = func_00679460(t);
+            if (temp_v0_2 != 0) {
+                t->act[2] = 3;
+                func_00678E60(t, temp_v0_2 + 2, 0);
+            }
+        }
+    }
+    func_0055C030(t, *D_006F4DC0[t->unkBA1]);
+}
+#endif
 
 extern f32 D_00239E70;
 
 /* Action 1 / 13's second step: turns toward unk10 (three times as fast while walking, unkC37),
    then a turn flag changes the action to 1 / 7 or 1 / 8, else it walks on (motion 8). */
+#ifndef VERSION_F2
 void func_00667530(Thing *t) {
     s16 turn;
 
@@ -2672,11 +3749,33 @@ void func_00667530(Thing *t) {
         t->unkC37 = 1;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00667530(Thing *t) {
+    s64 var_a2;
+
+    t->unkC82 = 1;
+    if (t->unkC37 != 0) {
+        func_0055C030(t, D_00239E70);
+        var_a2 = (s64)(t->unkBDA * 0x3000000000000) >> 0x30;
+    } else {
+        func_0055C030(t, 1.0f);
+        var_a2 = (s64)t->unkBDA;
+    }
+    if (func_00679E60(t, (s16)(s16)(t->unk10 - t->rot[1]), (s16)var_a2) != 0) {
+        t->act[2] += 1;
+        if (t->unkC37 == 0) {
+            func_00678E60(t, 3, 0);
+        }
+        t->unkC37 = 1;
+    }
+}
+#endif
 
 /* Action 1 / 13's third step: walks at its speed (unkC40) unless it goes for its target; after
    each motion, one timer step (and motion unkC from motion 8); moves on when the target is in
    front within 100 (unkC8C wide), the timer is out or the node is reached; on a motion frame
    with flag 0x800, a turn flag changes the action to 1 / 7 or 1 / 8. */
+#ifndef VERSION_F2
 void func_00667630(Thing *t) {
     f32 d;
     s16 a;
@@ -2715,6 +3814,46 @@ void func_00667630(Thing *t) {
         func_00678180(t, 1, 8);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern f32 D_006F4DC4[];
+s32 F2_func_00687AD0(Thing *arg0);
+
+void func_00667630(Thing *t) {
+    f32 temp_f0;
+    f32 temp_f2;
+    f32 var_f0;
+    s64 temp_a1;
+
+    u8 var_v1;
+
+    if (F2_func_00687AD0(t) == 0) {
+        if ((s8)func_0055C030(t, t->unkC40 * FIELD(((u8 *)D_006F4DC4 + (t->unkBA1 * 0xC)), f32, 0)) == 1) {
+            t->unkE -= 1;
+            if (t->unk520 == 3) {
+                func_00678E60(t, (s32)t->unkC, 0);
+                func_0055C4E0(t);
+            }
+        }
+        if (t->unkC39 != 0) {
+            temp_f2 = t->unkC44[0] - t->pos[0];
+            temp_f0 = t->unkC44[2] - t->pos[2];
+            var_f0 = func_00341860((temp_f2 * temp_f2) + (temp_f0 * temp_f0));
+        } else {
+            var_f0 = 51.0f;
+        }
+        temp_a1 = (s16)(((u32)t->unkC8C >> 1));
+        if (((t->unkBD8 >= -temp_a1) && (temp_a1 >= t->unkBD8) && (t->unkBD4 < 100.0f)) || (t->unkE <= 0) || (var_f0 <= 50.0f)) {
+            var_v1 = t->act[2] + 1;
+            goto block_15;
+        }
+        if (!(t->unkC94 & 0x800)) {
+            var_v1 = t->act[2] + 1;
+block_15:
+            t->act[2] = var_v1;
+        }
+    }
+}
+#endif
 
 /* Action 1 / 13's fourth step: motion 5 at speed 3, three motions long. */
 void func_006677F0(Thing *t) {
@@ -2729,6 +3868,7 @@ extern f32 D_00239E78;
 
 /* Its fifth: slows down (by D_00239E78 a frame, to 1) unless it goes for its target; after the
    motions (or at a turn flag), func_00677260. */
+#ifndef VERSION_F2
 void func_00667840(Thing *t) {
     t->unkC40 -= D_00239E78;
     if (t->unkC40 <= 1.0f) {
@@ -2745,6 +3885,24 @@ void func_00667840(Thing *t) {
         func_00677260(t);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00667840(Thing *t) {
+    t->unkC40 -= D_00239E78;
+    if (t->unkC40 <= 1.0f) {
+        t->unkC40 = 1.0f;
+    }
+    if (F2_func_00687AD0(t) == 0) {
+        if ((s8)func_0055C030(t, t->unkC40) == 2) {
+            t->unkE--;
+            if (t->unkE <= 0) {
+                func_00677260(t);
+            }
+        } else if (t->unkD45 != 0) {
+            func_00677260(t);
+        }
+    }
+}
+#endif
 
 /* Its last: func_00677260 once the motion loops. */
 void func_00667910(Thing *t) {
@@ -2787,6 +3945,7 @@ extern u8 D_003E6A30[][0xC0];
    set, 9 and 5 others), else the attacker (0x148 / 0x149); NULL for none or an inactive one. */
 u8 *func_00605D80(Thing *t);
 #ifdef NON_MATCHING   /* registers; the result is set to NULL up front in the original */
+#ifndef VERSION_F2
 u8 *func_00605D80(Thing *t) {
     u8 i;
 
@@ -2840,6 +3999,100 @@ u8 *func_00605D80(Thing *t) {
     }
     return NULL;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+u8 *func_00605D80(Thing *t) {
+    Thing *temp_a4;
+    Thing *temp_a5;
+    s32 var_a4;
+    s32 var_a5;
+    s32 var_v1;
+    s32 var_v1_2;
+    u8 *var_a0;
+    u8 *var_v0;
+
+    var_v0 = NULL;
+    switch (t->pad143[7]) {
+    default:
+        switch (t->pad143[5]) {
+        case 0:
+            return (u8 *)(&D_00476DD0[t->pad143[6]]);
+        case 1:
+            return (u8 *)((DrawObjFull *)((u8 *)D_003E8230 + (t->pad143[6] * 0x1180)));
+        case 2:
+            var_a4 = 0;
+loop_34:
+            if ((var_a4 & 0xFF) >= 0x32) {
+                return NULL;
+            }
+            temp_a5 = &D_003FFCA0[var_a4 & 0xFF];
+            var_v1 = var_a4 + 1;
+            if (temp_a5->active != 0) {
+                if (t->pad143[6] == temp_a5->set) {
+                    return (u8 *)temp_a5;
+                }
+                var_v1 = var_a4 + 1;
+                var_a4 = var_v1 & 0xFF;
+                goto loop_34;
+            }
+            var_a4 = var_v1 & 0xFF;
+            goto loop_34;
+        case 9:
+            var_a0 = D_003BD5B0[t->pad143[6]];
+            if ((s8) *var_a0 != 0) {
+block_39:
+                var_v0 = var_a0;
+            }
+            return (u8 *)var_v0;
+        case 5:
+            var_a0 = D_003E6A30[t->pad143[6]];
+            if ((s8) *var_a0 != 0) {
+                goto block_39;
+            }
+
+            return (u8 *)var_v0;
+        default:
+            return NULL;
+        }
+        break;
+    case 0:
+        return (u8 *)(&D_00476DD0[t->pad143[8]]);
+    case 1:
+        return (u8 *)((DrawObjFull *)((u8 *)D_003E8230 + (t->pad143[8] * 0x1180)));
+    case 2:
+        var_a5 = 0;
+loop_14:
+        if ((var_a5 & 0xFF) >= 0x32) {
+            return NULL;
+        }
+        temp_a4 = &D_003FFCA0[var_a5 & 0xFF];
+        var_v1_2 = var_a5 + 1;
+        if (temp_a4->active != 0) {
+            if (t->pad143[8] == temp_a4->set) {
+                return (u8 *)temp_a4;
+            }
+            var_v1_2 = var_a5 + 1;
+            var_a5 = var_v1_2 & 0xFF;
+            goto loop_14;
+        }
+        var_a5 = var_v1_2 & 0xFF;
+        goto loop_14;
+    case 9:
+        var_a0 = D_003BD5B0[t->pad143[8]];
+        if ((s8) *var_a0 != 0) {
+            goto block_39;
+        }
+
+        return (u8 *)var_v0;
+    case 5:
+        var_a0 = D_003E6A30[t->pad143[8]];
+        if ((s8) *var_a0 != 0) {
+            goto block_39;
+        }
+
+        return (u8 *)var_v0;
+    }
+}
+#endif
 #endif
 void func_006352F0(u8 *a);
 s32 func_0060F0C0(Thing *t, u8 *a, s16 n);
@@ -2851,6 +4104,7 @@ extern void (*D_006F74F0[])(Thing *t, s32 a);   /* by reaction */
 extern u8 D_0023AD28[8];
 
 /* Whether an enemy is in action 3 (down) at step 2, 3, 4, 6 or 8. */
+#ifndef VERSION_F2
 s32 func_0067A5E0(Thing *t) {
     if (t->act[0] != 3) {
         return 0;
@@ -2869,6 +4123,27 @@ s32 func_0067A5E0(Thing *t) {
     }
     return t->act[1] == 8;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0067A5E0(Thing *t) {
+    if (t->act[0] != 3) {
+        return 0;
+    }
+    switch (t->act[1]) {
+    case 2:
+        return 1;
+    case 3:
+        return 1;
+    case 4:
+        return 1;
+    case 5:
+        return 1;
+    case 7:
+        return 1;
+    default:
+        return t->act[1] == 9;
+    }
+}
+#endif
 
 /* Whether an enemy in action 3 at step 0 / 1 is hit harder (unk140) than that step. */
 s32 func_0067A560(Thing *t);
@@ -3049,6 +4324,7 @@ void func_00679510(Thing *t) {
    0 func_00679490 (from a walk often with flag 0x10), 1 step 1, 2 func_00679510 and 1. */
 s32 func_006795C0(Thing *t);
 #ifdef NON_MATCHING   /* the default's return of r and the motion switch's last compare */
+#ifndef VERSION_F2
 s32 func_006795C0(Thing *t) {
     s32 r = 0;
 
@@ -3092,6 +4368,39 @@ s32 func_006795C0(Thing *t) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_006795C0(Thing *t) {
+    s32 var_s0;
+
+    t->act[0] = 3;
+    t->act[2] = 0;
+    t->act[3] = 0;
+    var_s0 = 0;
+    if (t->unk4 == 6) {
+        t->act[1] = 6;
+    } else if (t->unk4 == 9) {
+        t->act[1] = 8;
+    } else {
+        switch (t->pad140[0]) {
+        case 0:
+            func_00679490(t);
+            if ((((u32)(t->unk520 - 2) < 3) || (t->unk520 == 5)) && (((s32)(func_001ADEF0(1) & 0xFFFF) % 100) >= 0x15)) {
+                t->act[3] |= 0x10;
+            }
+            break;
+        case 1:
+            t->act[1] = 1;
+            break;
+        case 2:
+            func_00679510(t);
+            t->unkBA3 = (t->act[3] != 0) ? 1 : 2;
+            var_s0 = 1;
+            break;
+        }
+    }
+    return var_s0;
+}
+#endif
 #endif
 
 /* An enemy hit this frame: who hit it (and from behind, 0xB1F), its reaction's function, then
@@ -3410,6 +4719,7 @@ extern s16 D_006F6EE0[4][8];        /* by difficulty, by unkC28: the stagger bui
 
 /* A hit of more than 40: the enemy's stagger build-up (unkC2E) grows (by 200 for kind 0x2B
    with unkBBA); 1 then, else 0. */
+#ifndef VERSION_F2
 s32 func_0060EA80(Thing *t) {
     if (FIELD(t, s32, 0x138) > 0x28) {
         if (t->kind == 0x2B && FIELD(t, u16, 0xBBA) != 0) {
@@ -3421,10 +4731,29 @@ s32 func_0060EA80(Thing *t) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_007374B0[];
+
+s32 func_0060EA80(Thing *t) {
+    s16 temp_a4;
+
+    if ((t->kind == 0x2B) && (t->def != 0)) {
+        t->unkC2E += 0xC8;
+    } else {
+        temp_a4 = FIELD(t, s16, 0xC52);
+        if (temp_a4 > 0) {
+            t->unkC2E += (s16)(((s32)(temp_a4 * FIELD(((t->unkC28 * 2) + (F2_D_007374B0 + ((D_0048BF60.unkBA & 3) * 0x10))), u16, 0)) / 100));
+            FIELD(t, s16, 0xC52) = 0;
+        }
+    }
+    return 1;
+}
+#endif
 
 /* An enemy takes this frame's damage (unk138) off its health (0x7FFF: can't be hurt): 1 when
    it dies (only when it is ours, func_0060EF30; else it keeps 1), 2 when it lives on and its
    damage taken lately (unkC2E, func_0060EA80) reaches n; else 0. */
+#ifndef VERSION_F2
 s32 func_0060F0C0(Thing *t, u8 *a, s16 n) {
     s32 r = 0;
     s32 die = 0;
@@ -3454,6 +4783,57 @@ s32 func_0060F0C0(Thing *t, u8 *a, s16 n) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_00615CB0(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+
+s32 func_0060F0C0(Thing *t, u8 *a, s16 n) {
+    s16 temp_v1;
+    s32 var_s0;
+    s32 var_v0;
+
+    u8 var_v1;
+
+    temp_v1 = t->hp;
+    var_s0 = 0;
+    if ((temp_v1 != 0x7FFF) && (temp_v1 > 0)) {
+        t->hp = temp_v1 - FIELD(t, s16, 0x138);
+        if ((temp_v1 > 0) && (t->hp <= 0)) {
+            if (func_0060EF30(t) != 0) {
+                t->unkC94 |= 0x4000;
+                F2_func_00615CB0((u8 *)&D_0071A030[t->set], 1, (s32)t->pad143[5], (s32)t->pad143[6], (s32)t->pad143[7], (s32)t->pad143[8]);
+                var_v1 = t->pad143[7];
+                if (var_v1 == 0xFF) {
+                    var_v1 = t->pad143[5];
+                }
+                if (!(var_v1 & 0xFF)) {
+                    func_00576690(t, 4);
+                }
+                func_006352B0(a);
+                var_s0 = 1;
+                t->hp = -1;
+            } else {
+                t->hp = 1;
+            }
+        }
+    } else if (temp_v1 <= 0) {
+        var_s0 = 1;
+    }
+    if (func_0060EF30(t) != 0) {
+        var_v0 = var_s0;
+        if (t->hp > 0) {
+            func_0060EA80(t);
+            if (t->unkC2E >= n) {
+                var_s0 = 2;
+            }
+            goto block_19;
+        }
+    } else {
+block_19:
+        var_v0 = var_s0;
+    }
+    return var_v0;
+}
+#endif
 
 extern void (*D_006E4AF0[])(Thing *t);
 
@@ -3465,6 +4845,7 @@ void func_0066D840(Thing *t) {
 s32 func_006057B0(Thing *t, u8 n);
 void func_00678100(Thing *t);
 
+#ifndef VERSION_F2
 void func_0066D890(Thing *t) {
     if (t->act[3] & 0x10) {
         D_0071A030[t->set].unk45 &= ~0x10;
@@ -3482,6 +4863,25 @@ void func_0066D890(Thing *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0066D890(Thing *t) {
+    if (t->act[3] & 0x10) {
+        *(D_0071A075 + (t->set * 0x60)) &= 0xEF;
+    }
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        func_006057B0(t, t->unkC24);
+        func_00678E60(t, (t->act[3] & 0xF) + 7, (s8)((s8)((t->act[3] >> 4))));
+        break;
+    case 1:
+        if (((s8)(func_0055C030(t, 1.0f))) > 0) {
+            func_00678100(t);
+        }
+        break;
+    }
+}
+#endif
 
 void func_00679960(Thing *t, s8 n);
 
@@ -3504,6 +4904,7 @@ void func_0066D970(Thing *t) {
     }
 }
 
+#ifndef VERSION_F2
 void func_0066DA20(Thing *t) {
     t->unkC94 |= 0x201;
     D_0071A030[t->set].unk45 &= ~8;
@@ -3525,6 +4926,34 @@ void func_0066DA20(Thing *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0066DA20(Thing *t) {
+    if (t->hp <= 0) {
+        t->unkC94 |= 0x201;
+        t->unk32 = 0xFF;
+    }
+    *(D_0071A075 + (t->set * 0x60)) &= 0xF7;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        func_00679280(t, 0x11, 0, 16.0f);
+        break;
+    case 1:
+        if (((s8)(func_0055C030(t, 1.0f))) > 0) {
+            if (func_0067A830(t) != 0) {
+                func_00678180(t, 4, 0xB);
+                return;
+            }
+            func_00678180(t, 4, 2);
+            return;
+        }
+        if ((t->unkD45 != 0) && !(t->layers[0].unk0 <= 100.0f)) {
+            func_00679960(t, 1);
+        }
+        break;
+    }
+}
+#endif
 
 void func_0066DB40(Thing *t) {
     t->unkC94 |= 0x201;
@@ -3592,6 +5021,7 @@ void func_0066DCD0(Thing *t) {
     }
 }
 
+#ifndef VERSION_F2
 void func_0066DE60(Thing *t) {
     t->unkC82 = 1;
     switch (t->act[2]) {
@@ -3607,6 +5037,24 @@ void func_0066DE60(Thing *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0066DE60(Thing *t) {
+    t->unk54A = 0xD;
+    t->unkC82 = 1;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->parts[0x21] |= 1;
+        func_00678E60(t, 0x3F, 0);
+        break;
+    case 1:
+        if (((s8)(func_0055C030(t, 1.0f))) > 0) {
+            func_00677260(t);
+        }
+        break;
+    }
+}
+#endif
 
 void func_0066DEF0(Thing *t) {
     t->unk54A = 0x24;
@@ -3877,6 +5325,7 @@ void func_006780C0(Thing *t) {
    facing a wall right in front when the target is flagged 0x20000000 and close (150; turned to the
    wall's normal); else unless func_00679F30 and func_0067A010 both say so: 1 / 0x12 with something
    right in front, 1 / 6 within 150, else func_006780C0's. */
+#ifndef VERSION_F2
 void func_00677320(Thing *t) {
     DrawObjFull *o = t->target;
     f32 hit[4];
@@ -3936,6 +5385,71 @@ void func_00677320(Thing *t) {
         func_0067A370(t, 0);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s64 F2_func_00615C30(u8 *arg0, u8 *arg1, f32 fparg0);
+
+void func_00677320(Thing *t) {
+    u8 frame[0x70];
+    f32 *var_a0;
+    s32 var_v1;
+    u8 var_v0;
+
+    u8 *temp_s0;
+
+    temp_s0 = t->target;
+    var_a0 = (f32 *)(frame + 0x30);
+    var_v1 = 0xC;
+    if (var_a0 != NULL) {
+        do {
+            FIELD(var_a0, s8, 0) = 0;
+            var_v1 -= 1;
+            var_a0 = (f32 *)((u8 *)var_a0 + 1);
+        } while (var_v1 != 0);
+    }
+    if (temp_s0 != NULL) {
+        t->unkBE8[0] = t->act[0];
+        t->unkBE8[1] = t->act[1];
+        t->act[2] = 0;
+        t->act[3] = 0;
+        if (FIELD(((t->unkC26 * 2) + (((u8)t->unkC25 * 0x14) + (u8 *)t)), s16, 0xC00) < 0xFA0) {
+            func_00678180(t, 1, 0);
+            return;
+        }
+        if (FIELD(temp_s0, s32, 0xBB8) & 0x800) {
+            if (t->unkBD4 <= 150.0f) {
+                FIELD(frame, s32, 0x44) = 0x42DC0000;
+                FIELD(frame, f32, 0x40) = 0.0f;
+                FIELD(frame, s32, 0x48) = 0x42F00000;
+                if (func_005E6200(t, (f32 *)(frame + 0x40), (s16)((s16)(func_00346C50(t->pos, (const f32 *)((u8 *)temp_s0 + 0x38)))), (f32 *)(frame + 0x60), (f32 *)(frame + 0x50)) == 2) {
+                    t->unk9A = func_00346C50((const f32 *)(frame + 0x50), (const f32 *)(frame + 0x30));
+                    func_00678180(t, 1, 0x1D);
+                    return;
+                }
+            }
+            goto block_10;
+        }
+block_10:
+        if (F2_func_00687AD0(t) == 0) {
+            FIELD(frame, f32, 0x40) = 0.0f;
+            FIELD(frame, s32, 0x44) = 0x42DC0000;
+            FIELD(frame, s32, 0x48) = 0x43160000;
+            if (func_005E6200(t, (f32 *)(frame + 0x40), t->rot[1], (f32 *)(frame + 0x60), (f32 *)(frame + 0x50)) == 1) {
+                func_00678180(t, 1, 0x12);
+                return;
+            }
+            t->act[0] = 1;
+            if (F2_func_00615C30((u8 *)temp_s0 + 0x38, (u8 *) t->pos, 150.0f) == 0) {
+                var_v0 = 4;
+            } else {
+                var_v0 = 0x1F;
+            }
+            t->act[1] = var_v0;
+            func_006782F0(t);
+            func_0067A370(t, 0);
+        }
+    }
+}
+#endif
 
 s8 func_00579C60(Thing *t);
 
@@ -4021,6 +5535,7 @@ void func_005ABBE0(f32 r, f32 *pos, Thing *t, s32 n);
 /* A wall's 2 bits from D_00470090.unk898, as func_005E6200 gives them, for a hit kind. */
 s32 func_005E6370(u32 kind);
 #ifdef NON_MATCHING   /* the inner return 0: ours shares the delay slot */
+#ifndef VERSION_F2
 s32 func_005E6370(u32 kind) {
     if (kind & 0x4000) {
         kind = ((kind >> 16) & 0xF00) >> 8;
@@ -4031,6 +5546,21 @@ s32 func_005E6370(u32 kind) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_005E6370(u32 kind) {
+    s32 temp_a0;
+
+    if (kind & 0x4000) {
+        temp_a0 = ((u32)((kind >> 0x10) & 0xF00) >> 8) * 2;
+        if (FIELD((temp_a0 + (F2_D_00476DD0 + 0x930 + (D_00306590.unk1C << 6))), s16, 0) > 0) {
+            return ((s32)(u16) *D_00470928 >> temp_a0) & 3;
+        }
+
+        return 0;
+    }
+    return 0;
+}
+#endif
 #endif
 
 /* Heads for its target: a = 0 picks a route node toward it (func_00602A20). Else every fourth
@@ -4116,6 +5646,7 @@ void func_0060E2D0(Thing *t, s32 a) {
 /* A kind-1 enemy's step after 1 / 4 (walking at it): keeps walking (motion at speed 1.5 x
    unkBA1's [1]) toward unkC44; else the step D_006E5230 picks: 5 that motion (unkD60[1]), else
    motion 8 and the next sub-step. */
+#ifndef VERSION_F2
 void func_00666140(Thing *t) {
     t->unkC40 = 1.5f;
     if (t->unkBE8[0] == 1 && t->unkBE8[1] == 4) {
@@ -4139,11 +5670,44 @@ void func_00666140(Thing *t) {
     }
     func_0060E2D0(t, 0);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern f32 D_00239DFC;
+extern f32 D_006F4DC4[];
+
+void func_00666140(Thing *t) {
+    s8 temp_v1;
+
+    t->unkC40 = D_00239DFC;
+    if ((t->unkBE8[0] == 1) && (t->unkBE8[1] == 4)) {
+        t->act[2] = 2;
+        func_0055C030(t, t->unkC40 * FIELD(((u8 *)D_006F4DC4 + (t->unkBA1 * 0xC)), f32, 0));
+        t->unkC9D = 0;
+        func_0060E2D0(t, 1);
+        func_00679ED0(t, t->unkC44, t->unkBDA);
+        return;
+    }
+    temp_v1 = FIELD(((t->unkBAC[0] * 8) + &(*D_006E5230)[t->unkC]), s8, 0);
+    t->unkD60[1] = (s16)temp_v1;
+    if (temp_v1 == 2) {
+        t->act[2] = 2;
+        func_00678E60(t, (s32)t->unkD60[1], 0);
+        func_0055C4E0(t);
+        t->unkC37 = 0;
+    } else {
+        t->act[2] += 1;
+        func_00678E60(t, 3, 0);
+        func_0055C4E0(t);
+        t->unkC37 = 1;
+    }
+    func_0060E2D0(t, 0);
+}
+#endif
 
 /* Its walk toward the target (after func_00666140): on with func_0060E2D0 and turning toward
    unkC44; unless it lunges, func_00677260 when the target is in front (within half its view
    unkC8C) and under 100 away, or without flag 0x800; else 1 / 7 or 1 / 8 by its turn flag, or
    at the motion's end the step's motion (unkD60[1]) again. */
+#ifndef VERSION_F2
 void func_00666270(Thing *t) {
     s8 done = func_0055C030(t, t->unkC40 * D_006F4DC0[t->unkBA1][1]);
     s16 h;
@@ -4172,9 +5736,39 @@ void func_00666270(Thing *t) {
         func_0055C4E0(t);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 F2_func_00687AD0(Thing *arg0);
+
+void func_00666270(Thing *t) {
+    s64 temp_a1;
+
+    s64 temp_s0;
+
+    temp_s0 = (s8)(func_0055C030(t, t->unkC40 * FIELD(((u8 *)D_006F4DC4 + (t->unkBA1 * 0xC)), f32, 0)));
+    func_0060E2D0(t, 1);
+    func_00679ED0(t, t->unkC44, t->unkBDA);
+    if (F2_func_00687AD0(t) == 0) {
+        temp_a1 = (s16)(((u32)t->unkC8C >> 1));
+        if ((t->unkBD8 >= -temp_a1) && (temp_a1 >= t->unkBD8) && (t->unkBD4 < 100.0f)) {
+            func_00677260(t);
+            return;
+        }
+        if (!(t->unkC94 & 0x800)) {
+            func_00677260(t);
+            return;
+        }
+        if ((s8)temp_s0 == 1) {
+            t->act[2] += 1;
+            func_00678E60(t, (s32)t->unkD60[1], 0);
+            func_0055C4E0(t);
+        }
+    }
+}
+#endif
 
 /* As func_00666270 for the other step: without flag 0x800 back to 1 / 5 (1 / 0 when that step's
    motion was 5); at the motion's end, func_00677260 once its count unkE runs out. */
+#ifndef VERSION_F2
 void func_00666400(Thing *t) {
     s8 done = func_0055C030(t, t->unkC40 * D_006F4DC0[t->unkBA1][1]);
     s16 h;
@@ -4205,6 +5799,38 @@ void func_00666400(Thing *t) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00666400(Thing *t) {
+    s64 temp_a1;
+
+    s64 temp_s0;
+
+    temp_s0 = (s8)(func_0055C030(t, t->unkC40 * FIELD(((u8 *)D_006F4DC4 + (t->unkBA1 * 0xC)), f32, 0)));
+    func_0060E2D0(t, 1);
+    func_00679ED0(t, t->unkC44, t->unkBDA);
+    if (F2_func_00687AD0(t) == 0) {
+        temp_a1 = (s16)(((u32)t->unkC8C >> 1));
+        if ((t->unkBD8 >= -temp_a1) && (temp_a1 >= t->unkBD8) && (t->unkBD4 < 100.0f)) {
+            func_00677260(t);
+            return;
+        }
+        if (!(t->unkC94 & 0x800)) {
+            if (t->unkD60[1] != 2) {
+                func_00678180(t, 1, 5);
+                return;
+            }
+            func_00678180(t, 1, 0);
+            return;
+        }
+        if ((s8)temp_s0 == 1) {
+            t->unkE--;
+            if (t->unkE <= 0) {
+                func_00677260(t);
+            }
+        }
+    }
+}
+#endif
 
 /* The first step of 1 / 5: motion 5 at speed 3, three times (unkE). */
 void func_006665D0(Thing *t) {
@@ -4479,6 +6105,7 @@ void func_00668A40(Thing *t) {
 }
 
 /* Its second: straight at it unless it lunges, func_00676B70 within 50. */
+#ifndef VERSION_F2
 void func_00668B00(Thing *t) {
     f32 dx;
     f32 dz;
@@ -4495,6 +6122,20 @@ void func_00668B00(Thing *t) {
         func_00676B70(t);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s64 F2_func_00615C30(u8 *arg0, u8 *arg1, f32 fparg0);
+
+void func_00668B00(Thing *t) {
+    t->unkC44[0] = t->unkD6C[0];
+    t->unkC44[1] = t->unkD6C[1];
+    t->unkC44[2] = t->unkD6C[2];
+    func_0055C030(t, 1.0f);
+    func_00679ED0(t, t->unkC44, t->unkBDA);
+    if ((F2_func_00687AD0(t) == 0) && (F2_func_00615C30((u8 *) t->unkC44, (u8 *) t->pos, 50.0f) != 0)) {
+        func_00676B70(t);
+    }
+}
+#endif
 
 /* A route step: motion 5 and its route from node unkB9D. */
 void func_00669170(Thing *t) {
@@ -4562,6 +6203,7 @@ void func_00668D70(Thing *t) {
 }
 
 /* Appears: shown, motion 0, at its set's place. */
+#ifndef VERSION_F2
 void func_00669250(Thing *t) {
     t->act[2]++;
     t->visible = 1;
@@ -4571,6 +6213,16 @@ void func_00669250(Thing *t) {
     t->pos[1] = D_0071A030[t->set].pos[1];
     t->pos[2] = D_0071A030[t->set].pos[2];
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 F2_D_00249D98[];
+
+void func_00669250(Thing *t) {
+    t->unk54A = 5;
+    t->unk32 = 0xFF;
+    t->unkC94 |= 0x201;
+    ((s16 (*)(Thing *)) F2_D_00249D98[t->act[2]])(t);
+}
+#endif
 
 extern void (*D_0023AD80[2])(Thing *t);  /* by act[2] */
 
@@ -4713,6 +6365,7 @@ s32 func_0067A830(Thing *t) {
 }
 
 /* The one thing t's arms hold (unkB24), if a player or a partner, becomes its target; else nobody (0). */
+#ifndef VERSION_F2
 s32 func_00579C10(Thing *t) {
     u8 *o = FIELD(t, u8 *, 0xB24);
     s32 r = 0;
@@ -4728,6 +6381,31 @@ s32 func_00579C10(Thing *t) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_00579C10(Thing *t) {
+    s32 var_v0;
+    s32 temp_a1;
+    u8 *temp_a2;
+
+    temp_a2 = t->unkB24;
+    var_v0 = 0;
+    if ((temp_a2 != NULL) && ((temp_a1 = FIELD(temp_a2, u8, 2), (temp_a1 == 0)) || (temp_a1 == 1))) {
+        if (temp_a1 == 1) {
+            t->unkC25 = 1;
+        } else {
+            t->unkC25 = 0;
+        }
+        var_v0 = 1;
+    }
+    if (var_v0 != 0) {
+        t->unkC26 = t->unkB1D;
+        t->target = temp_a2;
+        return var_v0;
+    }
+    t->unkB1E = 0;
+    return var_v0;
+}
+#endif
 
 extern u16 D_00389692;          /* enemies we have beaten */
 extern u32 D_0023BE14;          /* players */
@@ -4737,6 +6415,7 @@ void func_0034B7D0(s32 kind, s32 a, s32 b);
 /* t is beaten: who did it (unk14A/B, or 148/9) counts it, and it is noted for the results when
    that is us or it was one of us who had turned. */
 #ifdef NON_MATCHING   /* register swap */
+#ifndef VERSION_F2
 void func_00635610(Thing *t) {
     DrawObjFull *v = FIELD(t, DrawObjFull *, 0xB24);
     DrawObjFull *o;
@@ -4770,4 +6449,64 @@ void func_00635610(Thing *t) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00635610(Thing *t) {
+    DrawObjFull *temp_s1;
+    s32 var_a0;
+
+    u8 *temp_s0;
+
+    temp_s0 = t->unkB24;
+    if (t->pad143[5] != 0) {
+        if (t->pad143[7] == 0) {
+            if (t->pad143[8] < (u32)D_0023BE14) {
+                var_a0 = t->pad143[8] * 0x1100;
+                goto block_6;
+            }
+        }
+    } else {
+        if (t->pad143[6] < (u32)D_0023BE14) {
+            var_a0 = t->pad143[6] * 0x1100;
+block_6:
+            temp_s1 = (DrawObjFull *)((u8 *)D_00476DD0 + var_a0);
+            if ((temp_s0 != NULL) && (FIELD(temp_s0, s8, 0) != 0)) {
+                if (FIELD(temp_s0, s8, 1) == 0) {
+                    return;
+                }
+                if (FIELD(temp_s0, u8, 2) == 0) {
+                    if (temp_s1->kind != FIELD(temp_s0, u8, 3)) {
+                        goto block_13;
+                    }
+                } else {
+block_13:
+                    if (func_001AF540(temp_s1) == 1) {
+                        D_00389692 += 1;
+                        if (FIELD(temp_s0, u8, 2) == 0) {
+                            func_0034B7D0(7, (((FIELD(temp_s0, u8, 0xBB0) & 0xF) << 0xC) | (FIELD(temp_s0, u16, 0xBC8) & 0xFFF)) & 0xFFFF, 0);
+                        }
+                    }
+                    if ((func_001AF540((DrawObjFull *) temp_s0) == 1) && (FIELD(temp_s0, u8, 2) == 0)) {
+                        func_0034B7D0(8, (((temp_s1->unkB98 & 0xF) << 0xC) | (temp_s1->unkBB4 & 0xFFF)) & 0xFFFF, 0);
+                    }
+                    if (temp_s1->type == 0) {
+                        temp_s1->unk107B = 0;
+                        temp_s1->unk107A = 0;
+                    }
+                    if (FIELD(temp_s0, u8, 2) == 0) {
+                        FIELD(temp_s0, s8, 0x1097) = 0;
+                        FIELD(temp_s0, s8, 0x1096) = 0;
+                    }
+                    if (temp_s1->type == 0) {
+                        if (FIELD(temp_s0, u8, 2) != 0) {
+                            return;
+                        }
+                        temp_s1->unk107A = FIELD(temp_s0, u8, 3) + 1;
+                        FIELD(temp_s0, s8, 0x1097) = (s8)(temp_s1->kind + 1);
+                    }
+                }
+            }
+        }
+    }
+}
+#endif
 #endif

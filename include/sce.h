@@ -30,6 +30,7 @@ void free(void *p);
 
 s32 sceOpen(const char *name, s32 flags, ...);
 s32 sceClose(s32 fd);
+s32 sceWrite(s32 fd, const void *buf, s32 size);
 s32 sceLseek(s32 fd, s32 offset, s32 whence);
 
 #endif

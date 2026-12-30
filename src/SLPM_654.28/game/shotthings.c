@@ -66,6 +66,7 @@ void func_00680260(f32 *pos);
     (t)->act[1] = 0;
 
 /* Each frame. */
+#ifndef VERSION_F2
 void func_006A4EF0(Thing *t) {
     t->unk54A = 0x13;
     t->unkBA5 = 1;
@@ -78,6 +79,28 @@ void func_006A4EF0(Thing *t) {
     }
     func_006031B0(t);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006A4EF0(Thing *t) {
+    u16 var_v0;
+
+    t->unk54A = 0x13;
+    t->unkBA5 = 1;
+    ((s16 (*)(Thing *)) D_006FE370[t->act[0]])(t);
+    if (t->unk1A8 == NULL) {
+        var_v0 = t->unk54A | 4;
+        goto block_4;
+    }
+    if (t->hp <= 0) {
+        var_v0 = t->unk54A | 4;
+block_4:
+        t->unk54A = var_v0;
+    }
+    func_006031B0(t);
+    t->pos[0] = t->prevPos[0];
+    t->pos[1] = t->prevPos[1];
+    t->pos[2] = t->prevPos[2];
+}
+#endif
 
 /* Action 0: starts. */
 void func_006A4F80(Thing *t) {
@@ -133,11 +156,17 @@ void func_006A5150(Thing *t) {
     t->unkBAC[5] = 0xFF;
 }
 
+#ifndef VERSION_F2
 void func_006A5170(Thing *t) {
     t->visible = 1;
     t->shadow = 0;
     t->unkBAC[9] = 0x2C;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006A5170(Thing *t) {
+    t->visible = 1;
+}
+#endif
 
 void func_006A5190(Thing *t) {
     t->visible = 0;
@@ -150,6 +179,7 @@ void func_006A5190(Thing *t) {
 }
 
 /* Action 1: whole. */
+#ifndef VERSION_F2
 void func_006A51B0(Thing *t) {
     t->unk32 = 0;
     D_006FE390[t->unk4](t);
@@ -160,6 +190,19 @@ void func_006A51B0(Thing *t) {
         THEN(t, 2)
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006A51B0(Thing *t) {
+    t->unk32 = 0;
+    ((s16 (*)(Thing *)) D_006FE390[t->unk4])(t);
+    if (t->hp <= 0) {
+        t->act[0] = 2;
+        t->act[3] = 0;
+        t->act[2] = 0;
+        t->act[1] = 0;
+        func_00576690(t, 2);
+    }
+}
+#endif
 
 #define FIND_PARTS(t) \
     (t)->unkBAC[4] = func_00551690(0); \

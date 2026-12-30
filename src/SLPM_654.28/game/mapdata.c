@@ -580,6 +580,7 @@ u8 *func_006A8E80(MapState *st, u8 *p);
    at buf, two palettes after it (their alphas halved, once), the two draw packets after them. */
 u8 *func_006A5CB0(s32 a, u8 *buf, s32 n, s32 tbp);
 #ifdef NON_MATCHING   /* register allocation (the state pointer and the buffer) */
+#ifndef VERSION_F2
 u8 *func_006A5CB0(s32 a, u8 *buf, s32 n, s32 tbp) {
     MapState *st = &D_00720AA0;
     s32 i;
@@ -644,6 +645,92 @@ u8 *func_006A5CB0(s32 a, u8 *buf, s32 n, s32 tbp) {
     st->rgba = 0x80808080;
     return p;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_00720AA4;
+extern s32 D_00720AB0;
+extern s32 D_00720AB4;
+extern s32 D_00720AB8;
+extern s32 D_00720AE4;
+extern s32 F2_D_0076711C;
+extern s32 F2_D_0076712C;
+extern s32 F2_D_0076A6EC;
+
+u8 *func_006A5CB0(s32 a, u8 *buf, s32 n, s32 tbp) {
+    s32 temp_s4;
+    s32 var_a5;
+    s32 var_s0;
+    u8 *temp_a1;
+    u8 *temp_a2;
+    u8 *var_a4;
+    u8 *var_s1;
+    u8 temp_v0;
+
+    u8 *temp_s2;
+
+    D_00720AA4 = 0x30;
+    F2_D_0076711C = 0x81;
+    D_00720AB4 = 0x900;
+    D_00720AE4 = 0x28;
+    D_00720AB0 = 2;
+    D_00720AB8 = F2_D_0076A6EC;
+    F2_D_0076712C = (F2_D_0076A6EC + (D_00720AB4 * F2_D_0076711C) + 0x3F) & ~0x3F;
+    if (D_0048BF60.unkAC == 2) {
+        var_a5 = 0;
+        var_a4 = (u8 *)(FIELD((u8 *)&D_00720AA0, s32, 0x1C) + 3);
+        while (var_a5 < (FIELD((u8 *)&D_00720AA0, s32, 0x14) << 8)) {
+            temp_v0 = *var_a4;
+            if (temp_v0 != 0) {
+                if (temp_v0 == 0xFF) {
+                    *var_a4 = 0x80;
+                } else {
+                    *var_a4 = (u8)((s32)temp_v0 >> 1);
+                    if (*var_a4 == 0) {
+                        *var_a4 = 1;
+                    }
+                }
+            }
+            var_a5 += 1;
+            var_a4 += 4;
+        }
+    }
+    var_s1 = buf;
+    var_s0 = 0;
+    FIELD((u8 *)&D_00720AA0, s32, 0x38) = tbp;
+    FIELD((u8 *)&D_00720AA0, s32, 0x3C) = (s32)(tbp + 0x20);
+    temp_s4 = ((FIELD((u8 *)&D_00720AA0, s32, 0x14) * 0x90) + 0x9F + (FIELD((u8 *)&D_00720AA0, s32, 0x44) * 0x120)) & ~0x3F;
+    do {
+        temp_a2 = var_s1;
+        temp_s2 = (u8 *)&D_00720AA0 + (var_s0 * 4);
+        temp_a1 = temp_a2 + 0x50;
+        FIELD(temp_s2, u8 *, 0x20) = var_s1;
+        var_s1 = &var_s1[temp_s4];
+        FIELD(temp_a2, s32, 0) = 0x10000004;
+        FIELD(temp_a2, s32, 4) = 0;
+        FIELD(temp_a2, s32, 8) = 0;
+        FIELD(temp_a2, s32, 0xC) = 0x51000004;
+        FIELD(temp_a2, s64, 0x10) = (s64)(3 | ((s64)0x10000000 << 0x20));
+        FIELD(temp_a2, s64, 0x18) = 0xE;
+        FIELD(temp_a2, s64, 0x20) = 0x3000F;
+        FIELD(temp_a2, s64, 0x28) = 0x47;
+        FIELD(temp_a2, s64, 0x30) = 0x44;
+        FIELD(temp_a2, s64, 0x38) = 0x42;
+        FIELD(temp_a2, s64, 0x40) = 5;
+        FIELD(temp_a2, s64, 0x48) = 8;
+        FIELD(temp_s2, u8 *, 0x28) = func_006A8E80((MapState *)&D_00720AA0, temp_a1);
+        var_s0 += 1;
+    } while (var_s0 < 2);
+    FIELD((u8 *)&D_00720AA0, s32, 0x30) = 0;
+    FIELD((u8 *)&D_00720AA0, s32, 0x34) = (s32)FIELD((u8 *)&D_00720AA0, s32, 0x28);
+    FIELD((u8 *)&D_00720AA0, s32, 0x40) = (s32)(var_s1 - FIELD((u8 *)&D_00720AA0, s32, 0x18));
+    FIELD((u8 *)&D_00720AA0, s32, 0x50) = (s32)FIELD((u8 *)&D_00720AA0, s32, 4);
+    FIELD((u8 *)&D_00720AA0, s32, 0x58) = 0;
+    FIELD((u8 *)&D_00720AA0, s32, 0x5C) = 0;
+    FIELD((u8 *)&D_00720AA0, s32, 0x60) = -2;
+    FIELD((u8 *)&D_00720AA0, s32, 0x64) = 0;
+    FIELD((u8 *)&D_00720AA0, s32, 0x68) = 0x80808080;
+    return (u8 *) ((s32)(var_s1 + 0x3F) & ~0x3F);
+}
+#endif
 #endif
 u8 *func_006A8F10(MapState *st, u8 *p);
 
@@ -651,6 +738,7 @@ u8 *func_006A8F10(MapState *st, u8 *p);
    halved, once), its two draw packets after them. */
 u8 *func_006A5F20(s32 a, u8 *buf, s32 n, s32 tbp);
 #ifdef NON_MATCHING   /* register allocation, as func_006A5CB0 */
+#ifndef VERSION_F2
 u8 *func_006A5F20(s32 a, u8 *buf, s32 n, s32 tbp) {
     MapState *st = &D_00720AA0;
     s32 i;
@@ -709,6 +797,85 @@ u8 *func_006A5F20(s32 a, u8 *buf, s32 n, s32 tbp) {
     st->pic2.used = p - st->pic2.unk18;
     return p;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_00720B44;
+extern s32 F2_D_007671A4;
+extern s32 F2_D_007671A8;
+extern s32 F2_D_007671AC;
+extern s32 F2_D_007671B0;
+extern s32 F2_D_007671B8;
+extern s32 F2_D_0076A6E8;
+
+u8 *func_006A5F20(s32 a, u8 *buf, s32 n, s32 tbp) {
+    s32 temp_s4;
+    s32 var_a4;
+    s32 var_s0;
+    u8 *temp_a1;
+    u8 *temp_a2;
+    u8 *var_a2;
+    u8 *var_s1;
+    u8 temp_v0;
+
+    u8 *temp_s2;
+
+    F2_D_007671A4 = 0x80;
+    F2_D_007671AC = 0x4000;
+    F2_D_007671A8 = 7;
+    F2_D_007671B0 = 7;
+    D_00720B44 = F2_D_0076A6E8;
+    F2_D_007671B8 = (F2_D_0076A6E8 + (F2_D_007671AC * F2_D_007671A8) + 0x3F) & ~0x3F;
+    if (D_0048BF60.unkAC == 2) {
+        var_a4 = 0;
+        var_a2 = (u8 *)(FIELD((u8 *)&D_00720AA0, s32, 0xA8) + 3);
+        while (var_a4 < (FIELD((u8 *)&D_00720AA0, s32, 0xA0) << 8)) {
+            temp_v0 = *var_a2;
+            if (temp_v0 != 0) {
+                if (temp_v0 == 0xFF) {
+                    *var_a2 = 0x80;
+                } else {
+                    *var_a2 = (u8)((s32)temp_v0 >> 1);
+                    if (*var_a2 == 0) {
+                        *var_a2 = 1;
+                    }
+                }
+            }
+            var_a4 += 1;
+            var_a2 += 4;
+        }
+    }
+    var_s1 = buf;
+    var_s0 = 0;
+    FIELD((u8 *)&D_00720AA0, s32, 0xC4) = tbp;
+    FIELD((u8 *)&D_00720AA0, s32, 0xC8) = (s32)(tbp + 0x40);
+    temp_s4 = ((FIELD((u8 *)&D_00720AA0, s32, 0xA0) * 0x90) + 0x1BF) & ~0x3F;
+    do {
+        temp_a2 = var_s1;
+        temp_s2 = (u8 *)&D_00720AA0 + (var_s0 * 4);
+        temp_a1 = temp_a2 + 0x50;
+        FIELD(temp_s2, u8 *, 0xAC) = var_s1;
+        var_s1 = &var_s1[temp_s4];
+        FIELD(temp_a2, s32, 0) = 0x10000004;
+        FIELD(temp_a2, s32, 4) = 0;
+        FIELD(temp_a2, s32, 8) = 0;
+        FIELD(temp_a2, s32, 0xC) = 0x51000004;
+        FIELD(temp_a2, s64, 0x10) = (s64)(3 | ((s64)0x10000000 << 0x20));
+        FIELD(temp_a2, s64, 0x18) = 0xE;
+        FIELD(temp_a2, s64, 0x20) = 0x3000F;
+        FIELD(temp_a2, s64, 0x28) = 0x47;
+        FIELD(temp_a2, s64, 0x30) = 0x44;
+        FIELD(temp_a2, s64, 0x38) = 0x42;
+        FIELD(temp_a2, s64, 0x40) = 5;
+        FIELD(temp_a2, s64, 0x48) = 8;
+        FIELD(temp_s2, u8 *, 0xB4) = func_006A8F10((MapState *)&D_00720AA0, temp_a1);
+        var_s0 += 1;
+    } while (var_s0 < 2);
+    FIELD((u8 *)&D_00720AA0, s32, 0xD0) = 0;
+    FIELD((u8 *)&D_00720AA0, s32, 0xBC) = 0;
+    FIELD((u8 *)&D_00720AA0, s32, 0xC0) = (s32)FIELD((u8 *)&D_00720AA0, s32, 0xB4);
+    FIELD((u8 *)&D_00720AA0, s32, 0xCC) = (s32)(var_s1 - FIELD((u8 *)&D_00720AA0, s32, 0xA4));
+    return (u8 *) ((s32)(var_s1 + 0x3F) & ~0x3F);
+}
+#endif
 #endif
 extern char D_0070D9E0[];
 extern char D_0070DA10[];
@@ -752,6 +919,7 @@ u8 *func_006A95D0(MapState *st, u8 *p) {
    lit in the two other copies) and its two draw packets after them in p. */
 void func_006A69F0(s32 a, u8 *p, u16 tbp, MapView *m);
 #ifdef NON_MATCHING   /* register allocation */
+#ifndef VERSION_F2
 void func_006A69F0(s32 a, u8 *p, u16 tbp, MapView *m) {
     MapState *st = &D_00720AA0;
     u8 *c;
@@ -859,12 +1027,139 @@ void func_006A69F0(s32 a, u8 *p, u16 tbp, MapView *m) {
     st->unk64 = 0;
     st->rgba = 0x80808080;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_00720AA8;
+extern s32 D_00720B0C;
+extern s32 D_00720B10;
+extern s32 D_00720B14;
+extern s32 D_00720B18;
+extern s32 F2_D_0076A714;
+
+void func_006A69F0(s32 a, u8 *p, u16 tbp, MapView *m) {
+    s32 temp_s5;
+    s32 var_s2;
+    s32 var_t4;
+    s32 var_v0;
+    s32 var_v0_2;
+    s32 var_v0_3;
+    u32 *var_a7;
+    u32 var_v1;
+    u8 *temp_a1;
+    u8 *temp_a2;
+    u8 *temp_s3;
+
+    u8 *var_s1;
+
+    D_00720B0C = (s32)FIELD(m, u8, 0x35);
+    D_00720B10 = (s32)FIELD(m, u8, 0x34);
+    D_00720B14 = FIELD(m, s32, 0x38);
+    D_00720B18 = FIELD(m, s32, 0x3C);
+    D_00720AA4 = FIELD(m, u16, 0x40) << 8;
+    D_00720AA8 = FIELD(m, u16, 0x42) << 8;
+    if (D_00720AA4 != 0x400) {
+        var_v0 = 0xA;
+        if (D_00720AA4 != 0x300) {
+            var_v0 = 9;
+            if (D_00720AA4 != 0x200) {
+                var_v0 = 8;
+                if (D_00720AA4 != 0x100) {
+                    var_v0 = 8;
+                }
+            }
+        }
+    } else {
+        var_v0 = 0xA;
+    }
+    FIELD((u8 *)&D_00720AA0, s32, 0x84) = var_v0;
+    var_v0_2 = 0xA;
+    if (FIELD((u8 *)&D_00720AA0, s32, 8) != 0x400) {
+        var_v0_2 = 0xA;
+        if (FIELD((u8 *)&D_00720AA0, s32, 8) != 0x300) {
+            var_v0_2 = 9;
+            if (FIELD((u8 *)&D_00720AA0, s32, 8) != 0x200) {
+                var_v0_2 = 8;
+                if (FIELD((u8 *)&D_00720AA0, s32, 8) != 0x100) {
+                    var_v0_2 = 8;
+                }
+            }
+        }
+    }
+    FIELD((u8 *)&D_00720AA0, s32, 0x88) = var_v0_2;
+    var_v1 = 0;
+    FIELD((u8 *)&D_00720AA0, s32, 0x18) = (s32)FIELD(m, s32, 0x44);
+    FIELD((u8 *)&D_00720AA0, u32, 0x14) = 3;
+    FIELD((u8 *)&D_00720AA0, s32, 0x44) = 0x80;
+    FIELD((u8 *)&D_00720AA0, s32, 0x1C) = (s32)F2_D_0076A714;
+    var_v0_3 = FIELD((u8 *)&D_00720AA0, s32, 0x1C);
+    while (var_v1 < (u32)FIELD((u8 *)&D_00720AA0, u32, 0x14)) {
+        var_t4 = 0;
+        var_a7 = D_006FF640;
+        do {
+            if ((var_t4 == 1) && (var_v1 != 0)) {
+                if (var_v1 == 1) {
+                    FIELD(var_v0_3, s8, 3) = 7;
+                    FIELD(var_v0_3, s8, 0) = 0;
+                    FIELD(var_v0_3, s8, 1) = 0x15;
+                    FIELD(var_v0_3, s8, 2) = 0;
+                } else {
+                    FIELD(var_v0_3, s8, 3) = 7;
+                    FIELD(var_v0_3, s8, 0) = 0x15;
+                    FIELD(var_v0_3, s8, 1) = 0;
+                    FIELD(var_v0_3, s8, 2) = 0;
+                }
+            } else {
+                FIELD(var_v0_3, s8, 3) = (s8)((u32)(*var_a7 & 0xFF000000) >> 0x18);
+                FIELD(var_v0_3, s8, 2) = (s8)((u32)(*var_a7 & 0xFF0000) >> 0x10);
+                FIELD(var_v0_3, s8, 1) = (s8)((u32)(*var_a7 & 0xFF00) >> 8);
+                FIELD(var_v0_3, s8, 0) = (s8) *var_a7;
+            }
+            var_t4 += 1;
+            var_a7 = (u32 *)((u8 *)var_a7 + 4);
+            var_v0_3 += 4;
+        } while (var_t4 < 0x10);
+        var_v1 += 1;
+    }
+    var_s1 = (u8 *)(F2_D_0076A714 + (FIELD((u8 *)&D_00720AA0, u32, 0x14) << 6));
+    var_s2 = 0;
+    FIELD((u8 *)&D_00720AA0, s32, 0x38) = (s32)tbp;
+    FIELD((u8 *)&D_00720AA0, s32, 0x3C) = (s32)(tbp + 0x600);
+    temp_s5 = ((FIELD((u8 *)&D_00720AA0, u32, 0x14) * 0x90) + 0x11F + (FIELD((u8 *)&D_00720AA0, s32, 0x44) * 0x90)) & ~0x3F;
+    do {
+        temp_a2 = var_s1;
+        temp_s3 = (u8 *)&D_00720AA0 + (var_s2 * 4);
+        temp_a1 = (u8 *)temp_a2 + 0x40;
+        FIELD(temp_s3, u8 *, 0x20) = var_s1;
+        var_s1 = (u8 *)((u8 *)var_s1 + temp_s5);
+        FIELD(temp_a2, s32, 0) = 0x10000003;
+        FIELD(temp_a2, s32, 4) = 0;
+        FIELD(temp_a2, s32, 8) = 0;
+        FIELD(temp_a2, s32, 0xC) = 0x51000003;
+        FIELD(temp_a2, s64, 0x10) = (s64)(2 | ((s64)0x10000000 << 0x20));
+        FIELD(temp_a2, s64, 0x18) = 0xE;
+        FIELD(temp_a2, s64, 0x20) = (s64)(0x68 | ((s64)0x80 << 0x20));
+        FIELD(temp_a2, s64, 0x28) = 0x42;
+        FIELD(temp_a2, s64, 0x30) = 5;
+        FIELD(temp_a2, s64, 0x38) = 8;
+        FIELD(temp_s3, u8 *, 0x28) = func_006A95D0((MapState *)&D_00720AA0, func_006A9550((MapState *)&D_00720AA0, temp_a1));
+        var_s2 += 1;
+    } while (var_s2 < 2);
+    FIELD((u8 *)&D_00720AA0, s32, 0x30) = 0;
+    FIELD((u8 *)&D_00720AA0, s32, 0x34) = (s32)FIELD((u8 *)&D_00720AA0, s32, 0x28);
+    FIELD((u8 *)&D_00720AA0, s32, 0x40) = (s32)((u8 *)var_s1 - FIELD(m, s32, 0x30));
+    FIELD((u8 *)&D_00720AA0, s32, 0x58) = 0;
+    FIELD((u8 *)&D_00720AA0, s32, 0x5C) = 0;
+    FIELD((u8 *)&D_00720AA0, s32, 0x60) = -2;
+    FIELD((u8 *)&D_00720AA0, s32, 0x64) = 0;
+    FIELD((u8 *)&D_00720AA0, s32, 0x68) = 0x80808080;
+}
+#endif
 #endif
 
 /* The floor of room at height y: the first whose parts include the room, among those of its
    group y is below the next one of; -1 if none. */
 s32 func_006A8860(u8 room, s16 y);
 #ifdef NON_MATCHING   /* the next floor is recomputed from its index in the original */
+#ifndef VERSION_F2
 s32 func_006A8860(u8 room, s16 y) {
     u8 *buf = D_00306590.mapBuf;
     MapState *st = &D_00720AA0;
@@ -887,6 +1182,46 @@ s32 func_006A8860(u8 room, s16 y) {
     }
     return -1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_00306620;
+s32 F2_func_006B80C0(void);
+
+s32 func_006A8860(u8 room, s16 y) {
+    s32 var_t7;
+    u32 var_v0;
+    u8 *var_t5;
+    u8 *temp_t5;
+
+    u8 *temp_t6;
+
+    if (F2_func_006B80C0() != 0) {
+        return 0xB;
+    }
+    var_v0 = 0;
+loop_13:
+    if (var_v0 >= (u32)FIELD((u8 *)&D_00720AA0, u32, 0x6C)) {
+        return -1;
+    }
+    temp_t6 = (u8 *)(FIELD((u8 *)&D_00720AA0, s32, 0x78) + (var_v0 * 0x5C));
+    if ((FIELD(temp_t6, u8, 0x40) == 0xFF) || (var_v0 == (FIELD((u8 *)&D_00720AA0, u32, 0x6C) - 1)) || (temp_t5 = (u8 *)(FIELD((u8 *)&D_00720AA0, s32, 0x78) + ((var_v0 + 1) * 0x5C)), (FIELD(temp_t5, u8, 0x41) != FIELD(temp_t6, u8, 0x41))) || (y < (s16)(s64)FIELD(temp_t5, s16, 0x4C))) {
+        var_t7 = 0;
+        var_t5 = (u8 *)(FIELD(temp_t6, s32, 0x44) + D_00306620);
+loop_11:
+        if (var_t7 >= (s32)FIELD(temp_t6, u8, 0x42)) {
+            var_v0 += 1;
+            goto loop_13;
+        }
+        if (FIELD((FIELD((u8 *)&D_00720AA0, s32, 0x74) + (*var_t5 * 0x58)), u8, 1) == (room & 0xFF)) {
+            return (s32)var_v0;
+        }
+        var_t5 += 6;
+        var_t7 += 1;
+        goto loop_11;
+    }
+    var_v0 += 1;
+    goto loop_13;
+}
+#endif
 #endif
 
 /* The floors' levels, at most 16. */
@@ -917,6 +1252,7 @@ s32 func_001AF500(void);
 
 /* The map parts (byte 1 of each) of the floor room is on that belong to this scenario's
    variant of it, for the rooms with such parts. */
+#ifndef VERSION_F2
 void func_006A7BE0(s32 room, s32 *parts) {
     MapState *st = &D_00720AA0;
     MapFloor *f;
@@ -953,6 +1289,47 @@ void func_006A7BE0(s32 room, s32 *parts) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_00306620;
+s32 F2_func_006B6A80(void);
+
+void func_006A7BE0(s32 room, s32 *parts) {
+    DrawObjFull *var_v0;
+    s32 *var_s2;
+    s32 temp_s0;
+    s32 temp_v0;
+    s32 var_a3;
+    u8 temp_a0;
+    u8 *temp_s0_2;
+
+    u8 *var_a4;
+
+    var_s2 = parts;
+    if ((D_00720AB8 != 0) && (F2_func_006B6A80() == 0)) {
+        if (func_001AF500() == 1) {
+            var_v0 = &D_00476DD0[D_0048BF60.unk1D];
+        } else {
+            var_v0 = D_00476DD0;
+        }
+        temp_s0 = FIELD((u8 *)&D_00720AA0, s32, 0x78);
+        temp_v0 = func_006A8860(room & 0xFF, (s16)(s32)var_v0->unk38[1]);
+        if (temp_v0 != -1) {
+            var_a3 = 0;
+            temp_s0_2 = (u8 *)(temp_s0 + (temp_v0 * 0x5C));
+            var_a4 = (u8 *)(FIELD(temp_s0_2, s32, 0x44) + D_00306620);
+            while (var_a3 < (s32)FIELD(temp_s0_2, u8, 0x42)) {
+                temp_a0 = FIELD((FIELD((u8 *)&D_00720AA0, s32, 0x74) + (FIELD(var_a4, u8, 0) * 0x58)), u8, 1);
+                if ((temp_a0 != 0) && (D_00306590.unk1C == temp_a0)) {
+                    *var_s2 = (s32)FIELD(var_a4, u8, 1);
+                    var_s2 = (s32 *)((u8 *)var_s2 + 4);
+                }
+                var_a3 += 1;
+                var_a4 = (u8 *)((u8 *)var_a4 + 6);
+            }
+        }
+    }
+}
+#endif
 
 /* Opens the map: loads its file (once per room), reads its header, and sets up the floors
    with the one we are on shown. */
@@ -1037,12 +1414,25 @@ s32 func_006A6710(MapView *m) {
 #endif
 
 /* Reloads the map, when there is one. */
+#ifndef VERSION_F2
 void func_006AB4B0(void) {
     if (D_0023BFB8 != NULL) {
         func_006A6620(D_00306590.mapBuf);
         func_006A6710(D_0023BFB8);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 F2_D_0076A708;
+extern s32 F2_D_0076A718;
+s32 F2_func_006B5E40(u8 *arg0);
+
+void func_006AB4B0(void) {
+    if (D_0023BFB8 != NULL) {
+        F2_D_0076A718 = F2_D_0076A708;
+        F2_func_006B5E40(D_0023BFB8);
+    }
+}
+#endif
 
 /* Loads the item messages (which -1: as the state says). */
 void func_006AB4E0(s32 which);
@@ -1626,6 +2016,8 @@ void func_006AAA50(s32 i) {
    turns by 1/16 (the way unk56C says) and drifts along it; every 64 it picks a new speed and way
    at random. */
 #ifdef NON_MATCHING   /* the angle's mask (the original's ori+and on a reloaded word) and temporaries */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 void func_006AAB60(void) {
     s32 i;
     FileBg *bg = D_0023BFD4;
@@ -1661,6 +2053,89 @@ void func_006AAB60(void) {
         func_006AAA50(i);
     }
 }
+#endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006AAB60(void) {
+    f32 temp_f0;
+    f32 var_f2;
+    s32 *var_a1;
+    s32 temp_a0;
+    s32 temp_s1;
+    s32 temp_v0;
+    s32 temp_v0_2;
+    s32 var_s2;
+    s32 var_v0;
+    s32 var_v1;
+    s32 var_v1_2;
+    s8 var_a0;
+    u8 *temp_a0_2;
+    u8 *temp_s0;
+    u8 *temp_v1;
+    u8 *temp_v1_2;
+
+    u8 *var_v1_3;
+
+    temp_s1 = (s32)D_0023BFD4;
+    if ((temp_s1 != 0) && (temp_a0 = D_0048BF60.unk1D * 0x1100, (FIELD(((u8 *)&D_00476DD0->unkBB6 + temp_a0), u16, 0) == 0)) && (FIELD(((u8 *)&D_00476DD0->unkBB8 + temp_a0), u16, 0) == 0)) {
+        var_s2 = 0;
+        if (FIELD(((u8 *)&D_00476DD0->unkBBE + temp_a0), u16, 0) != 0) {
+            return;
+        }
+        var_v1 = 0 * 4;
+        do {
+            temp_a0_2 = (u8 *)(temp_s1 + var_v1);
+            FIELD(temp_a0_2, s32, 0x42C) = (s32)((FIELD(temp_a0_2, s32, 0x42C) + 1) & 0x3F);
+            FIELD(temp_a0_2, s32, 0x4AC) = (s32)((FIELD(temp_a0_2, s32, 0x4AC) + 1) & 0xF);
+            if (FIELD(temp_a0_2, s32, 0x4AC) == 0) {
+                if (FIELD((temp_s1 + var_s2), u8, 0x56C) != 0) {
+                    var_a1 = (s32 *)((u8 *)temp_a0_2 + 0xAC);
+                    var_v0 = (FIELD(temp_a0_2, s32, 0xAC) + 0x1000) & 0xFFFF;
+                } else {
+                    var_a1 = (s32 *)((u8 *)temp_a0_2 + 0xAC);
+                    var_v0 = (FIELD(temp_a0_2, s32, 0xAC) - 0x1000) & 0xFFFF;
+                }
+                FIELD(temp_a0_2, s32, 0xAC) = var_v0;
+                temp_v0 = *var_a1 & 0xFFFF;
+                if (temp_v0 >= 0) {
+                    var_f2 = (f32)temp_v0;
+                } else {
+                    var_f2 = 2.0f * (f32)(((u32)temp_v0 >> 1) | (temp_v0 & 1));
+                }
+                temp_f0 = func_00191B60((D_00239D30 * var_f2) / 65536.0f);
+                temp_v1 = (u8 *)(temp_s1 + (var_s2 * 8));
+                FIELD(temp_v1, f32, 0x22C) = (f32)(temp_f0 * FIELD(temp_v1, f32, 0x12C));
+                FIELD(temp_v1, f32, 0x230) = (f32)(temp_f0 * FIELD(temp_v1, f32, 0x130));
+            }
+            var_v1_2 = var_s2 * 8;
+            if (FIELD(temp_a0_2, s32, 0x42C) == 0) {
+                temp_v0_2 = func_001ADEF0(1) & 0xFFFF;
+                var_a0 = temp_v0_2 & 1;
+                if (temp_v0_2 < 0) {
+                    var_v1_3 = (u8 *)(temp_s1 + var_s2);
+                    if (var_a0 != 0) {
+                        var_a0 -= 2;
+                        goto block_19;
+                    }
+                } else {
+block_19:
+                    var_v1_3 = (u8 *)(temp_s1 + var_s2);
+                }
+                FIELD(var_v1_3, s8, 0x56C) = var_a0;
+                temp_s0 = (u8 *)(temp_s1 + (var_s2 * 8));
+                FIELD(temp_s0, f32, 0x12C) = (f32)(0.5f * func_00191B60((D_00239D30 * (f32)(func_001ADEF0(1) & 0xFFFF)) / 65536.0f));
+                FIELD(temp_s0, f32, 0x130) = (f32)(0.5f * func_00191B70((D_00239D30 * (f32)(func_001ADEF0(1) & 0xFFFF)) / 65536.0f));
+                var_v1_2 = var_s2 * 8;
+            }
+            temp_v1_2 = (u8 *)(temp_s1 + var_v1_2);
+            FIELD(temp_v1_2, f32, 0x32C) += FIELD(temp_v1_2, f32, 0x22C);
+            FIELD(temp_v1_2, f32, 0x330) += FIELD(temp_v1_2, f32, 0x230);
+            func_006AAA50(var_s2);
+            var_s2 += 1;
+            var_v1 = var_s2 * 4;
+        } while (var_s2 < 0x20);
+    }
+}
+#endif
 #endif
 
 extern FileSprite D_006FFB70[4];
@@ -1827,6 +2302,8 @@ s32 func_001AAE10(MapRect2D *r);
    unk2 a plain rectangle. */
 void func_006B9650(MapSprite *s, s32 n, s32 c);
 #ifdef NON_MATCHING   /* the loop index and the colour swap registers; the colour's store goes through a pointer in the original */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 void func_006B9650(MapSprite *s, s32 n, s32 c) {
     MapSprite2D sp;
     MapRect2D r;
@@ -1878,6 +2355,63 @@ void func_006B9650(MapSprite *s, s32 n, s32 c) {
         }
     }
 }
+#endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006B9650(MapSprite *s, s32 n, s32 c) {
+    u8 frame[0xD0];
+    MapSprite *var_s5;
+    MapTile *temp_s1;
+    s16 var_v0;
+    s32 temp_v0;
+
+    s32 var_s0;
+
+    var_s5 = s;
+    var_s0 = 0;
+    while (var_s0 < n) {
+        if (var_s5->unk2 == 0) {
+            temp_s1 = &D_006FE570[var_s5->id];
+            temp_v0 = D_00720BE0.tex[temp_s1->tex];
+            FIELD(frame, s32, 0xCC) = temp_v0;
+            if (temp_v0 != 0) {
+                func_001AE430(4, 5);
+                func_001AE9C0(0x63, 0);
+                func_001AE9C0(0x6C, 0);
+                func_0019CD60(1, (s32 *)(frame + 0xCC));
+                func_001AE9C0(4, (u32)FIELD(frame, s32, 0xCC));
+                FIELD((frame + 0xA0), s16, 0) = (s16)var_s5->x;
+                FIELD((frame + 0xA0), s16, 2) = (s16)var_s5->y;
+                FIELD((frame + 0xA0), s16, 4) = (s16)var_s5->w;
+                FIELD((frame + 0xA0), s16, 6) = (s16)var_s5->h;
+                FIELD((frame + 0xA0), s32, 8) = c;
+                if (var_s5->unk3 != 0) {
+                    FIELD((frame + 0xA0), s16, 0xC) = (s16)((temp_s1->u + temp_s1->w) - 1);
+                    FIELD((frame + 0xA0), s16, 0x10) = (s16)temp_s1->u;
+                    FIELD((frame + 0xA0), s16, 0xE) = (s16)temp_s1->v;
+                    var_v0 = (temp_s1->v + temp_s1->h) - 1;
+                } else {
+                    FIELD((frame + 0xA0), s16, 0xC) = (s16)temp_s1->u;
+                    FIELD((frame + 0xA0), s16, 0x10) = (s16)((temp_s1->u + temp_s1->w) - 1);
+                    FIELD((frame + 0xA0), s16, 0xE) = (s16)temp_s1->v;
+                    var_v0 = (temp_s1->v + temp_s1->h) - 1;
+                }
+                FIELD((frame + 0xA0), s16, 0x12) = var_v0;
+                func_001AAB10((MapSprite2D *)(frame + 0xA0));
+            }
+        } else {
+            FIELD(frame, s16, 0xC0) = var_s5->x;
+            FIELD(frame, s16, 0xC2) = var_s5->y;
+            FIELD(frame, s16, 0xC4) = var_s5->x + var_s5->w;
+            FIELD(frame, s16, 0xC6) = FIELD(frame, s16, 0xC2) + var_s5->h;
+            FIELD(frame, s32, 0xC8) = c;
+            func_001AAE10((MapRect2D *)(frame + 0xC0));
+        }
+        var_s0 += 1;
+        var_s5 = (MapSprite *)((u8 *)var_s5 + 0xC);
+    }
+    func_001AE9C0(0x63, 0x10000);
+}
+#endif
 #endif
 s32 strlen(const char *s);
 
@@ -2018,6 +2552,7 @@ s32 func_006AC490(void) {
 /* Closes the map screen. */
 void func_006AE930(void);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_006AE930(void) {
     u8 *p = (u8 *)&D_00476DD0[D_0048BF60.unk1D];
 
@@ -2044,6 +2579,46 @@ void func_006AE930(void) {
     func_006A5A10(0);
     func_006AC8A0();
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006AE930(void) {
+    s32 *temp_a2;
+
+    s32 temp_a3;
+
+    temp_a3 = D_0048BF60.unk1D * 0x1100;
+    temp_a2 = (s32 *)((u8 *)&D_00476DD0->unkBA4 + temp_a3);
+    *temp_a2 &= 0xBFFFFFFF;
+    switch (*D_00720BE4) {
+    case 0:
+        break;
+    case 1:
+        if (FIELD(D_0023BFBC, u8, 0x310D) != 0) {
+            func_0064E360(&D_00476DD0[D_0048BF60.unk1D], 2, FIELD(((u8 *)&D_00476DD0->unkC7A + temp_a3), u8, 0));
+        }
+        D_00723F94 = 0;
+        func_006B9910();
+        func_001B6EB0();
+        D_0048BF60.unkB0 = 0;
+    default:
+        D_00720BE0.open = 0;
+        func_006B9610();
+        D_0048BF60.unk1E[0] = 0;
+        func_006A5A10(0);
+        func_006AC8A0();
+        break;
+    case 2:
+        if (F2_func_006B6A80() == 0) {
+            func_001B6EB0();
+        }
+        D_00720BE0.open = 0;
+        func_006B9610();
+        D_0048BF60.unk1E[0] = 0;
+        func_006A5A10(0);
+        func_006AC8A0();
+        break;
+    }
+}
+#endif
 #endif
 
 extern u8 D_00389740[0x10];
@@ -2245,16 +2820,25 @@ void func_006AE370(s32 a) {
 }
 
 /* Clears the map screen's state (0x174 bytes) and sets its byte 4. */
+#ifndef VERSION_F2
 void func_006AE3D0(u8 *p) {
     memset(p, 0, 0x174);
     p[4] = 1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006AE3D0(u8 *p) {
+    memset(p, 0, 0x174);
+    FIELD(p, s8, 4) = 1;
+    FIELD(p, s16, 6) = -1;
+}
+#endif
 u8 func_006B6C00(void);
 s32 func_006B6B20(u32 a);
 void func_001A0170(s32 a, s32 b);
 void func_001AE9B0(void);
 
 /* The menu screens' draw state, with the files screen's background under them. */
+#ifndef VERSION_F2
 void func_006B9390(void) {
     func_001AE9C0(0x6C, 1);
     func_001A0170(0, 0);
@@ -2268,6 +2852,23 @@ void func_006B9390(void) {
     func_001AE9C0(0x5F, 5);
     func_001AE9C0(0x60, 0);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006B9390(void) {
+    func_001AE9C0(0x6C, 1);
+    func_001A0170(0, 0);
+    func_001AE9C0(0xD, 0);
+    func_001AE9C0(0x5F, 5);
+    func_001AE9C0(0x60, 0);
+    func_001AE9C0(0x6C, 0);
+    func_006A8A90((s32)D_0023BFBC);
+    func_001AE9B0();
+    func_001AE9C0(0xD, 0);
+    func_001AE9C0(0x5F, 5);
+    func_001AE9C0(0x60, 0);
+    func_001AE9C0(0x6C, 1);
+    func_001AE430(4, 5);
+}
+#endif
 void func_006B9300(void);
 void func_006B72D0(void);
 void func_001B4300(s32 a);
@@ -2277,6 +2878,7 @@ void func_001B4370(s32 a);
 void func_001B4380(u32 rgba);
 void func_001B43C0(const char *s);
 /* Black borders round the menu screens (16 wide at the sides, top and bottom 16 high). */
+#ifndef VERSION_F2
 void func_006B5A20(void) {
     MapRect2D r;
     s16 *y0;
@@ -2316,6 +2918,43 @@ void func_006B5A20(void) {
     func_001AAE10(&r);
     func_001AE9C0(0x6C, 1);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006B5A20(void) {
+    u8 frame[0x60];
+
+
+    func_001AE9C0(0xD, 0);
+    func_001AE9C0(0x5F, 5);
+    func_001AE9C0(0x60, 0);
+    func_001AE9C0(0x6C, 0);
+    func_001AE430(4, 5);
+    FIELD(frame, s16, 0x50) = 0;
+    FIELD(frame, s16, 0x52) = 0;
+    FIELD(frame, s16, 0x54) = 0x280;
+    FIELD(frame, s16, 0x56) = 0x10;
+    FIELD(frame, s32, 0x58) = 0xFF000000;
+    func_001AAE10((MapRect2D *)(frame + 0x50));
+    FIELD(frame, s16, 0x50) = 0;
+    FIELD(frame, s16, 0x52) = 0x1B0;
+    FIELD(frame, s16, 0x54) = 0x280;
+    FIELD(frame, s16, 0x56) = 0x1C0;
+    FIELD(frame, s32, 0x58) = 0xFF000000;
+    func_001AAE10((MapRect2D *)(frame + 0x50));
+    FIELD(frame, s16, 0x50) = 0;
+    FIELD(frame, s16, 0x52) = 0;
+    FIELD(frame, s16, 0x54) = 0x10;
+    FIELD(frame, s16, 0x56) = 0x1C0;
+    FIELD(frame, s32, 0x58) = 0xFF000000;
+    func_001AAE10((MapRect2D *)(frame + 0x50));
+    FIELD(frame, s16, 0x50) = 0x270;
+    FIELD(frame, s16, 0x52) = 0;
+    FIELD(frame, s16, 0x54) = 0x280;
+    FIELD(frame, s16, 0x56) = 0x1C0;
+    FIELD(frame, s32, 0x58) = 0xFF000000;
+    func_001AAE10((MapRect2D *)(frame + 0x50));
+    func_001AE9C0(0x6C, 1);
+}
+#endif
 
 /* How many sprites a list holds (ended by a negative id). */
 s32 func_006B5B30(MapSprite *s) {
@@ -2573,6 +3212,7 @@ void func_006B95C0(void) {
    open). */
 void func_006AE420(s32 mode, u8 player);
 #ifdef NON_MATCHING   /* first draft (follows the asm) */
+#ifndef VERSION_F2
 void func_006AE420(s32 what, u8 player) {
     DrawObjFull *o;
     u32 mode;
@@ -2727,6 +3367,185 @@ void func_006AE420(s32 what, u8 player) {
         D_00720BE0.scale = D_00239D4C;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_00720BE1;
+extern u8 D_00720BE2;
+extern u8 D_00720BE3;
+
+void func_006AE420(s32 mode, u8 player) {
+    DrawObjFull *temp_s1;
+    s32 var_v1;
+
+    u32 temp_s0;
+
+    if (D_0023BB98 != 1) {
+        temp_s0 = mode & 0xFFFF;
+        temp_s1 = &D_00476DD0[D_0048BF60.unk1D];
+        if (temp_s0 != 4) {
+            if ((D_00720BE0.open == 2) && (temp_s0 == 0)) {
+                func_006AE930();
+            }
+            if ((u8)D_0048BF60.unkBC == 0) {
+                D_0048BF60.unk1E[0] = 0;
+                return;
+            }
+            if (!(D_0048BF60.unkB9 & 1)) {
+                if (D_0048BF60.unkBD != 0) {
+                    return;
+                }
+                if (D_00720BE0.open == 0) {
+                    func_001B3840();
+                    *D_00723EC4 = (D_00306590.unk1A * 0x64) + 0x2710;
+                    func_006AC8A0();
+                    goto block_12;
+                }
+            }
+        } else {
+block_12:
+            switch (temp_s0) {
+            case 0:
+                if (temp_s1->unk54F == 9) {
+                    var_v1 = 0;
+loop_20:
+                    if (var_v1 < 4) {
+                        if (temp_s1->unkC84[var_v1] == 0) {
+                            *D_00389740 = (u8)var_v1;
+                        } else {
+                            var_v1 += 1;
+                            goto loop_20;
+                        }
+                    }
+                    if (var_v1 == 4) {
+                        *D_00389740 = 0;
+                    }
+                }
+                func_006AB4E0((s32)temp_s0);
+                D_00720BE3 = 0;
+                D_00720BE2 = 0;
+                D_00720BE1 = 0;
+                D_00720BE0.unk0[0] = 0;
+                *D_00723F9E = 0;
+                FIELD(D_0023BFBC, u8, 0) = 0;
+                FIELD(D_0023BFBC, u8, 5) = player;
+                FIELD(D_0023BFBC, s8, 0x3073) = 0;
+                func_006AD960(D_00720BE0.unk10, FIELD(D_0023BFBC, u8, 5), 1);
+                func_006AE370(0);
+                D_00720BE0.open = 1;
+                func_006AC7D0();
+                func_001B6EE0();
+                func_006AA980();
+            default:
+                if (D_00306590.unkF == 0) {
+                    D_00720BE0.scale = 1.0f;
+                    return;
+                }
+                D_00720BE0.scale = D_00239D4C;
+                break;
+            case 1:
+                if (func_001B6980(0x5A) != 0) {
+                    D_0048BF60.unk61 = 1;
+                    *D_0048BDE0 = 0x3F;
+                }
+                FIELD(D_0023BFBC, u8, 5) = player;
+                func_006AE3D0((u8 *) D_0023BFB8);
+                func_006AB4E0((s32)temp_s0);
+                D_00720BE0.open = 2;
+                FIELD(D_0023BFB8, s32, 0x6C) = 0x3F800000;
+                if (F2_func_006B6A80() != 0) {
+                    func_006AE930();
+                    return;
+                }
+                func_001B6EE0();
+                if (D_00306590.unkF == 0) {
+                    D_00720BE0.scale = 1.0f;
+                    return;
+                }
+                D_00720BE0.scale = D_00239D4C;
+                break;
+            case 2:
+                func_006AB4E0(0);
+                D_00720BE0.open = 3;
+                FIELD(D_0023BFBC, s16, 8) = 0x96;
+                func_006B95C0();
+                if (D_00306590.unkF == 0) {
+                    D_00720BE0.scale = 1.0f;
+                    return;
+                }
+                D_00720BE0.scale = D_00239D4C;
+                break;
+            case 3:
+                func_006AB4E0((s32)temp_s0);
+                D_00720BE3 = 0;
+                D_00720BE0.unk0[0] = 3;
+                *D_00723F9E = 2;
+                D_00720BE2 = 0;
+                D_00720BE1 = 0;
+                FIELD(D_0023BFBC, u8, 0) = 0;
+                FIELD(D_0023BFBC, u8, 5) = player;
+                FIELD(D_0023BFBC, s8, 0x3073) = 0;
+                D_00720BE0.open = 1;
+                func_006AA980();
+                *D_00720BA4 = 1;
+                FIELD(D_0023BFBC, s8, 0x3074) = 0;
+                FIELD(D_0023BFBC, s8, 0x3075) = 0;
+                FIELD(D_0023BFBC, s8, 0x3076) = 0;
+                FIELD(D_0023BFBC, s16, 0x307A) = (s16)(func_006B6C00() & 0xFF);
+                FIELD(D_0023BFBC, s16, 0x307C) = 0;
+                FIELD(D_0023BFBC, s8, 0x307F) = 0;
+                if (func_006B6B20((s32)((u32)(mode & 0xFFFF0000) >> 0x10)) == 0) {
+                    func_006AE930();
+                    return;
+                }
+                func_001B6EE0();
+                func_006B95C0();
+                D_0048BF60.unk1E[0] = 1;
+                if (D_00306590.unkF == 0) {
+                    D_00720BE0.scale = 1.0f;
+                    return;
+                }
+                D_00720BE0.scale = D_00239D4C;
+                break;
+            case 4:
+                if (D_00720BE0.open != 5) {
+                    if (D_00720BE0.open == 4) {
+                        return;
+                    }
+                    func_001B3840();
+                    func_006AB4E0(0);
+                    D_00720BE3 = 0;
+                    D_0048BF60.unk1E[0] = 1;
+                    D_00720BE2 = 0;
+                    D_00720BE1 = 0;
+                    D_00720BE0.unk0[0] = 0;
+                    D_00720BE0.open = (D_0048BF60.unkC7[0] == 1) ? 5 : 4;
+                    func_001B6EE0();
+                    if (D_00306590.unkF == 0) {
+                        D_00720BE0.scale = 1.0f;
+                        return;
+                    }
+                    D_00720BE0.scale = D_00239D4C;
+                    break;
+                }
+                break;
+            case 5:
+                func_006AB4E0(0);
+                D_00720BE3 = 0;
+                D_00720BE2 = 0;
+                D_00720BE1 = 0;
+                D_00720BE0.unk0[0] = 0;
+                D_00720BE0.open = 5;
+                func_006B95C0();
+                if (D_00306590.unkF == 0) {
+                    D_00720BE0.scale = 1.0f;
+                    return;
+                }
+                D_00720BE0.scale = D_00239D4C;
+                break;
+            }
+        }
+    }
+}
+#endif
 #endif
 void func_005C15E0(DrawObjFull *p);
 void func_006AC3C0(void);
@@ -3207,6 +4026,7 @@ MapDoor *func_006AB240(s32 i, s32 *n) {
    yellow when locked, red when unlocked and known, blue when unlocked. */
 void func_006A7D60(f32 zoom, s32 floor, s32 ox, s32 oy, f32 scale);
 #ifdef NON_MATCHING   /* first draft (follows the asm) */
+#ifndef VERSION_F2
 void func_006A7D60(f32 zoom, s32 floor, s32 ox, s32 oy, f32 scale) {
     MapState *st = &D_00720AA0;
     MapFloor *f;
@@ -3404,6 +4224,273 @@ bar:
     }
     func_001AE9C0(0x6C, 1);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006A7D60(f32 zoom, s32 floor, s32 ox, s32 oy, f32 scale) {
+    u8 frame[0x210];
+    f32 temp_f1;
+    f32 temp_f1_2;
+    f32 temp_f23;
+    f32 temp_f24;
+    f32 temp_f26;
+    f32 temp_f2;
+    f32 temp_f2_2;
+    f32 temp_f4;
+    f32 var_f0;
+    f32 var_f2;
+    f32 var_f2_2;
+    f32 var_f3;
+    f32 var_f5;
+    f32 var_f6;
+    s16 temp_v0_4;
+    s32 temp_v0_5;
+    s32 var_a0;
+    s32 var_a0_3;
+    s32 var_a1;
+    s32 var_a4;
+    s32 var_v0;
+    s32 var_v1;
+    s32 var_v1_3;
+    s64 temp_s0;
+    s64 temp_s3;
+    s64 temp_s4;
+    s64 temp_s5;
+    s64 var_a0_2;
+    s64 var_v1_2;
+    u16 var_fp;
+    u16 var_s7;
+    u8 temp_a1;
+    u8 temp_a1_2;
+    u8 *temp_s2;
+    u8 *temp_v0;
+    u8 *temp_v0_2;
+    u8 *temp_v0_3;
+    u8 *temp_v1;
+    u8 *var_s1;
+
+    u8 *var_s6;
+
+    FIELD(frame, u8 *, 0x100) = (u8 *)&D_00720AA0;
+    if ((D_00720AB8 != 0) && (D_00306590.unk45 == 1)) {
+        func_001AE9C0(0x6C, 0);
+        var_a1 = 0x7F;
+        temp_s2 = (u8 *)(FIELD(FIELD(frame, u8 *, 0x100), s32, 0x78) + (floor * 0x5C));
+        var_s6 = (u8 *)(FIELD(temp_s2, s32, 0x44) + D_00306620);
+        FIELD(frame, s32, 0x110) = (s32)FIELD(temp_s2, u8, 0x42);
+        do {
+            temp_v0 = (u8 *)(var_a1 + (s32)frame);
+            var_a1 -= 1;
+            FIELD(temp_v0, s8, 0x140) = 0xFF;
+        } while (var_a1 >= 0);
+        temp_s0 = (s16)((s64)oy);
+        FIELD(frame, s32, 0xC0) = 0;
+        FIELD(frame, s32, 0xD0) = (s32)ox;
+        temp_f24 = 8.0f * scale;
+        temp_f23 = 3.0f * scale;
+        temp_s5 = (s16)((s32)(D_00239D4C * (f32)ox));
+        while (FIELD(frame, s32, 0xC0) < FIELD(frame, s32, 0x110)) {
+            temp_v0_2 = (u8 *)(FIELD(FIELD(frame, u8 *, 0x100), s32, 0x74) + (FIELD(var_s6, u8, 0) * 0x58));
+            FIELD(frame, u8 *, 0xF0) = temp_v0_2;
+            if (func_006AB470((s32)FIELD(var_s6, u8, 1), (s32)FIELD(temp_v0_2, u8, 1)) != 0) {
+                temp_v0_3 = (u8 *)(u8 *)&D_0048AC10 + (FIELD(FIELD(frame, u8 *, 0xF0), u8, 1) * 0xC);
+                var_s7 = FIELD(temp_v0_3, u16, 0x3A0);
+                var_fp = FIELD(temp_v0_3, u16, 0x3A2);
+                var_s1 = (u8 *)(func_006AB240((s32)FIELD(var_s6, u8, 1), (s32 *)(frame + 0x20C)));
+                FIELD(frame, s32, 0x120) = 0;
+                while (FIELD(frame, s32, 0x120) < FIELD(frame, s32, 0x20C)) {
+                    temp_v0_4 = FIELD(var_s1, s16, 0);
+                    if ((temp_v0_4 != -1) || (FIELD(var_s1, s16, 2) != -1)) {
+                        var_a4 = 0;
+loop_15:
+                        temp_v1 = (u8 *)(var_a4 + (s32)frame);
+                        if (var_a4 < 0x80) {
+                            temp_a1 = FIELD(temp_v1, u8, 0x140);
+                            if (temp_a1 == 0xFF) {
+                                FIELD(temp_v1, u8, 0x140) = (u8)FIELD(var_s1, u8, 5);
+                                temp_a1_2 = FIELD(var_s1, u8, 4);
+                                var_v1 = ((s32)(temp_a1_2 & 0xF0) >> 4) & 0xFF;
+                                if (var_v1 != 5) {
+                                    if (var_v1 != 7) {
+                                        var_a0 = var_fp & 0xFFFF;
+                                        if (var_v1 != 6) {
+                                            if ((var_v1 != 3) && (var_v1 != 2)) {
+                                                if (temp_a1_2 & 0x10) {
+                                                    temp_f2 = (f32)FIELD(temp_s2, s16, 0x48) / 6.0f;
+                                                    var_f3 = temp_f23 * temp_f2;
+                                                    var_f2 = 7.0f * scale * temp_f2;
+                                                    var_a0_2 = (s16)((s32)((f32)(temp_v0_4 + 1) * scale));
+                                                    var_v1_2 = (s64)(s32)((f32)(FIELD(var_s1, s16, 2) - 1) * scale) << 0x30;
+                                                } else {
+                                                    if ((var_v1 & 0xFF) == 4) {
+                                                        var_f0 = (f32)FIELD(temp_s2, s16, 0x48) / 6.0f;
+                                                        var_f3 = 16.0f * scale * var_f0;
+                                                    } else {
+                                                        var_f0 = (f32)FIELD(temp_s2, s16, 0x48) / 6.0f;
+                                                        var_f3 = temp_f24 * var_f0;
+                                                    }
+                                                    var_f2 = temp_f23 * var_f0;
+                                                    var_v1_2 = (s64)(s32)((f32)FIELD(var_s1, s16, 2) * scale) << 0x30;
+                                                    var_a0_2 = (s16)((s32)((f32)temp_v0_4 * scale));
+                                                    goto block_65;
+                                                }
+                                                goto block_65;
+                                            }
+                                            goto block_23;
+                                        }
+                                        goto block_24;
+                                    }
+block_23:
+                                    var_a0 = var_fp & 0xFFFF;
+block_24:
+                                    if (var_a0 & 1) {
+                                        if (var_v1 == 7) {
+                                            var_v1 = 0;
+                                            if ((var_v1 & 0xFF) == 4) {
+                                                var_f0 = (f32)FIELD(temp_s2, s16, 0x48) / 6.0f;
+                                                var_f3 = 16.0f * scale * var_f0;
+                                            } else {
+                                                var_f0 = (f32)FIELD(temp_s2, s16, 0x48) / 6.0f;
+                                                var_f3 = temp_f24 * var_f0;
+                                            }
+                                            var_f2 = temp_f23 * var_f0;
+                                            var_v1_2 = (s64)(s32)((f32)FIELD(var_s1, s16, 2) * scale) << 0x30;
+                                            var_a0_2 = (s16)((s32)((f32)temp_v0_4 * scale));
+                                            goto block_65;
+                                        }
+                                        if (var_s7 & 0xFFFF & 1) {
+                                            var_a0_3 = 0xFFFF0000;
+                                        } else {
+                                            var_a0_3 = 0xFF0000FF;
+                                        }
+                                        goto block_32;
+                                    }
+                                    var_a0_3 = -0x100;
+                                    if (var_v1 != 7) {
+block_32:
+                                        FIELD(frame, s32, 0x13C) = var_a0_3;
+                                        temp_f1 = (f32)FIELD(temp_s2, s16, 0x48) / 6.0f;
+                                        var_f6 = temp_f24 * temp_f1;
+                                        var_f5 = temp_f23 * temp_f1;
+                                        if (var_f6 < 2.0f) {
+                                            var_f6 = 2.0f;
+                                        }
+                                        if (var_f5 < 1.0f) {
+                                            var_f5 = 1.0f;
+                                        }
+                                        temp_f4 = -(var_f6 / 2.0f);
+                                        FIELD(frame, f32, 0x1F0) = temp_f4;
+                                        temp_f1_2 = -(var_f5 / 2.0f);
+                                        FIELD(frame, f32, 0x1F4) = temp_f1_2;
+                                        FIELD(frame, s32, 0x1F8) = 0;
+                                        temp_s3 = (s16)((s32)((f32)(FIELD(var_s1, s16, 2) - 1) * scale));
+                                        FIELD(frame, f32, 0x1E0) = FIELD(frame, f32, 0x1F0) + var_f6;
+                                        FIELD(frame, f32, 0x1E4) = temp_f1_2;
+                                        FIELD(frame, s32, 0x1E8) = 0;
+                                        FIELD(frame, f32, 0x1D0) = temp_f4;
+                                        temp_s4 = (s16)((s32)(D_00239D4C * ((f32)(FIELD(var_s1, s16, 0) + 1) * scale)));
+                                        FIELD(frame, f32, 0x1D4) = FIELD(frame, f32, 0x1F4) + var_f5;
+                                        FIELD(frame, s32, 0x1D8) = 0;
+                                        FIELD(frame, f32, 0x1C0) = FIELD(frame, f32, 0x1F0) + var_f6;
+                                        FIELD(frame, f32, 0x1C4) = FIELD(frame, f32, 0x1F4) + var_f5;
+                                        FIELD(frame, s32, 0x1C8) = 0;
+                                        if (var_v1 != 6) {
+                                            var_v0 = 0x1000;
+                                            if (var_v1 != 5) {
+                                                var_v0 = 0xE000;
+                                                if (var_v1 != 3) {
+                                                    var_v0 = 0x2000;
+                                                    if (var_v1 == 2) {
+                                                        goto block_45;
+                                                    }
+                                                } else {
+                                                    goto block_45;
+                                                }
+                                            } else {
+                                                goto block_45;
+                                            }
+                                        } else {
+                                            var_v0 = 0xF000;
+block_45:
+                                            FIELD(frame, s32, 0xE0) = var_v0;
+                                        }
+                                        temp_v0_5 = FIELD(frame, s32, 0xE0) & 0xFFFF;
+                                        if (temp_v0_5 >= 0) {
+                                            var_f2_2 = (f32)temp_v0_5;
+                                        } else {
+                                            var_f2_2 = 2.0f * (f32)(((u32)temp_v0_5 >> 1) | (temp_v0_5 & 1));
+                                        }
+                                        temp_f26 = (D_00239D30 * var_f2_2) / 65536.0f;
+                                        func_00191610((f32 *)(frame + 0x1F0), temp_f26);
+                                        func_00191610((f32 *)(frame + 0x1E0), temp_f26);
+                                        func_00191610((f32 *)(frame + 0x1D0), temp_f26);
+                                        func_00191610((f32 *)(frame + 0x1C0), temp_f26);
+                                        FIELD(frame, s16, 0x130) = temp_s5 + ((s16)(s64)(s32)FIELD(frame, f32, 0x1F0) + temp_s4);
+                                        FIELD(frame, s16, 0x132) = temp_s0 + ((s16)(s64)(s32)FIELD(frame, f32, 0x1F4) + temp_s3);
+                                        FIELD(frame, s16, 0x134) = temp_s5 + ((s16)(s64)(s32)FIELD(frame, f32, 0x1E0) + temp_s4);
+                                        FIELD(frame, s16, 0x136) = temp_s0 + ((s16)(s64)(s32)FIELD(frame, f32, 0x1E4) + temp_s3);
+                                        FIELD(frame, s16, 0x138) = temp_s5 + ((s16)(s64)(s32)FIELD(frame, f32, 0x1D0) + temp_s4);
+                                        FIELD(frame, s16, 0x13A) = temp_s0 + ((s16)(s64)(s32)FIELD(frame, f32, 0x1D4) + temp_s3);
+                                        if ((FIELD(frame, s16, 0x134) >= 0) && (FIELD(frame, s16, 0x130) < 0x280) && (FIELD(frame, s16, 0x136) >= 0) && (FIELD(frame, s16, 0x132) < 0x1C0)) {
+                                            func_00193E00((MapTri3 *)(frame + 0x130));
+                                            FIELD(frame, s16, 0x130) = temp_s5 + ((s16)(s64)(s32)FIELD(frame, f32, 0x1E0) + temp_s4);
+                                            FIELD(frame, s16, 0x132) = temp_s0 + ((s16)(s64)(s32)FIELD(frame, f32, 0x1E4) + temp_s3);
+                                            FIELD(frame, s16, 0x134) = temp_s5 + ((s16)(s64)(s32)FIELD(frame, f32, 0x1D0) + temp_s4);
+                                            FIELD(frame, s16, 0x136) = temp_s0 + ((s16)(s64)(s32)FIELD(frame, f32, 0x1D4) + temp_s3);
+                                            FIELD(frame, s16, 0x138) = temp_s5 + ((s16)(s64)(s32)FIELD(frame, f32, 0x1C0) + temp_s4);
+                                            FIELD(frame, s16, 0x13A) = temp_s0 + ((s16)(s64)(s32)FIELD(frame, f32, 0x1C4) + temp_s3);
+                                            if ((FIELD(frame, s16, 0x134) >= 0) && (FIELD(frame, s16, 0x130) < 0x280) && (FIELD(frame, s16, 0x136) >= 0) && (FIELD(frame, s16, 0x132) < 0x1C0)) {
+                                                func_00193E00((MapTri3 *)(frame + 0x130));
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    temp_f2_2 = (f32)FIELD(temp_s2, s16, 0x48) / 6.0f;
+                                    var_f3 = temp_f23 * temp_f2_2;
+                                    var_f2 = 22.0f * scale * temp_f2_2;
+                                    var_a0_2 = (s16)((s32)((f32)(temp_v0_4 + 1) * scale));
+                                    var_v1_2 = (s64)(s32)((f32)(FIELD(var_s1, s16, 2) - 1) * scale) << 0x30;
+block_65:
+                                    if (var_f3 < 2.0f) {
+                                        var_f3 = 2.0f;
+                                    }
+                                    if (var_f2 < 1.0f) {
+                                        var_f2 = 1.0f;
+                                    }
+                                    FIELD(frame, s16, 0x200) = var_a0_2 + FIELD(frame, s32, 0xD0);
+                                    FIELD(frame, s16, 0x202) = (var_v1_2 >> 0x30) + temp_s0;
+                                    FIELD(frame, s16, 0x204) = FIELD(frame, s16, 0x200) + (s16)(s64)(s32)var_f3;
+                                    FIELD(frame, s16, 0x206) = FIELD(frame, s16, 0x202) + (s16)(s64)(s32)var_f2;
+                                    if ((FIELD(frame, s16, 0x204) >= 0) && (FIELD(frame, s16, 0x200) < 0x280) && (FIELD(frame, s16, 0x206) >= 0) && (FIELD(frame, s16, 0x202) < 0x1C0)) {
+                                        var_v1_3 = -0x100;
+                                        if (var_fp & 0xFFFF & 1) {
+                                            if (var_s7 & 0xFFFF & 1) {
+                                                var_v1_3 = 0xFFFF0000;
+                                            } else {
+                                                var_v1_3 = 0xFF0000FF;
+                                            }
+                                        }
+                                        FIELD(frame, s32, 0x208) = var_v1_3;
+                                        func_001AAE10((MapRect2D *)(frame + 0x200));
+                                    }
+                                }
+                            } else if ((FIELD(FIELD(frame, u8 *, 0xF0), u8, 1) == D_00306590.unk1C) || (temp_a1 != FIELD(var_s1, u8, 5))) {
+                                var_a4 += 1;
+                                goto loop_15;
+                            }
+                        }
+                    }
+                    var_fp = (var_fp >> 1) & 0xFFFF;
+                    var_s7 = (var_s7 >> 1) & 0xFFFF;
+                    var_s1 = (u8 *)((u8 *)var_s1 + 8);
+                    FIELD(frame, s32, 0x120) += 1;
+                }
+            }
+            var_s6 = (u8 *)((u8 *)var_s6 + 6);
+            FIELD(frame, s32, 0xC0) += 1;
+        }
+        func_001AE9C0(0x6C, 1);
+    }
+}
+#endif
 #endif
 
 /* The floor the player stands on (by its room and height). */
@@ -3922,6 +5009,7 @@ void func_006BA610(void);
 /* Once a frame: the in-game menu (opened with its buttons when it is closed). */
 void func_006AC510(void);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_006AC510(void) {
     MapScreen *m = &D_00720BE0;
     DrawObjFull *p;
@@ -4004,6 +5092,293 @@ void func_006AC510(void) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u16 D_00723EA0[];
+void F2_func_006BBA00(void);
+
+void func_006AC510(void) {
+    DrawObjFull *var_s0;
+
+    s32 temp_s2;
+
+    if (D_0048BF60.unkBD == 0) {
+        if ((u8)D_0048BF60.unk63 == 0) {
+            return;
+        }
+        F2_func_006BBA00();
+        if (func_001AF510() != 1) {
+            goto block_5;
+        }
+        var_s0 = &D_00476DD0[D_0048BF60.unk1D];
+        goto block_6;
+    }
+    func_006AE930();
+    return;
+    if ((u8)D_0048BF60.unk63 == 0) {
+        return;
+    }
+    F2_func_006BBA00();
+    if (func_001AF510() != 1) {
+        goto block_5;
+    }
+    var_s0 = &D_00476DD0[D_0048BF60.unk1D];
+    goto block_6;
+block_5:
+    var_s0 = D_00476DD0;
+block_6:
+    if (D_00720BE0.open == 1) {
+        goto block_9;
+    }
+    if ((s32)D_00720BE0.open >= 4) {
+        goto block_9;
+    }
+    func_006AC8D0(D_00720BE0.open);
+block_9:
+    if ((u8)D_00720BE0.open >= 6) {
+        return;
+    }
+    switch (D_00720BE0.open) {
+    case 0: goto swNone_0;
+    case 1: goto swNone_1;
+    case 2: goto swNone_2;
+    case 4: goto swNone_4;
+    case 5: goto swNone_5;
+    }
+swNone_0:;
+    if (D_0048BF60.unk1E[0] != 0) {
+        return;
+    }
+    temp_s2 = func_005C1060(var_s0) & 0xFF;
+    if (func_001B6980(0x54) != 0) {
+        if (temp_s2 != 1) {
+            return;
+        }
+        if (!(D_00720BE0.pad & 0x200)) {
+            if (!(D_00720BE0.pad & 0x8000)) {
+                return;
+            }
+            D_00720BE0.pad &= 0x7FFF;
+            D_0048BF60.unk38 = 0;
+            D_0048BF60.unk1E[0] = var_s0->kind + 1;
+            memset(D_00389740, 0, 0x10);
+            func_005C15E0(var_s0);
+            func_006AE420(0, var_s0->kind);
+            *D_00389740 = 0;
+            return;
+        }
+        if (F2_func_006B6A80() != 0) {
+            if (!(D_00720BE0.pad & 0x8000)) {
+                return;
+            }
+            D_00720BE0.pad &= 0x7FFF;
+            D_0048BF60.unk38 = 0;
+            D_0048BF60.unk1E[0] = var_s0->kind + 1;
+            memset(D_00389740, 0, 0x10);
+            func_005C15E0(var_s0);
+            func_006AE420(0, var_s0->kind);
+            *D_00389740 = 0;
+            return;
+        }
+        D_0048BF60.unk38 = 0;
+        D_0048BF60.unk1E[0] = var_s0->kind + 1;
+        memset(D_00389740, 0, 0x10);
+        func_006AE420(1, var_s0->kind);
+        return;
+    }
+    if (func_001AF500() != 1) {
+        if (temp_s2 != 1) {
+            return;
+        }
+        if (!(D_00720BE0.pad & 0x200)) {
+            if (!(D_00720BE0.pad & 0x8000)) {
+                return;
+            }
+            D_00720BE0.pad &= 0x7FFF;
+            D_0048BF60.unk38 = 0;
+            D_0048BF60.unk1E[0] = var_s0->kind + 1;
+            memset(D_00389740, 0, 0x10);
+            func_005C15E0(var_s0);
+            func_006AE420(0, var_s0->kind);
+            *D_00389740 = 0;
+            return;
+        }
+        if (F2_func_006B6A80() != 0) {
+            if (!(D_00720BE0.pad & 0x8000)) {
+                return;
+            }
+            D_00720BE0.pad &= 0x7FFF;
+            D_0048BF60.unk38 = 0;
+            D_0048BF60.unk1E[0] = var_s0->kind + 1;
+            memset(D_00389740, 0, 0x10);
+            func_005C15E0(var_s0);
+            func_006AE420(0, var_s0->kind);
+            *D_00389740 = 0;
+            return;
+        }
+        D_0048BF60.unk38 = 0;
+        D_0048BF60.unk1E[0] = var_s0->kind + 1;
+        memset(D_00389740, 0, 0x10);
+        func_006AE420(1, var_s0->kind);
+        return;
+    }
+    if (!(D_00720BE0.pad & 0x4000)) {
+        if (temp_s2 != 1) {
+            return;
+        }
+        if (!(D_00720BE0.pad & 0x200)) {
+            if (!(D_00720BE0.pad & 0x8000)) {
+                return;
+            }
+            D_00720BE0.pad &= 0x7FFF;
+            D_0048BF60.unk38 = 0;
+            D_0048BF60.unk1E[0] = var_s0->kind + 1;
+            memset(D_00389740, 0, 0x10);
+            func_005C15E0(var_s0);
+            func_006AE420(0, var_s0->kind);
+            *D_00389740 = 0;
+            return;
+        }
+        if (F2_func_006B6A80() != 0) {
+            if (!(D_00720BE0.pad & 0x8000)) {
+                return;
+            }
+            D_00720BE0.pad &= 0x7FFF;
+            D_0048BF60.unk38 = 0;
+            D_0048BF60.unk1E[0] = var_s0->kind + 1;
+            memset(D_00389740, 0, 0x10);
+            func_005C15E0(var_s0);
+            func_006AE420(0, var_s0->kind);
+            *D_00389740 = 0;
+            return;
+        }
+        D_0048BF60.unk38 = 0;
+        D_0048BF60.unk1E[0] = var_s0->kind + 1;
+        memset(D_00389740, 0, 0x10);
+        func_006AE420(1, var_s0->kind);
+        return;
+    }
+    if (temp_s2 == 0) {
+        return;
+    }
+    func_006AE420(4, D_0048BF60.unk1D);
+    return;
+    if (temp_s2 != 1) {
+        return;
+    }
+    if (!(D_00720BE0.pad & 0x200)) {
+        if (!(D_00720BE0.pad & 0x8000)) {
+            return;
+        }
+        D_00720BE0.pad &= 0x7FFF;
+        D_0048BF60.unk38 = 0;
+        D_0048BF60.unk1E[0] = var_s0->kind + 1;
+        memset(D_00389740, 0, 0x10);
+        func_005C15E0(var_s0);
+        func_006AE420(0, var_s0->kind);
+        *D_00389740 = 0;
+        return;
+    }
+    if (F2_func_006B6A80() != 0) {
+        if (!(D_00720BE0.pad & 0x8000)) {
+            return;
+        }
+        D_00720BE0.pad &= 0x7FFF;
+        D_0048BF60.unk38 = 0;
+        D_0048BF60.unk1E[0] = var_s0->kind + 1;
+        memset(D_00389740, 0, 0x10);
+        func_005C15E0(var_s0);
+        func_006AE420(0, var_s0->kind);
+        *D_00389740 = 0;
+        return;
+    }
+    D_0048BF60.unk38 = 0;
+    D_0048BF60.unk1E[0] = var_s0->kind + 1;
+    memset(D_00389740, 0, 0x10);
+    func_006AE420(1, var_s0->kind);
+    return;
+    if (!(D_00720BE0.pad & 0x8000)) {
+        return;
+    }
+    D_00720BE0.pad &= 0x7FFF;
+    D_0048BF60.unk38 = 0;
+    D_0048BF60.unk1E[0] = var_s0->kind + 1;
+    memset(D_00389740, 0, 0x10);
+    func_005C15E0(var_s0);
+    func_006AE420(0, var_s0->kind);
+    *D_00389740 = 0;
+    return;
+swNone_1:;
+    func_006AC3C0();
+    func_006AA8A0();
+    if (*D_00723F9E == 2) {
+        func_006B32D0();
+        return;
+    }
+    if (*D_00723F9E == 1) {
+        func_006B3600();
+        return;
+    }
+    if (*D_00723F9E == 0) {
+        func_006AF010();
+        return;
+    }
+    if (!(D_00720BE0.pad & 0x10)) {
+        if (!(*D_00723EA0 & 0x400)) {
+            if (!(D_00720BE0.pad & 0x800)) {
+                return;
+            }
+            D_00720BE0.unk33C0 = 2;
+            return;
+        }
+        D_00720BE0.unk33C0 = 1;
+        return;
+    }
+    func_006AE930();
+    return;
+    func_006AF010();
+    return;
+    func_006B3600();
+    return;
+    func_006B32D0();
+    return;
+    if (!(D_00720BE0.pad & 0x10)) {
+        if (!(*D_00723EA0 & 0x400)) {
+            if (!(D_00720BE0.pad & 0x800)) {
+                return;
+            }
+            D_00720BE0.unk33C0 = 2;
+            return;
+        }
+        D_00720BE0.unk33C0 = 1;
+        return;
+    }
+    func_006AE930();
+    return;
+    if (!(*D_00723EA0 & 0x400)) {
+        if (!(D_00720BE0.pad & 0x800)) {
+            return;
+        }
+        D_00720BE0.unk33C0 = 2;
+        return;
+    }
+    D_00720BE0.unk33C0 = 1;
+    return;
+    if (!(D_00720BE0.pad & 0x800)) {
+        return;
+    }
+    D_00720BE0.unk33C0 = 2;
+    return;
+swNone_2:;
+    func_006B38E0();
+    return;
+swNone_4:;
+    func_006B9D20();
+    return;
+swNone_5:;
+    func_006BA610();
+    return;
+}
+#endif
 #endif
 
 extern s32 *D_0023BFC8;         /* the texts */
@@ -4062,6 +5437,7 @@ char *func_006A4E40(char *key);
 void func_001ADA60(s32 n, s32 byId, s32 file, s32 ptid);
 s32 sprintf(char *dst, const char *fmt, ...);
 
+#ifndef VERSION_F2
 void func_006A4D10(void) {
     char file[0x80];
     char key[0x80];
@@ -4073,12 +5449,28 @@ void func_006A4D10(void) {
         func_001ADA60(1, 0, (s32)file, 0);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006A4D10(void) {
+    u8 frame[0x120];
+
+    s8 *temp_v0;
+
+    sprintf((char *)(frame + 0x20), D_0070D868, D_0035FFD0.a, D_0035FFD0.b, D_0035FFD0.who);
+    temp_v0 = (s8 *)(func_006A4E40((char *)(frame + 0x20)));
+    if (temp_v0 != NULL) {
+        memset((frame + 0xA0), 0, 0x80);
+        sprintf((char *)(frame + 0xA0), D_0070D878, D_0070D888, temp_v0);
+        func_001ADA60(0, 0, (s32) (frame + 0xA0), 0);
+    }
+}
+#endif
 
 void func_001ADC80(s32 n, const char *name);
 void func_001ADD00(s32 n);
 s32 func_001AD190(s32 n);
 
 /* The same for each of the messages that are up, one after another. */
+#ifndef VERSION_F2
 void func_006A4D90(void) {
     char file[0x80];
     char key[0x80];
@@ -4095,6 +5487,29 @@ void func_006A4D90(void) {
     func_001ADD00(1);
     func_001AD190(1);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006A4D90(void) {
+    u8 frame[0x120];
+    s32 var_s0;
+    s8 *temp_v0_2;
+
+    u8 *temp_v0;
+
+    var_s0 = 0;
+    while (var_s0 < (s32)D_0048BF60.unk3B) {
+        temp_v0 = (u8 *)&D_0048BF60 + (var_s0 * 3);
+        sprintf((char *)(frame + 0x20), D_0070D868, FIELD(temp_v0, u8, 0x66), FIELD(temp_v0, u8, 0x67), FIELD(temp_v0, u8, 0x68));
+        temp_v0_2 = (s8 *)(func_006A4E40((char *)(frame + 0x20)));
+        if (temp_v0_2 != NULL) {
+            sprintf((char *)(frame + 0xA0), D_0070D878, D_0070D888, temp_v0_2);
+            func_001ADC80(0, (const char *)(frame + 0xA0));
+        }
+        var_s0 += 1;
+    }
+    func_001ADD00(0);
+    func_001AD190(0);
+}
+#endif
 
 /* The demo stream for key in this room (NULL: none). */
 char *func_006A4E40(char *key) {
@@ -4186,6 +5601,7 @@ void func_006ABA70(s32 kind) {
 }
 
 /* The line below; when we have the message's item its first line may be a mark to leave out. */
+#ifndef VERSION_F2
 void func_006ABBF0(TitleWin *w, char *s) {
     char text[0x40];
     char first[0x40];
@@ -4205,10 +5621,39 @@ void func_006ABBF0(TitleWin *w, char *s) {
     }
     strcpy(w->text, text);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 F2_func_001B6150(char *s);
+void func_001BFFB0(char *src, char *dst);
+
+void func_006ABBF0(TitleWin *w, char *s) {
+    u8 frame[0xA0];
+
+    s8 *temp_v0;
+
+    func_001BFFB0((char *)s, (char *)(frame + 0x60));
+    if (D_0048BBE0[D_0035FFD0.item] == (D_0048BF60.unk1D + 1)) {
+        strcpy((char *)(frame + 0x20), (const char *)(frame + 0x60));
+        temp_v0 = (s8 *)(func_0010AA28((const char *)(frame + 0x20), 0xA));
+        if (temp_v0 != NULL) {
+            *temp_v0 = 0;
+            if ((F2_func_001B6150((char *)(frame + 0x20)) != 0) && (FIELD(frame, s8, 0x20) == 0x40)) {
+                strcpy((char *)((u8 *)(u8 *)w + 0x28), func_0010AA28((const char *)(frame + 0x60), 0xA) + 1);
+                return;
+            }
+        }
+    }
+    if (FIELD(frame, s8, 0x60) == 0x40) {
+        strcpy((char *)((u8 *)(u8 *)w + 0x28), (const char *)(frame + 0x61));
+        return;
+    }
+    strcpy((char *)((u8 *)(u8 *)w + 0x28), (const char *)(frame + 0x60));
+}
+#endif
 
 /* The line down the side, likewise. */
 void func_006ABCB0(TitleWin *w, char *s);
 #ifdef NON_MATCHING   /* the order of sprintf's arguments */
+#ifndef VERSION_F2
 void func_006ABCB0(TitleWin *w, char *s) {
     char text[0x80];
     char first[0x80];
@@ -4228,6 +5673,32 @@ void func_006ABCB0(TitleWin *w, char *s) {
     }
     strcpy(w->text2, text);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006ABCB0(TitleWin *w, char *s) {
+    u8 frame[0x120];
+    s8 *temp_v0;
+
+    s8 *var_a0;
+
+    func_001BFFB0((char *)s, (char *)(frame + 0xA0));
+    var_a0 = (s8 *)((u8 *)(u8 *)w + 0x68);
+    if (D_0048BBE0[D_0035FFD0.item] == (D_0048BF60.unk1D + 1)) {
+        strcpy((char *)(frame + 0x20), (const char *)(frame + 0xA0));
+        temp_v0 = (s8 *)(func_0010AA28((const char *)(frame + 0x20), 0xA));
+        if (temp_v0 != NULL) {
+            *temp_v0 = 0;
+            if (strcmp((const char *)(frame + 0x20), D_0070DBB8) == 0) {
+                sprintf((char *)((u8 *)(u8 *)w + 0x68), D_0070DBC8, func_0010AA28((const char *)(frame + 0xA0), 0xA) + 1);
+                return;
+            }
+        }
+        var_a0 = (s8 *)((u8 *)(u8 *)w + 0x68);
+        goto block_5;
+    }
+block_5:
+    strcpy((char *)var_a0, (const char *)(frame + 0xA0));
+}
+#endif
 #endif
 
 /* A room's title in the room's own file (0x58 bytes each). */
@@ -4849,6 +6320,7 @@ extern u8 D_006FE508[];         /* each range's first and last entry in the comm
 /* Item id's name: a room item's from the room's messages (ids from 10000), else from the common
    ones; "" when it has none. */
 #ifdef NON_MATCHING   /* first draft (follows the asm) */
+#ifndef VERSION_F2
 char *func_006ACBC0(u16 id) {
     char *e = NULL;
     u8 *t;
@@ -4902,6 +6374,85 @@ char *func_006ACBC0(u16 id) {
     func_006AB960(e, D_00723FA2);
     return D_00723FA2;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_006FE509[];
+
+char *func_006ACBC0(u16 id) {
+    s32 temp_v1;
+    s32 var_a0;
+    s32 var_a1;
+    s32 var_a3;
+    s32 var_at;
+    s8 *var_s0;
+    u16 *temp_a0;
+    u8 *temp_v0;
+    u8 *var_a2;
+    u8 temp_a3;
+    u8 var_a4;
+
+    u8 *var_a2_2;
+
+    temp_v1 = id & 0xFFFF;
+    *D_00723FA2 = 0;
+    var_s0 = NULL;
+    if (temp_v1 >= 0x2710) {
+        temp_v0 = func_006B9860(FIELD(&D_00306590, u8, 0x1A));
+        if (temp_v0 != NULL) {
+            var_a2 = temp_v0 + 4;
+            var_a1 = 0;
+loop_5:
+            if (var_a1 < 0x20) {
+                if (((id & 0xFFFF) - *D_00723EC4) != FIELD(var_a2, u8, 3)) {
+                    var_a1 += 1;
+                    var_a2 += 4;
+                    goto loop_5;
+                }
+            }
+            if ((s32)FIELD(temp_v0, u8, 3) >= var_a1) {
+                var_s0 = (s8 *)(temp_v0 + (var_a1 << 6) + 0x84);
+            }
+        }
+    } else if (D_0023BFC0 != NULL) {
+        var_a3 = 0;
+loop_12:
+        if (var_a3 >= 9) {
+            var_a0 = var_a3 < 9;
+        } else {
+            temp_a0 = D_006FE4E0[var_a3];
+            var_a0 = var_a3 < 9;
+            if (temp_v1 >= (FIELD(temp_a0, u16, 0) + temp_a0[1])) {
+                var_a3 += 1;
+                goto loop_12;
+            }
+        }
+        if (var_a0 == 0) {
+            var_a3 = 8;
+        }
+        var_a4 = D_006FE508[var_a3];
+        temp_a3 = D_006FE509[var_a3];
+        var_a2_2 = D_0023BFC0 + 4 + (var_a4 * 4);
+loop_19:
+        if ((s32)temp_a3 < (s32)var_a4) {
+            var_at = (s32)temp_a3 < (s32)var_a4;
+        } else {
+            var_at = (s32)temp_a3 < (s32)var_a4;
+            if ((temp_v1 - *D_006FE4E0[var_a3]) != FIELD(var_a2_2, u8, 3)) {
+                var_a4 += 1;
+                var_a2_2 = (u8 *)((u8 *)var_a2_2 + 4);
+                goto loop_19;
+            }
+        }
+        if (var_at == 0) {
+            var_s0 = (s8 *)(D_0023BFC0 + (var_a4 << 6) + 0x204);
+        }
+    }
+    if (var_s0 == NULL) {
+        return (char *)D_00723FA2;
+    }
+    func_001BFFB0((char *)var_s0, D_00723FA2);
+    return (char *)D_00723FA2;
+}
+#endif
 #endif
 
 extern u16 D_00358F00[][6];     /* the characters' models (0x3E7 ends) */
@@ -4933,6 +6484,7 @@ s32 func_006AAFC0(s32 id) {
    room's or the common messages; else D_0023B1A8's). */
 void func_006ADE30(ItemSlot *s, MenuItem *e);
 #ifdef NON_MATCHING   /* first draft (the original repeats the type fill inline) */
+#ifndef VERSION_F2
 void func_006ADE30(ItemSlot *s, MenuItem *e) {
     char name[0x40];
     char desc[0x40];
@@ -5009,6 +6561,115 @@ none:
     e->desc[0] = 0;
     e->msg = NULL;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006ADE30(ItemSlot *s, MenuItem *e) {
+    u8 frame[0xC0];
+    s32 temp_s2_2;
+    s32 var_a1;
+    s32 var_a2;
+    s32 var_at;
+    s32 var_v0;
+    u16 *temp_v0_2;
+    u8 *temp_v0;
+    u8 *var_s0;
+    u8 temp_a0;
+    u8 temp_v1;
+    u8 var_a2_2;
+
+    u8 *temp_s2;
+
+    e->index = s->index;
+    e->id = s->unk6;
+    e->count = s->unk24;
+    e->unk6 = FIELD(s, s16, 0x26);
+    e->unk50 = (s8)s->unk2C;
+    if ((s32)e->id >= 0x2710) {
+        e->room = 1;
+    } else {
+        e->room = 0;
+    }
+    temp_v1 = e->room;
+    if (temp_v1 != 0) {
+        temp_v0 = func_006B9860(FIELD(&D_00306590, u8, 0x1A));
+        if (temp_v0 == NULL) {
+            strcpy(e->name, D_0023B1A8[e->room]);
+            e->desc[0] = 0;
+            e->msg = NULL;
+            return;
+        }
+        var_s0 = temp_v0 + 4;
+        var_a1 = 0;
+loop_9:
+        if (var_a1 < 0x20) {
+            if ((e->id - *D_00723EC4) != FIELD(var_s0, u8, 3)) {
+                var_a1 += 1;
+                var_s0 += 4;
+                goto loop_9;
+            }
+        }
+        if ((s32)FIELD(temp_v0, u8, 3) < var_a1) {
+            strcpy(e->name, D_0023B1A8[e->room]);
+            e->desc[0] = 0;
+            e->msg = NULL;
+            return;
+        }
+        temp_s2 = temp_v0 + (var_a1 << 6);
+        strcpy((char *)(frame + 0x80), (const char *)((u8 *)temp_s2 + 0x84));
+        strcpy((char *)(frame + 0x40), (const char *)((u8 *)temp_s2 + 0x884));
+        goto block_30;
+    }
+    if (D_0023BFC0 == NULL) {
+        strcpy(e->name, D_0023B1A8[temp_v1 & 0xFF]);
+        e->desc[0] = 0;
+        e->msg = NULL;
+        return;
+    }
+    var_a2 = 0;
+loop_18:
+    if (var_a2 >= 9) {
+        var_v0 = var_a2 < 9;
+    } else {
+        temp_v0_2 = D_006FE4E0[var_a2];
+        var_v0 = var_a2 < 9;
+        if ((s32)e->id >= (FIELD(temp_v0_2, u16, 0) + temp_v0_2[1])) {
+            var_a2 += 1;
+            goto loop_18;
+        }
+    }
+    if (var_v0 == 0) {
+        var_a2 = 8;
+    }
+    e->first = *D_006FE4E0[var_a2];
+    e->entry = (e->id - e->first) & 0xFFFF;
+    var_a2_2 = D_006FE508[var_a2];
+    temp_a0 = D_006FE509[var_a2];
+    var_s0 = D_0023BFC0 + 4 + (var_a2_2 * 4);
+loop_25:
+    if ((s32)temp_a0 < (s32)var_a2_2) {
+        var_at = (s32)temp_a0 < (s32)var_a2_2;
+    } else {
+        var_at = (s32)temp_a0 < (s32)var_a2_2;
+        if (e->entry != FIELD(var_s0, u8, 3)) {
+            var_a2_2 += 1;
+            var_s0 += 4;
+            goto loop_25;
+        }
+    }
+    temp_s2_2 = var_a2_2 << 6;
+    if (var_at != 0) {
+        strcpy(e->name, D_0023B1A8[e->room]);
+        e->desc[0] = 0;
+        e->msg = NULL;
+        return;
+    }
+    strcpy((char *)(frame + 0x80), (const char *)(D_0023BFC0 + temp_s2_2 + 0x204));
+    strcpy((char *)(frame + 0x40), (const char *)(D_0023BFC0 + temp_s2_2 + 0x2204));
+block_30:
+    e->msg = var_s0;
+    func_001BFFB0((char *)(frame + 0x80), e->name);
+    func_001BFFB0((char *)(frame + 0x40), e->desc);
+}
+#endif
 #endif
 
 #ifdef NON_MATCHING
@@ -5183,6 +6844,7 @@ void func_006B66F0(void);
 /* Player i's status on the menu. */
 void func_006AD690(s32 i);
 #ifdef NON_MATCHING   /* first draft (follows the asm) */
+#ifndef VERSION_F2
 void func_006AD690(s32 i) {
     s32 st = D_00476DD0[i].unkBA0;
     s32 k;
@@ -5208,6 +6870,37 @@ void func_006AD690(s32 i) {
     }
     D_00720BD1[i] = func_005C6240(i);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006AD690(s32 i) {
+    s32 temp_v1;
+    u8 temp_v0;
+
+    u8 var_s0;
+
+    temp_v1 = D_00476DD0[i].unkBA0;
+    if (temp_v1 & 0x70) {
+        D_00720BCD[i] = 4;
+        D_00720BC9[i] = 6;
+    } else {
+        if (temp_v1 & 2) {
+            var_s0 = 5;
+            goto block_6;
+        }
+        var_s0 = 0;
+        if (temp_v1 & 1) {
+            var_s0 = 4;
+block_6:
+            D_00720BC9[i] = var_s0;
+        }
+        temp_v0 = func_005C6170(i);
+        D_00720BCD[i] = temp_v0;
+        if (var_s0 == 0) {
+            D_00720BC9[i] = temp_v0 & 0xFF;
+        }
+    }
+    D_00720BD1[i] = func_005C6240(i);
+}
+#endif
 #endif
 
 /* The players the item menu shows (D_0023BFBC + 0x14, 0xFF ends): us, then those in our room
@@ -5532,6 +7225,7 @@ extern u8 D_00724030[];
 
 void func_006AB010(MapSave *s);
 #ifdef NON_MATCHING   /* registers */
+#ifndef VERSION_F2
 void func_006AB010(MapSave *s) {
     MapWork *w;
 
@@ -5548,6 +7242,23 @@ void func_006AB010(MapSave *s) {
     memcpy(s->part[1], w->floors, 0x80);
     memcpy(s->part[2], D_00724030, 0x200);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_007209A4;
+
+void func_006AB010(MapSave *s) {
+    memset(s, 0, 0x800);
+    FIELD(s, u32, 0) = (u32)(D_007209A4 + 0x80);
+    if ((u32)FIELD(s, u32, 0) >= 0x5C0) {
+        FIELD(s, u32, 0) = 0x5C0;
+    }
+    memcpy((u8 *)(u8 *)s + 0x40, FIELD((u8 *)&D_00720990, u8 *, 0), FIELD(s, u32, 0));
+    FIELD(s, s32, 4) = 0x40;
+    memcpy((u8 *)(u8 *)s + 0x600, FIELD((u8 *)&D_00720990, u8 *, 0x18), 0x80);
+    FIELD(s, s32, 8) = 0x600;
+    memcpy((u8 *)(u8 *)s + 0x680, D_00724030, 0x200);
+    FIELD(s, s32, 0xC) = 0x680;
+}
+#endif
 #endif
 
 /* (The original reads the parts through the head's addresses. In a save of ours those come from

@@ -476,6 +476,8 @@ s32 func_0065BA30(u32 *args) {
 s32 func_0065BB60(u32 *args);
 #ifdef NON_MATCHING   /* first draft: registers/order differ */
 /* 0x3A: puts effect args[1] on the character of kind args[0] */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 s32 func_0065BB60(u32 *args) {
     s8 kind = *(s8 *)&args[0];
     s16 arg = *(s16 *)&args[2];
@@ -515,6 +517,67 @@ s32 func_0065BB60(u32 *args) {
     }
     return 0;
 }
+#endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0065BB60(u32 *args) {
+    DrawObjFull *var_s3;
+    ItemSlot *temp_v0_2;
+    s16 temp_s4;
+    s16 temp_v0;
+    s32 var_a0;
+    s32 var_a1;
+    s32 var_s5;
+    s64 temp_s0;
+
+    s8 temp_s2;
+
+    temp_s2 = FIELD(args, s8, 0);
+    temp_s4 = FIELD(args, s16, 8);
+    temp_v0 = FIELD(args, s16, 4);
+    if ((temp_s2 < 0) || (temp_s0 = (s16)((s64)temp_v0), (temp_s0 < 0))) {
+        return 0;
+    }
+    var_s3 = D_00476DD0;
+    var_s5 = 0;
+loop_22:
+    if (var_s5 >= FIELD(&D_0023BE14, s8, 0)) {
+        return 0;
+    }
+    if ((var_s3->active != 0) && (var_s3->unkB98 == temp_s2)) {
+        temp_v0_2 = func_005626B0(var_s5 & 0xFFFF, temp_v0 & 0xFFFF, temp_s4);
+        if (temp_v0_2 == NULL) {
+            return 0;
+        }
+        var_a0 = 0;
+        if ((temp_s0 >= 0x190) && (var_a1 = 0, ((temp_s0 < 0x1A2) != 0))) {
+loop_14:
+            if (var_a1 >= 0x20) {
+            } else if (var_s3->unkC88[var_a1] == 0) {
+                var_s3->unkC88[var_a1] = temp_v0_2->index;
+            } else {
+                var_a1 += 1;
+                goto loop_14;
+            }
+        } else {
+loop_20:
+            if (var_a0 < 4) {
+                if (var_s3->unkC84[var_a0] == 0) {
+                    var_s3->unkC84[var_a0] = temp_v0_2->index;
+                } else {
+                    var_a0 += 1;
+                    goto loop_20;
+                }
+            }
+        }
+        var_s5 += 1;
+        var_s3 = (DrawObjFull *)((u8 *)var_s3 + 0x1100);
+        goto loop_22;
+    }
+    var_s5 += 1;
+    var_s3 = (DrawObjFull *)((u8 *)var_s3 + 0x1100);
+    goto loop_22;
+}
+#endif
 #endif
 
 typedef struct {
@@ -583,6 +646,7 @@ void func_005BF4C0(EventMsg *m) {
 }
 
 /* 0x62: a message (args[0..4]); a stock one when our character is in no state to (status 0x80) */
+#ifndef VERSION_F2
 s32 func_0065D090(u32 *args) {
     EventMsg m;
 
@@ -615,6 +679,57 @@ s32 func_0065D090(u32 *args) {
     D_0048BF50[0] = 0;
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0065D090(u32 *args) {
+    u8 frame[0x20];
+    s32 temp_v1;
+
+    u32 *var_a0;
+
+    var_a0 = args;
+    if (FIELD(((u8 *)&D_00476DD0->unkBA0 + (D_0048BF60.unk1D * 0x1100)), s32, 0) & 0x30) {
+        if (D_0048BF60.unk28 == 0) {
+            var_a0 = D_006E3510;
+            D_0048BF60.unkA7 = 1;
+            goto block_4;
+        }
+        return 0;
+    }
+block_4:
+    D_0048BF60.unk28 = 1;
+    temp_v1 = FIELD(((u8 *)&D_00476DD0->unkBA0 + (D_0048BF60.unk1D * 0x1100)), s32, 0);
+    if (temp_v1 & 0x140) {
+        if (temp_v1 & 0x30) {
+            FIELD(frame, s16, 0x10) = (s16)FIELD(var_a0, u32, 0);
+            FIELD(frame, s16, 0x12) = (s16)FIELD(var_a0, s32, 4);
+            FIELD(frame, s16, 0x14) = (s16)FIELD(var_a0, s32, 8);
+            FIELD(frame, s16, 0x16) = (s16)FIELD(var_a0, s32, 0xC);
+            FIELD(frame, s16, 0x18) = (s16)FIELD(var_a0, s32, 0x10);
+            FIELD(frame, s16, 0x1E) = 0;
+            FIELD(frame, s16, 0x1C) = 0;
+            FIELD(frame, s16, 0x1A) = 0;
+            func_005BF4C0((EventMsg *) (frame + 0x10));
+        } else {
+            D_0048BF60.unkA7 = 1;
+        }
+    } else {
+        FIELD(frame, s16, 0x10) = (s16)FIELD(var_a0, u32, 0);
+        FIELD(frame, s16, 0x12) = (s16)FIELD(var_a0, s32, 4);
+        FIELD(frame, s16, 0x14) = (s16)FIELD(var_a0, s32, 8);
+        FIELD(frame, s16, 0x16) = (s16)FIELD(var_a0, s32, 0xC);
+        FIELD(frame, s16, 0x18) = (s16)FIELD(var_a0, s32, 0x10);
+        FIELD(frame, s16, 0x1E) = 0;
+        FIELD(frame, s16, 0x1C) = 0;
+        FIELD(frame, s16, 0x1A) = 0;
+        func_005BF4C0((EventMsg *) (frame + 0x10));
+    }
+    if (D_0048BF60.unkA7 != 0) {
+        func_00635780(0);
+    }
+    *D_0048BF50 = 0;
+    return 0;
+}
+#endif
 
 /* if character kind args[0] is (args[1] 1) or isn't (0) one of the players */
 s32 func_0065F770(u32 *args) {
@@ -1050,6 +1165,7 @@ s32 func_005BD280(MsgFile *src, MsgFile *acc) {
 /* Load the messages being shown (D_0048BF60.msgs: file dm<text><text><speaker>.bin each) and
    merge their tables in work memory. mode 0 uses unk4C/unk68's memory, 1 unk6C's. */
 #ifdef NON_MATCHING   /* register allocation: the original keeps &acc.n1 in fp */
+#ifndef VERSION_F2
 s32 func_005BCEA0(s32 mode) {
     char name[0x80];
     MsgFile f;
@@ -1141,6 +1257,109 @@ s32 func_005BCEA0(s32 mode) {
     func_001D7260(mode);
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_005BCEA0(s32 mode) {
+    u8 frame[0x160];
+    s32 temp_a0_2;
+    s32 temp_s0;
+    s32 temp_s1;
+    s32 var_s3;
+    u8 *temp_a0;
+    u8 *var_s2;
+    u8 *var_s2_2;
+    u8 *temp_v0;
+
+    u8 *temp_v0_2;
+
+    FIELD(frame, s32, 0xA0) = 0;
+    FIELD(frame, s32, 0xA4) = 0;
+    FIELD(frame, s32, 0xA8) = 0;
+    FIELD(frame, s32, 0xAC) = 0;
+    if (mode == 0) {
+        FIELD(frame, s32, 0xB0) = D_00306590.unk4C;
+        FIELD(frame, u8 *, 0xB4) = (u8 *)(D_00306590.unk4C + 0x4000);
+        FIELD(frame, u8 *, 0xB8) = (u8 *)(D_00306590.unk4C + 0x8000);
+        memset((u8 *) D_00306590.unk4C, 0, 0x3000);
+    } else {
+        temp_a0 = D_00306590.unk6C + 0x18000;
+        FIELD(frame, s32, 0xB0) = (s32)temp_a0;
+        FIELD(frame, u8 *, 0xB4) = D_00306590.unk6C + 0x19000;
+        FIELD(frame, u8 *, 0xB8) = D_00306590.unk6C + 0x1A000;
+        memset(temp_a0, 0, 0x3000);
+    }
+    var_s3 = 0;
+    while (var_s3 < (s32)D_0048BF60.unk3B) {
+        if (mode != 0) {
+            var_s2 = D_00306590.unk6C;
+        } else {
+            var_s2 = (u8 *)(D_00306590.unk4C + 0x40000);
+        }
+        memset((frame + 0xE0), 0, 0x80);
+        if (D_00306590.unk17 == 0) {
+            temp_v0 = (u8 *)&D_0048BF60 + (var_s3 * 3);
+            sprintf((char *)(frame + 0xE0), D_0070A1E0, D_00306590.unk1A, FIELD(temp_v0, u8, 0x66), FIELD(temp_v0, u8, 0x67), FIELD(temp_v0, u8, 0x68) + 0x61);
+            if (func_001CFBB0((const char *)(frame + 0xE0), var_s2, 1, 0) != 0) {
+                goto block_12;
+            }
+        } else {
+            temp_v0_2 = (u8 *)&D_0048BF60 + (var_s3 * 3);
+            sprintf((char *)(frame + 0xE0), D_0070A210, FIELD(temp_v0_2, u8, 0x66), FIELD(temp_v0_2, u8, 0x67), FIELD(temp_v0_2, u8, 0x68) + 0x61);
+            if (func_001A96E0((const char *)(frame + 0xE0), var_s2) != 0) {
+block_12:
+                if (func_005BD4C0(var_s2, (MsgFile *)(frame + 0xC0)) == 0) {
+                    func_005BD280((MsgFile *)(frame + 0xC0), (MsgFile *)(frame + 0xA0));
+                }
+            }
+        }
+        var_s3 += 1;
+    }
+    D_0023BD70 = NULL;
+    D_0035FFD0.unk14 = 0;
+    D_0023BD64 = 0;
+    D_0035FFD0.unk16 = 0;
+    D_0023BD60 = 0;
+    D_0035FFD0.unk18 = 0;
+    D_0023BD5C = 0;
+    D_0035FFD0.unk1C = 0;
+    D_0023BD58 = NULL;
+    D_0035FFD0.unk20 = 0;
+    D_0023BD54 = 0;
+    D_0035FFD0.unk22 = 0;
+    D_0023BD40 = 0;
+    D_0035FFD0.unk2E = 0;
+    D_0035FFD0.n2 = (s16)FIELD(frame, s32, 0xA8);
+    D_0035FFD0.n3 = (s16)FIELD(frame, s32, 0xAC);
+    D_0035FFD0.count = FIELD(frame, s32, 0xA0);
+    if (mode == 0) {
+        var_s2_2 = D_00306590.unk68 + 0x40000;
+        D_0023BD50 = var_s2_2;
+        memset(var_s2_2, 0, 0x18000);
+    } else {
+        var_s2_2 = D_00306590.unk6C;
+        D_0023BD50 = var_s2_2;
+        memset(var_s2_2, 0, 0x18000);
+    }
+    func_0018D630((s8 *) var_s2_2, (s8 *)FIELD(frame, s32, 0xB0), FIELD(frame, s32, 0xA4) * 0x18);
+    temp_a0_2 = FIELD(frame, s32, 0xA4);
+    if (temp_a0_2 != 0) {
+        D_0023BD74 = (MsgCue *) var_s2_2;
+    } else {
+        D_0023BD74 = NULL;
+    }
+    temp_s1 = (s32)(var_s2_2 + (temp_a0_2 * 0x60) + 3) & ~3;
+    D_0023BD6C = (MsgAction *) temp_s1;
+    func_0018D630((s8 *) temp_s1, (s8 *)FIELD(frame, u8 *, 0xB4), FIELD(frame, s32, 0xA8) * 0x28);
+    temp_s0 = (temp_s1 + (FIELD(frame, s32, 0xA8) * 0xA0) + 3) & ~3;
+    func_0018D630((s8 *) temp_s0, (s8 *)FIELD(frame, u8 *, 0xB8), FIELD(frame, s32, 0xAC) * 0x28);
+    if (FIELD(frame, s32, 0xAC) != 0) {
+        D_0023BD68 = (MsgCall *) temp_s0;
+    } else {
+        D_0023BD68 = NULL;
+    }
+    func_001D7260(mode);
+    return 0;
+}
+#endif
 #endif
 
 void func_005BF080(void);
@@ -1720,6 +1939,7 @@ s32 func_0065C300(s32 *args) {
 
 /* For the players playing character args[0]: their 3-byte state in the scene (0x280) = {0,
    args[1], args[2]}; when that's us, a flag for the script. */
+#ifndef VERSION_F2
 s32 func_0065D270(u32 *args) {
     u8 kind;
     u8 me;
@@ -1748,6 +1968,33 @@ s32 func_0065D270(u32 *args) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0065D270(u32 *args) {
+    s32 var_a7;
+    s32 var_v0;
+    u8 *temp_a2;
+
+    u8 *temp_v0;
+
+    var_a7 = 0;
+    var_v0 = 0 * 0x10;
+    do {
+        temp_a2 = (u8 *)D_00476DD0 + ((var_v0 + var_a7) << 8);
+        if (FIELD(args, u8, 0) == FIELD(temp_a2, u8, 0xBB0)) {
+            temp_v0 = (u8 *)(u8 *)&D_0048AC10 + (var_a7 * 3);
+            FIELD(temp_v0, s8, 0x280) = 0;
+            FIELD(temp_v0, u8, 0x281) = (u8)FIELD(args, u8, 4);
+            FIELD(temp_v0, u8, 0x282) = (u8)FIELD(args, u8, 8);
+            if (D_0048BF60.unk1D == FIELD(temp_a2, u8, 3)) {
+                *D_0048BF50 = 1;
+            }
+        }
+        var_a7 += 1;
+        var_v0 = var_a7 * 0x10;
+    } while (var_a7 < 4);
+    return 0;
+}
+#endif
 
 void func_005C1AC0(DrawObjFull *p, u8 slot);
 
@@ -2671,8 +2918,6 @@ void func_005F5320(DrawObjFull *o);
 
 /* Script op: player args[0] (4: ours) goes to room args[4], start point args[8]; room 0xF0: a
    start point of this room; 0xF1: where it was already told. */
-s32 func_0065D300(u8 *args);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_0065D300(u8 *args) {
     u8 n = args[0];
     u8 room = args[4];
@@ -2703,4 +2948,3 @@ s32 func_0065D300(u8 *args) {
     }
     return 0;
 }
-#endif

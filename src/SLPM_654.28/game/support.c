@@ -309,6 +309,7 @@ s32 func_005F61C0(DrawObjFull *o) {
 /* After 0xA3-0xAD (being supported): any button lets go (online by a message to the other). */
 s32 func_005F6DB0(DrawObjFull *o);
 #ifdef NON_MATCHING   /* jump table indexed with addi */
+#ifndef VERSION_F2
 s32 func_005F6DB0(DrawObjFull *o) {
     DrawObjFull *p = func_006350A0(o);
 
@@ -363,10 +364,102 @@ s32 func_005F6DB0(DrawObjFull *o) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+u8 func_005C14C0(DrawObjFull *o, u16 id);
+void func_0062EBF0(DrawObjFull *o, u8 what);
+
+s32 func_005F6DB0(DrawObjFull *o) {
+    DrawObjFull *temp_v0 = func_006350A0(o);
+
+    if (temp_v0 == NULL) {
+        o->act[0] = 1;
+        o->act[1] = 0xAD;
+        o->act[2] = 0xFF;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if ((o->unkBA0 & 2) && (func_005C14C0(temp_v0, 0x1A2) != 0)) {
+        func_0062EBF0(o, 3);
+    }
+    if (o->type == 0 && func_0061D9A0(o) != 0) {
+        return 1;
+    }
+    switch (temp_v0->act[0]) {
+    case 1:
+        if ((temp_v0->act[1] != 0xDD) && (temp_v0->act[1] != 0xB5) && (temp_v0->act[1] != 0xA2)) {
+            switch (o->act[1]) {
+            case 0xA3:
+            case 0xA4:
+            case 0xA5:
+            case 0xA6:
+            case 0xA7:
+            case 0xA8:
+            case 0xA9:
+            case 0xAA:
+            case 0xAB:
+                if (o->ctrl.pressed & 0xE3F) {
+                    if (func_001AF510() == 1) {
+                        o->unkC64 = 2;
+                        o->unkC65 = 4;
+                        o->unkC66 = func_00635120(temp_v0);
+                        func_0064C620(o, 8);
+                        o->unkC64 = 0;
+                        o->act[0] = 1;
+                        o->act[1] = 0xAD;
+                        o->act[2] = 0;
+                        o->act[3] = 0;
+                        func_00635920(o);
+                        o->act[3] = 0;
+                    } else {
+                        temp_v0->act[0] = 1;
+                        temp_v0->act[1] = 0xA2;
+                        temp_v0->act[3] = 0;
+                        temp_v0->act[2] = 0;
+                    }
+                    return 1;
+                }
+                return 0;
+            default:
+
+                return 0;
+            }
+        } else {
+            o->act[0] = 1;
+            o->act[1] = 0xAD;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            o->act[3] = 0;
+            return 1;
+        }
+        break;
+    case 2:
+        if (temp_v0->act[1] == 0x25) {
+            o->act[0] = 1;
+            o->act[1] = 0xAD;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            o->act[3] = 1;
+            return 1;
+        }
+    default:
+        o->act[0] = 1;
+        o->act[1] = 0xAD;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        o->act[3] = 0;
+        return 1;
+    }
+}
+#endif
 #endif
 
 /* At the end of 0xB7: half the time unkBB0 goes up by 15 (at most 100), else back to 0; a message
    for each. */
+#ifndef VERSION_F2
 s32 func_005F7BC0(DrawObjFull *o) {
     u8 won;
 
@@ -393,6 +486,33 @@ s32 func_005F7BC0(DrawObjFull *o) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_005F7BC0(DrawObjFull *o) {
+    s32 temp_v1;
+
+    if (o->type == 0 && func_0061D9A0(o) != 0) {
+        return 1;
+    }
+    if (o->act[2] != 3) {
+        return 0;
+    }
+    temp_v1 = ((func_001ADEF0(1) & 0xFFFF & 1) == 0) & 0xFF;
+    if (temp_v1 != 0) {
+        o->unkBB0 += 10.0f;
+        if (!(o->unkBB0 <= 100.0f)) {
+            o->unkBB0 = 100.0f;
+        }
+    } else {
+        o->unkBB0 = 0.0f;
+    }
+    if (temp_v1 != 0) {
+        func_00540080(0x16);
+    } else {
+        func_00540080(0x17);
+    }
+    return 1;
+}
+#endif
 
 /* After 0xB6. */
 s32 func_005F7CA0(DrawObjFull *o) {

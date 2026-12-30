@@ -66,6 +66,7 @@ typedef struct {
 #define RAM(t) (*(RamWork **)&(t)->unkC40)
 
 /* Kind 0. */
+#ifndef VERSION_F2
 void func_00601ED0(Thing *t) {
     t->unk54A = 0x17;
     t->unk32 = 0xFF;
@@ -83,6 +84,23 @@ void func_00601ED0(Thing *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00601ED0(Thing *t) {
+    t->unk54A = 0x17;
+    t->unk32 = 0xFF;
+    t->unkBA5 = 0;
+    t->unkC94 |= 0x301;
+    if (t->act[0] != 0) {
+        func_0055C030(t, 1.0f);
+        return;
+    }
+    t->act[0]++;
+    t->visible = 1;
+    t->shadow = 0;
+    func_0055BC70(t, 0.0f, 0x64, 0.0f);
+    func_0055C4E0(t);
+}
+#endif
 
 /* Kind 0x1D's box: a zone of kind 0x86 (things don't go in) with these corners, floor and ceiling. */
 void *func_00595FF0(s32 *corners, s32 bottom, s32 top) {

@@ -436,6 +436,7 @@ void func_0082A690(DrawObjFull *obj, u16 v);    /* SINGLE.BIN */
 
 s32 func_006CF4F0(u32 *args);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_006CF4F0(u32 *args) {
     s32 a = args[1];
     s32 k = args[2];
@@ -463,8 +464,45 @@ s32 func_006CF4F0(u32 *args) {
     func_0082A690(p, 0);
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_006CF4F0(u32 *args) {
+    DrawObjFull *temp_s0;
+    s32 temp_a1;
+
+    s32 var_v0;
+
+    temp_a1 = FIELD(args, s32, 8);
+    temp_s0 = &D_00476DD0[FIELD(args, u32, 0)];
+    if (temp_s0->active != 0) {
+        if (temp_s0->isNpc == 0) {
+            return 0;
+        }
+        FIELD(temp_s0, s32, 0x10C8) = (s32)FIELD(args, s32, 4);
+        switch (temp_a1) {
+        default:
+            FIELD(temp_s0, s32, 0x10C4) = (temp_a1 != 0) ? -1 : 4;
+            break;
+        case 1:
+            FIELD(temp_s0, s32, 0x10C4) = 2;
+            break;
+        case 2:
+            FIELD(temp_s0, s32, 0x10C4) = 0;
+            break;
+        case 3:
+            var_v0 = 1;
+            FIELD(temp_s0, s32, 0x10C4) = var_v0;
+            break;
+        }
+        func_00823340(temp_s0, 0);
+        func_0082A690(temp_s0, 0);
+        return 0;
+    }
+    return 0;
+}
+#endif
 #endif
 
+#ifndef VERSION_F2
 s32 func_006CF5E0(u32 *args) {
     DrawObjFull *p = &D_00476DD0[args[0]];
 
@@ -477,6 +515,24 @@ s32 func_006CF5E0(u32 *args) {
     func_0082A690(p, 0);
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_006CF5E0(u32 *args) {
+    DrawObjFull *temp_s0;
+
+    temp_s0 = &D_00476DD0[*args];
+    if (temp_s0->active != 0) {
+        if (temp_s0->isNpc == 0) {
+            return 0;
+        }
+        FIELD(temp_s0, s32, 0x10C8) = 0;
+        FIELD(temp_s0, s32, 0x10C4) = -1;
+        func_00823340(temp_s0, 0);
+        func_0082A690(temp_s0, 0);
+        return 0;
+    }
+    return 0;
+}
+#endif
 
 /* Every partner: unk10A8 = args[0] (0-2). */
 s32 func_006CF670(u32 *args);

@@ -99,6 +99,7 @@ void func_006391E0(DrawObjFull *p) {
 /* The others. */
 void func_00639400(DrawObjFull *p);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_00639400(DrawObjFull *p) {
     if (func_001AF510() == 0) {
         p->unk1E2 = D_00306590.unk1C;
@@ -168,11 +169,212 @@ void func_00639400(DrawObjFull *p) {
         p->unkBA4 &= ~0x81;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_00753370[];
+s32 F2_func_007D70C0();
+void func_001B2870(s8 *fmt, s64 arg1, s64 arg2, s64 arg3, s64 arg4, s64 arg5, s64 arg6, s64 arg7, ...);
+s32 func_00826850(DrawObjFull *obj, f32 *pos, s32 room);
+
+void func_00639400(DrawObjFull *p) {
+    s32 var_v1;
+
+    if (func_001AF510() != 0) {
+        if (func_001AF4D0() != 1) {
+            goto block_15;
+        }
+        if (p->isNpc == 0) {
+            goto block_15;
+        }
+        if (!(p->unkBA0 & 0x80)) {
+            goto block_12;
+        }
+        var_v1 = p->unkBA4 | 4;
+        p->unkBA4 = var_v1;
+        return;
+    }
+    p->unk1E2 = D_00306590.unk1C;
+    p->unk38[0] = D_00476DD0->unk38[0];
+    p->unk38[1] = D_00476DD0->unk38[1];
+    p->unk38[2] = D_00476DD0->unk38[2];
+    p->visible = 1;
+    if (p->type != 0) {
+        p->unk54F = 0;
+        p->unk548 &= ~1;
+        p->act[0] = 1;
+        p->act[1] = 0;
+        p->act[2] = 1;
+        p->act[3] = 0;
+        func_00635920(p);
+        func_005A4490(p, 0x2050, 0.0f, 0.0f);
+        func_0055C4E0((DrawObjFull *)p);
+        return;
+    }
+    if (p->isNpc == 0) {
+        p->unk54F = 0;
+        p->unk548 &= ~1;
+        p->act[0] = 1;
+        p->act[1] = 0;
+        p->act[2] = 1;
+        p->act[3] = 0;
+        func_00635920(p);
+        func_005A4490(p, 0x2050, 0.0f, 0.0f);
+        func_0055C4E0((DrawObjFull *)p);
+        return;
+    }
+    p->unk100C = F2_func_007D70C0(p->unk38, p->unk1E2, 0);
+    if (p->unk100C != -1) {
+        goto block_5;
+    }
+    p->unk100C = 0;
+block_5:
+    if (func_00826850(p, p->unk38, (s32)p->unk1E2) != -1) {
+        p->unk54F = 0;
+        p->unk548 &= ~1;
+        p->act[0] = 1;
+        p->act[1] = 0;
+        p->act[2] = 1;
+        p->act[3] = 0;
+        func_00635920(p);
+        func_005A4490(p, 0x2050, 0.0f, 0.0f);
+        func_0055C4E0((DrawObjFull *)p);
+        return;
+    }
+    func_001B2870((s8 *) F2_D_00753370, 0, 0, 0, 0, 0, 0, 0);
+    p->unk54F = 0;
+    p->unk548 &= ~1;
+    p->act[0] = 1;
+    p->act[1] = 0;
+    p->act[2] = 1;
+    p->act[3] = 0;
+    func_00635920(p);
+    func_005A4490(p, 0x2050, 0.0f, 0.0f);
+    func_0055C4E0((DrawObjFull *)p);
+    return;
+    if (func_001AF4D0() != 1) {
+        goto block_15;
+    }
+    if (p->isNpc == 0) {
+        goto block_15;
+    }
+    if (!(p->unkBA0 & 0x80)) {
+        goto block_12;
+    }
+    var_v1 = p->unkBA4 | 4;
+    p->unkBA4 = var_v1;
+    return;
+block_12:
+    if (!(p->unkBA4 & 0x80)) {
+        p->unkBA4 &= ~0x81;
+        p->act[0] = 1;
+        p->act[1] = 0;
+        p->act[2] = 0;
+        p->act[3] = 0;
+        func_00635920(p);
+        return;
+    }
+    if (!(p->unkBA4 & 1)) {
+        goto block_15;
+    }
+    p->unkBA4 &= ~0x81;
+    p->act[0] = 1;
+    p->act[1] = 0;
+    p->act[2] = 0;
+    p->act[3] = 0;
+    func_00635920(p);
+    return;
+block_15:
+    if (!(p->unkBA0 & 0x140)) {
+        goto block_17;
+    }
+    p->unkBA0 |= 0x80;
+block_17:
+    if (p->unk1E2 != D_00306590.unk1C) {
+        if (!(p->unkBA0 & 0x80)) {
+            var_v1 = p->unkBA4 & ~0x81;
+            p->unkBA4 = var_v1;
+            return;
+        }
+        var_v1 = p->unkBA4 & ~1;
+        p->unkBA4 = var_v1;
+        return;
+    }
+    if (p->act[0] != 1) {
+        goto block_21;
+    }
+    if (p->act[1] != 0xD7) {
+        goto block_21;
+    }
+    p->unkBA4 &= ~1;
+block_21:
+    var_v1 = p->unkBA4 | 4;
+    if (!(p->unkBA4 & 1)) {
+        p->unkBA4 = var_v1;
+        return;
+    }
+    p->unkBA4 &= ~1;
+    if (p->act[0] >= 8) {
+        p->act[0] = 1;
+        p->act[1] = 0;
+        p->act[2] = 0;
+        p->act[3] = 0;
+        func_00635920(p);
+        return;
+    }
+    switch (p->act[0]) {
+    case 4: goto swNone_4;
+    case 1: goto swNone_1;
+    case 0: goto swNone_0;
+    case 2: goto swNone_2;
+    case 3: goto swNone_3;
+    case 5: goto swNone_5;
+    }
+swNone_4:;
+    var_v1 = p->unkBA4 | 4;
+    p->unkBA4 = var_v1;
+    return;
+swNone_1:;
+    if (p->act[1] != 0x60) {
+        p->act[0] = 1;
+        p->act[1] = 0;
+        p->act[2] = 0;
+        p->act[3] = 0;
+        func_00635920(p);
+        return;
+    }
+    var_v1 = p->unkBA4 | 4;
+    p->unkBA4 = var_v1;
+    return;
+swNone_0:;
+swNone_2:;
+swNone_3:;
+swNone_5:;
+    p->act[0] = 1;
+    p->act[1] = 0;
+    p->act[2] = 0;
+    p->act[3] = 0;
+    func_00635920(p);
+    return;
+    p->unkBA4 = var_v1;
+    return;
+    if (!(p->unkBA0 & 0x80)) {
+        var_v1 = p->unkBA4 & ~0x81;
+        p->unkBA4 = var_v1;
+        return;
+    }
+    var_v1 = p->unkBA4 & ~1;
+    p->unkBA4 = var_v1;
+    return;
+    var_v1 = p->unkBA4 & ~0x81;
+    p->unkBA4 = var_v1;
+    return;
+}
+#endif
 #endif
 
 /* A player's state when a room starts. */
 void func_00639650(DrawObjFull *p);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_00639650(DrawObjFull *p) {
     u8 i;
 
@@ -219,6 +421,62 @@ void func_00639650(DrawObjFull *p) {
     }
     func_001AF1C0(p->kind);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_007E94E0(DrawObjFull *o, s32 a);
+
+void func_00639650(DrawObjFull *p) {
+    s32 var_v0;
+
+    u32 var_s1;
+
+    if (p->active != 0) {
+        p->unkBA0 &= 0xFDFFFFFF;
+        p->unkD32 = 0;
+        func_001924A0(FIELD(p->model, FlBone *, 0x820));
+        p->unk4E4[0] = 0.0f;
+        var_s1 = 0;
+        p->unk4E4[1] = 0.0f;
+        p->unk4E4[2] = 0.0f;
+        var_v0 = 0 << 5;
+        do {
+            memset((u8 *)p + var_v0 + 0x1E4, 0, 0x20);
+            var_s1 += 1;
+            var_v0 = var_s1 << 5;
+        } while (var_s1 < 0xC);
+        p->unkBA4 |= 0x08000000;
+        p->unkBD0 = 0;
+        p->unkCE8 = -1;
+        p->unkCEC = 0;
+        p->unkCF0 = 0;
+        p->unkBA4 &= 0xFFFF3FFF;
+        p->unkBA0 &= 0xF7FFE7FF;
+        p->unkBA0 &= ~0x400;
+        p->unk548 &= ~1;
+        p->unkB90 = 0.0f;
+        p->unk520 = 0;
+        p->unkF4[0x4B] = 0;
+        p->unkC64 = 0;
+        if (p->unkAD4 == 2) {
+            p->unkAD4 = 0;
+        }
+        if (func_001AF4D0() == 1) {
+            if (p->kind == 0) {
+                func_006391E0(p);
+            } else {
+                func_00639400(p);
+            }
+            if (p->isNpc != 0) {
+                F2_func_007E94E0(p, 0);
+            }
+        } else if (p->kind == D_0048BF60.unk1D) {
+            func_006391E0(p);
+        } else {
+            func_00639400(p);
+        }
+        func_001AF1C0(p->kind);
+    }
+}
+#endif
 #endif
 
 /* The players when a room starts, then what goes with them. */
@@ -281,6 +539,7 @@ void func_00633BC0(DrawObjFull *p);
 /* Once a frame: the players (offline, each one is "us" in turn while it runs). */
 void func_006383E0(void);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_006383E0(void) {
     DrawObjFull *p;
     s8 area;
@@ -383,6 +642,162 @@ void func_006383E0(void) {
         D_0048BF60.unk1D = 0;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_00395720[][0x3C];
+void F2_func_0063E070(u8 *arg0, s32 arg1);
+s32 F2_func_0063E970(u8 *arg0);
+void F2_func_0068AA90(s32 arg0, s32 arg1);
+void F2_func_007E9620(void);
+void F2_func_007E99D0(DrawObjFull *obj);
+s32 func_001B6980(s32 a);
+void func_0064E360(DrawObjFull *o, u8 kind, u8 item);
+
+void func_006383E0(void) {
+    u8 frame[0x40];
+    DrawObjFull *temp_s0;
+    s32 temp_a1;
+    s32 var_a0;
+    s32 var_s1;
+    s32 var_v0;
+    s32 var_v0_2;
+    s32 var_v0_3;
+    u8 temp_a0;
+    u8 temp_a0_2;
+    u8 temp_a1_2;
+
+    u8 temp_a1_3;
+
+    var_s1 = 0;
+    if (func_001AF4D0() == 1) {
+        F2_func_007E9620();
+        var_s1 = 0;
+    }
+    var_a0 = 0 & 0xFF;
+    do {
+        temp_s0 = &D_00476DD0[var_a0];
+        var_v0 = var_s1 + 1;
+        if (temp_s0->active != 0) {
+            D_0023BF0C = 0;
+            temp_s0->unk190 = 0x1FFFF;
+            FIELD(temp_s0, s32, 0x194) = 0;
+            temp_s0->unkC82 = 0;
+            temp_s0->unkD92 = 0;
+            temp_s0->unkB9D[1] = 0;
+            temp_s0->unk54A = 0;
+            temp_s0->unkBDC[0] = 0;
+            temp_s0->unkBDC[1] = 0;
+            temp_s0->unk548 &= ~2;
+            temp_s0->unkBA0 &= 0xFBFF77FF;
+            temp_s0->unkBA4 &= ~0x40;
+            temp_s0->unk553 = 1;
+            temp_s0->unkCAA[3] = 0;
+            temp_s0->unkFAB = 0;
+            if (temp_s0->unk31[1] == 0xFF) {
+                temp_s0->unk31[1] = 0;
+            }
+            if (func_001AF4D0() == 1) {
+                D_0048BF60.unk1D = temp_s0->kind;
+                if (temp_s0->isNpc != 0) {
+                    F2_func_007E99D0(temp_s0);
+                }
+            }
+            if (D_0048BF60.unk28 == 0) {
+                if (temp_s0->unk1E2 != D_00306590.unk1C) {
+                    temp_s0->visible = 0;
+                    if (func_001AF4D0() == 1) {
+                        func_00637B40(temp_s0);
+                    }
+                    temp_s0->unkC53[0] = 0;
+                    temp_s0->unkBA0 &= ~0x2000;
+                    temp_s0->unkBA0 &= 0xFEFFFFFF;
+                    temp_s0->unkBA4 &= 0xFA9CFEFF;
+                } else {
+                    if (!(temp_s0->unkBA0 & 0x100)) {
+                        temp_s0->visible = 1;
+                    }
+                    goto block_17;
+                }
+            } else {
+block_17:
+                func_005E9220(temp_s0);
+                func_001AFC60(temp_s0);
+                temp_s0->unkBA4 &= 0xFA9DFFFF;
+                if (func_001AF510() == 1) {
+                    if (temp_s0->kind != D_0048BF60.unk1D) {
+                        memset(&temp_s0->ctrl, 0, 0x30);
+                    }
+                }
+                func_00637C60(temp_s0);
+                func_006399A0(temp_s0);
+                if (func_00632DC0(temp_s0) != 0) {
+                    func_0062CB30(temp_s0);
+                    temp_s0->unk54A |= 4;
+                } else {
+                    func_0062CA30((Thing *) temp_s0);
+                    func_0062CB30(temp_s0);
+                }
+                func_0062CD00(temp_s0);
+                func_0062CC50(temp_s0);
+                if (temp_s0->unkBA4 & 0x08000000) {
+                    temp_s0->unkBA4 &= 0xF7FFFFFF;
+                    func_00346B90(temp_s0);
+                }
+                F2_func_0063E970((u8 *)temp_s0);
+                if (func_0067DA50((s8 *)(frame + 0x3F), temp_s0->unk38) != 0) {
+                    temp_s0->unk170 += func_0067DAF0(temp_s0->unkCB0);
+                    temp_s0->unk54A |= 1;
+                    temp_a1 = temp_s0->unkBA0;
+                    if (temp_a1 & 0x100) {
+                        temp_s0->unkBA0 = temp_a1 & 0xFEFFFFFF;
+                        temp_a0 = temp_s0->unkCB0;
+                        temp_a1_2 = temp_s0->kind;
+                        if ((1 << (temp_a1_2 & 3)) & FIELD(((u8 *)D_00395720 + (temp_a0 << 6)), u8, 0x19)) {
+                            F2_func_0068AA90((s32)temp_a0, (s32)temp_a1_2);
+                            func_0064E360(temp_s0, 6, temp_s0->unkCB0);
+                        }
+                    } else {
+                        var_v0_2 = temp_a1 | 0x01000000;
+                        goto block_36;
+                    }
+                } else if ((temp_s0->unkBA0 & 0x01000000) && !(temp_s0->unk54A & 2)) {
+                    temp_a0_2 = temp_s0->unkCB0;
+                    temp_a1_3 = temp_s0->kind;
+                    if ((1 << (temp_a1_3 & 3)) & FIELD(((u8 *)D_00395720 + (temp_a0_2 << 6)), u8, 0x19)) {
+                        F2_func_0068AA90((s32)temp_a0_2, (s32)temp_a1_3);
+                        func_0064E360(temp_s0, 6, temp_s0->unkCB0);
+                    }
+                    var_v0_2 = temp_s0->unkBA0 & 0xFEFFFFFF;
+block_36:
+                    temp_s0->unkBA0 = var_v0_2;
+                }
+                func_00633BC0(temp_s0);
+                if (temp_s0->unkD92 != 0) {
+                    func_0064C620(temp_s0, 7);
+                    temp_s0->unkD92 = 0;
+                }
+                temp_s0->unkC53[0] = 0;
+                temp_s0->unk10A9 = 0;
+                if (func_001B6980(8) != 0) {
+                    var_v0_3 = temp_s0->unkBA0 | 0x10000000;
+                } else {
+                    var_v0_3 = temp_s0->unkBA0 & 0xEFFFFFFF;
+                }
+                temp_s0->unkBA0 = var_v0_3;
+                F2_func_0063E070((u8 *)temp_s0, 0);
+                if (temp_s0->kind == D_0048BF60.unk1D) {
+                    D_0048BF60.unkB9 = 0;
+                }
+            }
+            var_v0 = var_s1 + 1;
+        }
+        var_s1 = var_v0 & 0xFF;
+        var_a0 = var_s1 & 0xFF;
+    } while (var_s1 < 8);
+    if (func_001AF4D0() == 1) {
+        D_0048BF60.unk1D = 0;
+    }
+}
+#endif
 #endif
 
 /* The play record: distance moved and frames spent in each condition. */

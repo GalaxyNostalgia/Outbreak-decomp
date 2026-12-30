@@ -76,6 +76,7 @@ extern ObjModelInfo D_006EF480[];
 void *memset(void *p, s32 c, u32 n);
 void *memcpy(void *dst, const void *src, u32 n);
 
+#ifndef VERSION_F2
 void func_0067ACB0(void) {
     memset(D_00395720, 0, sizeof(D_00395720));
     memset(&D_00395EA0, 0, sizeof(D_00395EA0));
@@ -87,6 +88,19 @@ void func_0067ACB0(void) {
     D_0023BF4C = 0;
     D_0023BF44 = 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s8 F2_D_0024B19C;
+
+void func_0067ACB0(void) {
+    memset(D_00395720, 0, 0x400);
+    memset((u8 *)&D_00395EA0, 0, 0x930);
+    D_0023BF54 = 0;
+    D_0023BF50 = 0;
+    D_0023BF4C = 0;
+    D_0023BF44 = 0;
+    F2_D_0024B19C = 0;
+}
+#endif
 
 RoomObj *func_0067AD30(s8 a, s8 b, s16 type);
 #ifdef NON_MATCHING   /* first draft */
@@ -249,6 +263,7 @@ ItemObj *func_00560900(s32 at);
 void func_0018F7C0(f32 *m);
 
 /* A new thing for a room object of type. */
+#ifndef VERSION_F2
 ItemObj *func_0067B6A0(u16 type) {
     RoomObjFns fns = D_006E57F0;
     ItemObj *o;
@@ -277,6 +292,39 @@ ItemObj *func_0067B6A0(u16 type) {
     func_0018F7C0(o->mat);
     return o;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+ItemObj *func_0067B6A0(u16 type, s32 a1, s32 a2) {
+    u8 frame[0x60];
+
+    ItemObj *temp_v0;
+
+    FIELD(frame, u128, 0x50) = FIELD((u8 *)&D_006E57F0, u128, 0);
+    temp_v0 = func_00560900(1);
+    if (temp_v0 == NULL) {
+        return NULL;
+    }
+    temp_v0->active = 1;
+    temp_v0->unk1 = 0;
+    temp_v0->unk2 = 8;
+    temp_v0->id = type;
+    temp_v0->unk4 = 2;
+    temp_v0->update = FIELD((((a1 & 0xFF) * 4) + (s32)frame), u8 *, 0x50);
+    temp_v0->draw = D_00341EB0;
+    temp_v0->model = a2 & 0xFF;
+    temp_v0->flags = 0;
+    temp_v0->pos[2] = 0.0f;
+    temp_v0->pos[1] = 0.0f;
+    temp_v0->pos[0] = 0.0f;
+    temp_v0->rot[2] = 0;
+    temp_v0->rot[1] = 0;
+    temp_v0->rot[0] = 0;
+    temp_v0->scale[2] = 1.0f;
+    temp_v0->scale[1] = 1.0f;
+    temp_v0->scale[0] = 1.0f;
+    func_0018F7C0(temp_v0->mat);
+    return temp_v0;
+}
+#endif
 
 extern u8 D_00470930[];
 u8 func_00551690(u8 model);
@@ -286,6 +334,7 @@ void func_0067AF70(RoomObj *o);
 void func_0067BDD0(RoomObj *o);
 
 /* Makes room object o's thing, turned and set up. */
+#ifndef VERSION_F2
 ItemObj *func_0067B7A0(RoomObj *r) {
     ItemObj *o;
     u8 k;
@@ -314,6 +363,36 @@ ItemObj *func_0067B7A0(RoomObj *r) {
     func_0067BDD0(r);
     return o;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+ItemObj *func_0067B7A0(RoomObj *o) {
+    ItemObj *temp_v0;
+
+    u8 temp_a0;
+
+    if (FIELD(o, s32, 0x20) & 4) {
+        return NULL;
+    }
+    temp_v0 = func_0067B6A0(0, (s32)FIELD(o, u8, 4), (s32)FIELD(o, u8, 6));
+    if (temp_v0 == NULL) {
+        return NULL;
+    }
+    FIELD(o, ItemObj *, 0x2C) = temp_v0;
+    temp_v0->rot[1] = FIELD(o, u16, 0x14) << 0xE;
+    temp_v0->flags = FIELD(o, s32, 0x20);
+    temp_v0->index = FIELD(o, u8, 3);
+    if ((temp_v0->flags & 8) && (temp_v0->model != 0xFF)) {
+        temp_v0->unk1 = 0;
+        temp_a0 = func_00551690((u8)FIELD(temp_v0, s8, 0x242)) & 0xFF;
+        D_00470930[temp_a0] = 1;
+        if (temp_a0 != 0xFF) {
+            func_005A79E0(temp_a0, (Mat44 *) temp_v0->mat);
+        }
+    }
+    func_00340310(0, temp_v0->rot[1], 0, temp_v0->mat);
+    func_0067AF70(o);
+    return temp_v0;
+}
+#endif
 
 /* The room's objects when the room starts. */
 void func_0067B1F0(void) {
@@ -448,8 +527,6 @@ s32 func_0067E490(s32 *xy, f32 *pos);
 s8 func_0067D8B0(s8 x, s8 y);
 
 /* The object (area) under pos, when pos is on top of one. */
-s32 func_0067DA50(s8 *out, f32 *pos);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_0067DA50(s8 *out, f32 *pos) {
     s32 xy[2];
     s32 r = 0;
@@ -470,9 +547,9 @@ s32 func_0067DA50(s8 *out, f32 *pos) {
     }
     return r;
 }
-#endif
 
 /* How high the object (area) i lifts who stands on it. */
+#ifndef VERSION_F2
 f32 func_0067DAF0(u8 i) {
     RoomObj *o = &D_00395720[i & 0x1F];
 
@@ -484,6 +561,20 @@ f32 func_0067DAF0(u8 i) {
     }
     return 50.0f * o->unk1F[1];
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+f32 func_0067DAF0(u8 area) {
+    u8 *temp_v1;
+
+    temp_v1 = (u8 *)D_00395720 + ((area & 0xFF & 0x1F) << 6);
+    if (FIELD(temp_v1, s8, 0) == 0) {
+        return 0.0f;
+    }
+    if (FIELD(temp_v1, s32, 0x20) & 4) {
+        return 0.0f;
+    }
+    return 50.0f * (f32)FIELD(temp_v1, s8, 0x1E);
+}
+#endif
 
 extern s8 D_0023BF48;           /* (the objects' grid has floors) */
 f32 func_005E5B40(const f32 *p, u8 *kind, s32 want);

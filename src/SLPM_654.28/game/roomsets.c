@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef VERSION_F2
+#include "leech.h"
+#endif
 #include "options.h"
 #include "item.h"
 #ifdef PLATFORM_PC   /* (used below without a declaration: the original too, but here that must be an error) */
@@ -60,6 +63,7 @@ void *memset(void *p, s32 c, u32 n);
 void *memcpy(void *d, const void *s, u32 n);
 
 /* Resets the tables that go with them. */
+#ifndef VERSION_F2
 void func_0067FA80(void) {
     s32 i;
 
@@ -80,8 +84,53 @@ void func_0067FA80(void) {
     }
     D_0023BF58 = 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s8 F2_D_003134E4[];
+extern u8 F2_D_003134E5;
+extern u8 F2_D_003134E6;
+extern u8 F2_D_003134E7;
+extern s8 F2_D_003134E8[];
+extern u8 F2_D_003134E9;
+extern u8 F2_D_003134EA;
+extern u8 F2_D_003134EB;
+
+void func_0067FA80(void) {
+    s32 *temp_v1;
+
+    s32 var_a1;
+
+    *D_003062BE = -1;
+    D_0023BF5C = 0;
+    memset(D_00712320, 0, 0x80);
+    memset(D_007131A0, 0, 0xE00);
+    D_0023BF64 = 0;
+    memset(D_007123A0, 0, 0xE00);
+    *D_003062BD = -1;
+    D_0023BF60 = 0;
+    memset(D_00306290, 0, 8);
+    memset(D_0030629C, 0, 8);
+    memset(D_003062B0, 0, 0xC);
+    memset(D_003062A4, 0, 0xC);
+    var_a1 = 0x1F;
+    do {
+        temp_v1 = &D_007122A0[var_a1];
+        var_a1 -= 1;
+        *temp_v1 = 0;
+    } while (var_a1 >= 0);
+    F2_D_003134E7 = -1;
+    D_0023BF58 = 0;
+    F2_D_003134E6 = -1;
+    F2_D_003134E5 = -1;
+    *F2_D_003134E4 = -1;
+    F2_D_003134EB = 0;
+    F2_D_003134EA = 0;
+    F2_D_003134E9 = 0;
+    *F2_D_003134E8 = 0;
+}
+#endif
 
 /* Copies the records in f (version 4 only). */
+#ifndef VERSION_F2
 void func_0067FB70(RoomSetFile *f) {
     s32 i;
     s32 j;
@@ -108,6 +157,41 @@ void func_0067FB70(RoomSetFile *f) {
         func_0067FA80();
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0067FB70(RoomSetFile *f) {
+    s32 *var_s2;
+    s32 temp_s3;
+    s32 temp_v0;
+    s32 var_s4;
+    s32 var_s5;
+    u8 *var_s0;
+
+    u8 *temp_s1;
+
+    var_s0 = (u8 *)D_003AD380;
+    memset(D_003AD380, 0, 0x1A20);
+    temp_s3 = FIELD(f, s32, 4);
+    var_s2 = (s32 *)((u8 *)(u8 *)f + 8);
+    if (FIELD(f, s32, 0) == 4) {
+        var_s5 = 0;
+        while (var_s5 < temp_s3) {
+            var_s4 = 0;
+            temp_s1 = (u8 *)f + *var_s2;
+            FIELD(var_s0, s16, 0) = (s16)FIELD(temp_s1, s32, 0);
+            FIELD(var_s0, u16, 2) = (u16)FIELD(temp_s1, s32, 4);
+            while (var_s4 < (s32)FIELD(var_s0, u16, 2)) {
+                temp_v0 = var_s4 * 0x34;
+                memcpy(var_s0 + temp_v0 + 4, (u8 *)temp_s1 + temp_v0 + 0x74, 0x34);
+                var_s4 += 1;
+            }
+            var_s5 += 1;
+            var_s0 += 0x688;
+            var_s2 = (s32 *)((u8 *)var_s2 + 4);
+        }
+        func_0067FA80();
+    }
+}
+#endif
 
 /* Picks record n (when it's there). */
 void func_0067FC90(u8 n) {
@@ -283,6 +367,7 @@ typedef struct {
 
 /* Where slot s's thing stands: the room's origin plus its cells (50 units each), centred on
    what it takes up. */
+#ifndef VERSION_F2
 void func_0067B070(f32 *out, RoomExtraSlot *s) {
     s8 *r;
 
@@ -304,6 +389,24 @@ void func_0067B070(f32 *out, RoomExtraSlot *s) {
         out[2] += 0.5f * (50.0f * (r[1] + r[3]));
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0067B070(f32 *out, RoomExtraSlot *s) {
+    if (s != NULL) {
+        if (FIELD(s, s8, 0) == 0) {
+            return;
+        }
+        if (out != NULL) {
+            FIELD(out, f32, 0) = FIELD((u8 *)&D_00395EA0, f32, 0);
+            FIELD(out, f32, 4) = (f32)FIELD((u8 *)&D_00395EA0, f32, 4);
+            FIELD(out, f32, 8) = (f32)FIELD((u8 *)&D_00395EA0, f32, 8);
+            FIELD(out, f32, 0) += 50.0f * (f32)FIELD(s, s8, 0x16);
+            FIELD(out, f32, 8) = (f32)(FIELD(out, f32, 8) + (50.0f * (f32)FIELD(s, s8, 0x17)));
+            FIELD(out, f32, 0) += 0.5f * (50.0f * (f32)FIELD(s, s8, 0x1D));
+            FIELD(out, f32, 8) = (f32)(FIELD(out, f32, 8) + (0.5f * (50.0f * (f32)FIELD(s, s8, 0x1F))));
+        }
+    }
+}
+#endif
 
 f32 func_005E5B80(const f32 *p, u8 *sub, s32 want);
 
@@ -346,6 +449,7 @@ void func_0067B890(RoomExtraSlot *s, s32 (*out)[2]) {
 #endif
 
 /* Puts slot s (and its thing) where it stands. */
+#ifndef VERSION_F2
 void func_0067AF70(RoomExtraSlot *s) {
     f32 p[3];
 
@@ -362,6 +466,33 @@ void func_0067AF70(RoomExtraSlot *s) {
         func_0067B890(s, (s32 (*)[2])s->unk2C);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0067BDD0(RoomExtraSlot *s);
+
+void func_0067AF70(RoomExtraSlot *s) {
+    u8 frame[0x30];
+
+    u8 *temp_v1;
+
+    if (s != NULL) {
+        if (FIELD(s, s8, 0) == 0) {
+            return;
+        }
+        func_0067B070((f32 *)(frame + 0x20), s);
+        FIELD(s, f32, 8) = (f32)FIELD((frame + 0x20), f32, 0);
+        FIELD(s, f32, 0xC) = (f32)FIELD((frame + 0x20), f32, 4);
+        FIELD(s, f32, 0x10) = (f32)FIELD((frame + 0x20), f32, 8);
+        temp_v1 = FIELD(s, u8 *, 0x2C);
+        if (temp_v1 != NULL) {
+            FIELD(temp_v1, f32, 0x200) = (f32)FIELD((frame + 0x20), f32, 0);
+            FIELD(temp_v1, f32, 0x204) = (f32)FIELD((frame + 0x20), f32, 4);
+            FIELD(temp_v1, f32, 0x208) = (f32)FIELD((frame + 0x20), f32, 8);
+            func_005E5B80((const f32 *)((u8 *)(u8 *)s + 8), FIELD(s, u8 *, 0x2C) + 0x241, 0xFF);
+        }
+        func_0067BDD0(s);
+    }
+}
+#endif
 
 void func_00590CC0(s32 h);
 s32 func_00595D90(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top);
@@ -371,6 +502,7 @@ void func_0067BA30(RoomExtraSlot *s, s32 (*a)[2], s32 (*b)[2]);
 void func_0067BC50(RoomExtraSlot *s, s32 (*c)[2]);
 
 /* (Re)makes slot s's areas: its own, its sides and its top, by its kind. */
+#ifndef VERSION_F2
 void func_0067BDD0(RoomExtraSlot *s) {
     s32 c[4][2];
     s32 b[4][2];
@@ -411,6 +543,55 @@ void func_0067BDD0(RoomExtraSlot *s) {
         s->unk38 = func_00595F30(s->obj, c, top, top + 50);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0067BDD0(RoomExtraSlot *o) {
+    u8 frame[0x80];
+    s32 temp_s0;
+    s32 temp_s1;
+    u8 *temp_a0;
+    u8 *temp_a0_2;
+    u8 *temp_a0_3;
+    u8 *temp_a0_4;
+
+    u8 *temp_v1;
+
+    if (o != NULL) {
+        temp_v1 = FIELD(o, u8 *, 0x2C);
+        if (temp_v1 == NULL) {
+            return;
+        }
+        temp_s1 = (s32)FIELD(temp_v1, f32, 0x204);
+        temp_s0 = (temp_s1 + (FIELD(o, s8, 0x1E) * 0x32)) - 1;
+        if ((FIELD(o, s8, 0x25) > 0) && (FIELD(o, u8, 0x18) & 0xF)) {
+            func_0067B890(o, (void *)((s32) (frame + 0x60)));
+            temp_a0 = FIELD(o, u8 *, 0x30);
+            if (temp_a0 != NULL) {
+                func_00590CC0((s32)temp_a0);
+            }
+            FIELD(o, u8 *, 0x30) = (u8 *)(func_00595D90((ItemObj *)FIELD(o, u8 *, 0x2C), (void *)(frame + 0x60), temp_s1, temp_s0));
+        }
+        if (FIELD(o, s8, 0x24) > 0) {
+            func_0067BA30(o, (void *)((s32) (frame + 0x60)), (void *)((s32) (frame + 0x40)));
+            temp_a0_2 = FIELD(o, u8 *, 0x34);
+            if (temp_a0_2 != NULL) {
+                func_00590CC0((s32)temp_a0_2);
+            }
+            temp_a0_3 = FIELD(o, u8 *, 0x38);
+            if (temp_a0_3 != NULL) {
+                func_00590CC0((s32)temp_a0_3);
+            }
+            FIELD(o, u8 *, 0x34) = (u8 *)(func_00595E60((ItemObj *)FIELD(o, u8 *, 0x2C), (void *)(frame + 0x60), temp_s1, temp_s0, 0));
+            FIELD(o, u8 *, 0x38) = (u8 *)(func_00595E60((ItemObj *)FIELD(o, u8 *, 0x2C), (void *)(frame + 0x40), temp_s1, temp_s0, 1));
+            func_0067BC50(o, (void *)((s32) (frame + 0x60)));
+            temp_a0_4 = FIELD(o, u8 *, 0x3C);
+            if (temp_a0_4 != NULL) {
+                func_00590CC0((s32)temp_a0_4);
+            }
+            FIELD(o, u8 *, 0x3C) = (u8 *)(func_00595F30((ItemObj *)FIELD(o, u8 *, 0x2C), (void *)(frame + 0x60), temp_s0, temp_s0 + 0x32));
+        }
+    }
+}
+#endif
 
 typedef struct {
     f32 v[4][3];
@@ -433,6 +614,7 @@ void func_005E84F0(f32 *a, f32 *b, f32 *c, f32 *n);
    walls; a side with something within 90 units in front of it is pushed out by that much. */
 void func_0067CB00(RoomExtraSlot *s);
 #ifdef NON_MATCHING   /* first draft: stack layout, &c[1]/&c[2] kept in s registers */
+#ifndef VERSION_F2
 void func_0067CB00(RoomExtraSlot *s) {
     SlotNormals nrm = D_006E58C0;
     SlotTris tris = D_006E58F0;
@@ -516,6 +698,212 @@ void func_0067CB00(RoomExtraSlot *s) {
         func_005E84F0(box[tris.v[i][0]], box[tris.v[i][1]], box[tris.v[i][2]], nrm.v[i / 2]);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern f32 D_00395EA4;
+extern f32 D_00395EA8;
+extern f32 F2_D_00249E18;
+extern u8 F2_D_00726F10[];
+extern u8 F2_D_00726F40[];
+extern u8 F2_D_00726F60[];
+s32 F2_func_005F54D0(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4);
+
+void func_0067CB00(RoomExtraSlot *s) {
+    u8 frame[0x230];
+    Vec3 v;
+    Vec3 *temp_a0_10;
+    Vec3 *temp_a0_2;
+    Vec3 *temp_a0_3;
+    Vec3 *temp_a0_4;
+    Vec3 *temp_a0_5;
+    Vec3 *temp_a0_6;
+    Vec3 *temp_a0_7;
+    Vec3 *temp_a0_8;
+    Vec3 *temp_a0_9;
+    f32 *temp_s6;
+    f32 temp_f0;
+    f32 temp_f0_2;
+    f32 temp_f1;
+    f32 temp_f20;
+    f32 temp_f21;
+    f32 temp_f2;
+    f32 temp_f2_2;
+    u128 *var_a0;
+    u128 *var_a0_2;
+    s32 temp_s1;
+    s32 temp_s2;
+    s32 temp_s3;
+    s32 var_s0;
+    s32 var_s0_2;
+    s32 var_s0_3;
+    s32 var_s4;
+    s32 var_s5;
+    s32 var_v0;
+    s32 var_v1;
+    s32 var_v1_2;
+    s32 var_v1_3;
+    s32 var_v1_4;
+    s32 var_v1_5;
+    s8 temp_a5;
+    s8 temp_v1;
+    u8 *var_a1;
+    u8 *var_a1_2;
+    u8 *temp_a0;
+    u8 *temp_a1;
+    u8 *temp_v0;
+    u8 *temp_v0_2;
+    u8 *temp_v0_3;
+    u8 *temp_v0_4;
+    u8 *temp_v0_5;
+    u8 *temp_v0_6;
+    u8 *temp_v1_2;
+    u8 *temp_v1_3;
+
+    u8 *temp_v1_4;
+
+    var_a1 = F2_D_00726F10;
+    var_v1 = 3;
+    var_a0 = (u128 *)(frame + 0x100);
+    do {
+        var_v1 -= 1;
+        *var_a0 = FIELD(var_a1, u128, 0);
+        var_a1 += 0x10;
+        var_a0 = (u128 *)((u8 *)var_a0 + 0x10);
+    } while (var_v1 > 0);
+    var_a1_2 = F2_D_00726F60;
+    var_a0_2 = (u128 *)(frame + 0xB0);
+    var_v1_2 = 3;
+    FIELD((frame + 0xE0), u128, 0) = (u128)FIELD(F2_D_00726F40, u128, 0);
+    FIELD((frame + 0xE0), s64, 0x10) = (s64)FIELD(F2_D_00726F40, s64, 0x10);
+    do {
+        var_v1_2 -= 1;
+        *var_a0_2 = FIELD(var_a1_2, u128, 0);
+        var_a1_2 += 0x10;
+        var_a0_2 = (u128 *)((u8 *)var_a0_2 + 0x10);
+    } while (var_v1_2 > 0);
+    FIELD(frame, f32, 0x22C) = F2_D_00249E18;
+    temp_a5 = FIELD(s, s8, 0x16);
+    temp_v1 = FIELD(s, s8, 0x17);
+    temp_f20 = D_00395EA4 + (50.0f * (f32)FIELD(s, s8, 0x1E));
+    temp_f2 = FIELD((u8 *)&D_00395EA0, f32, 0) + (50.0f * (f32)(temp_a5 + FIELD(s, s8, 0x1D)));
+    FIELD(frame, f32, 0x1E4) = temp_f2;
+    FIELD(frame, f32, 0x1D8) = temp_f2;
+    FIELD(frame, f32, 0x1CC) = temp_f2;
+    FIELD(frame, f32, 0x1C0) = temp_f2;
+    temp_f2_2 = D_00395EA8 + (50.0f * (f32)(temp_v1 + FIELD(s, s8, 0x1F)));
+    temp_f1 = FIELD((u8 *)&D_00395EA0, f32, 0) + (50.0f * (f32)temp_a5);
+    temp_f21 = D_00395EA4 - 50.0f;
+    FIELD(frame, f32, 0x1B4) = temp_f1;
+    FIELD(frame, f32, 0x1A8) = temp_f1;
+    FIELD(frame, f32, 0x19C) = temp_f1;
+    FIELD(frame, f32, 0x190) = temp_f1;
+    FIELD(frame, f32, 0x1E8) = temp_f21;
+    FIELD(frame, f32, 0x1D0) = temp_f21;
+    FIELD(frame, f32, 0x1B8) = temp_f21;
+    FIELD(frame, f32, 0x1A0) = temp_f21;
+    FIELD(frame, f32, 0x1DC) = temp_f20;
+    FIELD(frame, f32, 0x1C4) = temp_f20;
+    FIELD(frame, f32, 0x1AC) = temp_f20;
+    FIELD(frame, f32, 0x194) = temp_f20;
+    temp_f0 = D_00395EA8 + (50.0f * (f32)temp_v1);
+    FIELD(frame, f32, 0x1BC) = temp_f2_2;
+    FIELD(frame, f32, 0x1B0) = temp_f2_2;
+    FIELD(frame, f32, 0x1D4) = temp_f2_2;
+    FIELD(frame, f32, 0x1C8) = temp_f2_2;
+    FIELD(frame, f32, 0x1EC) = temp_f0;
+    FIELD(frame, f32, 0x1E0) = temp_f0;
+    FIELD(frame, f32, 0x1A4) = temp_f0;
+    FIELD(frame, f32, 0x198) = temp_f0;
+    memset((frame + 0x130), 0, 0x60);
+    FIELD(s, u8, 0x2B) = 0;
+    var_s5 = 0;
+    var_v1_3 = 2;
+    do {
+        temp_s3 = var_s5 * 0xC;
+        temp_s2 = (var_v1_3 & 7) * 0xC;
+        temp_v1_2 = (u8 *)(temp_s3 + (s32)frame);
+        temp_v0 = (u8 *)(temp_s2 + (s32)frame);
+        temp_a1 = (u8 *)temp_v1_2 + 0x190;
+        temp_a0 = (u8 *)temp_v0 + 0x190;
+        temp_s1 = ((var_s5 + 3) & 7) * 0xC;
+        var_s4 = var_s5 >> 1;
+        temp_v1_3 = (u8 *)(temp_s1 + (s32)frame);
+        temp_v1_4 = (u8 *)temp_v1_3 + 0x190;
+        v.x = (FIELD(temp_v1_3, f32, 0x190) + (FIELD(temp_v0, f32, 0x190) + (FIELD(temp_v1_2, f32, 0x190) + FIELD(temp_a1, f32, 0xC)))) / 4.0f;
+        v.y = (FIELD(temp_v1_4, f32, 4) + (FIELD(temp_a0, f32, 4) + (FIELD(temp_a1, f32, 4) + FIELD(temp_a1, f32, 0x10)))) / 4.0f;
+        v.z = (FIELD(temp_v1_4, f32, 8) + (FIELD(temp_a0, f32, 8) + (FIELD(temp_a1, f32, 8) + FIELD(temp_a1, f32, 0x14)))) / 4.0f;
+        if (var_s5 < 0) {
+            var_s4 = (s32)(var_s5 + 1) >> 1;
+        }
+        temp_s6 = (f32 *)((var_s4 * 0xC) + (s32)frame + 0xB0);
+        func_003405D0(90.0f, (f32 *)(frame + 0x1F8), temp_s6);
+        func_003404F0((f32 *)(frame + 0x208), (const f32 *)((Vec3 *) &v.x), (const f32 *)((Vec3 *) (frame + 0x1F8)));
+        if (func_00549860(&v.x, (f32 *)(frame + 0x208), 0x5FFFF, 0, (s32 *)(frame + 0x228)) != 0) {
+            temp_a0_2 = (Vec3 *)(temp_s3 + (s32)frame + 0x130);
+            func_003404F0((f32 *)temp_a0_2, (const f32 *)temp_a0_2, (const f32 *)((Vec3 *) (frame + 0x1F8)));
+            temp_a0_3 = (Vec3 *)(((var_s5 + 1) * 0xC) + (s32)frame + 0x130);
+            func_003404F0((f32 *)temp_a0_3, (const f32 *)temp_a0_3, (const f32 *)((Vec3 *) (frame + 0x1F8)));
+            temp_a0_4 = (Vec3 *)(temp_s2 + (s32)frame + 0x130);
+            func_003404F0((f32 *)temp_a0_4, (const f32 *)temp_a0_4, (const f32 *)((Vec3 *) (frame + 0x1F8)));
+            temp_a0_5 = (Vec3 *)(temp_s1 + (s32)frame + 0x130);
+            func_003404F0((f32 *)temp_a0_5, (const f32 *)temp_a0_5, (const f32 *)((Vec3 *) (frame + 0x1F8)));
+            FIELD(s, u8, 0x2B) = (u8)(FIELD(s, u8, 0x2B) | FIELD((var_s4 + (s32)frame), u8, 0x22C));
+        }
+        func_003405D0(-1.0f, (f32 *)(frame + 0x1F8), temp_s6);
+        temp_a0_6 = (Vec3 *)(temp_s3 + (s32)frame + 0x130);
+        func_003404F0((f32 *)temp_a0_6, (const f32 *)temp_a0_6, (const f32 *)((Vec3 *) (frame + 0x1F8)));
+        temp_a0_7 = (Vec3 *)(((var_s5 + 1) * 0xC) + (s32)frame + 0x130);
+        func_003404F0((f32 *)temp_a0_7, (const f32 *)temp_a0_7, (const f32 *)((Vec3 *) (frame + 0x1F8)));
+        temp_a0_8 = (Vec3 *)(temp_s2 + (s32)frame + 0x130);
+        func_003404F0((f32 *)temp_a0_8, (const f32 *)temp_a0_8, (const f32 *)((Vec3 *) (frame + 0x1F8)));
+        temp_a0_9 = (Vec3 *)(temp_s1 + (s32)frame + 0x130);
+        func_003404F0((f32 *)temp_a0_9, (const f32 *)temp_a0_9, (const f32 *)((Vec3 *) (frame + 0x1F8)));
+        var_s5 += 2;
+        var_v1_3 = var_s5 + 2;
+    } while (var_s5 < 8);
+    var_s0 = 0;
+    var_v0 = 0 * 2;
+    do {
+        temp_v0_2 = (u8 *)(((var_v0 + var_s0) * 4) + (s32)frame);
+        temp_a0_10 = (Vec3 *)((u8 *)temp_v0_2 + 0x190);
+        func_003404F0((f32 *)temp_a0_10, (const f32 *)temp_a0_10, (const f32 *)((u8 *)temp_v0_2 + 0x130));
+        var_s0 += 1;
+        var_v0 = var_s0 * 2;
+    } while (var_s0 < 8);
+    var_s0_2 = 0;
+    do {
+        var_v1_4 = var_s0_2 >> 1;
+        temp_v0_3 = (u8 *)((var_s0_2 * 3) + (s32)frame);
+        temp_v0_4 = (u8 *)temp_v0_3 + 0xE0;
+        if (var_s0_2 < 0) {
+            var_v1_4 = (s32)(var_s0_2 + 1) >> 1;
+        }
+        F2_func_005F54D0((f32 *)((FIELD(temp_v0_3, s8, 0xE0) * 0xC) + (s32)frame + 0x190), (f32 *)((FIELD(temp_v0_4, s8, 1) * 0xC) + (s32)frame + 0x190), (f32 *)((FIELD(temp_v0_4, s8, 2) * 0xC) + (s32)frame + 0x190), (f32 *)((var_v1_4 * 0xC) + (s32)frame + 0x100), 0x270000);
+        var_s0_2 += 1;
+    } while (var_s0_2 < 8);
+    if (!((300.0f - (temp_f20 - temp_f21)) <= 50.0f)) {
+        FIELD(frame, f32, 0x1E8) = temp_f20;
+        FIELD(frame, f32, 0x1D0) = temp_f20;
+        var_s0_3 = 0;
+        FIELD(frame, f32, 0x1B8) = temp_f20;
+        FIELD(frame, f32, 0x1A0) = temp_f20;
+        temp_f0_2 = 300.0f + temp_f21;
+        FIELD(frame, f32, 0x1DC) = temp_f0_2;
+        FIELD(frame, f32, 0x1C4) = temp_f0_2;
+        FIELD(frame, f32, 0x1AC) = temp_f0_2;
+        FIELD(frame, f32, 0x194) = temp_f0_2;
+        do {
+            var_v1_5 = var_s0_3 >> 1;
+            temp_v0_5 = (u8 *)((var_s0_3 * 3) + (s32)frame);
+            temp_v0_6 = (u8 *)temp_v0_5 + 0xE0;
+            if (var_s0_3 < 0) {
+                var_v1_5 = (s32)(var_s0_3 + 1) >> 1;
+            }
+            F2_func_005F54D0((f32 *)((FIELD(temp_v0_5, s8, 0xE0) * 0xC) + (s32)frame + 0x190), (f32 *)((FIELD(temp_v0_6, s8, 1) * 0xC) + (s32)frame + 0x190), (f32 *)((FIELD(temp_v0_6, s8, 2) * 0xC) + (s32)frame + 0x190), (f32 *)((var_v1_5 * 0xC) + (s32)frame + 0x100), 0x250000);
+            var_s0_3 += 1;
+        } while (var_s0_3 < 8);
+    }
+}
+#endif
 #endif
 
 /* The room grid: the room's own cells (from the room data) plus what is placed. */
@@ -600,6 +988,7 @@ void func_003404F0(f32 *out, const f32 *a, const f32 *b);
    it is inside the grid. */
 s32 func_0067E490(s32 *cell, const f32 *p);
 #ifdef NON_MATCHING   /* close: the last test's branch sense */
+#ifndef VERSION_F2
 s32 func_0067E490(s32 *cell, const f32 *p) {
     f32 x;
     f32 z;
@@ -620,12 +1009,43 @@ s32 func_0067E490(s32 *cell, const f32 *p) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s16 D_00395EAC[];
+extern s16 D_00395EAE[];
+
+s32 func_0067E490(s32 *cell, const f32 *p) {
+    f32 temp_f2;
+    f32 temp_f3;
+
+    s32 var_v0;
+
+    if (p == NULL) {
+        return 0;
+    }
+    if (D_0023BF50 == 0) {
+        goto block_10;
+    }
+    temp_f3 = (FIELD(p, f32, 0) - FIELD((u8 *)&D_00395EA0, f32, 0)) / 50.0f;
+    temp_f2 = (FIELD(p, f32, 8) - D_00395EA8) / 50.0f;
+    if (cell != NULL) {
+        FIELD(cell, s32, 0) = (s32)temp_f3;
+        FIELD(cell, s32, 4) = (s32)temp_f2;
+    }
+    var_v0 = 0;
+    if (!(temp_f3 < 0.0f) && (!(temp_f3 < (f32) *D_00395EAC) || (temp_f2 < 0.0f) || (var_v0 = 1, !(temp_f2 < (f32) *D_00395EAE)))) {
+block_10:
+        var_v0 = 0;
+    }
+    return var_v0;
+}
+#endif
 #endif
 
 /* Whether o, at the point it reaches (0x1AC through its matrix), is at a side of slot item's
    thing it faces from (by its heading, the slot's sides) and not on a cell of the slot. */
 s32 func_0067E9C0(DrawObjFull *o, u8 item);
 #ifdef NON_MATCHING   /* close: delay slots in the side switch (the original leaves nops) */
+#ifndef VERSION_F2
 s32 func_0067E9C0(DrawObjFull *o, u8 item) {
     s32 c[2];
     Vec3 p;
@@ -665,6 +1085,54 @@ s32 func_0067E9C0(DrawObjFull *o, u8 item) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0067E9C0(DrawObjFull *o, u8 item) {
+    u8 frame[0x70];
+    s32 temp_s0;
+    s32 temp_v1;
+    s32 temp_v1_2;
+    s32 temp_v1_3;
+    s32 temp_v1_4;
+    s32 var_s2;
+    s32 var_v0;
+    u8 *temp_s1;
+
+    temp_s0 = item & 0xFF;
+    temp_s1 = (u8 *)D_00395720 + ((temp_s0 & 0x1F) << 6);
+    var_s2 = 0;
+    if ((temp_s1 == NULL) || (FIELD(temp_s1, s8, 0) == 0)) {
+        return 0;
+    }
+    func_001913A0((f32 *)(frame + 0x58), o->unk1AC, (f32 *) o->unk50);
+    func_003404F0((f32 *)((Vec3 *) (frame + 0x58)), (const f32 *)((Vec3 *) (frame + 0x58)), (const f32 *)((Vec3 *) o->unk38));
+    if ((func_0067E490((s32 *)(frame + 0x68), (f32 *)(frame + 0x58)) != 0) && (temp_s0 == ((s8)(func_0067D8B0((s8) FIELD(frame, s8, 0x68), FIELD(frame, s8, 0x6C)))))) {
+        return 0;
+    }
+    temp_v1 = (u16) o->unk92 + 0x2000;
+    var_v0 = temp_v1 >> 0xE;
+    if (temp_v1 < 0) {
+        var_v0 = (s32) (temp_v1 + 0x3FFF) >> 0xE;
+    }
+    temp_v1_2 = (1 << (var_v0 & 3)) & FIELD(temp_s1, u8, 0x18) & 0xFF;
+    if ((temp_v1_2 != 4) && (temp_v1_2 != 1)) {
+        if ((temp_v1_2 != 8) && (temp_v1_2 != 2)) {
+
+        } else {
+            temp_v1_3 = (s32) D_00395EA8 + (FIELD(temp_s1, s8, 0x17) * 0x32);
+            if (!(FIELD(frame, f32, 0x60) < (f32) temp_v1_3) && (FIELD(frame, f32, 0x60) <= (f32) (temp_v1_3 + (FIELD(temp_s1, s8, 0x1F) * 0x32)))) {
+                goto block_18;
+            }
+        }
+    } else {
+        temp_v1_4 = (s32) FIELD((u8 *)&D_00395EA0, f32, 0) + (FIELD(temp_s1, s8, 0x16) * 0x32);
+        if (!(FIELD(frame, f32, 0x58) < (f32) temp_v1_4) && (FIELD(frame, f32, 0x58) <= (f32) (temp_v1_4 + (FIELD(temp_s1, s8, 0x1D) * 0x32)))) {
+block_18:
+            var_s2 = 1;
+        }
+    }
+    return var_s2;
+}
+#endif
 #endif
 
 /* A placed thing's item update: once pushed long enough it moves a cell the way it is pushed
@@ -766,6 +1234,7 @@ extern CellRing D_006E5880;     /* eight points around somebody (x, z) */
 /* The cells taken right now: the room's own, and those around the players, NPCs and enemies. */
 void func_0067C2D0(void);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_0067C2D0(void) {
     CellRing ring = D_006E5880;
     f32 p[3];
@@ -789,6 +1258,118 @@ void func_0067C2D0(void) {
         TAKE_CELLS(o);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern DrawObjFull *D_0023BDF4;
+extern DrawObjFull *D_0023BE04;
+extern u32 D_0023BE14;
+extern f32 D_00395EA4;
+void F2_func_006899A0(void);
+
+void func_0067C2D0(void) {
+    u8 frame[0xC0];
+    Vec3 v;
+    DrawObjFull *var_s0;
+    DrawObjFull *var_s3_2;
+    DrawObjFull *var_s3_3;
+    u128 *var_a0;
+    s32 temp_v1;
+    s32 temp_v1_2;
+    s32 temp_v1_3;
+    s32 var_s0_2;
+    s32 var_s0_3;
+    s32 var_s3;
+    s32 var_v1;
+    u32 *temp_a0;
+    u32 *temp_a0_2;
+    u32 *temp_a0_3;
+    u32 var_s4;
+    u8 *var_a1;
+    u8 *temp_v0;
+    u8 *temp_v0_2;
+
+    u8 *temp_v0_3;
+
+    var_a1 = (u8 *)&D_006E5880;
+    var_a0 = (u128 *)(frame + 0x60);
+    var_v1 = 4;
+    do {
+        var_v1 -= 1;
+        *var_a0 = FIELD(var_a1, u128, 0);
+        var_a1 += 0x10;
+        var_a0 = (u128 *)((u8 *)var_a0 + 0x10);
+    } while (var_v1 > 0);
+    FIELD(var_a0, s64, 0) = (s64)FIELD(var_a1, s64, 0);
+    F2_func_006899A0();
+    var_s4 = 0;
+    var_s0 = (DrawObjFull *)D_00476DD0;
+    while (var_s4 < (u32)D_0023BE14) {
+        if ((var_s0->active != 0) && (var_s0->visible != 0) && !(var_s0->unkBA0 & 0x3C0)) {
+            var_s3 = 0;
+            if (((s32)(1.0f + (var_s0->unk38[1] - D_00395EA4)) / 50) == 0) {
+                do {
+                    temp_v0 = (u8 *)((var_s3 * 8) + (s32)frame);
+                    v.x = var_s0->unk38[0] + FIELD(temp_v0, f32, 0x60);
+                    v.z = var_s0->unk38[2] + FIELD(((u8 *)temp_v0 + 0x60), f32, 4);
+                    if (func_0067E490((s32 *)(frame + 0xB8), &v.x) != 0) {
+                        temp_v1 = FIELD(frame, s32, 0xBC);
+                        temp_a0 = &D_00710C00[FIELD(frame, s32, 0xB8)][temp_v1 >> 5];
+                        *temp_a0 |= 1 << (temp_v1 & 0x1F);
+                    }
+                    var_s3 += 1;
+                } while (var_s3 < 9);
+            }
+        }
+        var_s4 += 1;
+        var_s0 = (DrawObjFull *)((u8 *)var_s0 + 0x1100);
+    }
+    var_s3_2 = D_0023BE04;
+    while (var_s3_2 != NULL) {
+        if ((var_s3_2->active != 0) && (var_s3_2->visible != 0)) {
+            if (var_s3_2->unkBA0 & 0x3C0) {
+            } else {
+                var_s0_2 = 0;
+                if (((s32)(1.0f + (var_s3_2->unk38[1] - D_00395EA4)) / 50) == 0) {
+                    do {
+                        temp_v0_2 = (u8 *)((var_s0_2 * 8) + (s32)frame);
+                        v.x = var_s3_2->unk38[0] + FIELD(temp_v0_2, f32, 0x60);
+                        v.z = var_s3_2->unk38[2] + FIELD(((u8 *)temp_v0_2 + 0x60), f32, 4);
+                        if (func_0067E490((s32 *)(frame + 0xB8), &v.x) != 0) {
+                            temp_v1_2 = FIELD(frame, s32, 0xBC);
+                            temp_a0_2 = &D_00710C00[FIELD(frame, s32, 0xB8)][temp_v1_2 >> 5];
+                            *temp_a0_2 |= 1 << (temp_v1_2 & 0x1F);
+                        }
+                        var_s0_2 += 1;
+                    } while (var_s0_2 < 9);
+                }
+            }
+        }
+        var_s3_2 = var_s3_2->next;
+    }
+    var_s3_3 = D_0023BDF4;
+    while (var_s3_3 != NULL) {
+        if ((var_s3_3->active != 0) && (var_s3_3->visible != 0)) {
+            if ((var_s3_3->unk544 <= 0) || (D_0071A030[var_s3_3->unkB98].unk45 & 1)) {
+            } else {
+                var_s0_3 = 0;
+                if (((s32)(1.0f + (var_s3_3->unk38[1] - D_00395EA4)) / 50) == 0) {
+                    do {
+                        temp_v0_3 = (u8 *)((var_s0_3 * 8) + (s32)frame);
+                        v.x = var_s3_3->unk38[0] + FIELD(temp_v0_3, f32, 0x60);
+                        v.z = var_s3_3->unk38[2] + FIELD(((u8 *)temp_v0_3 + 0x60), f32, 4);
+                        if (func_0067E490((s32 *)(frame + 0xB8), &v.x) != 0) {
+                            temp_v1_3 = FIELD(frame, s32, 0xBC);
+                            temp_a0_3 = &D_00710C00[FIELD(frame, s32, 0xB8)][temp_v1_3 >> 5];
+                            *temp_a0_3 |= 1 << (temp_v1_3 & 0x1F);
+                        }
+                        var_s0_3 += 1;
+                    } while (var_s0_3 < 9);
+                }
+            }
+        }
+        var_s3_3 = var_s3_3->next;
+    }
+}
+#endif
 #endif
 
 /* Whether s has a free row of cells ahead: pushed towards +y (1), +x (2), -y (4), -x (8). */
@@ -827,6 +1408,8 @@ s32 func_0067DEE0(RoomExtraSlot *s) {
     return 1;
 }
 
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 s32 func_0067DCD0(RoomExtraSlot *s) {
     s8 *r;
     s32 y;
@@ -856,7 +1439,39 @@ s32 func_0067DCD0(RoomExtraSlot *s) {
     }
     return 1;
 }
+#endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s16 D_00395EAC[];
+extern s16 D_00395EAE[];
 
+s32 func_0067DCD0(RoomExtraSlot *s) {
+    s32 temp_a1;
+    s32 temp_a4;
+
+    s8 var_v0;
+
+    var_v0 = FIELD(s, s8, 0x17);
+    temp_a1 = FIELD(s, s8, 0x16) + FIELD(s, s8, 0x1D);
+    temp_a4 = var_v0 + (FIELD(s, s8, 0x1F) - 1);
+    if (temp_a1 >= *D_00395EAC) {
+        return 0;
+    }
+loop_9:
+    if (temp_a4 < var_v0) {
+        return 1;
+    }
+    if ((var_v0 < 0) || (var_v0 >= *D_00395EAE)) {
+        return 0;
+    }
+    if ((1 << (var_v0 & 0x1F)) & D_00710C00[temp_a1][var_v0 >> 5]) {
+        return 0;
+    }
+    var_v0 += 1;
+    goto loop_9;
+}
+#endif
+
+#ifdef NON_MATCHING   /* first draft */
 s32 func_0067DFF0(RoomExtraSlot *s) {
     s8 *r;
     s32 x;
@@ -886,7 +1501,10 @@ s32 func_0067DFF0(RoomExtraSlot *s) {
     }
     return 1;
 }
+#endif
 
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 s32 func_0067DDE0(RoomExtraSlot *s) {
     s8 *r;
     s32 y;
@@ -917,9 +1535,41 @@ s32 func_0067DDE0(RoomExtraSlot *s) {
     return 1;
 }
 #endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0067DDE0(RoomExtraSlot *s) {
+    s32 temp_a3;
+    s32 temp_v1;
+
+    s8 var_a4;
+
+    var_a4 = FIELD(s, s8, 0x17);
+    temp_v1 = FIELD(s, s8, 0x16) - 1;
+    temp_a3 = var_a4 + (FIELD(s, s8, 0x1F) - 1);
+    if (temp_v1 < 0) {
+        return 0;
+    }
+loop_10:
+    if (temp_a3 < var_a4) {
+        return 1;
+    }
+    if (var_a4 >= 0) {
+        if (var_a4 >= *D_00395EAE) {
+            return 0;
+        }
+        if ((1 << (var_a4 & 0x1F)) & D_00710C00[temp_v1][var_a4 >> 5]) {
+            return 0;
+        }
+        var_a4 += 1;
+        goto loop_10;
+    }
+    return 0;
+}
+#endif
+#endif
 
 /* Whether slot item's thing can be pushed from side: nobody on it, its kind can move, and the
    way is free. */
+#ifndef VERSION_F2
 s32 func_0067DB70(u8 item, u8 side) {
     s32 r = 0;
     RoomExtraSlot *s = &D_00395720[item & 0x1F];
@@ -953,6 +1603,47 @@ s32 func_0067DB70(u8 item, u8 side) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 F2_func_0068B650(u8 *arg0);
+
+s32 func_0067DB70(u8 slot, u8 side) {
+    s32 temp_s0;
+    s64 var_s2;
+
+    u8 *temp_s1;
+
+    temp_s1 = (u8 *)D_00395720 + ((slot & 0xFF & 0x1F) << 6);
+    var_s2 = 0;
+    if ((FIELD(temp_s1, s8, 0) == 0) || (temp_s0 = side & 0xFF, (temp_s0 == 0))) {
+        return 0;
+    }
+    if (FIELD(temp_s1, s32, 0x20) & 0x10) {
+        return 0;
+    }
+    if (FIELD(temp_s1, u8, 0x19) != 0) {
+        return 0;
+    }
+    if (FIELD(temp_s1, s8, 0x25) <= 0) {
+        return 0;
+    }
+    func_0067C2D0();
+    switch ((FIELD(temp_s1, u8, 0x18) & temp_s0)) {
+    case 1:
+        var_s2 = (s8)(func_0067DEE0((RoomExtraSlot *)temp_s1));
+        break;
+    case 2:
+        var_s2 = (s8)(func_0067DCD0((RoomExtraSlot *)temp_s1));
+        break;
+    case 4:
+        var_s2 = (s8)(F2_func_0068B650(temp_s1));
+        break;
+    case 8:
+        var_s2 = (s8)(func_0067DDE0((RoomExtraSlot *)temp_s1));
+        break;
+    }
+    return (s32)var_s2;
+}
+#endif
 
 /* Somebody gets on slot item's thing. */
 void func_0067D060(u8 item) {
@@ -995,6 +1686,7 @@ s32 func_0067DA50(s8 *item, f32 *p);
 /* o climbs down from the thing under it: half the levels down, 0 when it isn't on one. */
 s32 func_0067D6C0(DrawObjFull *o);
 #ifdef NON_MATCHING   /* first drafts */
+#ifndef VERSION_F2
 s32 func_0067D590(u8 item, DrawObjFull *o) {
     RoomExtraSlot *s = &D_00395720[item & 0x1F];
 
@@ -1012,7 +1704,38 @@ s32 func_0067D590(u8 item, DrawObjFull *o) {
     }
     return (s8)((s->d - LEVEL(o)) / 2);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s64 F2_func_0068BDF0(u8 *arg0, s32 arg1);
 
+s32 func_0067D590(u8 item, DrawObjFull *o) {
+    s32 temp_v1;
+    s64 var_s1;
+    s8 temp_v1_2;
+
+    u8 *temp_s0;
+
+    temp_s0 = (u8 *)D_00395720 + ((item & 0xFF & 0x1F) << 6);
+    var_s1 = 0;
+    if ((temp_s0 == NULL) || (FIELD(temp_s0, s8, 0) == 0)) {
+        return 0;
+    }
+    temp_v1 = FIELD(temp_s0, s32, 0x20);
+    if (temp_v1 & 2) {
+        return 0;
+    }
+    if (temp_v1 & 0x40) {
+        return 0;
+    }
+    if (FIELD(temp_s0, s8, 0x24) >= (s8)F2_func_0068BDF0(temp_s0, (s32)o->kind)) {
+        temp_v1_2 = FIELD(temp_s0, s8, 0x1E);
+        var_s1 = (s8)(((temp_v1_2 < 0) ? (s32)(temp_v1_2 + 1) >> 1 : temp_v1_2 >> 1));
+    }
+    return (s32)var_s1;
+}
+#endif
+
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 s32 func_0067D6C0(DrawObjFull *o) {
     u8 item = 0xFF;
     s8 level = LEVEL(o);
@@ -1031,6 +1754,26 @@ s32 func_0067D6C0(DrawObjFull *o) {
     }
     return (s8)(level / 2);
 }
+#endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0067D6C0(DrawObjFull *o) {
+    s8 temp_v1_2;
+    u8 *temp_v1;
+
+    if ((s32)o->unkCB0 < 0) {
+        return 0;
+    }
+    temp_v1 = (u8 *)D_00395720 + ((o->unkCB0 & 0x1F) << 6);
+    if (FIELD(temp_v1, s8, 0) != 0) {
+        if (FIELD(temp_v1, u8, 0x19) == 0) {
+            return 0;
+        }
+        temp_v1_2 = FIELD(temp_v1, s8, 0x1E);
+        return (s32)(s8)(s64)((temp_v1_2 < 0) ? (s32)(temp_v1_2 + 1) >> 1 : temp_v1_2 >> 1);
+    }
+    return 0;
+}
+#endif
 #endif
 
 /* Each placed thing of this room, set up again. */
@@ -1091,6 +1834,7 @@ void func_0067BA30(RoomExtraSlot *s, s32 (*a)[2], s32 (*b)[2]) {
 }
 
 /* The corners of the area on top of it. */
+#ifdef NON_MATCHING   /* first draft */
 void func_0067BC50(RoomExtraSlot *s, s32 (*c)[2]) {
     Corners k = D_006E5860;
     Mat44 m;
@@ -1116,6 +1860,7 @@ void func_0067BC50(RoomExtraSlot *s, s32 (*c)[2]) {
         c[i][1] = pos[2] + p[2];
     }
 }
+#endif
 #endif
 
 /* Slot item's thing is pushed once more by somebody facing ang, when it's a side it can be moved
@@ -1154,9 +1899,15 @@ void func_0067E2D0(u8 item) {
 
 void func_0067AF70(RoomExtraSlot *s);
 /* Its cells in the grid, where it is now. */
+#ifndef VERSION_F2
 void func_0067E460(u8 item) {
     func_0067AF70(&D_00395720[item & 0x1F]);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0067E460(u8 item) {
+    func_0067AF70((RoomExtraSlot *)((u8 *)D_00395720 + ((item & 0xFF & 0x1F) << 6)));
+}
+#endif
 
 /* The room object of area kind n (NULL: none). */
 RoomExtraSlot *func_0067BFA0(s8 n) {
@@ -1186,6 +1937,7 @@ extern Mat44 D_00470BB0[];      /* the room's parts, as drawn */
 /* The room object of kind n gets its place on the grid (and its thing, in this room). */
 void func_0067C000(s8 n);
 #ifdef NON_MATCHING   /* a nop in a delay slot */
+#ifndef VERSION_F2
 void func_0067C000(s8 n) {
     RoomExtraSlot *s = func_0067BFA0(n);
 
@@ -1200,11 +1952,29 @@ void func_0067C000(s8 n) {
         func_0067CA80();
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0067C000(s8 n) {
+    u8 *temp_v0;
+
+    temp_v0 = (u8 *)func_0067BFA0(n);
+    if (temp_v0 != NULL) {
+        if (FIELD(temp_v0, s8, 0) == 0) {
+            return;
+        }
+        FIELD(temp_v0, s32, 0x20) = (s32)(FIELD(temp_v0, s32, 0x20) | 1);
+        if ((FIELD(temp_v0, u8, 1) == D_00306590.unk1C) && (FIELD(temp_v0, s32, 0x2C) == 0)) {
+            func_0067B7A0(temp_v0);
+        }
+        func_0067CA80();
+    }
+}
+#endif
 #endif
 
 /* It is taken away: its areas and its thing go (the matrix of the room's part it is kept). */
 void func_0067C080(s8 n);
 #ifdef NON_MATCHING   /* a nop in a delay slot */
+#ifndef VERSION_F2
 void func_0067C080(s8 n) {
     RoomExtraSlot *s = func_0067BFA0(n);
     ItemObj *o;
@@ -1237,9 +2007,66 @@ void func_0067C080(s8 n) {
         func_0067CA80();
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0067C080(s8 n) {
+    ItemObj *temp_s1;
+    Mat44 *var_a2;
+    f32 temp_v0_2;
+    s32 var_a0;
+    u8 temp_s2;
+    u8 *temp_a0;
+    u8 *temp_a0_2;
+    u8 *temp_a0_3;
+    u8 *temp_v0;
+
+    u8 *var_a1;
+
+    temp_v0 = (u8 *)func_0067BFA0(n);
+    if (temp_v0 != NULL) {
+        if (FIELD(temp_v0, s8, 0) == 0) {
+            return;
+        }
+        FIELD(temp_v0, s32, 0x20) = (s32)(FIELD(temp_v0, s32, 0x20) & ~1);
+        temp_s1 = FIELD(temp_v0, ItemObj *, 0x2C);
+        if (temp_s1 != NULL) {
+            if (temp_s1->flags & 8) {
+                temp_s2 = func_00551690(FIELD(temp_s1, u8, 0x242)) & 0xFF;
+                func_005A7A60(temp_s2);
+                var_a1 = (u8 *)temp_s1 + 0x1C0;
+                var_a0 = 8;
+                var_a2 = &D_00470BB0[temp_s2 & 0xFF];
+                do {
+                    var_a0 -= 1;
+                    temp_v0_2 = FIELD(var_a1, f32, 4);
+                    var_a2->m[0][0] = FIELD(var_a1, f32, 0);
+                    var_a1 = (u8 *)((u8 *)var_a1 + 8);
+                    var_a2->m[0][1] = temp_v0_2;
+                    var_a2 = (Mat44 *)((u8 *)var_a2 + 8);
+                } while (var_a0 > 0);
+            }
+            temp_a0 = FIELD(temp_v0, u8 *, 0x30);
+            if (temp_a0 != NULL) {
+                func_00590CC0((s32)temp_a0);
+            }
+            temp_a0_2 = FIELD(temp_v0, u8 *, 0x34);
+            if (temp_a0_2 != NULL) {
+                func_00590CC0((s32)temp_a0_2);
+            }
+            temp_a0_3 = FIELD(temp_v0, u8 *, 0x38);
+            if (temp_a0_3 != NULL) {
+                func_00590CC0((s32)temp_a0_3);
+            }
+            func_005609F0(FIELD(temp_v0, ItemObj *, 0x2C));
+            FIELD(temp_v0, ItemObj *, 0x2C) = NULL;
+        }
+        func_0067CA80();
+    }
+}
+#endif
 #endif
 
 /* Room object n is let go of. */
+#ifndef VERSION_F2
 void func_0067ECE0(u8 n) {
     RoomExtraSlot *s = &D_00395720[n];
 
@@ -1254,3 +2081,21 @@ void func_0067ECE0(u8 n) {
         func_0067CA80();
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0067ECE0(u8 slot) {
+    u8 *temp_a0;
+
+    temp_a0 = (u8 *)D_00395720 + ((slot & 0xFF) << 6);
+    if (FIELD(temp_a0, s8, 0) != 0) {
+        FIELD(temp_a0, s32, 0x20) = (s32)(FIELD(temp_a0, s32, 0x20) & ~0x82);
+        FIELD(temp_a0, s8, 0x1B) = 0;
+        FIELD(temp_a0, s8, 0x1C) = 0;
+        FIELD(temp_a0, s8, 0x27) = 0;
+        FIELD(temp_a0, s8, 0x28) = 0;
+        if ((FIELD(temp_a0, s32, 0x20) & 1) && (FIELD(temp_a0, u8, 1) == D_00306590.unk1C)) {
+            func_0067AF70((RoomExtraSlot *)temp_a0);
+        }
+        func_0067CA80();
+    }
+}
+#endif

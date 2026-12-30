@@ -284,6 +284,7 @@ void func_005AE7A0(Thing *t) {
 }
 
 /* Each frame. */
+#ifndef VERSION_F2
 void func_005DAAE0(Thing *t) {
     u8 r;
 
@@ -316,6 +317,53 @@ void func_005DAAE0(Thing *t) {
     func_00577870(t, D_006DAD40, WORK(t));
     func_00576690(t, t->unkC36);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_005E48F0(u8 *arg0);
+
+void func_005DAAE0(Thing *t) {
+    s32 temp_v1;
+    s32 var_v0;
+
+    t->prevPos[0] = t->pos[0];
+    t->prevPos[1] = t->pos[1];
+    t->prevPos[2] = t->pos[2];
+    t->prevRot[0] = t->rot[0];
+    t->prevRot[1] = t->rot[1];
+    t->prevRot[2] = t->rot[2];
+    t->prevRot[3] = t->unk96;
+    t->unk54A = 0x14;
+    t->unkBA5 = 0;
+    t->unkC82 = 0;
+    t->unk32 = 0;
+    t->unkC36 = 0;
+    t->unkC94 &= ~0x100;
+    func_00579A40(t, t->target);
+    func_0060EB00(t);
+    if (t->unk13F != 0) {
+        temp_v1 = func_005DD8A0(t) & 0xFF;
+        if (temp_v1 != 0) {
+            if (temp_v1 == 1) {
+                func_005DD730(t);
+            }
+            func_00576690(t, 2);
+        }
+    }
+    if (t->hp <= 0) {
+        var_v0 = t->unkC94 | 0x201;
+    } else {
+        var_v0 = t->unkC94 & ~0x201;
+    }
+    t->unkC94 = var_v0;
+    t->unkC29 = t->unkBA3;
+    ((s16 (*)(Thing *)) D_006DACB0[t->act[0]])(t);
+    F2_func_005E48F0((u8 *)t);
+    if (t->unkC82 == 0) {
+        func_0062CA30(t);
+    }
+    func_00577870(t, D_006DAD40, &t->padCD0[8]);
+    func_00576690(t, (s32) t->unkC36);
+}
+#endif
 
 /* Action 0: starts: about already, or waiting to be dropped (5). */
 void func_005DAC40(Thing *t) {
@@ -1099,6 +1147,7 @@ void func_005DD050(Thing *t) {
 }
 
 /* Action 5: gone, until something drops it in (unkC2B): onto someone it notices, or beside them. */
+#ifndef VERSION_F2
 void func_005DD110(Thing *t) {
     DrawObjFull *o = t->target;
 
@@ -1135,6 +1184,57 @@ void func_005DD110(Thing *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_0071A05A[];
+
+void func_005DD110(Thing *t) {
+    u8 temp_a1;
+
+    u8 *temp_s0;
+
+    temp_s0 = t->target;
+    if (temp_s0 != NULL) {
+        t->unkBA5 = 1;
+        t->unkC82 = 1;
+        t->unk32 = 0xFF;
+        t->unkC94 |= 0x301;
+        temp_a1 = t->act[1];
+        switch (temp_a1) {
+        case 0:
+            t->act[1] = temp_a1 + 1;
+            t->visible = 0;
+            t->hp = 0;
+            func_006050D0(t);
+            t->unkC2B = 0;
+            FIELD((D_0071A05A + (t->set * 0x60)), s8, 0) = 0;
+            func_00576690(t, 0x32);
+            return;
+        case 1:
+            if (t->unkC2B != 0) {
+                t->act[1] = temp_a1 + 1;
+                t->hp = t->maxHp;
+                func_00576690(t, 8);
+                return;
+            }
+            break;
+        case 2:
+            t->unkE--;
+            if (t->unkE < 0) {
+                if (func_00604000(t, 0xFA) != 0) {
+                    if ((temp_s0 != NULL) && !(FIELD(temp_s0, s32, 0xBB8) & 0x8DC8)) {
+                        func_005DD5C0(t, 2, 2);
+                        return;
+                    }
+                    goto block_14;
+                }
+block_14:
+                func_005DD5C0(t, 1, 0);
+            }
+            break;
+        }
+    }
+}
+#endif
 
 typedef struct {
     s8 v[4];
@@ -1444,6 +1544,7 @@ void func_005DDCD0(Thing *t, f32 h, f32 v) {
 
 /* Takes the nearest free place on its target; 1 if there is one. */
 #ifdef NON_MATCHING   /* registers or branch layout */
+#ifndef VERSION_F2
 s32 func_005DDD80(Thing *t) {
     DrawObjFull *o = t->target;
     Thing *p;
@@ -1492,6 +1593,82 @@ s32 func_005DDD80(Thing *t) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_0071CA50[];
+s8 func_00579C60(Thing *t);
+
+s32 func_005DDD80(Thing *t) {
+    u8 frame[0xB0];
+    DrawObjFull *var_a2;
+    f32 temp_f0;
+    f32 var_f20;
+    s32 var_s3;
+    s32 var_s6;
+    s64 temp_v1;
+    s64 var_s0;
+    s64 var_s1;
+    u8 *temp_s3;
+
+    u8 *temp_s4;
+
+    var_s3 = 0;
+    var_s0 = -1;
+    temp_s4 = t->target;
+    var_f20 = (f32)0x2710;
+    if (temp_s4 == NULL) {
+        return 0;
+    }
+    if (FIELD(temp_s4, u8, 2) != 0) {
+        return 0;
+    }
+    if (((s8)(func_00579C60(t))) == 0) {
+        return 0;
+    }
+    if (func_00636E80((DrawObjFull *) temp_s4) & 0xFF) {
+        return 0;
+    }
+    var_a2 = D_0023BDF4;
+    while (var_a2 != NULL) {
+        if ((var_a2 != (void *)t) && (var_a2->active != 0) && (var_a2->visible != 0) && (var_a2->kind == 0x1E) && ((var_a2->unkD10[0x10] - 1) == FIELD(temp_s4, u8, 3))) {
+            var_s3 = (var_s3 | ((1 << var_a2->unkD10[0x11]) & 0xFF)) & 0xFF;
+        }
+        var_a2 = var_a2->next;
+    }
+    temp_v1 = (s16)((FIELD(temp_s4, s16, 0x92) - t->rot[1]));
+    var_s1 = 0;
+    if (temp_v1 >= -0x4000) {
+        var_s6 = 2;
+        if (temp_v1 < 0x4001) {
+            var_s1 = 3;
+            var_s6 = 9;
+        }
+    } else {
+        var_s6 = 2;
+    }
+    while (var_s6 >= var_s1) {
+        if (!(var_s3 & 0xFF & (1 << var_s1))) {
+            temp_s3 = F2_D_0071CA50 + (var_s1 * 0x10);
+            FIELD((frame + 0xA0), f32, 0) = FIELD(temp_s3, f32, 4);
+            FIELD((frame + 0xA0), f32, 4) = (f32)FIELD(temp_s3, f32, 8);
+            FIELD((frame + 0xA0), f32, 8) = (f32)FIELD(temp_s3, f32, 0xC);
+            func_00191590((f32 *)(frame + 0xA0), (D_00239E18 * (f32)(u16)FIELD(temp_s4, s16, 0x92)) / 65536.0f);
+            func_003404F0((f32 *)((Vec3 *) (frame + 0xA0)), (const f32 *)((Vec3 *) (frame + 0xA0)), (const f32 *)(FIELD((FIELD(temp_s4, s32, 0x34) + (FIELD(temp_s3, s32, 0) * 4)), s32, 0x820) + 0x30));
+            temp_f0 = func_001916E0(t->pos, (const f32 *)(frame + 0xA0));
+            if (!(var_f20 <= temp_f0)) {
+                var_f20 = temp_f0;
+                var_s0 = (s8)(var_s1);
+            }
+        }
+        var_s1 += 1;
+    }
+    if (((s8)(var_s0)) >= 0) {
+        t->pushB.unk2[0] = FIELD(temp_s4, u8, 3) + 1;
+        t->pushB.unk2[1] = (u8)var_s0;
+        return 1;
+    }
+    return 0;
+}
+#endif
 #endif
 
 typedef struct {

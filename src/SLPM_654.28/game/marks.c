@@ -124,6 +124,7 @@ typedef struct {
 
 void func_0064E600(s32 i, s32 take, s16 value);
 #ifdef NON_MATCHING   /* the message's stack slot and store order differ */
+#ifndef VERSION_F2
 void func_0064E600(s32 i, s32 take, s16 value) {
     LockMsg m;
 
@@ -157,6 +158,61 @@ void func_0064E600(s32 i, s32 take, s16 value) {
     }
     D_0048AE20[i] = 0xFF;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0064E600(s32 i, s32 take, s16 value) {
+    u8 frame[0x70];
+    s32 var_a0;
+    u8 temp_a0;
+    u8 temp_a0_2;
+
+    u8 var_v1;
+
+    if ((func_001AF510() == 1) && (func_001AF4D0() == 0)) {
+        if (take != 0) {
+            temp_a0 = D_0048AE20[i];
+            if ((temp_a0 != 0xFF) && (temp_a0 != D_0048BF60.unk1D)) {
+                D_0048AE30[i] = 0;
+                return;
+            }
+            var_a0 = i * 2;
+            D_0048AE30[i] = value;
+            *(&D_0048AE70[i]) += 1;
+            FIELD(frame, s8, 0x44) = (s8)i;
+            FIELD(frame, s8, 0x40) = 2;
+            FIELD(frame, s8, 0x45) = (s8)take;
+            FIELD(frame, s8, 0x41) = 8;
+            FIELD(frame, s8, 0x43) = 3;
+            FIELD(frame, s16, 0x46) = FIELD(((u8 *)D_0048AE70 + var_a0), s16, 0);
+            func_001AF000(5, (NetMsg *)(frame + 0x40), 1, 4);
+            return;
+        }
+        var_a0 = i * 2;
+        D_0048AE30[i] = value;
+        FIELD(frame, s8, 0x44) = (s8)i;
+        FIELD(frame, s8, 0x40) = 2;
+        FIELD(frame, s8, 0x45) = (s8)take;
+        FIELD(frame, s8, 0x41) = 8;
+        FIELD(frame, s8, 0x43) = 3;
+        FIELD(frame, s16, 0x46) = FIELD(((u8 *)D_0048AE70 + var_a0), s16, 0);
+        func_001AF000(5, (NetMsg *)(frame + 0x40), 1, 4);
+        return;
+    }
+    if (take != 0) {
+        temp_a0_2 = D_0048AE20[i];
+        if ((temp_a0_2 != 0xFF) && (temp_a0_2 != D_0048BF60.unk1D)) {
+            D_0048AE30[i] = 0;
+            return;
+        }
+        var_v1 = D_0048BF60.unk1D;
+        goto block_15;
+    }
+    var_v1 = 0xFF;
+    if (D_0048AE20[i] == D_0048BF60.unk1D) {
+block_15:
+        D_0048AE20[i] = var_v1;
+    }
+}
+#endif
 #endif
 
 typedef struct {
@@ -267,6 +323,8 @@ extern DrawObjFull D_00476DD0[8];
 void func_0064E9F0(void);
 #ifdef NON_MATCHING   /* first draft */
 /* Things whose holder is gone (dead offline, out of the session online) are let go. */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 void func_0064E9F0(void) {
     s32 i;
 
@@ -295,6 +353,46 @@ void func_0064E9F0(void) {
         }
     }
 }
+#endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0064E9F0(void) {
+    s8 var_s0;
+    s8 var_s1;
+    u8 *temp_a0;
+    u8 *temp_a0_3;
+    u8 temp_a0_2;
+
+    u8 temp_a0_4;
+
+    if ((func_001AF510() != 0) && (func_001AF0A0() != 0)) {
+        var_s0 = 0;
+        if (func_001AF4D0() == 1) {
+            var_s1 = 0;
+            do {
+                temp_a0 = &D_0048AC10.unk0[var_s1];
+                temp_a0_2 = FIELD(temp_a0, u8, 0x210);
+                if ((temp_a0_2 != 0xFF) && (func_00634640(&D_00476DD0[temp_a0_2], 0) != 0)) {
+                    FIELD(temp_a0, u8, 0x210) = 0xFF;
+                    FIELD(((u8 *)(u8 *)&D_0048AC10 + (var_s1 * 2)), s16, 0x240) = -1;
+                    func_0064E940(var_s1, -1, 0, -1);
+                }
+                var_s1 += 1;
+            } while (var_s1 < 0x10);
+            return;
+        }
+        do {
+            temp_a0_3 = &D_0048AC10.unk0[var_s0];
+            temp_a0_4 = FIELD(temp_a0_3, u8, 0x210);
+            if ((temp_a0_4 != 0xFF) && (func_001AF110((s32)temp_a0_4) == 0)) {
+                FIELD(temp_a0_3, u8, 0x210) = 0xFF;
+                FIELD(((u8 *)(u8 *)&D_0048AC10 + (var_s0 * 2)), s16, 0x240) = -1;
+                func_0064E940(var_s0, -1, 0, -1);
+            }
+            var_s0 += 1;
+        } while (var_s0 < 0x10);
+    }
+}
+#endif
 #endif
 
 extern u8 D_0048BFF8[4];        /* our effects as last seen */
@@ -586,6 +684,7 @@ void func_00540A30(u8 room, u8 bit, s32 value);
 void func_005406B0(s32 row, s32 bit, s32 col);
 SwitchZoneRef *func_00551820(u8 id);
 
+#ifndef VERSION_F2
 void func_0064EF20(void) {
     s32 i;
     u32 b;
@@ -639,6 +738,85 @@ void func_0064EF20(void) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0064EF20(void) {
+    u8 frame[0x80];
+    f32 temp_f20;
+    s32 temp_a0;
+    s32 temp_a1;
+    s32 temp_a2;
+    s32 temp_a3;
+    s32 temp_s0;
+    s32 var_at;
+    s8 var_s2;
+
+    u8 *temp_v0;
+
+    var_s2 = 0;
+    FIELD(frame, u8, 0x54) = 0;
+loop_17:
+    if (var_s2 < 0x20) {
+        temp_f20 = (f32)FIELD(((u8 *)&D_00470090 + (var_s2 * 2)), s16, 0x4F00);
+        if (!(temp_f20 < 1.0f)) {
+            temp_s0 = 1 << var_s2;
+            if (!(FIELD(((u8 *)(u8 *)&D_0048AC10 + (D_00306590.unk1C * 0xC)), u16, 0x3A4) & temp_s0)) {
+                func_00540A30(D_00306590.unk1C & 0xFF, var_s2 & 0xFF, (s32)temp_f20);
+                if (!(FIELD(((u8 *)(u8 *)&D_0048AC10 + (D_00306590.unk1C * 0xC)), u16, 0x3A4) & temp_s0)) {
+                    FIELD(((FIELD(frame, u8, 0x54) * 4) + (s32)frame), s16, 0x5A) = (s16)(s32)temp_f20;
+                    FIELD(((FIELD(frame, u8, 0x54) * 4) + (s32)frame), s8, 0x59) = var_s2;
+                    FIELD(((FIELD(frame, u8, 0x54) * 4) + (s32)frame), s8, 0x58) = (s8)D_00306590.unk1C;
+                    FIELD(frame, u8, 0x54) += 1;
+                    var_at = var_s2 < 0x10;
+                    if ((s32)FIELD(frame, u8, 0x54) >= 0xA) {
+                    } else {
+                        goto block_8;
+                    }
+                } else {
+                    func_005406B0((s32)D_00306590.unk1C, (s32)var_s2, 2);
+                    goto block_7;
+                }
+            } else {
+block_7:
+                var_at = var_s2 < 0x10;
+block_8:
+                if ((var_at != 0) && (temp_v0 = (u8 *)func_00551820(var_s2 & 0xFF), (temp_v0 != NULL)) && (FIELD(temp_v0, u8, 0x30) == 0) && (temp_a2 = FIELD(temp_v0, s32, 0x44), temp_a3 = FIELD(temp_v0, s32, 0x48), ((FIELD(((u8 *)(u8 *)&D_0048AC10 + (temp_a2 * 0xC)), u16, 0x3A4) & (1 << temp_a3)) == 0))) {
+                    func_00540A30(temp_a2 & 0xFF, temp_a3 & 0xFF, (s32)temp_f20);
+                    temp_a0 = FIELD(temp_v0, s32, 0x44);
+                    temp_a1 = FIELD(temp_v0, s32, 0x48);
+                    if (!(FIELD(((u8 *)(u8 *)&D_0048AC10 + (temp_a0 * 0xC)), u16, 0x3A4) & (1 << temp_a1))) {
+                        FIELD(((FIELD(frame, u8, 0x54) * 4) + (s32)frame), s16, 0x5A) = (s16)(s32)temp_f20;
+                        FIELD(((FIELD(frame, u8, 0x54) * 4) + (s32)frame), s8, 0x59) = (s8)FIELD(temp_v0, s32, 0x48);
+                        FIELD(((FIELD(frame, u8, 0x54) * 4) + (s32)frame), s8, 0x58) = (s8)FIELD(temp_v0, s32, 0x44);
+                        FIELD(frame, u8, 0x54) += 1;
+                        if ((s32)FIELD(frame, u8, 0x54) >= 0xA) {
+                        } else {
+                            var_s2 += 1;
+                            goto loop_17;
+                        }
+                    } else {
+                        func_005406B0(temp_a0, temp_a1, 2);
+                        var_s2 += 1;
+                        goto loop_17;
+                    }
+                } else {
+                    var_s2 += 1;
+                    goto loop_17;
+                }
+            }
+        } else {
+            var_s2 += 1;
+            goto loop_17;
+        }
+    }
+    if (FIELD(frame, u8, 0x54) != 0) {
+        FIELD(frame, s8, 0x50) = 4;
+        FIELD(frame, s8, 0x51) = (FIELD(frame, u8, 0x54) * 4) + 8;
+        if (func_001AF510() == 1) {
+            func_001AF000(5, (NetMsg *)(frame + 0x50), 0, 2);
+        }
+    }
+}
+#endif
 
 /* Which net player (+ 1, 0xFF: none) has the room a mark's thing is in: a player's (type 0),
    a D_003614F0 record's (1) or an enemy set entry's (2). */
@@ -954,6 +1132,7 @@ s32 func_0069C9C0(EnemySetRoom *e, Mark *m, s32 a, s32 b);
 s32 func_0058A9E0(EnemySetRoom *e, Mark *m, s32 a, s32 b);
 
 /* The room's own handler for a mark (rooms 1, 2, 6, 0x1A, 0x1C, 0x23 and 0x29). */
+#ifndef VERSION_F2
 s32 func_0055D5F0(EnemySetRoom *e, Mark *m, s32 a, s32 b) {
     s32 r = 0;
 
@@ -982,6 +1161,26 @@ s32 func_0055D5F0(EnemySetRoom *e, Mark *m, s32 a, s32 b) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 F2_func_0070ADD0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+
+s32 func_0055D5F0(EnemySetRoom *e, Mark *m, s32 a, s32 b) {
+    switch (D_00306590.unk1A) {
+    case 6:
+        return func_00543300(e, m, a, b);
+    case 0xA:
+        return func_006A1E40(e, m, a, b);
+    case 0xF:
+        return F2_func_0070ADD0((s32)e, (s32)m, a, b);
+    case 0x1A:
+        return func_005433B0(e, m, a, b);
+    case 0x28:
+        return func_0069C9C0(e, m, a, b);
+    default:
+        return 0;
+    }
+}
+#endif
 
 typedef struct {
     u8 unk0;

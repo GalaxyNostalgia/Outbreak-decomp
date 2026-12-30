@@ -53,6 +53,7 @@ void func_0060D780(Thing *t, u8 v) {
 /* It was hit by the one it goes for now (its set's 0x20): it notices him, or who has hold of him, and nobody else. 1 done. */
 s32 func_00605A10(Thing *t);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_00605A10(Thing *t) {
     EnemySet *e = &D_0071A030[t->set];
     DrawObjFull *p;
@@ -81,6 +82,42 @@ s32 func_00605A10(Thing *t) {
     FIELD(t, s16, 0xBF8 + (u8)t->unkC25 * 20 + t->unkC26 * 2) = 0x1FFF;
     return 1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_0071A075[];
+
+s32 func_00605A10(Thing *t) {
+    DrawObjFull *temp_v1_2;
+    s64 temp_s0;
+    u8 *temp_a1;
+
+    u8 temp_v1;
+
+    temp_a1 = D_0071A075 + (t->set * 0x60);
+    temp_v1 = *temp_a1;
+    if (!(temp_v1 & 0x20)) {
+        return 0;
+    }
+    *temp_a1 = temp_v1 & 0xDF;
+    temp_s0 = (s16)(D_006F7B20[t->kind]);
+    if (temp_s0 == 0) {
+        return 0;
+    }
+    func_006050D0(t);
+    t->unkC30 = temp_s0 * (s16)(s64)(0x3C / (s32)D_0023BF7C);
+    t->unkC32 = (s16)(0x12C / (s32)D_0023BF7C);
+    t->unkC94 |= 0x20;
+    temp_v1_2 = &D_00476DD0[t->unkC26];
+    if (temp_v1_2->type == 0) {
+        t->target = &D_00476DD0[temp_v1_2->unk6];
+        t->unkC25 = 0;
+    } else {
+        t->target = (u8 *)D_003E8230 + (temp_v1_2->unk6 * 0x1180);
+        t->unkC25 = 1;
+    }
+    FIELD(((t->unkC26 * 2) + (((u8)t->unkC25 * 0x14) + (u8 *)t)), s16, 0xC00) = 0x1FFF;
+    return 1;
+}
+#endif
 #endif
 
 /* Does what another console says of this enemy still hold? Not for a zombie that is dead or (its set's 1) gone. */

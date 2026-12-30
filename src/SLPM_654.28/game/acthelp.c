@@ -416,6 +416,7 @@ s32 func_005494C0(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mas
    or the other): 0 the wall goes on, 1 / 2 / 3 it ends, by its kind (0x200, 0x400, 0x100). */
 u8 func_00558260(DrawObjFull *o, s16 turn);
 #ifdef NON_MATCHING   /* registers of the two sums */
+#ifndef VERSION_F2
 u8 func_00558260(DrawObjFull *o, s16 turn) {
     u32 kind;
     Vec3 hit;
@@ -450,11 +451,62 @@ u8 func_00558260(DrawObjFull *o, s16 turn) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+u8 func_00558260(DrawObjFull *o, s16 turn) {
+    Vec3 v2;
+    Vec3 v;
+    s32 sp5C;
+    f32 sp50;
+    f32 sp40;
+    f32 var_f0;
+
+    s64 temp_v1;
+
+    temp_v1 = (s16)((s64)turn);
+    if (temp_v1 == 0) {
+        var_f0 = 0.0f;
+    } else if (temp_v1 == 0x4000) {
+        var_f0 = 10.0f;
+    } else {
+        var_f0 = -10.0f;
+    }
+    v.z = 200.0f;
+    v2.x = var_f0;
+    v.x = var_f0;
+    v2.y = 10.0f;
+    v.y = 10.0f;
+    v2.z = 0.0f;
+    func_00191590(&v2.x, (D_00239D30 * (o->unk92 & 0xFFFF)) / 65536.0f);
+    func_00191590(&v.x, (D_00239D30 * (o->unk92 & 0xFFFF)) / 65536.0f);
+    v2.x += o->unk38[0];
+    v2.y += o->unk38[1];
+    v2.z += o->unk38[2];
+    v.x += o->unk38[0];
+    v.y += o->unk38[1];
+    v.z += o->unk38[2];
+    if (func_005494C0(&v2.x, &v.x, &sp50, &sp40, -0x7000, 0, (u32 *)&sp5C) != 0) {
+        if (!(sp5C & 0x9000)) {
+            return 0;
+        }
+        switch ((((u32)(sp5C & 0xFFFF0000) >> 0x10) & 0xF00)) {
+        case 0x200:
+            return 1;
+        case 0x400:
+            return 2;
+        case 0x100:
+            return 3;
+        }
+    } else {
+        return (!(sp5C & 0x8000) ? 0 : 4) & 0xFF;
+    }
+}
+#endif
 #endif
 
 /* o set with its back 41 from the wall in front of it. */
 void func_00558440(DrawObjFull *o);
 #ifdef NON_MATCHING   /* registers of the two sums */
+#ifndef VERSION_F2
 void func_00558440(DrawObjFull *o) {
     u32 kind;
     Vec3 hit;
@@ -484,6 +536,48 @@ void func_00558440(DrawObjFull *o) {
         o->unk38[2] = hit.z + d.z;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00558440(DrawObjFull *o) {
+    Vec3 v4;
+    Vec3 v3;
+    Vec3 v2;
+    Vec3 v;
+    s32 sp8C;
+    f32 sp70;
+
+    f32 var_f0;
+
+    v3.y = 10.0f;
+    v2.y = 10.0f;
+    v3.x = 0.0f;
+    v3.z = 0.0f;
+    v2.x = 0.0f;
+    v2.z = 200.0f;
+    func_00191590(&v3.x, (D_00239D30 * (o->unk92 & 0xFFFF)) / 65536.0f);
+    func_00191590(&v2.x, (D_00239D30 * (o->unk92 & 0xFFFF)) / 65536.0f);
+    v3.x += o->unk38[0];
+    v3.y += o->unk38[1];
+    v3.z += o->unk38[2];
+    v2.x += o->unk38[0];
+    v2.y += o->unk38[1];
+    v2.z += o->unk38[2];
+    if (func_005494C0(&v3.x, &v2.x, &v4.x, &sp70, -1, 0, (u32 *)&sp8C) != 0) {
+        v.x = 0.0f;
+        v.y = 0.0f;
+        if (sp8C & 0x8000) {
+            var_f0 = 141.0f;
+        } else {
+            var_f0 = 41.0f;
+        }
+        v.z = var_f0;
+        func_00191590(&v.x, (D_00239D30 * (f32)((o->unk92 + 0x8000) & 0xFFFF)) / 65536.0f);
+        v4.y = o->unk38[1];
+        o->unk38[0] = v4.x + v.x;
+        o->unk38[1] = v4.y + v.y;
+        o->unk38[2] = v4.z + v.z;
+    }
+}
+#endif
 #endif
 
 f32 func_00191A70(f32 x);
@@ -505,6 +599,7 @@ void func_00588E30(Job *j);
 void func_0064E600(s32 a, s32 b, s32 c);
 
 /* Whether anyone else is down and waiting (0xC5, 0xC8), unless it's job kind 0xA's. */
+#ifndef VERSION_F2
 s32 func_00571BF0(Job *j, DrawObjFull *o) {
     DrawObjFull *p;
 
@@ -517,8 +612,32 @@ s32 func_00571BF0(Job *j, DrawObjFull *o) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern Slot1468 D_0047F4D0[];
+
+s32 func_00571BF0(Job *j, DrawObjFull *o) {
+    DrawObjFull *var_a4;
+
+    u8 temp_v0;
+
+    if (j->args[0] & 1) {
+        var_a4 = D_00476DD0;
+loop_9:
+        if ((u32)var_a4 >= (u32)D_0047F4D0) {
+            return 0;
+        }
+        if ((var_a4 != o) && (var_a4->active != 0) && (var_a4->act[0] == 1) && ((temp_v0 = var_a4->act[1], (temp_v0 == 0xC5)) || (temp_v0 == 0xC8))) {
+            return 1;
+        }
+        var_a4 = (DrawObjFull *)((u8 *)var_a4 + 0x1100);
+        goto loop_9;
+    }
+    return 0;
+}
+#endif
 
 /* Job j (kind 6) told that o is done waiting. */
+#ifndef VERSION_F2
 void func_005719B0(Job *j, DrawObjFull *o) {
     if (j->told == 0) {
         func_00540CC0(o, 0);
@@ -544,6 +663,39 @@ void func_005719B0(Job *j, DrawObjFull *o) {
     }
     j->step = 4;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_00751970[];
+extern u8 F2_D_0075197C[];
+
+void func_005719B0(Job *j, DrawObjFull *o) {
+    u8 *temp_v1;
+
+    if (j->told == 0) {
+        func_00540CC0(o, 0);
+    }
+    if (j->count != 0) {
+        if (func_00571BF0(j, o) == 1) {
+            temp_v1 = F2_D_00751970 + (((u32)j->args[0] >> 1) * 0x10);
+            o->unkABC[0] = FIELD(temp_v1, f32, 0);
+            o->unkABC[1] = FIELD(temp_v1, f32, 4);
+            o->unkABC[2] = FIELD(temp_v1, f32, 8);
+            o->unkAC8 = FIELD((F2_D_0075197C + (((u32)j->args[0] >> 1) * 0x10)), s32, 0);
+            func_00540CC0(o, 0x15);
+        } else if (o->isNpc == 0) {
+            func_00540120(FIELD(j, u16, 0x70), 0x3C, 4);
+        }
+        func_005405F0((u32)j->args[1], 0, j->player);
+        func_00588E30(j);
+        return;
+    }
+    if (j->shown != 0) {
+        func_0064E600(j->args[2], 0, 0);
+        j->shown = 0;
+        j->wait = 0x12C;
+    }
+    j->step = 4;
+}
+#endif
 
 /* o's job 2, if it is of kind 6: done. */
 void func_00571C80(DrawObjFull *o) {

@@ -38,6 +38,7 @@ void func_00651720(void) {
 extern DrawObjFull *D_0023BDF4;     /* things in use */
 extern u8 D_0048AEA2[];
 
+#ifndef VERSION_F2
 void func_00688010(void) {
     DrawObjFull *o;
     ThingDef *defs;
@@ -53,6 +54,24 @@ void func_00688010(void) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 F2_func_00596B10(u8 *arg0, s64 arg1, s32 arg2);
+
+void func_00688010(void) {
+    DrawObjFull *var_s0;
+
+    var_s0 = D_0023BDF4;
+    while (var_s0 != NULL) {
+        if ((var_s0->active != 0) && (var_s0->visible != 0) && ((s8)F2_func_00596B10((u8 *) var_s0->unk38, (s64)D_00357500[var_s0->kind].defs[var_s0->unk54D].unkC, var_s0->unk544 > 0) == 0) && (*D_0048AEA2 == 0)) {
+            var_s0->draw(var_s0);
+            var_s0->drawn = 1;
+        } else {
+            var_s0->drawn = 0;
+        }
+        var_s0 = var_s0->next;
+    }
+}
+#endif
 
 /* Drawing the effects (0x250-byte objects). Some are lit by a white copy of the first light. */
 

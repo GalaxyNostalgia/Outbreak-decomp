@@ -13,13 +13,29 @@ s32 func_001AF4D0(void);
 void func_0064BFC0(s32 id, s32 on, s32 player);
 void func_0064C0A0(s32 row, s32 bit, s32 on, s32 col);
 
+#ifndef VERSION_F2
 void func_00540370(u32 n) {
     D_0048AD90[n >> 5] |= 1 << (n & 0x1F);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00540370(u32 n) {
+    if (n < 0x200) {
+        *(&D_0048AD90[n >> 5]) |= 1 << (n & 0x1F);
+    }
+}
+#endif
 
+#ifndef VERSION_F2
 void func_005403A0(u32 n) {
     D_0048AD90[n >> 5] &= ~(1 << (n & 0x1F));
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005403A0(u32 n) {
+    if (n < 0x200) {
+        *(&D_0048AD90[n >> 5]) &= ~(1 << (n & 0x1F));
+    }
+}
+#endif
 
 /* An event flag set (on) or cleared, told to the others as ours. */
 void func_005403E0(s32 id, s32 on) {
@@ -42,6 +58,7 @@ void func_00540450(s32 id, s32 on) {
 }
 
 /* A player's flag (online; offline the one set). */
+#ifndef VERSION_F2
 void func_005404B0(u32 n, u8 player) {
     if (func_001AF4D0() == 1) {
         D_0048AC10[player][n >> 5] |= 1 << (n & 0x1F);
@@ -49,7 +66,26 @@ void func_005404B0(u32 n, u8 player) {
         D_0048AC10[0][n >> 5] |= 1 << (n & 0x1F);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005404B0(u32 n, u8 player) {
+    s32 *var_a0;
 
+    s32 var_v1;
+
+    if (n < 0x200) {
+        if (func_001AF4D0() == 1) {
+            var_a0 = (s32 *)(((n >> 5) * 4) + ((u8 *)(u8 *)&D_0048AC10 + ((player & 0xFF) << 6)));
+            var_v1 = *var_a0 | (1 << (n & 0x1F));
+        } else {
+            var_a0 = (s32 *)((u8 *)(u8 *)&D_0048AC10 + ((n >> 5) * 4));
+            var_v1 = *var_a0 | (1 << (n & 0x1F));
+        }
+        *var_a0 = var_v1;
+    }
+}
+#endif
+
+#ifndef VERSION_F2
 void func_00540550(u32 n, u8 player) {
     if (func_001AF4D0() == 1) {
         D_0048AC10[player][n >> 5] &= ~(1 << (n & 0x1F));
@@ -57,6 +93,24 @@ void func_00540550(u32 n, u8 player) {
         D_0048AC10[0][n >> 5] &= ~(1 << (n & 0x1F));
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00540550(u32 n, u8 player) {
+    s32 *var_a0;
+
+    s32 var_v1;
+
+    if (n < 0x200) {
+        if (func_001AF4D0() == 1) {
+            var_a0 = (s32 *)(((n >> 5) * 4) + ((u8 *)(u8 *)&D_0048AC10 + ((player & 0xFF) << 6)));
+            var_v1 = *var_a0 & ~(1 << (n & 0x1F));
+        } else {
+            var_a0 = (s32 *)((u8 *)(u8 *)&D_0048AC10 + ((n >> 5) * 4));
+            var_v1 = *var_a0 & ~(1 << (n & 0x1F));
+        }
+        *var_a0 = var_v1;
+    }
+}
+#endif
 
 void func_005405F0(u32 n, s32 on, u8 player) {
     if (on != 0) {

@@ -154,6 +154,7 @@ u8 func_00631110(DrawObjFull *o) {
 }
 
 /* How hard o struggles this frame: directions 1, buttons 2 (both 3). */
+#ifndef VERSION_F2
 u8 func_00630FC0(DrawObjFull *o) {
     u8 n = 0;
 
@@ -168,6 +169,29 @@ u8 func_00630FC0(DrawObjFull *o) {
     }
     return n;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+u8 func_00630FC0(DrawObjFull *o) {
+    s32 var_v0_2;
+    u8 var_s0;
+
+    u8 var_v0;
+
+    var_s0 = 0;
+    if ((o->type == 0) && (func_001AF4D0() == 1) && (o->isNpc != 0)) {
+        return func_00631110(o);
+    }
+    var_v0_2 = o->ctrl.pressed & 0x230;
+    if (o->ctrl.pressed & 0xF) {
+        var_s0 = 2 & 0xFF;
+        var_v0_2 = o->ctrl.pressed & 0x230;
+    }
+    var_v0 = var_s0;
+    if (var_v0_2 != 0) {
+        var_v0 = (var_s0 + 1) & 0xFF;
+    }
+    return var_v0;
+}
+#endif
 
 /* Someone held who has the means to break free at once (weapon flag 0x800, with some left): unkCDD
    bit 7, which counts each struggle twice. */
@@ -211,6 +235,7 @@ s8 func_00631060(DrawObjFull *o) {
 #endif
 
 /* From walking to turning on the spot (left / right held). */
+#ifndef VERSION_F2
 s32 func_0061CD90(DrawObjFull *o, u8 set) {
     if (!(o->unkBA0 & GAME(0x2000, 0x800000))) {
         return 0;
@@ -233,6 +258,33 @@ s32 func_0061CD90(DrawObjFull *o, u8 set) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_006DD932[];
+extern u8 D_006DD934[];
+
+s32 func_0061CD90(DrawObjFull *o, u8 set) {
+    if (!(o->unkBA0 & 0x800000)) {
+        return 0;
+    }
+    if (o->ctrl.cur & 8) {
+        o->act[0] = 1;
+        o->act[1] = (u8)FIELD((D_006DD932 + ((set & 0xFF) * 0x18)), u16, 0);
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (o->ctrl.cur & 4) {
+        o->act[0] = 1;
+        o->act[1] = (u8)FIELD((D_006DD934 + ((set & 0xFF) * 0x18)), u16, 0);
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 /* Dashing ends with the button or the direction let go (step 0xFF when hurt or it can't stop short). */
 s32 func_0061EBA0(DrawObjFull *o) {
@@ -759,6 +811,7 @@ s32 func_005F5C00(DrawObjFull *o) {
 
 s32 func_005F5D20(DrawObjFull *o);
 #ifdef NON_MATCHING   /* close */
+#ifndef VERSION_F2
 s32 func_005F5D20(DrawObjFull *o) {
     if (o->act[2] != 0) {
         return 0;
@@ -767,11 +820,21 @@ s32 func_005F5D20(DrawObjFull *o) {
     o->unk12 = FRAMES(30);
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_005F5D20(DrawObjFull *o) {
+    if (o->act[2] == 0) {
+        o->unkCDD = 0x1E;
+        o->unk12 = (D_00306590.unkC == 0) ? 0x1E : 0xF;
+    }
+    return 0;
+}
+#endif
 #endif
 
 /* After 0x81, hiding: unkCDD counts struggles, half a second for each. */
 s32 func_005F5D70(DrawObjFull *o);
 #ifdef NON_MATCHING   /* close */
+#ifndef VERSION_F2
 s32 func_005F5D70(DrawObjFull *o) {
     u8 was;
 
@@ -815,6 +878,79 @@ s32 func_005F5D70(DrawObjFull *o) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+u8 func_00558260(DrawObjFull *o, s16 turn);
+
+s32 func_005F5D70(DrawObjFull *o) {
+    s32 temp_v1_2;
+    u32 temp_v1_3;
+    s32 temp_s0;
+    s32 temp_v1;
+
+    if (func_0061DEF0(o) != 0) {
+        return 1;
+    }
+    if ((func_0055D060(o, 0x304U) != 0) || (func_0055D060(o, 0x311U) != 0)) {
+        if (o->isNpc != 0) {
+            o->ctrl.cur &= ~0xF;
+            o->ctrl.pressed &= ~0xF;
+        }
+        temp_v1 = o->act[2];
+        if ((temp_v1 != 2) && (temp_v1 != 1)) {
+            if (temp_v1 != 0) {
+
+            } else if (o->unk54F != 0x31) {
+                o->unkCDD = 0x1E;
+                o->unk12 = (D_00306590.unkC == 0) ? 0x1E : 0xF;
+            }
+            goto block_21;
+        }
+        temp_v1_2 = o->unk12;
+        temp_s0 = o->unkCDD;
+        o->unk12 = temp_v1_2 - 1;
+        if (temp_v1_2 <= 0) {
+            o->unk12 = (D_00306590.unkC == 0) ? 0x1E : 0xF;
+            o->unkCDD = 0x1E;
+        }
+        if (((s8)(func_00631060(o))) <= 0) {
+            o->act[0] = 1;
+            o->act[1] = 0xD6;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            if ((func_00558260(o, 0) & 0xFF) == 4) {
+                o->act[3] = 1;
+            } else {
+                o->act[3] = 0;
+            }
+            return 1;
+        }
+        if ((s8) o->unkCDD != (temp_s0 & 0xFF)) {
+            o->unk12 = (D_00306590.unkC == 0) ? 0x1E : 0xF;
+        }
+        goto block_21;
+    }
+block_21:
+    temp_v1_3 = o->ctrl.cur;
+    if (temp_v1_3 & 8) {
+        o->act[0] = 1;
+        o->act[1] = 0x82;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (temp_v1_3 & 4) {
+        o->act[0] = 1;
+        o->act[1] = 0x83;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    return 0;
+}
+#endif
 #endif
 
 s32 func_005F5F40(DrawObjFull *o) {
@@ -1175,6 +1311,7 @@ s32 func_0061B360(DrawObjFull *o) {
     return 0;
 }
 
+#ifndef VERSION_F2
 s32 func_0061B580(DrawObjFull *o) {
     if (o->type == 0 && func_0061D1E0(o) != 0) {
         return 1;
@@ -1210,7 +1347,53 @@ s32 func_0061B580(DrawObjFull *o) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0061B580(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D1E0(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061D1F0(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061DE60(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061D9A0(o) != 0) {
+        return 1;
+    }
+    if (!(o->unkBA0 & 0x28) && (o->ctrl.pressed & 0x440)) {
+        o->act[0] = 1;
+        o->act[1] = 0x59;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (o->type == 0 && func_0061C4F0(o, 1) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061C490(o, 1) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061C590(o, 1) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061CCF0(o, 1) != 0) {
+        return 1;
+    }
+    if (!(o->ctrl.cur & 0xC)) {
+        o->act[0] = 1;
+        o->act[1] = 0x4A;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
+#ifndef VERSION_F2
 s32 func_0061B730(DrawObjFull *o) {
     if (o->type == 0 && func_0061D1E0(o) != 0) {
         return 1;
@@ -1246,7 +1429,52 @@ s32 func_0061B730(DrawObjFull *o) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0061B730(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D1E0(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061D1F0(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061DE60(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061D9A0(o) != 0) {
+        return 1;
+    }
+    if (!(o->unkBA0 & 0x28) && (o->ctrl.pressed & 0x440)) {
+        o->act[0] = 1;
+        o->act[1] = 0x59;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (o->type == 0 && func_0061C4F0(o, 1) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061C590(o, 1) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061C650(o, 1) != 0) {
+        return 1;
+    }
+    if (!(o->ctrl.cur & 1)) {
+        if (func_0061CD90(o, 1) == 0) {
+            o->act[0] = 1;
+            o->act[1] = 0x4A;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 
+#ifndef VERSION_F2
 s32 func_0061B8D0(DrawObjFull *o) {
     if (o->type == 0 && func_0061D1E0(o) != 0) {
         return 1;
@@ -1286,7 +1514,60 @@ s32 func_0061B8D0(DrawObjFull *o) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0061B8D0(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D1E0(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061D1F0(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061DE60(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061D9A0(o) != 0) {
+        return 1;
+    }
+    if (!(o->unkBA0 & 0x28) && (o->ctrl.pressed & 0x440)) {
+        o->act[0] = 1;
+        o->act[1] = 0x59;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (o->type == 0 && func_0061C4F0(o, 1) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061C590(o, 1) != 0) {
+        return 1;
+    }
+    if (!(o->ctrl.cur & 1)) {
+        if (func_0061CD90(o, 1) == 0) {
+            o->act[0] = 1;
+            o->act[1] = 0x4A;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+        }
+        return 1;
+    }
+    if (o->type == 0 && func_0061C650(o, 1) != 0) {
+        return 1;
+    }
+    if (o->ctrl.cur & 1) {
+        o->act[0] = 1;
+        o->act[1] = 0x4D;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
+#ifndef VERSION_F2
 s32 func_0061BAA0(DrawObjFull *o) {
     if (o->type == 0 && func_0061D1E0(o) != 0) {
         return 1;
@@ -1323,7 +1604,58 @@ s32 func_0061BAA0(DrawObjFull *o) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0061BAA0(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D1E0(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061D1F0(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061DE60(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061D9A0(o) != 0) {
+        return 1;
+    }
+    if (!(o->unkBA0 & 0x28) && (o->ctrl.pressed & 0x440)) {
+        o->act[0] = 1;
+        o->act[1] = 0x59;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (o->type == 0 && func_0061C590(o, 1) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061C650(o, 1) != 0) {
+        return 1;
+    }
+    if (!(o->ctrl.cur & 1)) {
+        if (func_0061CD90(o, 1) != 0) {
+            return 1;
+        }
+        o->act[0] = 1;
+        o->act[1] = 0x4A;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (!(o->ctrl.cur & 0x10)) {
+        o->act[0] = 1;
+        o->act[1] = 0x4D;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
+#ifndef VERSION_F2
 s32 func_0061BC50(DrawObjFull *o) {
     if (o->type == 0 && func_0061D1E0(o) != 0) {
         return 1;
@@ -1364,7 +1696,68 @@ s32 func_0061BC50(DrawObjFull *o) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0061BC50(DrawObjFull *o) {
+    u32 temp_v1;
 
+    if (o->type == 0 && func_0061D1E0(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061D1F0(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061DE60(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061D9A0(o) != 0) {
+        return 1;
+    }
+    if (!(o->unkBA0 & 0x28) && (o->ctrl.pressed & 0x440)) {
+        o->act[0] = 1;
+        o->act[1] = 0x59;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (o->type == 0 && func_0061C590(o, 1) != 0) {
+        return 1;
+    }
+    temp_v1 = o->ctrl.cur;
+    if (!(temp_v1 & 1)) {
+        if (func_0061CD90(o, 1) == 0) {
+            o->act[0] = 1;
+            o->act[1] = 0x4A;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+        }
+        return 1;
+    }
+    if (!(temp_v1 & 0x10)) {
+        o->act[0] = 1;
+        o->act[1] = 0x4D;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (o->type == 0 && func_0061C650(o, 1) != 0) {
+        return 1;
+    }
+    if (o->ctrl.cur & 1) {
+        o->act[0] = 1;
+        o->act[1] = 0x50;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    return 0;
+}
+#endif
+
+#ifndef VERSION_F2
 s32 func_0061BE30(DrawObjFull *o) {
     if (o->type == 0 && func_0061D1F0(o) != 0) {
         return 1;
@@ -1389,7 +1782,46 @@ s32 func_0061BE30(DrawObjFull *o) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0061BE30(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D1F0(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061D9A0(o) != 0) {
+        return 1;
+    }
+    if (!(o->unkBA0 & 0x28) && (o->ctrl.pressed & 0x440)) {
+        o->act[0] = 1;
+        o->act[1] = 0x59;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if ((o->ctrl.pressed & 0x10) && (o->ctrl.cur & 2)) {
+        o->act[0] = 1;
+        o->act[1] = 0x5A;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (o->type == 0 && func_0061C650(o, 1) != 0) {
+        return 1;
+    }
+    if (!(o->ctrl.cur & 2)) {
+        o->act[0] = 1;
+        o->act[1] = 0x4A;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
+#ifndef VERSION_F2
 s32 func_0061BF60(DrawObjFull *o) {
     if (o->type == 0 && func_0061D1F0(o) != 0) {
         return 1;
@@ -1414,6 +1846,44 @@ s32 func_0061BF60(DrawObjFull *o) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0061BF60(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D1F0(o) != 0) {
+        return 1;
+    }
+    if (o->type == 0 && func_0061D9A0(o) != 0) {
+        return 1;
+    }
+    if (!(o->unkBA0 & 0x28) && (o->ctrl.pressed & 0x440)) {
+        o->act[0] = 1;
+        o->act[1] = 0x59;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (!(o->ctrl.cur & 2)) {
+        o->act[0] = 1;
+        o->act[1] = 0x4A;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    if (o->type == 0 && func_0061C650(o, 1) != 0) {
+        return 1;
+    }
+    if (o->ctrl.cur & 2) {
+        o->act[0] = 1;
+        o->act[1] = 0x53;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 s32 func_0061C090(DrawObjFull *o) {
     if (o->unk520 != 0x101C) {
@@ -1473,6 +1943,7 @@ s32 func_0061C270(DrawObjFull *o) {
 #endif
 
 /* After 0x24: an item being handed over (online: the answer to func_0064E360). */
+#ifndef VERSION_F2
 s32 func_0061C2D0(DrawObjFull *o) {
     if (o->type == 0 && func_0061D9A0(o) != 0) {
         return 1;
@@ -1524,6 +1995,80 @@ s32 func_0061C2D0(DrawObjFull *o) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00581320(u8 i);
+
+s32 func_0061C2D0(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o) != 0) {
+        return 1;
+    }
+    func_0061AE30(o);
+    if ((o->unkC7C != 0) && ((o->unkC7C & 0xFF) == o->unkC7F)) {
+        o->unkD92 |= 0x40;
+        func_00581560(o->unkC7C);
+        o->unkC7C = 0;
+        o->unkCA8 = 0;
+    }
+    if ((func_001AF4D0() == 1) && (o->isNpc != 0) && (o->unkFF4 == 0)) {
+        o->ctrl.pressed |= 0x10;
+        o->ctrl.cur |= 0x10;
+        o->ctrl.prev[0] &= ~0x10;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unkB34 = 0;
+        func_0064E360(o, 2, o->unkC7F);
+        break;
+    case 0xA:
+        if (o->ctrl.pressed & 0x10) {
+            o->act[2] = 0x14;
+            o->unk12 = 0x4B0;
+            func_0064E360(o, 1, o->unkC7F);
+        }
+    case 0x14:
+        if (func_001AF510() == 0) {
+            if (o->act[2] == 0x14) {
+                func_00581320(o->unkC7F);
+                o->act[0] = 1;
+                o->act[1] = 0x25;
+                o->act[2] = 0;
+                o->act[3] = 0;
+                func_00635920(o);
+            }
+        } else {
+            if ((o->unkB34 != 0) && (o->unkB35 != o->unkDA7)) {
+                o->unkB34 = 0;
+            }
+            switch (o->unkB34) {
+            default:
+                if (o->unk12 != 0) {
+                    o->unk12--;
+                }
+                if (o->unk12 == 0) {
+                    goto block_32;
+                }
+                break;
+            case 1:
+                func_005C4EE0(o, 0, o->unkC7F);
+                o->act[0] = 1;
+                o->act[1] = 0x25;
+                o->act[2] = 0;
+                o->act[3] = 0;
+                func_00635920(o);
+                func_0064C620(o, 1);
+                break;
+            case 2:
+                block_32:
+                                o->act[2] = 0xA;
+                break;
+            }
+            o->unkB34 = 0;
+        }
+        break;
+    }
+    return 0;
+}
+#endif
 
 /* These actions decide for themselves what comes after them. */
 s32 func_0054E960(DrawObjFull *o) {    /* 0xD9 */

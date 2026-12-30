@@ -12,6 +12,7 @@ import argparse
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -146,6 +147,7 @@ def split_args(t):
     """the arguments of t = "a, b(c, d), e) ...": [a, b(c, d), e], where the ) is"""
     out, d, i, a = [], 0, 0, 0
     while True:
+        if i >= len(t): return out + [t[a:].strip()], i - 1          # (never closed: "brackets" says f2auto)
         ch = t[i]
         if ch in "([{": d += 1
         elif ch in ")]}":
@@ -201,6 +203,11 @@ def goto_switch(c):
 
 
 def m2c_fields(c):
+    c = re.sub(r"&D_([0-9A-F]{4})\b", r"0x\1", c)                       # (a number that splat took for an address)
+    return extends(fields_(c))          # (before autodraft's own rules, which don't count brackets)
+
+
+def fields_(c):
     """M2C_FIELD(x, T *, o): FIELD(x, T, o), whatever x is"""
     while (i := c.rfind("M2C_FIELD(")) >= 0:
         (x, t, o), e = split_args(c[i + 10:])
@@ -212,7 +219,7 @@ def m2c_fields(c):
 # what the C library's and the like look like, where only their names are known
 LIBC = {"memset": "void *memset(void *p, s32 c, u32 n);", "memcpy": "void *memcpy(void *d, const void *s, u32 n);", "strcpy": "char *strcpy(char *d, const char *s);", "strcat": "char *strcat(char *d, const char *s);",
         "strlen": "u32 strlen(const char *s);", "strcmp": "s32 strcmp(const char *a, const char *b);", "strncpy": "char *strncpy(char *d, const char *s, u32 n);", "strstr": "char *strstr(const char *s, const char *f);",
-        "sprintf": "s32 sprintf(char *s, const char *f, ...);", "memcmp": "s32 memcmp(const void *a, const void *b, u32 n);", "memmove": "void *memmove(void *d, const void *s, u32 n);",
+        "sprintf": "s32 sprintf(char *s, const char *f, ...);", "printf": "s32 printf(const char *f, ...);", "memcmp": "s32 memcmp(const void *a, const void *b, u32 n);", "memmove": "void *memmove(void *d, const void *s, u32 n);",
         "strchr": "char *strchr(const char *s, s32 c);", "strncmp": "s32 strncmp(const char *a, const char *b, u32 n);", "strncat": "char *strncat(char *d, const char *s, u32 n);"}
 
 
@@ -225,12 +232,20 @@ def trimmed(c, n):
     return c[:m.start()] + m[1] + (", ".join(ps) or "void") + m[3] + c[m.end():]
 
 
+
+def pointer_fields(have=[]):
+    """the names of the structs' fields that are pointers somewhere"""
+    if not have:
+        t = "".join(h.read_text() for h in (ROOT / "include").glob("*.h"))
+        have.append(sorted(set(re.findall(r"(?m)^\s+(?:const )?(?:struct )?\w+ \*+(\w+);", t))))
+    return have[0]
+
+
 def byte_sums(c):
     """FIELD((x + p), ...) adds bytes, whatever p points to"""
     ptr = {m[1] for m in re.finditer(r"(?m)^    [\w ]+?\*+(\w+);$", c) if not re.match(r"    u8 \*\w", m[0])}
     if m := re.search(r"(?m)^\w[^\n;]*\bfunc_\w+\(([^)]*)\) \{", c): ptr |= {v[1] for x in m[1].split(",") if (v := re.search(r"\*(\w+)$", x.strip())) and not re.match(r"u8 \*\w", x.strip())}
-    if not ptr: return c
-    any_ = "|".join(sorted(ptr))
+    any_ = "|".join([*sorted(ptr), r"\w+(?:(?:->|\.)\w+(?:\[\w+\])?)*(?:->|\.)(?:" + "|".join(pointer_fields()) + ")"])
     i = 0
     while (i := c.find("FIELD(", i)) >= 0:
         i += 6
@@ -238,7 +253,8 @@ def byte_sums(c):
         (x, *_), _ = split_args(c[i:])
         if re.match(r"\([us]\d+ \*", x) or not x.endswith(")"): continue
         y = x[1:-1]
-        z = re.sub(rf"(?<=[-+] )({any_})$", r"(u8 *)\1", re.sub(rf"^({any_})(?= [-+] )", r"(u8 *)\1", y))
+        z = re.sub(rf"(?:^|(?<=\())({any_})(?= [-+] )", r"(u8 *)\1", y, count=1)
+        if "(u8 *)" not in z: z = re.sub(rf"(?<=[-+] )({any_})(?=$|\))", r"(u8 *)\1", z, count=1)
         if z != y: c = c[:i] + f"({z})" + c[i + len(x):]
     return c
 
@@ -274,20 +290,63 @@ def common(c):
         y = c[i + 12 + e + 1:]
         if m := re.match(r"FIELD\((.*), [\w ]+\**, (\w+)\)$", x): c = c[:i] + f"FIELD({m[1]}, {t}, {m[2]})" + y
         elif re.match(r"[A-Za-z_][\w.\->]*$", x): c = c[:i] + f"(*({t} *)&{x})" + y
-        else: c = c[:i] + f"BITS({t}, {x})" + y
-    c = re.sub(r"(?<![\w)])(FIELD\((?:[^()]|\([^()]*\))*\))(?=\()", r"((s32 (*)())\1)", c)
+        else: c = c[:i] + (f"bits_float({x})" if t == "f32" else f"({t})float_bits({x})") + y
+    i = 0
+    while (i := c.find("FIELD(", i)) >= 0:                             # (a call through one)
+        _, e = split_args(c[i + 6:]); e += i + 7
+        if c[e:e + 1] == "(" and not c[:i].endswith("(*)())"): c = c[:i] + "((s32 (*)())" + c[i:e] + ")" + c[e:]; i += 12
+        i += 6
     while (i := c.find(", void *, ")) >= 0: c = c[:i] + ", u8 *, " + c[i + 10:]
-    c = re.sub(r"\(s64\) ?\((.+?) << 0x38\) >> 0x38", r"(s8)(\1)", c)
-    c = re.sub(r"\(s64\) ?\((.+?) << 0x30\) >> 0x30", r"(s16)(\1)", c)
+    return extends(c)
+
+
+def extends(c):
+    # ((s64) (x << 0x30) >> 0x30) is (s16)x: with the brackets counted
+    for sh, t in (("0x38", "s8"), ("0x30", "s16")):
+        i = 0
+        while (i := c.find(f" << {sh}) >> {sh}", i)) >= 0:
+            d, k = 0, i - 1
+            while k >= 0 and not (c[k] == "(" and d == 0): d += (c[k] == ")") - (c[k] == "("); k -= 1
+            x, e = c[k + 1:i], i + len(f" << {sh}) >> {sh}")
+            j = k
+            if c[:j].endswith("(s64) "): j -= 6
+            elif c[:j].endswith("(s64)"): j -= 5
+            x = re.sub(r"^\(s64\) ?", "", x)
+            c = c[:j] + f"({t})({x})" + c[e:]
+            i = j
     return c
 
 
+A.VEC3 = False
+
+
+def accumulator(b):
+    """mula.s / madd.s and the like, which m2c doesn't know, as mul.s and add.s through two registers that the function leaves alone"""
+    if not re.search(r"\b(?:mula|madda?|msuba?|adda|suba)\.s\b", b): return b
+    acc, t = [f"$f{n}" for n in (*range(4, 12), *range(16, 20), *range(3, 0, -1), *range(13, 16)) if not re.search(rf"\$f{n}\b", b)][:2]
+    L, out = b.split("\n"), []
+    for l in L:
+        m = re.match(r"(.*?)\b(mula|madda|madd|msuba|msub|adda|suba)\.s(\s+)(.*)$", l)
+        if not m: out.append(l); continue
+        r = [x.strip() for x in m[4].split(",")]; op = m[2]; two = None
+        if op in ("mula", "adda", "suba"): one = f"{op[:3]}.s {acc}, {r[0]}, {r[1]}"
+        else:
+            two = f"    mul.s {t}, {r[-2]}, {r[-1]}"
+            one = f"{'add' if op[1] == 'a' else 'sub'}.s {acc if op.endswith('a') else r[0]}, {acc}, {t}"
+        # in a delay slot: the product before the jump
+        p = next((k for k in range(len(out) - 1, -1, -1) if out[k].strip()), None)
+        if two and p is not None and re.match(r"\s*(?:b\w*|j\w*)\s", out[p]) and not re.match(r"\s*break", out[p]): out.insert(p, two)
+        elif two: out.append(two)
+        out.append(m[1] + one)
+    return "\n".join(out)
 ARRAYS = {}
+ACC = {}
 BYTES = {}           # (those of single bytes)
 
 
 def bytes_(c):
     """m2c adds bytes to every pointer: say so"""
+    c = re.sub(r"\bFIELD\(((?:[^(),]|\((?:[^()]|\([^()]*\))*\))+), (?!u8 \*,)\w+ \*+, (\w+)\)(?= [-+] )", r"FIELD(\1, u8 *, \2)", c)
     for m in re.finditer(r"(?m)(?:^    |[(,] ?)((?:struct )?\w+) (\*+)((?:temp|var|arg|saved)_?\w+|\w+)(?=;\n|,|\) \{)", c):
         t, stars, v = m[1], m[2], m[3]
         if stars == "*" and t in ("s8", "u8", "char") or t == "return":
@@ -302,31 +361,54 @@ def bytes_(c):
 
 def frame(c, body):
     """Buffers on the stack: m2c gives the first byte only. The whole frame as one, unless what is passed on are single numbers."""
-    decl = dict((m[2], (m[1].strip(), m[3])) for m in re.finditer(r"(?m)^    ([\w ]+?[ \*]+)(sp[0-9A-F]+)((?:\[\w+\])*);", c))
+    c = re.sub(r"(?<![.>])\bframe\b", "frame_", c)                             # (a name of its own)
+    decl = dict((m[2], (m[1].strip(), m[3])) for m in re.finditer(r"(?m)^    (?!return)([\w ]+?[ \*]+)(sp[0-9A-F]+)((?:\[\w+\])*);", c))
     taken = set(re.findall(r"&(sp[0-9A-F]+)\b", c))
     first = {v: re.search(rf"(?<!&)\b{v}\b( = )?", c[c.index("{"):].split(";\n\n", 1)[-1]) for v in decl if v not in taken}
     loose = any(m and not m[1] for m in first.values()) or re.search(r"(?m)^ *var_\w+ = &sp[0-9A-F]+;", c)
+    # (a vector m2c took for one float, or with parts of its own names)
+    at = {v: int(v[2:], 16) for v in decl}
+    loose = loose or any(decl.get(v, ("",))[0] == "f32" or v in at and any(0 < o - at[v] < 16 for o in at.values()) or re.search(rf"FIELD\(&{v}\b", c) for v in taken)
+    if any(v not in decl for v in re.findall(r"\b(sp[0-9A-F]+)\b", c)): loose = True; taken = taken or {"sp"}       # (parts of something bigger)
     if re.search(r"\bsp\b", c):
         loose = True; taken.add("sp"); c = re.sub(r"\bsp\b", "(s32)frame", c)
     if not taken or not loose and not any(decl.get(v, ("s8",))[0] in ("s8", "u8", "s16", "u16", "M2C_UNK", "s64", "u128", "void *", "?") or decl[v][1] or decl[v][0][-1] != "*" and decl[v][0] not in SIZE for v in taken):
         return c
     n = re.search(r"addiu\s+\$sp, \$sp, -0x([0-9A-F]+)", body)
+    if not n and (big := re.search(r"lui\s+\$at, \(0x([0-9A-F]{8}) >> 16\)\s*\n\s*ori[^\n]*\n\s*addu\s+\$sp, \$sp, \$at", body)):
+        n = ["", f"{0x100000000 - int(big[1], 16):X}"]
     if not n:
         return c
-    c = re.sub(r"(?m)^    [\w ]+?[ \*]+sp[0-9A-F]+(?:\[\w+\])*;\n", "", c)
-    c = re.sub(r"&(sp)([0-9A-F]+)\b", r"(frame + 0x\2)", c)
+    c = re.sub(r"(?m)^    (?!return)[\w ]+?[ \*]+sp[0-9A-F]+(?:\[\w+\])*;\n", "", c)
+    # &spX[n]: n further on, from the buffer or from where the pointer in it points
+    while m := re.search(r"&sp([0-9A-F]+)\[", c):
+        d, k = 0, m.end()
+        while c[k] != "]" or d: d += (c[k] in "([") - (c[k] in ")]"); k += 1
+        t, dim = decl.get(f"sp{m[1]}", ("u8", ""))
+        t = t.replace("M2C_UNK", "u8").replace("?", "u8")
+        x = c[m.end():k]
+        c = c[:m.start()] + (f"&FIELD(frame, {t}, 0x{m[1]})[{x}]" if t.endswith("*") and not dim else f"(({t} *)(frame + 0x{m[1]}) + ({x}))") + c[k + 1:]
+    c = re.sub(r"&(?:unk)?sp([0-9A-F]+)\b", r"(frame + 0x\1)", c)
+    c = re.sub(r"\(frame \+ 0x([0-9A-F]+)\)\.([xyzw])\b", lambda m: f"(f32 *)(frame + 0x{int(m[1], 16) + 'xyzw'.index(m[2]) * 4:X})", c)      # (it was &spX.x)
 
     acc = {}                                          # (how the code itself reads and writes it)
+    for o in re.findall(r"(?m)^\s*[ls]wc1\s+\$\w+, 0x([0-9A-F]+)\(\$sp\)", body): acc.setdefault(int(o, 16), set()).add("f32")
     for op, o in re.findall(r"(?m)^\s*(l[bhwd]u?|s[bhwd])\s+\$\w+, 0x([0-9A-F]+)\(\$sp\)", body): acc.setdefault(int(o, 16), set()).add({"b": "s8", "h": "s16", "w": "s32", "d": "s64"}[op[1]].replace("s", "u" if op[-1] == "u" else "s"))
 
     def use(m):
         t, dim = decl.get(m[0], ("s32", ""))
         z = acc.get(int(m[0][2:], 16))
+        if z == {"f32"} and t in ("s32", "u32", "M2C_UNK", "?") and not dim: return f"FIELD(frame, f32, 0x{m[0][2:]})"
         if z and len({x[1:] for x in z}) == 1 and t in SIZE and t[1:] != next(iter(z))[1:]: t = next((x for x in z if x[0] == "u"), min(z))
+        if z and len(z) == 1 and t not in SIZE and t[:1].isupper() and not t.endswith("*") and m.string[m.end():m.end() + 1] != ".": t = next(iter(z))        # (a struct by name, read as a number)
         if dim or t in ("M2C_UNK", "?"): return f"(frame + 0x{m[0][2:]})"
         return f"FIELD(frame, {t}, 0x{m[0][2:]})"
     c = re.sub(r"\bsp[0-9A-F]+\b", use, c)
     return c.replace(") {\n", f") {{\n    u8 frame[0x{n[1]}];\n", 1)
+
+
+def w_leech(wants):
+    return bool(wants & {"leech.h", "enemykind.h"})
 
 
 def main():
@@ -361,6 +443,7 @@ def main():
                     want.append(n)
         else:
             want.append("func_" + f.upper().replace("FUNC_", ""))
+    raw = set(re.findall(r"\bF2_D_[0-9A-F]{8}\b", "".join(q.read_text() for q in (ROOT / "src/SLPM_654.28").rglob("*.c"))))      # (other names of File 2's have only a guessed place in File 1)
     # the context: every header, then the prototypes and variables of the sources
     inc = gen / "include" / t
     pre = "#define PLATFORM_CTX\n" + "".join(f'#include "{h.name}"\n' for h in sorted(inc.glob("*.h")) if h.name not in ("pcport.h", "vecinl.h", "vu0.h", "ps2mem.h", "actions.h"))
@@ -369,6 +452,19 @@ def main():
         print(r.stderr[:600], file=sys.stderr)
     base = re.sub(r"\bstatic inline [^;{]*\{.*?\n\}", "", r.stdout, flags=re.S)
     A.KNOWN |= set(re.findall(r"(?m)^\} (\w+);", base)) | set(re.findall(r"(?m)^typedef [^;{}(]*?(\w+)(?:\[\w+\])?;", base))
+    import f2args
+    counts = f2args.args(t)
+    elf = next((ROOT / "orig" / E2).glob("SLPM*")).read_bytes()
+    segs = [struct.unpack_from("<8I", elf, struct.unpack_from("<I", elf, 28)[0] + k * 32) for k in range(struct.unpack_from("<H", elf, 44)[0])]
+    words = {m[1]: f"func_{m[2]}" for m in re.finditer(r"(?m)^dlabel (D_\w+)\n[^\n]*?\.word (?:0x|func_)([0-9A-F]{8})", "".join(q.read_text() for q in sorted(asm.glob("data/*.s"))))}
+
+    def first(d):
+        """the function that the table of functions d begins with"""
+        if d not in words:                                            # (a small one in the program's own .sdata)
+            a = int(d[2:], 16); g = next((g for g in segs if g[2] <= a < g[2] + g[4]), None)
+            words[d] = f"func_{struct.unpack_from('<I', elf, g[1] + a - g[2])[0]:08X}" if g else ""
+        return words[d] if words[d] in parts else None
+    TABLES = lambda d: counts.get(first(d))
     bodies, calls, data = {}, set(), set()
     for f in want:
         if f not in parts:
@@ -383,6 +479,18 @@ def main():
             if not re.search(rf"^\s*\.L{x}:", b, re.M):
                 b = re.sub(rf"(?m)^(\s*/\* [0-9A-F]+ {x} )", rf".L{x}:\n\1", b, count=1)
         b = re.sub(r"/\*.*?\*/", "", b)
+        b = accumulator(b)
+        # a jump through a table of functions at the end is a call through it (splat: D_..., not jtbl_...)
+        for m in reversed(list(re.finditer(r"(?m)^(\s*)jr(\s+)(\$(?!ra)\w+)[ \t]*\n(.*)$", b))):
+            if "jtbl_" not in "\n".join(b[:m.start()].split("\n")[-14:]):
+                b = b[:m.start()] + f"{m[4]}\n{m[1]}jalr{m[2]}{m[3]}\n{m[1]}nop\n{m[1]}jr $ra\n{m[1]}nop" + b[m.end():]
+        # what a call through a table hands on: as many arguments as the first function there takes (m2c shows only what is set close by)
+        lines = b.split("\n")
+        for i in reversed([i for i, l in enumerate(lines) if re.match(r"\s*jalr\s", l)]):
+            tab = next((z[1] for l in reversed(lines[:i][-14:]) if (z := re.search(r"%(?:lo|gp_rel)\((D_[0-9A-F]{8})\)", l))), None)
+            n = TABLES(tab) if tab else None
+            if n: lines[i:i] = [f"    daddu $a{k}, $a{k}, $zero" for k in range(min(n[0], 4))] + [f"    mov.s $f{12 + k}, $f{12 + k}" for k in range(n[1])]
+        b = "\n".join(lines)
         # a tail call's delay slot belongs in front of it (m2c drops it)
         b = re.sub(r"(?m)^(\s*)j(\s+(?:func_\w+|[A-Za-z]\w+))\s*\n(.*)$", lambda m: f"{m[3]}\n{m[1]}jal{m[2]}\n{m[1]}nop\n{m[1]}jr $ra\n{m[1]}nop" if not m[2].strip().startswith("L") else m[0], b)
         bodies[f] = b, tb
@@ -402,7 +510,7 @@ def main():
                 sig = (re.sub(r"\b(static|inline|extern) ", "", m[1]).strip(), " ".join(m[3].split()))
                 (defs.__setitem__(m[2], sig) if m[4] == "{" else decls.setdefault(m[2], []).append(sig))
         for m in re.finditer(r"(?m)^\s*extern ([A-Za-z_][\w \*]*?[ \*])(D_[0-9A-F]{8})((?:\[[^\]]*\])*);", s):
-            if m[2] in data and all(w in A.KNOWN for w in re.findall(r"[A-Za-z_]\w*", m[1])) and not re.search(r"[A-Za-z_]", re.sub(r"0x\w+", "", m[3])):
+            if m[2] in data and (m[2] in back or f"F2_{m[2]}" in raw) and all(w in A.KNOWN for w in re.findall(r"[A-Za-z_]\w*", m[1])) and not re.search(r"[A-Za-z_]", re.sub(r"0x\w+", "", m[3])):
                 vars_.setdefault(m[2], []).append(f"{m[1].strip()} {m[2]}{m[3]}".replace("* ", "*"))
     sigs = {n: max(set(v), key=v.count) for n, v in decls.items()} | defs
     for f in bodies:
@@ -415,8 +523,9 @@ def main():
     # File 1's prototype of a function that File 2 changed: with as many parameters as File 2's code takes
     import f2args
     ARGS = f2args.args(t)
+    alike = {m[1] for m in re.finditer(r"(?m)^func_\w+ (func_\w+) (?:same|numbers|calls)", "".join((CFG / f"{o}.map.txt").read_text() for o in dict.fromkeys(("main", "submain", t))))}
     for f, (gives, ps) in list(sigs.items()):
-        if f in sure or f not in ARGS or "..." in ps: continue
+        if f in alike or f not in ARGS or "..." in ps: continue
         q = [x.strip() for x in ps.split(",") if x.strip() not in ("", "void")]
         fl = sum(1 for x in q if re.match(r"(?:const )?f32\b(?! *\*)", x))
         more = [f"s32 a{k}" for k in range(len(q) - fl, ARGS[f][0])] + [f"f32 f{k}" for k in range(fl, ARGS[f][1])]
@@ -430,6 +539,7 @@ def main():
     base += "\n".join(f"extern {max(set(v), key=v.count)};" for k, v in vars_.items() if k not in have) + "\n"
     known = have | set(vars_)
     guessed = {k: v for k, v in infer([b for b, _ in bodies.values()], known).items() if not any(int(sn[2:], 16) <= int(k[2:], 16) < int(sn[2:], 16) + z for sn, z in A.STRUCTS.items())}
+    guessed.update({k: f"s32 {k}[]" for k in data if k not in known and first(k)})
     base += "\n".join(f"extern {v};" for v in guessed.values()) + "\n"
     ARRAYS.update({k: True for k, v in guessed.items() if v.endswith("]")})
     ARRAYS.update({k: True for k, v in vars_.items() if max(set(v), key=v.count).endswith("]")})
@@ -442,7 +552,7 @@ def main():
             sp = Path(d) / f"{f}.{n}.s"
             b, tb = bodies[f]
             sp.write_text(draft.PRELUDE + b + tb)
-            run = lambda *x: subprocess.run([sys.executable, str(ROOT.parent / "m2c/m2c.py"), *x, "--target", "mipsee-mwcc-c", "--valid-syntax", "--no-cache", "--pointer-style", "right", "--globals", "none",
+            run = lambda *x: subprocess.run([sys.executable, str(ROOT.parent / "m2c/m2c.py"), *x, "--target", "mipsee-mwcc-c", "--valid-syntax", "--pointer-style", "right", "--globals", "none",
                                 "--context", str(ctx), str(sp)], capture_output=True, text=True, env={**os.environ, "M2C_KEEP": str(ROOT / f"build/f2auto/keep_{t}.json")})
             r = run(*more)
             # (a switch that m2c puts together wrong: without its guesses, or with gotos only)
@@ -489,6 +599,7 @@ def main():
         ctx = Path(d) / "ctx0.c"
         ctx.write_text(base)
         todo = [c for c in unknown if c in bodies]
+        if todo: m2c_(todo[0], ctx, 0)
         with ThreadPoolExecutor() as ex:
             for f, r in ex.map(lambda f: m2c_(f, ctx, 0), todo):
                 m = re.search(rf"(?m)^([\w \*]+?){f}\(([^{{}};]*)\) \{{", re.sub(r"/\*.*?\*/", "", r.stdout, flags=re.S))
@@ -499,6 +610,8 @@ def main():
         for c in unknown:
             q = c in others and known_sigs.get(f"{others[c][0]}:{c}")
             if q and (m := re.match(rf"([\w \*]+?){c}\((.*)\);", q)): sigs[c] = (m[1].strip(), m[2])
+            elif c in ARGS:                                             # m2c couldn't say: by what its code and its callers do
+                sigs[c] = ("f32" if GIVES.get(c) == ["f0"] else "s32" if c in GIVES else "void", ", ".join([f"s32 a{k}" for k in range(ARGS[c][0])] + [f"f32 f{k}" for k in range(ARGS[c][1])]) or "void")
         base += "\n".join(A.plain(sigs[c], c) + ";" for c in unknown if c in sigs) + "\n"
         guess = {f: A.plain(s, f) + ";" for f, s in sigs.items() if f in bodies}
         for n in (1, 2):
@@ -507,6 +620,7 @@ def main():
             ctx.write_text(base + "\n".join(own.values()) + "\n")
             if a.ctx:
                 Path(a.ctx).write_text(ctx.read_text())
+            m2c_(next(iter(bodies)), ctx, n) if bodies else None         # (m2c keeps what it read of the context beside it: once, before many ask)
             with ThreadPoolExecutor() as ex:
                 for f, r in ex.map(lambda f: m2c_(f, ctx, n), bodies):
                     if r.returncode or not r.stdout.strip():
@@ -526,21 +640,31 @@ def main():
     to_f1 = (lambda c: c) if a.keep else (lambda c: re.sub(r"\b(?:func|D)_[0-9A-F]{8}\b", lambda m: back.get(m[0], "F2_" + m[0]), c))
     both = {}
     for f in out:
-        raw = m2c_fields(re.sub(r"(?ms)^typedef struct .*?^\}[^;]*;\n+", "", re.sub(r"/\*.*?\*/", "", out[f], flags=re.S)))
+        raw = m2c_fields(re.sub(r"(?ms)^typedef struct .*?^\}[^;]*;[ \t]*\n+", "", re.sub(r"/\*.*?\*/", "", out[f], flags=re.S)))
         raw = re.sub(r"&jtbl_([0-9A-F]{8})\b", r"D_\1", switches(raw))       # (a table it doesn't jump through)
         c = loops(common(bytes_(frame(A.tidy(raw, f), bodies[f][0]))))
-        q = m2c_fields(re.sub(r"(?ms)^typedef struct .*?^\}[^;]*;\n+", "", re.sub(r"/\*.*?\*/", "", out2.get(f, out[f]), flags=re.S)))
+        q = m2c_fields(re.sub(r"(?ms)^typedef struct .*?^\}[^;]*;[ \t]*\n+", "", re.sub(r"/\*.*?\*/", "", out2.get(f, out[f]), flags=re.S)))
         q = re.sub(r"&jtbl_([0-9A-F]{8})\b", r"D_\1", switches(q))
         q = re.sub(r"(?m)^    \w+ = saved_reg_\w+;\n", "", q)
         q = re.sub(r"(?m)^(\w[^\n;]*\bfunc_\w+\()([^)]*)(\) \{)", lambda m: m[1] + re.sub(r"\b[su](?:8|16) (?=\w)", "s32 ", m[2]) + m[3], q, count=1)      # (a parameter too)
         half = re.findall(r"(?m)^    s16 ((?:temp|var)_\w+);$", q)
         if half and not re.search(r"dsll32\s+\$\w+, \$\w+, (?:0x10|16)\b", bodies[f][0]): q = re.sub(rf"\b({'|'.join(half)}) = \(s16\) ?", r"\1 = ", q)       # (casts that m2c made up)
+        for v in re.findall(r"(?m)^    (?:u16|u8) ((?:temp|var)_\w+);$", q): q = re.sub(rf"(?m)^(\s*{v} = )\((?:u8|u16)\) ?(?=[\w(])", r"\1", q)      # (m2c's casts to what it took the variable for)
         q = re.sub(r"(?m)^    (?:s16|u16|s8|u8|M2C_UNK(?:8|16)?) ((?:temp|var)_\w+;)$", r"    s32 \1", q)      # (a register holds what it holds: its casts are written out)
         q = loops(common(bytes_(frame(re.sub(r"[ \t]+\n", "\n", q), bodies[f][0])))).replace("M2C_UNK", "s16").strip() + "\n"
-        q = re.sub(r"(?<=[(,] )M2C_ERROR\(\)(?=[,)])|(?<=\()M2C_ERROR\(\)(?=[,)])", "0", q)      # (a register nobody set: the original hands on what is in it)
+        c, q = (re.sub(r"(?<=[(,] )M2C_ERROR\(\)(?=[,)])|(?<=\()M2C_ERROR\(\)(?=[,)])", "0", x) for x in (c, q))      # (a register nobody set: the original hands on what is in it)
+        c, q = (re.sub(r"(?m)^(\s*)M2C_ERROR\(\);$", r"\1;", x) for x in (c, q))
+        c, q = (re.sub(r"(?<=\*\) )M2C_ERROR\(\)|(?<=\*\))M2C_ERROR\(\)", "0", x) for x in (c, q))
+        # (soft doubles: x / 0.95)
+        c, q = (re.sub(r"(?:dptofp|func_00112118)\(func_00111CE0\((?:\(s64\) ?)?func_00111560\((\w+)\), D_00249108\), \1\)", r"(f32)((double)\1 / 0.95)", x) for x in (c, q))
         c, q = trimmed(c, ARGS.get(f)), trimmed(q, ARGS.get(f))
         both[f] = (to_f1(c), to_f1(q))
+        # (how it reads and writes each offset: for f2cast.py, when a struct has no field there)
+        wide = {"lb": "s8", "lbu": "u8", "sb": "u8", "lh": "s16", "lhu": "u16", "sh": "s16", "lw": "s32", "sw": "s32", "lwc1": "f32", "swc1": "f32", "ld": "s64", "sd": "s64"}
+        for op, o in re.findall(r"(?m)^\s*(l[bhw]u?|s[bhw]|[ls]wc1|[ls]d)\s+\$\w+, 0x([0-9A-F]+)\(\$(?!sp)", bodies[f][0]): ACC.setdefault(re.match(r"\w+", to_f1(f))[0], {}).setdefault(o, wide[op])
         res.append(f"/* {f} */\n" + both[f][0])
+    old = json.loads((ROOT / "build/f2auto/acc.json").read_text()) if (ROOT / "build/f2auto/acc.json").exists() else {}
+    (ROOT / "build/f2auto/acc.json").write_text(json.dumps(old | ACC))
     if a.file:
         used = set(re.findall(r"\b(?:F2_)?(?:func|D)_[0-9A-F]{8}\b", "".join(x + y for x, y in both.values())))
         texts = "".join(x + y for x, y in both.values())
@@ -568,14 +692,18 @@ def main():
             if n in decl_in:
                 h = decl_in[n]
                 m = re.search(rf"(?m)^(?:extern )?(?:const )?(?:void|char|[su](?:8|16|32|64)|f32)\b[ \*]*{n}[\[(].*;", (ROOT / "include" / h).read_text())
-                if h not in used_h and m and not re.search(r"\b(?!F2_)[A-Z]\w*[a-z]\w*\b", m[0]): ext.append(m[0].split(";")[0] + ";")      # (just this line of it)
+                if h == "zombie.h" and (m or (m := re.search(rf"(?m)^(?:extern )?[\w \*]*\b{n}\b[^;{{}}]*;", (ROOT / "include" / h).read_text()))): ext.append(m[0].split(";")[0] + ";")      # (doesn't go together with enemykind.h)
+                elif h not in used_h and m and not re.search(r"\b(?!F2_)[A-Z]\w*[a-z]\w*\b", m[0]): ext.append(m[0].split(";")[0] + ";")      # (just this line of it)
                 else: wants.add(h)
             else: ext.append(f"s32 {n}();" if "func" in n else f"extern u8 {n}[];")
         for n in set(re.findall(r"\b((?:sce|ADX|SJ|sgl|mw)\w+)\(", texts)) & set(decl_in): wants.add(decl_in[n])
         ext += [v for k, v in LIBC.items() if re.search(rf"\b{k}\(", texts)]
         if "PS2_SPR(" in texts: wants.add("ps2mem.h")
         for w in set(re.findall(r"\b[A-Z]\w+\b", texts + "".join(ext))):
-            if w in inside: wants.add(inside[w])
+            if w in inside: wants.add("leech.h" if inside[w] == "zombie.h" and w == "Rot4" else inside[w])
+        own_types = ""
+        if "zombie.h" in wants and w_leech(wants):                      # (the two don't go together: only its one struct)
+            wants.discard("zombie.h"); own_types = "typedef struct {\n    u8 m[4];\n} Motions4;\n\n"
         names_in = {h.name: set(re.findall(r"(?m)^\} (\w+);", h.read_text())) for h in (ROOT / "include").glob("*.h")}
         kept = []
         for h in ["common.h", "options.h", "object.h", "game.h"] + sorted(wants - {"common.h", "options.h", "object.h", "game.h"}):
@@ -584,7 +712,7 @@ def main():
                 wants.discard(h); continue
             kept.append(h)
         heads = "".join(f'#include "{h}"\n' for h in ["common.h", "options.h", "object.h", "game.h"] + sorted(wants - {"common.h", "options.h", "object.h", "game.h"}))
-        txt = f'#include "common.h"\n#ifdef VERSION_F2\n{heads[len('#include "common.h"') + 1:]}\n' + "\n".join(sorted(ext)) + "\n\n"
+        txt = f'#include "common.h"\n#ifdef VERSION_F2\n{heads[len('#include "common.h"') + 1:]}\n{own_types}' + "\n".join(sorted(ext)) + "\n\n"
         for f, (x, y) in both.items():
             txt += f"#if DRAFT_{f[5:]} == 0\n{x}#else\n{y}#endif\n\n"
         Path(a.file).write_text(txt + "#endif\n")

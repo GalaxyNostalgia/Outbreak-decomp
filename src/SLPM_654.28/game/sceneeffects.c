@@ -118,6 +118,7 @@ Obj250L *func_006508F0(s32 id) {
    made again by another (func_00650DE0). */
 s32 func_00650200(s16 id, f32 *m, f32 *pos, s16 *rot);
 #ifdef NON_MATCHING   /* register allocation */
+#ifndef VERSION_F2
 s32 func_00650200(s16 id, f32 *m, f32 *pos, s16 *rot) {
     f32 turn[16];
     s16 any[4];
@@ -284,6 +285,234 @@ s32 func_00650200(s16 id, f32 *m, f32 *pos, s16 *rot) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_003463B0[];
+
+s32 func_00650200(s16 id, f32 *m, f32 *pos, s16 *rot) {
+    u8 frame[0x100];
+    EffectPart *temp_v0_4;
+    Mat44 *var_a1;
+    Obj250L *temp_v0;
+    f32 *temp_a0_2;
+    f32 *var_a2;
+    f32 temp_f0;
+    f32 temp_v0_3;
+    s16 *temp_s7;
+    s16 *var_s0;
+    s16 temp_a0;
+    s16 temp_s6;
+    s16 var_s5;
+    s32 temp_a6;
+    s32 temp_fp;
+    s32 var_a0;
+    s32 var_s0_2;
+    s32 var_s7;
+    u8 *var_s2;
+    u8 var_v0;
+    u8 *temp_fp_2;
+    u8 *temp_v0_2;
+
+    u8 *var_s6;
+
+    var_s5 = id;
+    var_s0 = rot;
+    temp_fp = D_00306590.unk4C + 0x301300;
+    if (id < 0) {
+        var_s7 = 1;
+        var_s5 = (s16)(s16)(s64) -var_s5;
+    } else {
+        var_s7 = 0;
+    }
+    FIELD(frame, s32, 0xA0) = (s32)var_s5;
+    var_s2 = (u8 *)(D_006DFAB0 - 6);
+loop_4:
+    var_s2 += 6;
+    temp_a0 = FIELD(var_s2, s16, 0);
+    if (temp_a0 < 0) {
+        return 0;
+    }
+    if (temp_a0 == FIELD(frame, s32, 0xA0)) {
+        temp_v0 = func_006508F0((s32)temp_a0);
+        if (temp_v0 != NULL) {
+            temp_s6 = FIELD(var_s2, s16, 0);
+            func_00650800(temp_v0, temp_s6 & 0xFFFF, (s16)(s16)(((s32)(func_001ADEF0(1) & 0xFFFF) % (s32)FIELD((temp_fp + temp_s6), u8, 0)) & 0xFFFF));
+            temp_v0_2 = (u8 *)(D_00306590.unk4C + 0x301000);
+            temp_a6 = FIELD(temp_v0_2, s32, 0x1C);
+            temp_fp_2 = (u8 *)(temp_a6 + ((u16)temp_v0->unk206 * 0x14));
+            temp_v0->unk0 = 1;
+            temp_v0->unk1 = 0;
+            temp_v0->unkC = 0;
+            temp_v0->unk240 = FIELD(temp_fp_2, s16, 0x12);
+            temp_v0->unkE = FIELD(temp_fp_2, s16, 0x12);
+            temp_v0->unk10 = 0;
+            temp_v0->unk12 = (s16)FIELD(var_s2, u8, 3);
+            temp_v0->update = func_00650960;
+            temp_v0->kind = 0xDE;
+            temp_v0->unk4 = (u8)var_s5;
+            temp_v0->draw = F2_D_003463B0;
+            temp_v0->unk23C = FIELD(var_s2, u16, 4) & ~0x100;
+            temp_v0->unk1F4 = temp_v0_2;
+            temp_v0->unk1F8 = FIELD(temp_v0_2, s32, 0x18);
+            temp_v0->ofs[2] = 0.0f;
+            temp_v0->ofs[1] = 0.0f;
+            temp_v0->ofs[0] = 0.0f;
+            var_s6 = (u8 *)(temp_a6 + FIELD(temp_fp_2, s32, 0));
+            if ((FIELD(var_s2, u16, 4) & 0x100) && (var_s7 == 0)) {
+                temp_v0->unkC = 0;
+                var_v0 = FIELD(var_s2, u8, 3);
+                if (var_v0 == 0) {
+                    var_v0 = (u8)(temp_v0->unkE >> 1);
+                    if (temp_v0->unkE < 0) {
+                        var_v0 = (u8)((s32)(temp_v0->unkE + 1) >> 1);
+                    }
+                }
+                temp_v0->unkE = (s16)var_v0;
+                temp_v0->unk23E = (s16) -FIELD(frame, s32, 0xA0);
+                if (pos != NULL) {
+                    temp_v0->pos.x = FIELD(pos, f32, 0);
+                    temp_v0->pos.y = FIELD(pos, f32, 4);
+                    temp_v0->pos.z = FIELD(pos, f32, 8);
+                } else {
+                    temp_v0->pos.z = 0.0f;
+                    temp_v0->pos.y = 0.0f;
+                    temp_v0->pos.x = 0.0f;
+                }
+                if (var_s0 != NULL) {
+                    temp_v0->rot[0] = FIELD(var_s0, s16, 0);
+                    temp_v0->rot[1] = FIELD(var_s0, s16, 2);
+                    temp_v0->rot[2] = FIELD(var_s0, s16, 4);
+                    temp_v0->rot[3] = FIELD(var_s0, s16, 6);
+                } else {
+                    temp_v0->rot[2] = 0;
+                    temp_v0->rot[1] = 0;
+                    temp_v0->rot[0] = 0;
+                }
+                temp_v0->mtx = (Mat44 *) m;
+                temp_v0->update = func_00650DE0;
+                return 0;
+            }
+            if (m != NULL) {
+                var_a1 = &temp_v0->unk50;
+                var_a0 = 8;
+                var_a2 = m;
+                do {
+                    var_a0 -= 1;
+                    temp_v0_3 = FIELD(var_a2, f32, 4);
+                    var_a1->m[0][0] = FIELD(var_a2, f32, 0);
+                    var_a2 = (f32 *)((u8 *)var_a2 + 8);
+                    var_a1->m[0][1] = temp_v0_3;
+                    var_a1 = (Mat44 *)((u8 *)var_a1 + 8);
+                } while (var_a0 > 0);
+                temp_v0->mtx = &temp_v0->unk50;
+                temp_v0->target = m;
+            } else {
+                func_0018F7C0(temp_v0->unk50.m[0]);
+                temp_v0->mtx = NULL;
+                temp_v0->unk23C &= ~0x2001;
+            }
+            if (FIELD(var_s2, u16, 4) & 0x800) {
+                FIELD(frame, u16, 0xFA) = func_001ADEF0(1);
+                if (var_s0 == NULL) {
+                    FIELD(frame, s16, 0xFC) = 0;
+                    var_s0 = (s16 *)(frame + 0xF8);
+                    FIELD(frame, s16, 0xF8) = 0;
+                } else {
+                    FIELD(var_s0, s16, 2) = (s16)(FIELD(var_s0, s16, 2) + (s16)FIELD(frame, u16, 0xFA));
+                }
+            }
+            if (var_s0 != NULL) {
+                if ((FIELD(var_s0, s16, 0) != 0) || (FIELD(var_s0, s16, 2) != 0) || (FIELD(var_s0, s16, 4) != 0)) {
+                    temp_v0->unk23C |= 8;
+                    temp_v0->rot[0] = FIELD(var_s0, s16, 0);
+                    temp_v0->rot[1] = FIELD(var_s0, s16, 2);
+                    temp_v0->rot[2] = FIELD(var_s0, s16, 4);
+                    temp_v0->rot[3] = FIELD(var_s0, s16, 6);
+                    func_0018F7C0((f32 *)(frame + 0xB0));
+                    func_00340310(FIELD(var_s0, s16, 0), FIELD(var_s0, s16, 2), FIELD(var_s0, s16, 4), (f32 *)(frame + 0xB0));
+                    func_00190DB0(temp_v0->unk50.m[0], (const f32 *)(frame + 0xB0));
+                    if (m == NULL) {
+                        temp_v0->mtx = &temp_v0->unk50;
+                    }
+                }
+            }
+            temp_s7 = temp_v0->partIds;
+            var_s0_2 = 0;
+            temp_v0->flags = 0x5A193;
+            temp_v0->nparts = 0;
+            while (var_s0_2 < (s32)FIELD(temp_fp_2, u16, 0xC)) {
+                temp_v0_4 = func_00620610();
+                if (temp_v0_4 != NULL) {
+                    temp_v0_4->owner = temp_v0;
+                    temp_v0_4->unk2 = func_00650890((s16)FIELD(var_s6, u8, 4));
+                    temp_v0_4->unk1 = FIELD(var_s6, u8, 5);
+                    temp_v0_4->unk4 = (s32)temp_v0->flags;
+                    temp_s7[var_s0_2] = (s16)FIELD(var_s6, u8, 6);
+                    FIELD(((u8 *)temp_s7 + (var_s0_2 * 4)), EffectPart *, 0x20) = temp_v0_4;
+                    temp_v0->nparts += 1;
+                    if (!(FIELD(var_s2, u8, 2) & (1 << var_s0_2))) {
+                        temp_v0_4->unk4 |= 0x800;
+                    }
+                } else {
+                    temp_s7[var_s0_2] = -1;
+                    FIELD(((u8 *)temp_s7 + (var_s0_2 * 4)), s32, 0x20) = 0;
+                }
+                var_s0_2 += 1;
+                var_s6 = (u8 *)((u8 *)var_s6 + 8);
+            }
+            temp_v0->unk23E = 0;
+            if (pos != NULL) {
+                temp_a0_2 = temp_v0->ofs;
+                temp_v0->ofs[0] = FIELD(pos, f32, 0);
+                temp_v0->ofs[1] = FIELD(pos, f32, 4);
+                temp_v0->ofs[2] = FIELD(pos, f32, 8);
+                if (m != NULL) {
+                    temp_v0->unkD8[0] = FIELD(pos, f32, 0);
+                    temp_v0->unkD8[1] = FIELD(pos, f32, 4);
+                    temp_v0->unkD8[2] = FIELD(pos, f32, 8);
+                    if (temp_v0->unk23C & 0x80) {
+                        func_003404F0((f32 *)temp_a0_2, (const f32 *)((Vec3 *) ((u8 *)m + 0x30)), (const f32 *)pos);
+                        func_0018F7C0(temp_v0->unk50.m[0]);
+                    } else {
+                        func_001913A0(temp_a0_2, temp_v0->unkD8, temp_v0->unk50.m[0]);
+                    }
+                }
+            } else {
+                temp_v0->unkD8[2] = 0.0f;
+                temp_v0->unkD8[1] = 0.0f;
+                temp_v0->unkD8[0] = 0.0f;
+                temp_v0->ofs[2] = 0.0f;
+                temp_v0->ofs[1] = 0.0f;
+                temp_v0->ofs[0] = 0.0f;
+            }
+            if (FIELD(var_s2, u16, 4) & 0x1000) {
+                temp_f0 = 0.5f + ((f32)((s32)(func_001ADEF0(1) & 0xFFFF) % 6) / 10.0f);
+                temp_v0->unkB4[2] = temp_f0;
+                temp_v0->unkB4[1] = temp_f0;
+                temp_v0->unkB4[0] = temp_f0;
+                temp_v0->unk23E |= 4;
+            }
+            if ((temp_v0->unk23C & 0x10) && (m != NULL)) {
+                func_0018F7C0(temp_v0->unk50.m[0]);
+                temp_v0->unk50.m[3][0] = FIELD(m, f32, 0x30);
+                temp_v0->unk50.m[3][1] = FIELD(m, f32, 0x34);
+                temp_v0->unk50.m[3][2] = FIELD(m, f32, 0x38);
+            }
+            if (FIELD(var_s2, u16, 4) & 0x60) {
+                func_0018F7C0((f32 *)(frame + 0xB0));
+                func_0018FB70(D_00239E94, (f32 *)(frame + 0xB0));
+                if (FIELD(var_s2, u16, 4) & 0x40) {
+                    func_0018FAD0(D_00239CDC, (f32 *)(frame + 0xB0));
+                }
+                func_00190D50(temp_v0->unk50.m[0], (const f32 *)(frame + 0xB0), temp_v0->unk50.m[0]);
+            }
+
+            return (s32)temp_v0;
+        }
+        return (s32)temp_v0;
+    }
+    goto loop_4;
+}
+#endif
 #endif
 
 s8 func_00650AE0(Obj250L *p, EffectPart *e, s16 n, s16 flags);
@@ -306,6 +535,7 @@ s8 func_00650AE0(Obj250L *p, EffectPart *e, s16 n, s16 flags);
 
 /* A scene's effect each frame: after its matrix when it follows it, over and over when it's one of those. */
 #ifdef NON_MATCHING   /* a load scheduled later */
+#ifndef VERSION_F2
 void func_00650960(Obj250L *p) {
     f32 turn[16];
     PartList *l;
@@ -330,6 +560,81 @@ void func_00650960(Obj250L *p) {
     }
     PLAY(p, l, i, p->unk23E)
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00650960(Obj250L *p) {
+    u8 frame[0x80];
+    Mat44 *var_a1;
+    Mat44 *var_a1_2;
+    f32 temp_v0;
+    f32 temp_v0_2;
+    s16 *temp_s1;
+    s32 var_a0;
+    s32 var_a0_2;
+    s32 var_s0;
+    u8 *var_a2;
+
+    u8 *var_a2_2;
+
+    if (p->unk8[0] == 0) {
+        p->unk8[0] = 1;
+        p->unk1 = 1;
+    }
+    if (p->unk23C & 1) {
+        var_a2 = p->target;
+        var_a1 = &p->unk50;
+        var_a0 = 8;
+        do {
+            var_a0 -= 1;
+            temp_v0 = FIELD(var_a2, f32, 4);
+            var_a1->m[0][0] = FIELD(var_a2, f32, 0);
+            var_a2 = (u8 *)((u8 *)var_a2 + 8);
+            var_a1->m[0][1] = temp_v0;
+            var_a1 = (Mat44 *)((u8 *)var_a1 + 8);
+        } while (var_a0 > 0);
+        if (p->unk23C & 8) {
+            func_0018F7C0((f32 *)(frame + 0x40));
+            func_00340310(p->rot[0], p->rot[1], p->rot[2], (f32 *)(frame + 0x40));
+            func_00190DB0(p->unk50.m[0], (const f32 *)(frame + 0x40));
+        }
+        func_001913A0(p->ofs, p->unkD8, p->unk50.m[0]);
+    }
+    if (p->unk23C & 0x2000) {
+        var_a2_2 = p->target;
+        var_a1_2 = &p->unk50;
+        var_a0_2 = 8;
+        do {
+            var_a0_2 -= 1;
+            temp_v0_2 = FIELD(var_a2_2, f32, 4);
+            var_a1_2->m[0][0] = FIELD(var_a2_2, f32, 0);
+            var_a2_2 = (u8 *)((u8 *)var_a2_2 + 8);
+            var_a1_2->m[0][1] = temp_v0_2;
+            var_a1_2 = (Mat44 *)((u8 *)var_a1_2 + 8);
+        } while (var_a0_2 > 0);
+        func_001913A0(p->ofs, p->unkD8, p->unk50.m[0]);
+        func_003404F0((f32 *)((Vec3 *) p->ofs), (const f32 *)((Vec3 *) p->unk50.m[3]), (const f32 *)((Vec3 *) p->ofs));
+        func_0018F7C0(p->unk50.m[0]);
+    }
+    if ((p->unkE < 0) && (p->unk23C & 2)) {
+        p->unkE = p->unk240;
+        p->unk10 = 0;
+    }
+    temp_s1 = p->partIds;
+    if (p->unkE < 0) {
+        if (!(p->unk23C & 4)) {
+            func_00621540(p);
+            func_00620530(p);
+        }
+    } else {
+        var_s0 = 0;
+        while (var_s0 < (s32)p->nparts) {
+            p->unkF4[var_s0] = func_00650AE0(p, FIELD(((u8 *)temp_s1 + (var_s0 * 4)), EffectPart *, 0x20), temp_s1[var_s0], p->unk23E);
+            var_s0 += 1;
+        }
+        p->unkE -= 2;
+        p->unk10 += 2;
+    }
+}
+#endif
 #endif
 
 /* One that makes another every so many frames. */

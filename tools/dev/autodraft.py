@@ -152,6 +152,9 @@ def context(sigs, vars_, own, headers=()):
     return out
 
 
+VEC3 = True          # three stores of [0], [1], [2] are a struct copy (f2draft.py: only where the fields are known to be floats)
+
+
 def blocks(c):
     """goto to a tail another case shares (MWCC merged them): the tail written out where it's used."""
     for lab in dict.fromkeys(re.findall(r"goto (block_\d+);", c)):
@@ -162,6 +165,8 @@ def blocks(c):
         i = m.end() + (lead.end() if lead else 0)
         depth, tail, ok = 0, [], False
         for line in c[i:].split("\n"):
+            if depth == 0 and line.lstrip().startswith("}"):            # (`} else {` too)
+                break
             depth += line.count("{") - line.count("}")
             if depth < 0 or len(tail) > 14:
                 break
@@ -193,7 +198,7 @@ def inline(c):
                 continue
             e = m[3] if re.fullmatch(r"[\w>\-\.\[\]]+|\w+\(.*\)", m[3]) else f"({m[3]})"
             new = re.sub(rf"\b{t}\b", lambda _: e, nxt, count=1)
-            new = re.sub(r"= \((.*)\);$", r"= \1;", new) if new.count("(") == 1 or e.startswith("(") else new
+            new = re.sub(r"= \((.*)\);$", lambda x: x[0] if any(x[1][:k].count(")") > x[1][:k].count("(") for k in range(len(x[1]) + 1)) else f"= {x[1]};", new)
             c = c[:m.start()] + new + c[m.end():]
             break
         else:
@@ -464,7 +469,7 @@ def tidy(c, name):
                lambda m: f"FRAMES({int(m[1], 0)})" if int(m[1], 0) // 2 == int(m[2], 0) else m[0], c)
     c = re.sub(r"\((FRAMES\(\d+\))\)", r"\1", c)
     c = re.sub(r"(?m)^( *)(\S+)\[0\] = (\S+)\[0\];\n *\2\[1\] = \3\[1\];\n *\2\[2\] = \3\[2\];\n",
-               r"\1*(Vec3 *)\2 = *(Vec3 *)\3;\n", c)
+               r"\1*(Vec3 *)\2 = *(Vec3 *)\3;\n", c) if VEC3 else c
     c = re.sub(r"\(f32\) ?\(u16\) ?(o->unk\w+)", r"(\1 & 0xFFFF)", c)
     c = re.sub(r"(?m)^( *)(o->unk12--;)\n( *temp_\w+ = )\(f32\) ?(FRAMES\(\d+\);)$", r"\3\4\n\1\2", c)
     c = re.sub(r"- \(f32\) ?o->unk12", "- o->unk12", c)

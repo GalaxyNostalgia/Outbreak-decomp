@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef VERSION_F2
+#include "room.h"
+#endif
 #include "options.h"
 #include "game.h"
 #include "object.h"
@@ -80,6 +83,7 @@ s8 *func_005CD060(s8 a, s8 **lists) {
    found. */
 s8 func_005CCF30(s8 from, s8 to, s8 **lists, s32 depth, s32 *found);
 #ifdef NON_MATCHING   /* a test the original makes twice */
+#ifndef VERSION_F2
 s8 func_005CCF30(s8 from, s8 to, s8 **lists, s32 depth, s32 *found) {
     extern s8 D_0070E650[0x80];     /* the rooms on the way so far */
     s8 *p;
@@ -109,6 +113,55 @@ s8 func_005CCF30(s8 from, s8 to, s8 **lists, s32 depth, s32 *found) {
     }
     return -1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s8 D_0070E650[0x80];
+
+s8 func_005CCF30(s8 from, s8 to, s8 **lists, s32 depth, s32 *found) {
+    s32 temp_a3;
+    s32 var_a2;
+    s8 *temp_v0;
+    s8 *var_s1;
+
+    s8 temp_a0;
+
+    var_a2 = 0;
+loop_4:
+    if (var_a2 >= depth) {
+        if (depth >= 0x80) {
+            return -1;
+        }
+        D_0070E650[depth] = from;
+        temp_v0 = func_005CD060(from, lists);
+        var_s1 = temp_v0;
+        if (temp_v0 != NULL) {
+loop_14:
+            temp_a0 = FIELD(var_s1, s8, 0);
+            if ((temp_a0 != -1) && (*found == 0)) {
+                temp_a3 = depth + 1;
+                if ((s8)(s64)to == temp_a0) {
+                    *found = FIELD(var_s1, s8, 1) + 1;
+                } else if (temp_a3 < 0x80) {
+                    func_005CCF30(temp_a0, to, lists, temp_a3, found);
+                }
+                var_s1 += 3;
+                goto loop_14;
+            }
+            if (*found != 0) {
+                *found = FIELD(var_s1, s8, -1) + 1;
+                return FIELD(var_s1, s8, -3);
+            }
+
+            return -1;
+        }
+        return -1;
+    }
+    if (D_0070E650[var_a2] == (s8)(s64)from) {
+        return -1;
+    }
+    var_a2 += 1;
+    goto loop_4;
+}
+#endif
 #endif
 
 /* The room to go through from room to a, and its door (-1 none). */
@@ -453,6 +506,7 @@ void func_006838D0(s32 door);
 /* n off what a door can take; at 0 it opens. */
 void func_00540A30(u8 room, u8 door, s32 n);
 #ifdef NON_MATCHING   /* registers */
+#ifndef VERSION_F2
 void func_00540A30(u8 room, u8 door, s32 n) {
     s32 bit;
 
@@ -486,11 +540,93 @@ void func_00540A30(u8 room, u8 door, s32 n) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u16 D_0048AFB4[][6];
+extern u8 D_0048AFBA[];
+extern u8 F2_D_00476DD0[];
+extern u8 F2_D_0047972B[];
+extern u8 F2_D_00479736[];
+void F2_func_005B3BF0(f32 *arg0);
+void *func_00551820(u8 id);
+
+void func_00540A30(u8 room, u8 door, s32 n) {
+    s16 *temp_a0_3;
+    s16 *temp_a1_3;
+    s32 temp_a0_2;
+    s32 temp_a1;
+    s32 temp_a1_2;
+    s32 temp_a2;
+    s32 temp_a2_2;
+    s32 temp_s0;
+    s32 temp_s0_2;
+    s32 temp_s2;
+    s32 var_a1;
+    s32 var_s1;
+
+    u8 *temp_v0;
+
+    temp_a1 = door & 0xFF;
+    if (temp_a1 < 0x10) {
+        temp_s0 = room & 0xFF;
+        temp_s2 = 1 << temp_a1;
+        if (!(FIELD((D_0048AFBA + (temp_s0 * 0xC)), u16, 0) & temp_s2)) {
+            if (temp_s0 == D_00306590.unk1C) {
+                temp_v0 = func_00551820(door);
+                var_a1 = door & 0xFF;
+                if (temp_v0 != NULL) {
+                    switch (FIELD(temp_v0, u8, 0x30)) {
+                    case 0:
+                        F2_func_005B3BF0(D_00470090.partMtx[FIELD(temp_v0, s32, 0x4C)].m[0]);
+                        break;
+                    case 2:
+                        F2_func_005B3BF0(D_00470090.partMtx[FIELD(temp_v0, s32, 0x44)].m[0]);
+                        break;
+                    }
+                    var_a1 = door & 0xFF;
+                }
+                FIELD((F2_D_0047972B + (var_a1 * 0x60)), s8, 0) = 1;
+            }
+            if (*D_0048AFB4[temp_s0] & temp_s2) {
+                temp_a2 = door & 0xFF;
+                temp_a1_2 = temp_a2 * 0x60;
+                FIELD(((temp_a2 * 2) + ((u8 *)&F2_D_00476DD0 + 0x910 + (temp_s0 << 6))), s16, 0) = 0;
+                FIELD((F2_D_0047972B + temp_a1_2), s8, 0) = 0;
+                FIELD((F2_D_00479736 + temp_a1_2), s16, 0) = 0;
+                return;
+            }
+            temp_a2_2 = door & 0xFF;
+            temp_a1_3 = (s16 *)((temp_a2_2 * 2) + ((u8 *)&F2_D_00476DD0 + 0x910 + (temp_s0 << 6)));
+            *temp_a1_3 -= n;
+            if (*temp_a1_3 <= 0) {
+                *temp_a1_3 = 0x1F4;
+                var_s1 = door & 0xFF;
+                if (temp_s0 == D_00306590.unk1C) {
+                    temp_a0_2 = temp_a2_2 * 0x60;
+                    FIELD((F2_D_0047972B + temp_a0_2), s8, 0) = 0;
+                    FIELD((F2_D_00479736 + temp_a0_2), s16, 0) = 0;
+                    func_006838D0(door);
+                    var_s1 = door & 0xFF;
+                }
+                temp_s0_2 = room & 0xFF;
+                func_00540620(temp_s0_2, var_s1, 0);
+                func_00540620(temp_s0_2, var_s1, 3);
+            }
+        }
+    } else {
+        temp_a0_3 = (s16 *)((temp_a1 * 2) + ((u8 *)&F2_D_00476DD0 + 0x910 + ((room & 0xFF) << 6)));
+        *temp_a0_3 -= n;
+        if (*temp_a0_3 < 0) {
+            *temp_a0_3 = 0;
+        }
+    }
+}
+#endif
 #endif
 
 /* A blow of n at a door (a fifth when it is barred), told to the others. */
 void func_0064F1D0(u8 room, u8 door, s32 n);
 #ifdef NON_MATCHING   /* registers */
+#ifndef VERSION_F2
 void func_0064F1D0(u8 room, u8 door, s32 n) {
     struct {
         u8 kind;
@@ -533,6 +669,49 @@ void func_0064F1D0(u8 room, u8 door, s32 n) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u16 D_0048AFB6[][6];
+
+void func_0064F1D0(u8 room, u8 door, s32 n) {
+    u8 frame[0x90];
+    f32 var_f20;
+    s32 temp_a1;
+    s32 temp_a1_2;
+    s32 temp_a2;
+
+    s32 temp_s1;
+
+    temp_a1 = door & 0xFF;
+    if (func_001AF510() == 1) {
+        temp_a2 = room & 0xFF;
+        temp_s1 = 1 << temp_a1;
+        if (*D_0048AFB4[temp_a2] & temp_s1) {
+            FIELD(((temp_a1 * 2) + (F2_D_00476DD0 + 0x910 + (temp_a2 << 6))), s16, 0) = 0;
+            temp_a1_2 = temp_a1 * 0x60;
+            FIELD((F2_D_0047972B + temp_a1_2), s8, 0) = 0;
+            FIELD((F2_D_00479736 + temp_a1_2), s16, 0) = 0;
+            return;
+        }
+        FIELD(frame, u8, 0x64) = 0;
+        var_f20 = (f32)n;
+        if (*D_0048AFB6[temp_a2] & temp_s1) {
+            var_f20 /= 5.0f;
+        }
+        if (!(var_f20 < 1.0f)) {
+            func_00540A30(room, door, (s32)var_f20);
+            if (!(*D_0048AFB4[D_00306590.unk1C] & temp_s1)) {
+                FIELD(((FIELD(frame, u8, 0x64) * 4) + (s32)frame), s16, 0x6A) = (s16)(s32)var_f20;
+                FIELD(((FIELD(frame, u8, 0x64) * 4) + (s32)frame), u8, 0x69) = door;
+                FIELD(((FIELD(frame, u8, 0x64) * 4) + (s32)frame), u8, 0x68) = room;
+                FIELD(frame, u8, 0x64) = 1;
+                FIELD(frame, s8, 0x60) = 4;
+                FIELD(frame, s8, 0x61) = (FIELD(frame, u8, 0x64) * 4) + 8;
+                func_001AF000(5, (frame + 0x60), 0, 2);
+            }
+        }
+    }
+}
+#endif
 #endif
 
 /* Scenario 1's ways (its enemies go from each room to one other). */
@@ -831,6 +1010,7 @@ s32 func_006A29D0(EnemySetRoom *e, Mark *m, s8 a) {
 #endif
 
 /* Strikes it: 1 once it is open. */
+#ifndef VERSION_F2
 s32 func_006A2AB0(EnemySetRoom *e, Mark *m, s8 a) {
     u8 there;
     u8 back;
@@ -854,6 +1034,36 @@ s32 func_006A2AB0(EnemySetRoom *e, Mark *m, s8 a) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s64 F2_func_005CDEB0(s64 arg0, s64 arg1, s8 *arg2, s8 *arg3);
+
+s32 func_006A2AB0(EnemySetRoom *e, Mark *m, s8 a) {
+    u8 frame[0x70];
+    s16 temp_v0;
+    s32 var_s0;
+    s64 temp_s4;
+
+    u16 temp_s1;
+
+    var_s0 = 0;
+    if ((s8)F2_func_005CDEB0((s64)FIELD(e, s8, 0x22), (s64)a, (s8 *)(frame + 0x6F), (s8 *)(frame + 0x6E)) < 0) {
+        return 0;
+    }
+    temp_v0 = FIELD(m, s16, 0x12) - 1;
+    FIELD(m, s16, 0x12) = temp_v0;
+    if (temp_v0 <= 0) {
+        temp_s4 = (s16)(func_006A2060(e));
+        FIELD(m, s16, 0x12) = func_006A2040(e);
+        func_0064F1D0((u8)FIELD(e, s8, 0x22), (u8)FIELD(frame, s8, 0x6E), (s32)temp_s4);
+        func_0064F1D0(a & 0xFF, (u8)FIELD(frame, s8, 0x6F), (s32)temp_s4);
+    }
+    temp_s1 = (s8)(s64)a & 0xFFFF;
+    if ((func_00551BA0(temp_s1, (u8)FIELD(frame, s8, 0x6F)) == 0) && (func_00551BE0(temp_s1, (u8)FIELD(frame, s8, 0x6F)) == 0)) {
+        var_s0 = 1;
+    }
+    return var_s0;
+}
+#endif
 
 /* Into room a, the next of its route. */
 s32 func_006A2BE0(EnemySetRoom *e, Mark *m, s8 a, s8 *route) {
@@ -1064,9 +1274,49 @@ s32 func_0058A9E0(EnemySetRoom *e, Mark *m, s32 a, s32 b) {
     HANDLER(func_006A2330, func_006A23D0);
 }
 
+#ifndef VERSION_F2
 s32 func_0069C9C0(EnemySetRoom *e, Mark *m, s32 a, s32 b) {
     HANDLER(func_0069C3F0, func_0069C4C0);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 F2_func_006F2270(u8 *arg0, u8 *arg1);
+s32 F2_func_006F23F0(EnemySet *arg0, u8 *arg1);
+
+s32 func_0069C9C0(EnemySetRoom *e, Mark *m, s32 a, s32 b) {
+    s32 temp_s2;
+    s32 temp_v1;
+
+    s32 var_v0;
+
+    var_v0 = 0;
+    temp_s2 = b & 0xFF;
+    if (temp_s2 == 0) {
+        switch ((a & 0xFF)) {
+        case 0:
+            var_v0 = func_006A2330(e, m);
+            break;
+        case 1:
+            var_v0 = F2_func_006F2270((u8 *)e, (u8 *)m);
+            break;
+        }
+    }
+    temp_v1 = a & 0xFF;
+    if (temp_s2 == 1) {
+        switch (temp_v1) {
+        case 0:
+            return func_006A23D0(e, m);
+        case 1:
+            var_v0 = F2_func_006F23F0((EnemySet *) e, (u8 *)m);
+
+            return var_v0;
+        default:
+            return var_v0;
+        }
+    } else {
+        return var_v0;
+    }
+}
+#endif
 
 s32 func_006A1E40(EnemySetRoom *e, Mark *m, s32 a, s32 b) {
     HANDLER(func_005A0720, func_005A07C0);

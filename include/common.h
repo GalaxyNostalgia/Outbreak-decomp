@@ -27,6 +27,15 @@ typedef unsigned __int128 u128;
 #ifdef VERSION_F2
 #define GAME(f1, f2) (f2)
 #define GAME_T(f1, f2) f2       /* (a type) */
+/* a number as the bits of the other kind (a float that is passed on in an integer register, and the like) */
+static inline s32 float_bits(f32 x) {
+    return *(s32 *)&x;
+}
+
+static inline f32 bits_float(s32 x) {
+    return *(f32 *)&x;
+}
+
 #define F2_ONLY(x) x
 #define F1_ONLY(x)
 #else

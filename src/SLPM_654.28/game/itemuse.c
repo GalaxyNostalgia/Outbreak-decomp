@@ -352,6 +352,7 @@ void func_005A9080(CloseUp *t) {
 
 /* The close-up's light, by the door. */
 #ifdef NON_MATCHING   /* close */
+#ifndef VERSION_F2
 void func_005A8EB0(CloseUp *t) {
     LightDef def = D_006D7A20;
     DrawObjFull *p = &D_00476DD0[D_003AEF50.player];
@@ -393,4 +394,62 @@ void func_005A8EB0(CloseUp *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_003060DC[];
+extern u8 D_003060EC[];
+extern s32 D_003060F0;
+extern s32 D_003060F4;
+extern u8 D_003060FC[];
+extern s32 D_0030624C[];
+extern s32 D_00306250[];
+extern s8 D_003062BD[];
+extern u8 D_003AEF53;
+extern u8 D_003AEF74;
+extern u8 D_003AEF75[];
+extern u16 F2_D_0024B0C4;
+extern u8 F2_D_003B3203[];
+extern u8 F2_D_00719920[];
+extern u8 F2_D_00719930[];
+void func_0067FEB0(u8 n);
+
+void func_005A8EB0(CloseUp *a0) {
+    DrawObjFull *temp_a2;
+    s32 var_a3;
+    s32 temp_a0;
+
+    temp_a2 = &D_00476DD0[D_003AEF74];
+    if (*D_003AEF75 == 0) {
+        *D_003062BD = -1;
+        func_0067FEB0(FIELD((F2_D_003B3203 + (D_003AEF53 * 0x198)), u8, 0));
+        func_005436F0((u8 *) a0);
+        return;
+    }
+    temp_a0 = FIELD(a0, u8, 8);
+    if (temp_a0 != 1) {
+        if (temp_a0 != 0) {
+            return;
+        }
+        if (temp_a2 != NULL) {
+            var_a3 = temp_a2->unk92;
+            if (*D_003AEF75 == 1) {
+                var_a3 = var_a3 + 0x7FFF + 1;
+            }
+            FIELD(D_003060DC, f32, 0) = (f32) FIELD(F2_D_00719920, f32, 0);
+            FIELD(D_003060DC, f32, 4) = (f32) FIELD(F2_D_00719920, f32, 4);
+            FIELD(D_003060DC, f32, 8) = (f32) FIELD(F2_D_00719920, f32, 8);
+            FIELD(D_003060DC, f32, 0xC) = (f32) FIELD(F2_D_00719920, f32, 0xC);
+            FIELD(D_003060FC, f32, 0) = (f32) FIELD(F2_D_00719930, f32, 0);
+            FIELD(D_003060FC, f32, 4) = (f32) FIELD(F2_D_00719930, f32, 4);
+            FIELD(D_003060FC, f32, 8) = (f32) FIELD(F2_D_00719930, f32, 8);
+            FIELD(D_003060FC, f32, 0xC) = (f32) FIELD(F2_D_00719930, f32, 0xC);
+            *D_00306250 = (s32) var_a3;
+            D_003060F4 = 0;
+            D_003060F0 = 0;
+            FIELD(D_003060EC, s32, 0) = 0;
+            *D_0030624C = (s32) F2_D_0024B0C4;
+        }
+        FIELD(a0, u8, 8) = (u8) (FIELD(a0, u8, 8) + 1);
+    }
+}
+#endif
 #endif

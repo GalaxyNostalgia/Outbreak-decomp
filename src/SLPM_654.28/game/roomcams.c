@@ -97,6 +97,7 @@ f32 func_001916E0(const f32 *a, const f32 *b);
 /* Sets the room's cameras up from f. */
 void func_0058DE60(RoomCamFile *f);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_0058DE60(RoomCamFile *f) {
     RoomCams *t = &D_003AEF50;
     u16 n;
@@ -215,6 +216,246 @@ void func_0058DE60(RoomCamFile *f) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_003AEF51;
+extern u8 D_003AEF52[];
+extern u8 D_003AEF53;
+extern u8 D_003AEF55[];
+extern s16 D_003AEF56[];
+extern s32 D_003AEF58;
+extern s32 D_003AEF5C;
+extern s32 D_003AEF60;
+extern s32 D_003AEF64;
+extern s32 D_003AEF68;
+extern u8 D_003AEF74;
+extern u8 D_003AEF75[];
+extern u8 D_003AEF76;
+extern s32 D_003AEF78;
+
+void func_0058DE60(RoomCamFile *f) {
+    u8 frame[0xC0];
+    f32 var_f0;
+    s32 *var_s5;
+    s32 temp_a0;
+    s32 temp_a0_3;
+    s32 temp_a1;
+    s32 temp_v0;
+    s32 temp_v0_2;
+    s32 temp_v0_3;
+    s32 temp_v1_2;
+    s32 temp_v1_4;
+    s32 temp_v1_8;
+    s32 var_a1;
+    s32 var_s3;
+    s64 temp_v1_3;
+    s64 temp_v1_7;
+    s64 var_a0;
+    s64 var_a0_2;
+    s64 var_a0_3;
+    s64 var_a1_2;
+    s64 var_a1_3;
+    s64 var_a1_4;
+    s64 var_v0;
+    s64 var_v1;
+    s64 var_v1_2;
+    u16 temp_s6;
+    u32 temp_v1;
+    u8 temp_a3_3;
+    u8 temp_a3_4;
+    u8 temp_a4;
+    u8 var_a7;
+    u8 *temp_a0_2;
+    u8 *temp_a0_4;
+    u8 *temp_a1_2;
+    u8 *temp_a1_3;
+    u8 *temp_a2;
+    u8 *temp_a2_2;
+    u8 *temp_a2_3;
+    u8 *temp_a3;
+    u8 *temp_a3_2;
+    u8 *temp_a5;
+    u8 *temp_s0;
+    u8 *temp_s1;
+    u8 *temp_s7;
+    u8 *temp_v1_10;
+    u8 *temp_v1_5;
+    u8 *temp_v1_6;
+    u8 *temp_v1_9;
+
+    u8 *var_a6;
+
+    memset((u8 *)&D_003AEF50, 0, 0x3330);
+    temp_s6 = FIELD(f, u16, 4);
+    var_s5 = (s32 *)((u8 *)(u8 *)f + 8);
+    var_s3 = 0;
+    FIELD((u8 *)&D_003AEF50, u8, 0) = 1;
+    D_003AEF74 = D_0048BF60.unk1D;
+    D_003AEF78 = 0x42A00000;
+    *D_003AEF52 = 0;
+    D_003AEF51 = (u8)temp_s6;
+    D_003AEF53 = 0xFF;
+    *D_003AEF55 = 0xFF;
+    D_003AEF76 = 0;
+    D_003AEF68 = 0;
+    D_003AEF60 = 0;
+    D_003AEF58 = 0;
+    D_003AEF64 = 0;
+    D_003AEF5C = 0;
+    *D_003AEF56 = 0;
+    *D_003AEF75 = 0;
+loop_18:
+    var_a1 = 0;
+    if ((var_s3 & 0xFFFF) < (s32)temp_s6) {
+        temp_s1 = (u8 *)f + *var_s5;
+        temp_v1 = FIELD(temp_s1, u32, 0);
+        switch (temp_v1) {
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+            temp_s0 = (u8 *)&D_003AEF50 + ((var_s3 & 0xFFFF) * 0x198);
+            FIELD(temp_s0, s8, 0x30) = 0;
+            temp_s7 = (u8 *)temp_s0 + 0x30;
+            FIELD(temp_s0, s8, 0x31) = (s8)FIELD(temp_s1, u32, 0);
+            FIELD(temp_s0, s32, 0x34) = (s32)FIELD(temp_s1, s32, 0xC);
+            FIELD(temp_s0, s32, 0x38) = (s32)FIELD(temp_s1, s32, 0x10);
+            FIELD(temp_s0, s32, 0x3C) = (s32)FIELD(temp_s1, s32, 0x14);
+            FIELD(temp_s0, s32, 0x40) = (s32)FIELD(temp_s1, s32, 0x18);
+            FIELD(temp_s0, f32, 0x44) = (f32)FIELD(temp_s1, f32, 0x1C);
+            FIELD(temp_s0, f32, 0x48) = (f32)FIELD(temp_s1, f32, 0x20);
+            FIELD(temp_s0, s32, 0x120) = (s32)FIELD(temp_s1, s32, 8);
+            FIELD(temp_s0, s8, 0x33) = (s8)FIELD(temp_s1, s32, 0xF4);
+            FIELD(temp_s0, s8, 0x197) = (s8)FIELD(temp_s1, s32, 0x12C);
+            memcpy((u8 *)temp_s0 + 0x184, (u8 *)temp_s1 + 0xE4, 0x10);
+            memcpy((u8 *)temp_s0 + 0x1B8, (u8 *)temp_s1 + 0x11C, 8);
+            var_v1 = 0;
+            FIELD(temp_s0, s32, 0x1C0) = (s32)FIELD(temp_s1, s32, 0x124);
+            FIELD(temp_s0, s32, 0x1C4) = (s32)FIELD(temp_s1, s32, 0x128);
+            var_a1_2 = (s64)0 << 0x38;
+            do {
+                var_v0 = 0;
+                temp_a0 = (var_a1_2 >> 0x38) * 0xC;
+loop_5:
+                temp_a1 = (s8)var_v0 * 4;
+                temp_a0_2 = (u8 *)temp_s1 + temp_a0 + temp_a1;
+                var_v0 = (s8)((var_v0 + 1));
+                FIELD(((u8 *)temp_s0 + temp_a0 + temp_a1), s32, 0x58) = (s32)FIELD(temp_a0_2, s32, 0x24);
+                if (var_v0 < 3) {
+                    goto loop_5;
+                }
+                var_v1 = (s8)((var_v1 + 1));
+                var_a1_2 = (s64)var_v1 << 0x38;
+            } while (var_v1 < 8);
+            var_a1_3 = 0;
+            var_v1_2 = (s64)0 << 0x38;
+            do {
+                var_a0 = 0;
+                temp_v0 = (var_v1_2 >> 0x38) * 0x18;
+loop_9:
+                temp_v1_2 = (s8)var_a0 * 4;
+                var_a0 = (s8)((var_a0 + 1));
+                temp_a3 = (u8 *)temp_s1 + temp_v0 + temp_v1_2;
+                temp_a2 = (u8 *)temp_s0 + temp_v0 + temp_v1_2;
+                FIELD(temp_a2, s32, 0xB8) = (s32)FIELD(temp_a3, s32, 0x84);
+                FIELD(temp_a2, s32, 0xC4) = (s32)FIELD(temp_a3, s32, 0x90);
+                if (var_a0 < 3) {
+                    goto loop_9;
+                }
+                var_a1_3 = (s8)((var_a1_3 + 1));
+                var_v1_2 = (s64)var_a1_3 << 0x38;
+            } while (var_a1_3 < 4);
+            var_a0_2 = 0;
+            FIELD(temp_s0, f32, 0x4C) = (f32)FIELD(temp_s1, s32, 0x9C);
+            FIELD(temp_s0, f32, 0x50) = (f32)FIELD(temp_s1, s32, 0xA0);
+            FIELD(temp_s0, f32, 0x54) = (f32)FIELD(temp_s1, s32, 0xA4);
+            do {
+                temp_v1_3 = (s8)(var_a0_2);
+                temp_v0_2 = temp_v1_3 * 2;
+                var_a0_2 = (s8)((var_a0_2 + 1));
+                temp_v1_4 = (temp_v0_2 + temp_v1_3) * 4;
+                temp_a1_2 = (u8 *)temp_s1 + temp_v1_4;
+                temp_v1_5 = (u8 *)(temp_v1_4 + (s32)frame);
+                temp_v1_6 = (u8 *)temp_v1_5 + 0xA0;
+                FIELD(temp_v1_5, f32, 0xA0) = (f32)FIELD(temp_a1_2, s32, 0x84);
+                FIELD(temp_v1_6, f32, 4) = (f32)FIELD(temp_a1_2, s32, 0x88);
+                FIELD(temp_v1_6, f32, 8) = (f32)FIELD(temp_a1_2, s32, 0x8C);
+            } while (var_a0_2 < 2);
+            FIELD(temp_s0, f32, 0x118) = func_001916E0((const f32 *)(frame + 0xA0), (const f32 *)(frame + 0xAC));
+            func_0058FDB0((RoomCam *)temp_s7, 0);
+            var_a0_3 = 0;
+            do {
+                temp_v1_7 = (s8)(var_a0_3);
+                temp_v0_3 = temp_v1_7 * 2;
+                var_a0_3 = (s8)((var_a0_3 + 1));
+                temp_v1_8 = (temp_v0_3 + temp_v1_7) * 4;
+                temp_a1_3 = (u8 *)temp_s1 + temp_v1_8;
+                temp_v1_9 = (u8 *)(temp_v1_8 + (s32)frame);
+                temp_v1_10 = (u8 *)temp_v1_9 + 0xA0;
+                FIELD(temp_v1_9, f32, 0xA0) = (f32)FIELD(temp_a1_3, s32, 0xCC);
+                FIELD(temp_v1_10, f32, 4) = (f32)FIELD(temp_a1_3, s32, 0xD0);
+                FIELD(temp_v1_10, f32, 8) = (f32)FIELD(temp_a1_3, s32, 0xD4);
+            } while (var_a0_3 < 2);
+            FIELD(temp_s0, f32, 0x11C) = func_001916E0((const f32 *)(frame + 0xA0), (const f32 *)(frame + 0xAC));
+            func_0058FDB0((RoomCam *)temp_s7, 1);
+            var_a1_4 = 0;
+            FIELD(temp_s0, s8, 0x194) = (s8)FIELD(temp_s1, s32, 0xF8);
+            FIELD(temp_s0, s8, 0x195) = (s8)FIELD(temp_s1, s32, 0xFC);
+            FIELD(temp_s0, s8, 0x196) = (s8)FIELD(temp_s1, s32, 0x100);
+            do {
+                temp_a0_3 = (s8)var_a1_4 * 4;
+                var_a1_4 = (s8)((var_a1_4 + 1));
+                temp_a2_2 = (u8 *)temp_s1 + temp_a0_3;
+                temp_a0_4 = (u8 *)temp_s0 + temp_a0_3;
+                FIELD(temp_a0_4, f32, 0x198) = (f32)FIELD(temp_a2_2, f32, 0x104);
+                FIELD(temp_a0_4, f32, 0x1A4) = (f32)FIELD(temp_a2_2, f32, 0x110);
+            } while (var_a1_4 < 3);
+            break;
+        }
+        var_s5 = (s32 *)((u8 *)var_s5 + 4);
+        var_s3 = (var_s3 + 1) & 0xFFFF;
+        goto loop_18;
+    }
+    while ((var_a1 & 0xFFFF) < FIELD((u8 *)&D_003AEF50, s8, 1)) {
+        temp_a3_2 = (u8 *)&D_003AEF50 + ((var_a1 & 0xFFFF) * 0x198);
+        if (FIELD(temp_a3_2, u8, 0x31) == 8) {
+            var_a6 = (u8 *)temp_a3_2 + 0x30;
+            if (FIELD(temp_a3_2, u8, 0x195) == 0xFF) {
+                FIELD(temp_a3_2, s32, 0x1B0) = 0;
+                FIELD(temp_a3_2, u8 *, 0x1B4) = var_a6;
+                var_a7 = var_a1 & 0xFF;
+                temp_a2_3 = var_a6;
+loop_29:
+                temp_a3_3 = FIELD(var_a6, u8, 0x166);
+                if (temp_a3_3 != 0xFF) {
+                    temp_a5 = (u8 *)&D_003AEF50 + ((temp_a3_3 & 0xFF) * 0x198);
+                    if (FIELD(temp_a5, u8, 0x31) == 8) {
+                        temp_a4 = FIELD(temp_a5, u8, 0x195);
+                        if (temp_a4 == (var_a7 & 0xFF)) {
+                            var_a7 = FIELD(((u8 *)&D_003AEF50 + (temp_a4 * 0x198)), u8, 0x196);
+                            FIELD(temp_a5, u8 *, 0x1B4) = temp_a2_3;
+                            temp_a3_4 = FIELD(temp_a5, u8, 0x194);
+                            var_a6 = (u8 *)temp_a5 + 0x30;
+                            if ((s32)temp_a3_4 >= 0) {
+                                var_f0 = (f32)temp_a3_4;
+                            } else {
+                                var_f0 = 2.0f * (f32)((temp_a3_4 >> 1) | (temp_a3_4 & 1));
+                            }
+                            FIELD(var_a6, f32, 0x180) = var_f0;
+                            goto loop_29;
+                        }
+                    }
+                }
+            }
+        }
+        var_a1 = (var_a1 + 1) & 0xFFFF;
+    }
+}
+#endif
 #endif
 
 extern u8 D_006D6CD0[4][4];     /* the corners of end 0, by unkF0 & 3 */
@@ -493,6 +734,7 @@ f32 func_00191BD0(f32 x);       /* the fraction */
 void func_003415E0(Vec3 *from, f32 *tan, Vec3 *to, Vec3 *out, f32 t);
 
 /* The camera n further along c's path. */
+#ifndef VERSION_F2
 RoomCam *func_0058E3B0(RoomCam *c, u8 n) {
     s32 i;
 
@@ -501,6 +743,21 @@ RoomCam *func_0058E3B0(RoomCam *c, u8 n) {
     }
     return c;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+RoomCam *func_0058E3B0(RoomCam *c, u8 n) {
+    s32 var_a2;
+
+    u8 *var_a0;
+
+    var_a0 = (u8 *)c;
+    var_a2 = 0;
+    while (var_a2 < (n & 0xFF)) {
+        var_a2 += 1;
+        var_a0 = (u8 *)&D_003AEF50 + (FIELD(var_a0, u8, 0x166) * 0x198) + 0x30;
+    }
+    return (RoomCam *)var_a0;
+}
+#endif
 
 /* Sets the camera on a path (cameras of type 8): how far along it (the camera's number and the part of the way to
    the next), eased; the eye and the target go along curves between the points. */

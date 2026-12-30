@@ -319,6 +319,7 @@ void func_00541DD0(Obj250L *p) {
    within 300 behind, else on the floor below (not on water, kind 0x81), turned at random. */
 void func_005419D0(f32 *pos, f32 *dir);
 #ifdef NON_MATCHING   /* registers and stack order */
+#ifndef VERSION_F2
 void func_005419D0(f32 *pos, f32 *dir) {
     u8 kind;
     u8 what;
@@ -408,6 +409,101 @@ void func_005419D0(f32 *pos, f32 *dir) {
     p->mtx = &p->unk50;
     p->flags = 0x18193;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s16 D_0023BDC0;
+
+void func_005419D0(f32 *pos, f32 *dir) {
+    u8 frame[0x150];
+    Obj250L *temp_v0;
+    f32 temp_f20;
+    f32 temp_f21;
+    f32 var_f0;
+    s64 var_s1;
+    s32 var_s5;
+
+    if (D_0023BDC0 >= 0x10) {
+        FIELD((frame + 0x108), f32, 0) = FIELD(pos, f32, 0);
+        FIELD((frame + 0x108), f32, 4) = (f32) FIELD(pos, f32, 4);
+        FIELD((frame + 0x108), f32, 8) = (f32) FIELD(pos, f32, 8);
+        FIELD((frame + 0xF8), f32, 0) = FIELD(dir, f32, 0);
+        FIELD((frame + 0xF8), f32, 4) = (f32) FIELD(dir, f32, 4);
+        FIELD((frame + 0xF8), f32, 8) = (f32) FIELD(dir, f32, 8);
+        FIELD(frame, f32, 0x128) = 300.0f * FIELD(frame, f32, 0xF8);
+        FIELD(frame, f32, 0x12C) = 300.0f * FIELD(frame, f32, 0xFC);
+        FIELD(frame, f32, 0x130) = 300.0f * FIELD(frame, f32, 0x100);
+        FIELD(frame, f32, 0xF8) = FIELD(frame, f32, 0x128) + FIELD(frame, f32, 0x108);
+        FIELD(frame, f32, 0xFC) = FIELD(frame, f32, 0x12C) + FIELD(frame, f32, 0x10C);
+        FIELD(frame, f32, 0x100) = FIELD(frame, f32, 0x130) + FIELD(frame, f32, 0x110);
+        var_s5 = func_005AC220((f32 *)(frame + 0x108), (f32 *)(frame + 0xF8), (f32 *)(frame + 0x138), (f32 *)(frame + 0xA0)) & 0xFF;
+        if (var_s5 == 0) {
+            FIELD(frame, f32, 0x128) = 0.0f;
+            FIELD(frame, f32, 0x12C) = -1.0f;
+            FIELD(frame, f32, 0x130) = 0.0f;
+            FIELD(frame, f32, 0x118) = 300.0f * FIELD(frame, f32, 0x128);
+            FIELD(frame, f32, 0x11C) = 300.0f * FIELD(frame, f32, 0x12C);
+            FIELD(frame, f32, 0x120) = 300.0f * FIELD(frame, f32, 0x130);
+            FIELD(frame, f32, 0x108) = FIELD(frame, f32, 0x118) + FIELD(frame, f32, 0xF8);
+            FIELD(frame, f32, 0x10C) = FIELD(frame, f32, 0x11C) + FIELD(frame, f32, 0xFC);
+            FIELD(frame, f32, 0x110) = FIELD(frame, f32, 0x120) + FIELD(frame, f32, 0x100);
+            if (func_0054D420((const f32 *)(frame + 0xF8), (const f32 *)(frame + 0x108), (f32 *)(frame + 0x138), (f32 *)(frame + 0x118), 0, 0, (frame + 0x148)) != 0) {
+                func_0018F7C0((f32 *)(frame + 0xA0));
+                func_005E5BC0((const f32 *)(frame + 0x128), (f32 *)(frame + 0xA0), 0xFF);
+                func_0018FA30(0.0f, 0.0f, 0.0f, (f32 *)(frame + 0xA0));
+                var_s5 = 2;
+                goto block_4;
+            }
+        } else {
+block_4:
+            if (var_s5 == 1) {
+                var_s1 = 3;
+                goto block_8;
+            }
+            var_s1 = 4;
+            FIELD((frame + 0xF8), s64, 0) = (s64) FIELD((frame + 0x138), s64, 0);
+            FIELD((frame + 0xF8), f32, 8) = (f32) FIELD((frame + 0x138), f32, 8);
+            FIELD(frame, f32, 0xFC) += 100.0f;
+            func_005E5B40((const f32 *)(frame + 0xF8), (frame + 0x14F), 0x81);
+            if (FIELD(frame, u8, 0x14F) != 0x81) {
+block_8:
+                temp_v0 = func_00620B70((s16) ((s16)(var_s1)));
+                if (temp_v0 != NULL) {
+                    temp_v0->unk0 = 1;
+                    temp_v0->kind = 8;
+                    temp_v0->unk4 = var_s5;
+                    temp_v0->update = func_00541DD0;
+                    temp_v0->draw = D_00341EB0;
+                    temp_v0->id = (s16) var_s1;
+                    temp_v0->unk23A = func_003426E0((s16) var_s1);
+                    temp_v0->unk30 = 0;
+                    temp_v0->unk1F4 = D_00363950;
+                    temp_f21 = func_003400C0((s16) ((s16)(func_001ADEF0(1))));
+                    temp_f20 = func_00340100((s16) ((s16)(func_001ADEF0(1))));
+                    if (var_s5 == 2) {
+                        func_0018F7C0((f32 *)(frame + 0xA0));
+                        func_0018FB70(func_00191950(func_00340140((const f32 *)(frame + 0x138), pos) & 0xFFFF), (f32 *)(frame + 0xA0));
+                        FIELD(frame, f32, 0x138) += 50.0f * temp_f20;
+                        var_f0 = FIELD(frame, f32, 0x140) + (50.0f * temp_f21);
+                    } else {
+                        temp_v0->rot[2] = func_001ADEF0(1);
+                        FIELD(frame, s32, 0xEC) = 0;
+                        FIELD(frame, f32, 0xE8) = 10.0f * temp_f20;
+                        FIELD(frame, f32, 0xF0) = 1.0f;
+                        func_00191410((f32 *)(frame + 0xE8), (const f32 *)(frame + 0xA0));
+                        FIELD(frame, f32, 0x138) -= FIELD(frame, f32, 0xE8);
+                        FIELD(frame, f32, 0x13C) += 10.0f * temp_f21;
+                        var_f0 = FIELD(frame, f32, 0x140) + FIELD(frame, f32, 0xF0);
+                    }
+                    FIELD(frame, f32, 0x140) = var_f0;
+                    func_00190ED0(temp_v0->unk50.m[0], (const f32 *)(frame + 0xA0));
+                    func_0018FA30(FIELD(frame, f32, 0x138), FIELD(frame, f32, 0x13C), FIELD(frame, f32, 0x140), temp_v0->unk50.m[0]);
+                    temp_v0->mtx = &temp_v0->unk50;
+                    temp_v0->flags = 0x18193;
+                }
+            }
+        }
+    }
+}
+#endif
 #endif
 
 /* The acid round's light: the room's colour towards green and its fog drawn in for 10 frames, back
@@ -568,8 +664,6 @@ f32 func_00191950(u32 a);
 void func_0018FB70(f32 a, f32 *m);
 
 /* The pool of blood where o lies (a decal, turned at random by quarters), unless in water. */
-void func_005AC6E0(DrawObjFull *o);
-#ifdef NON_MATCHING   /* a mask */
 void func_005AC6E0(DrawObjFull *o) {
     Obj250L *p;
 
@@ -593,4 +687,3 @@ void func_005AC6E0(DrawObjFull *o) {
         }
     }
 }
-#endif

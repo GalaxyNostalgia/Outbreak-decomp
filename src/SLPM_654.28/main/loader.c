@@ -371,6 +371,7 @@ char *strrchr(const char *s, s32 c);
 
 void func_001A9DA0(const char *name, Slot1468 *m, s32 id, u32 flags);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_001A9DA0(const char *name, Slot1468 *m, s32 id, u32 flags) {
     char path[0x100];
     NbdHeader hdr;
@@ -441,6 +442,77 @@ void func_001A9DA0(const char *name, Slot1468 *m, s32 id, u32 flags) {
         func_0018D730();
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_001A9DA0(const char *name, Slot1468 *m, s32 id, u32 flags) {
+    u8 frame[0x1D0];
+    s32 *var_s1;
+    s32 temp_s0;
+    s32 temp_s3;
+    s32 temp_s7;
+    s32 var_s0;
+    s32 var_s5;
+    s32 var_v0;
+    s8 *temp_v0;
+    s8 *temp_v0_2;
+    s8 *temp_v0_3;
+
+    u16 *temp_s2;
+
+    var_s5 = id;
+    temp_s3 = D_00306590.unk4C;
+    if (name != NULL) {
+        if (var_s5 == -1) {
+            return;
+        }
+        if (flags & 0x10000) {
+            sprintf((char *)(frame + 0xA0), D_0022EDE0, name, name);
+            var_v0 = func_001A96E0((const char *)(frame + 0xA0), (u8 *) temp_s3);
+        } else {
+            sprintf((char *)(frame + 0xA0), D_0022EDE8, D_0022ED70, name);
+            var_v0 = func_001A9780((const char *)(frame + 0xA0), (u8 *) temp_s3);
+        }
+        if (var_v0 > 0) {
+            goto block_16;
+        }
+    } else {
+        temp_s0 = var_s5;
+        var_s5 = func_001D0450();
+        if ((var_s5 != -1) && (temp_v0 = (s8 *)(func_001D0960(var_s5, (u32)temp_s0, 0, 0)), (temp_v0 != NULL)) && (strlen((const char *)temp_v0) != 0) && (temp_v0_2 = (s8 *)(strrchr((const char *)temp_v0, 0x5C)), (temp_v0_2 != NULL))) {
+            strcpy((char *)(frame + 0xA0), (const char *)(temp_v0_2 + 1));
+            temp_v0_3 = (s8 *)(strrchr((const char *)(frame + 0xA0), 0x2E));
+            if (temp_v0_3 != NULL) {
+                *temp_v0_3 = 0;
+            }
+            strcat((char *)(frame + 0xA0), D_0022EDD8);
+            FIELD(frame, s8, 0xB0) = 0;
+            if (func_001A96E0((const char *)(frame + 0xA0), (u8 *) temp_s3) <= 0) {
+                return;
+            }
+block_16:
+            memcpy((frame + 0x1A0), (u8 *) temp_s3, 0x30);
+            func_001D0440(var_s5);
+            if (FIELD(frame, s32, 0x1A4) != 0) {
+                var_s1 = (s32 *)(temp_s3 + FIELD(frame, s32, 0x1A4));
+                var_s0 = 0;
+                temp_s2 = (u16 *)(D_00306590.unk4C + 0x180000);
+                while (var_s0 < FIELD(frame, s32, 0x1AC)) {
+                    temp_s7 = *var_s1;
+                    func_001AE810((u16 *)((u8 *)var_s1 + 4), temp_s2);
+                    func_001D0250((u32)temp_s2, var_s5);
+                    var_s5 += 1;
+                    var_s1 = (s32 *)((u8 *)var_s1 + 4 + temp_s7);
+                    var_s0 += 1;
+                }
+                func_0018D730();
+                if ((FIELD(frame, s32, 0x1B4) != 0) && (FIELD(frame, s32, 0x1C4) != 0)) {
+                    func_001D2720(m, (s32)((u64)((s64)(s64)flags << 0x21) >> 0x21), (void *)(temp_s3 + FIELD(frame, s32, 0x1B4)), (void *)(temp_s3 + FIELD(frame, s32, 0x1C4)), NULL);
+                    func_0018D730();
+                }
+            }
+        }
+    }
+}
+#endif
 #endif
 
 /* Reads file fid of the partition into buf. */

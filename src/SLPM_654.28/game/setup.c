@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef VERSION_F2
+#include "enemy.h"
+#endif
 #include "options.h"
 #include "game.h"
 #include "object.h"
@@ -17,6 +20,7 @@ u16 func_001ADEF0(s32 which);
 
 void func_005BA5A0(void);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_005BA5A0(void) {
     Options *opt = &D_00306590;
     GameState *g = &D_0048BF60;
@@ -47,6 +51,73 @@ void func_005BA5A0(void) {
     g->unkBA = sel[2];
     D_0023BB28 = func_001ADEF0(3) & 3;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 F2_func_0034E530(s32 arg0);
+
+void func_005BA5A0(void) {
+    DrawObjFull *var_v0;
+    s32 var_a2;
+    s32 var_a2_2;
+    u8 *temp_a1;
+    u8 *temp_a3;
+    u8 temp_a0;
+    u8 temp_a1_2;
+    u8 *temp_v1;
+
+    u8 *temp_v1_2;
+
+    D_0048BF60.unkC6 = 0;
+    if (func_001AF500() == 0) {
+        D_0048BF60.unk62 = 1;
+        if (F2_func_0034E530((s32)D_002F88B0[3]) == 1) {
+            D_0048BF60.unkC6 |= 4;
+            D_002F88B0[5] = 0;
+        }
+    } else if (func_001AF500() == 1) {
+        D_0048BF60.unkC6 = D_002F88B0[1];
+    }
+    if (D_002F88B0[0x20] != 0) {
+        D_0048BF60.unkC6 |= 1;
+    }
+    if (D_002F88B0[0x21] != 0) {
+        D_0048BF60.unkC6 |= 8;
+    }
+    var_v0 = D_00476DD0;
+    var_a2 = 0;
+    D_00306590.unk1A = (u16)D_002F88B0[3];
+loop_11:
+    temp_a1 = &D_002F88B0[var_a2];
+    if (var_a2 < (s32)D_002F88B0[4]) {
+        temp_a0 = FIELD(temp_a1, u8, 8);
+        temp_v1 = D_002F88B0 + (var_a2 * 2);
+        var_a2 += 1;
+        var_v0->unkB98 = temp_a0;
+        var_v0->costume = FIELD(temp_a1, u8, 0xC);
+        var_v0->unkBB4 = (u16)FIELD(temp_v1, s16, 0x10);
+        var_v0->isNpc = 0;
+        var_v0 = (DrawObjFull *)((u8 *)var_v0 + 0x1100);
+        goto loop_11;
+    }
+    var_a2_2 = 0;
+loop_14:
+    temp_a3 = &D_002F88B0[var_a2_2];
+    if (var_a2_2 < (s32)D_002F88B0[5]) {
+        temp_a1_2 = FIELD(temp_a3, u8, 0x18);
+        temp_v1_2 = D_002F88B0 + (var_a2_2 * 2);
+        var_a2_2 += 1;
+        var_v0->unkB98 = temp_a1_2;
+        var_v0->costume = FIELD(temp_a3, u8, 0x1A);
+        var_v0->unkBB4 = (u16)FIELD(temp_v1_2, s16, 0x1C);
+        var_v0->isNpc = 1;
+        var_v0 = (DrawObjFull *)((u8 *)var_v0 + 0x1100);
+        goto loop_14;
+    }
+    D_0023BE14 = D_002F88B0[4] + D_002F88B0[5];
+    D_0048BF60.unkBF = (s8)D_0023BE14;
+    D_0048BF60.unkBA = D_002F88B0[2];
+    D_0023BB28 = func_001ADEF0(3) & 0xFFFF & 3;
+}
+#endif
 #endif
 
 extern u8 D_00718B40[0x980];
@@ -182,6 +253,7 @@ extern u8 D_0048AE30[0x10];
 extern u8 D_0048AE70[0x10];
 extern u8 D_0048AE50[0x10];
 
+#ifndef VERSION_F2
 void func_0064EE90(void) {
     memset(D_0048AE20, 0xFF, sizeof(D_0048AE20));
     memset(D_0048AE30, 0, sizeof(D_0048AE30));
@@ -189,6 +261,14 @@ void func_0064EE90(void) {
     memset(D_0048AE50, -1, sizeof(D_0048AE50));
     func_0064EF00();
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0064EE90(void) {
+    memset(D_0048AE20, 0xFF, 0x10);
+    memset(D_0048AE30, 0, 0x10);
+    memset(D_0048AE70, 0, 0x10);
+    memset(D_0048AE50, -1, 0x10);
+}
+#endif
 
 extern u8 D_0048AEA4[];
 extern s8 D_0023BD84;
@@ -196,6 +276,7 @@ extern s8 D_0023BD85;
 void func_005BA390(void);
 s32 func_001AF510(void);
 
+#ifndef VERSION_F2
 void func_005BA6D0(void) {
     func_005BA390();
     func_005BA5A0();
@@ -207,6 +288,30 @@ void func_005BA6D0(void) {
     func_0064EE90();
     func_001AF510();
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_002F88B3[];
+extern s8 F2_D_0024AF3C;
+
+void func_005BA6D0(void) {
+    s32 var_a0;
+
+    s8 *temp_v0;
+
+    func_005BA390();
+    func_005BA5A0();
+    func_00685280();
+    var_a0 = 2;
+    do {
+        temp_v0 = &(&F2_D_0024AF3C)[var_a0];
+        var_a0 -= 1;
+        *temp_v0 = 0;
+    } while (var_a0 >= 0);
+    D_0048BF60.unk36 = 1;
+    *D_0048AEA4 = 0xFF;
+    func_0064EE90();
+    D_00306590.unk1A = (u16) *D_002F88B3;
+}
+#endif
 
 void func_001AB970(u16 scenario);
 void func_001D6E30(u16 scenario);
@@ -349,6 +454,7 @@ void func_00689DF0(EnemySlot *s);
 void func_001B1DE0(void);
 
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_00688640(void) {
     char name[0x100];
     s32 *file;
@@ -489,6 +595,203 @@ void func_00688640(void) {
     D_0048C01E[0] = n;
     func_001B1DE0();
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 F2_func_00697B70(s32 arg0);
+
+void func_00688640(void) {
+    u8 frame[0x190];
+    EnemySet *temp_s6_2;
+    s32 var_v0_3;
+    s32 temp_s1;
+    s32 temp_s1_2;
+    s32 temp_s5;
+    s32 temp_s6;
+    s32 temp_v1_3;
+    s32 var_a0_2;
+    s32 var_s2;
+    s32 var_v0;
+    s64 temp_a0;
+    s64 temp_a2;
+    s64 temp_v1;
+    s64 temp_v1_2;
+    s64 var_a0;
+    s64 var_a1;
+    s64 var_a2;
+    s64 var_a2_2;
+    s64 var_s0;
+    s64 var_v0_2;
+    s8 *temp_a0_2;
+    s32 temp_a1;
+    s32 temp_v0;
+    s32 temp_v0_2;
+    s32 temp_v0_3;
+    s32 temp_v1_4;
+    s32 var_s3;
+    s32 var_s4;
+    u8 *var_s5;
+
+    memset(D_0071A030, 0, 0x6000U);
+    var_a2 = 0;
+    do {
+        temp_v1 = (s16)(var_a2);
+        var_a2 = (s16)((var_a2 + 1));
+        D_00386310[temp_v1] = 0xFF;
+    } while (var_a2 < 0x100);
+    var_a0 = 0;
+    temp_s5 = D_00306590.unk4C;
+    do {
+        temp_v1_2 = (s16)(var_a0);
+        var_a0 = (s16)((var_a0 + 1));
+        FIELD((temp_v1_2 + (s32)frame), s8, 0x90) = 0;
+    } while (var_a0 < 0x100);
+    if (func_001AF4D0() == 1) {
+        sprintf((char *)(frame + 0x90), D_0070BFB0, D_00306590.unk1A);
+    } else {
+        sprintf((char *)(frame + 0x90), D_0070BFE0, D_00306590.unk1A);
+    }
+    if (func_001CFBB0((const char *)(frame + 0x90), (u8 *) temp_s5, 0x10001, 0) != 0) {
+        temp_v1_3 = FIELD(temp_s5, s32, 0);
+        temp_s6 = (1 << D_0048BF60.unkBA) & 0xFF;
+        var_v0 = temp_v1_3 >> 2;
+        if (temp_v1_3 < 0) {
+            var_v0 = (s32) (temp_v1_3 + 3) >> 2;
+        }
+        var_a1 = 0;
+        var_s5 = (u8 *)(temp_s5 + (var_v0 * 4));
+        var_a2_2 = (s64)0 << 0x30;
+        do {
+            temp_a2 = var_a2_2 >> 0x30;
+            var_a1 = (s16)((var_a1 + 1));
+            D_007200B0[temp_a2] = 0;
+            D_00720030[temp_a2] = 0;
+            var_a2_2 = (s64)var_a1 << 0x30;
+        } while (var_a1 < 0x80);
+        var_s0 = 0;
+        var_s4 = 0;
+        var_s2 = 0xFF;
+        var_s3 = func_001ADEF0(0) & 0xFFFF & 7;
+        temp_s1 = func_001ADEF0(2) & 0xFFFF & 3;
+        var_a0_2 = temp_s1;
+        if (func_001AF4D0() == 1) {
+            var_a0_2 = D_0048BF60.unkBA & 3;
+        }
+        temp_s1_2 = F2_func_00697B70(var_a0_2) & 0xFFFF;
+        while (FIELD(var_s5, u8, 2) != 0xFF) {
+            if (!(FIELD(var_s5, u8, 0x1E) & temp_s1_2)) {
+                var_s5 = (u8 *)((u8 *)var_s5 + 0x60);
+            } else if (!(FIELD(var_s5, u8, 0x49) & (temp_s6 & 0xFF))) {
+                var_s5 = (u8 *)((u8 *)var_s5 + 0x60);
+            } else {
+                var_v0_2 = 0;
+                temp_s6_2 = (EnemySet *)&D_0071A030[(s16)(var_s0)];
+                temp_s6_2->index = var_s4;
+                temp_s6_2->unk27[0] = var_s4;
+                temp_s6_2->type = FIELD(var_s5, u8, 2);
+                temp_s6_2->pos[0] = (s32) (f32) FIELD(var_s5, s32, 0x10);
+                temp_s6_2->pos[1] = (s32) (f32) FIELD(var_s5, s32, 0x14);
+                temp_s6_2->pos[2] = (s32) (f32) FIELD(var_s5, s32, 0x18);
+                temp_s6_2->rot[0] = FIELD(var_s5, s32, 8);
+                temp_s6_2->rot[1] = FIELD(var_s5, s32, 0xC);
+                temp_s6_2->variant = FIELD(var_s5, u8, 3);
+                temp_s6_2->flag = FIELD(var_s5, u8, 0x22);
+                temp_s6_2->unk5 = FIELD(var_s5, u8, 4);
+                temp_s6_2->room = FIELD(var_s5, u8, 0x1C);
+                temp_s6_2->unk29 = FIELD(var_s5, u8, 0x1F);
+                temp_s6_2->unk2A = FIELD(var_s5, u8, 0x20);
+                temp_s6_2->unk2B = FIELD(var_s5, u8, 5);
+                temp_s6_2->unk3A = (u8) FIELD(var_s5, s8, 0x21);
+                temp_s6_2->unk2D = FIELD(var_s5, u8, 0x23);
+                temp_s6_2->unk41 = FIELD(var_s5, u8, 0x24);
+                temp_s6_2->unk43 = FIELD(var_s5, u8, 0x25);
+                temp_s6_2->unk44 = FIELD(var_s5, u8, 0x26);
+                temp_s6_2->unk45 = 0;
+                do {
+                    temp_a0 = (s16)(var_v0_2);
+                    temp_a1 = FIELD(((u8 *)var_s5 + temp_a0), u8, 0x27);
+                    var_v0_2 = (s16)((var_v0_2 + 1));
+                    temp_s6_2->unk2F[temp_a0] = temp_a1;
+                } while (var_v0_2 < 0xA);
+                var_v0_3 = 0x7FFF;
+                if ((s32) FIELD(var_s5, u8, 0x33) < 8) {
+                    if (func_00688C10() & 0xFF) {
+                        var_v0_3 = D_006F5EC0[temp_s6_2->type][D_0048BF60.unkBA & 3][FIELD(var_s5, u8, 0x33)];
+                        temp_s6_2->hp = var_v0_3;
+                    } else {
+                        var_v0_3 = D_006F4F40[temp_s6_2->type][D_0048BF60.unkBA & 3][FIELD(var_s5, u8, 0x33)];
+                        temp_s6_2->hp = var_v0_3;
+                    }
+                } else {
+                    temp_s6_2->hp = 0x7FFF;
+                }
+                temp_s6_2->maxHp = var_v0_3;
+                temp_s6_2->wait = (s16) FIELD(var_s5, u8, 0x44);
+                temp_s6_2->unk20 = FIELD(var_s5, u8, 0x3A);
+                temp_s6_2->always = FIELD(var_s5, u8, 0x1D);
+                temp_s6_2->unk46 = FIELD(var_s5, u8, 0x31);
+                temp_s6_2->unk47 = FIELD(var_s5, u8, 0x32);
+                temp_s6_2->unk48 = FIELD(var_s5, u8, 0x34);
+                temp_s6_2->unk49 = FIELD(var_s5, u8, 0x35);
+                temp_s6_2->unk4A = FIELD(var_s5, u8, 0x36);
+                temp_s6_2->unk4B = FIELD(var_s5, u8, 0x37);
+                temp_s6_2->unk4C = FIELD(var_s5, u8, 0x38);
+                temp_s6_2->unk4D = FIELD(var_s5, u8, 0x39);
+                temp_s6_2->unk4E = FIELD(var_s5, u8, 0x3B);
+                temp_s6_2->unk4F = FIELD(var_s5, u8, 0x3C);
+                temp_s6_2->unk50 = FIELD(var_s5, u8, 0x3D);
+                temp_s6_2->unk51 = FIELD(var_s5, u8, 0x3E);
+                temp_s6_2->unk52 = FIELD(var_s5, u8, 0x3F);
+                temp_s6_2->unk53 = FIELD(var_s5, u8, 0x40);
+                temp_s6_2->unk55 = FIELD(var_s5, u8, 0x42);
+                temp_s6_2->unk56 = FIELD(var_s5, u8, 0x43);
+                temp_s6_2->scale[0] = FIELD(var_s5, u8, 0x45);
+                temp_s6_2->scale[1] = FIELD(var_s5, u8, 0x46);
+                temp_s6_2->scale[2] = FIELD(var_s5, u8, 0x47);
+                temp_v0 = temp_s6_2->scale[0];
+                if (temp_v0 != 0) {
+                    temp_s6_2->scale[0] = temp_v0 + 0x31;
+                }
+                temp_v0_2 = temp_s6_2->scale[1];
+                if (temp_v0_2 != 0) {
+                    temp_s6_2->scale[1] = temp_v0_2 + 0x31;
+                }
+                temp_v0_3 = temp_s6_2->scale[2];
+                if (temp_v0_3 != 0) {
+                    temp_s6_2->scale[2] = temp_v0_3 + 0x31;
+                }
+                temp_s6_2->unk5A = FIELD(var_s5, u8, 0x48);
+                temp_s6_2->unk5B[0] = FIELD(var_s5, u8, 0x49);
+                temp_s6_2->unk5B[1] = D_0023AFD0[FIELD(var_s5, u8, 0x4A)];
+                temp_s6_2->unk5B[2] = FIELD(var_s5, u8, 0x4B);
+                temp_s6_2->unk5B[3] = FIELD(var_s5, u8, 0x4D);
+                temp_v1_4 = FIELD(var_s5, u8, 0x1C);
+                if (temp_v1_4 != (var_s2 & 0xFFFF)) {
+                    var_s2 = temp_v1_4 & 0xFFFF;
+                    D_007200B0[var_s2] = (s8) var_s0;
+                }
+                temp_s6_2->index = (u8) var_s0;
+                if (temp_s6_2->always != 0) {
+                    func_0064F690(2U, (s16) ((s16)(var_s0)));
+                }
+                if ((temp_s6_2->type == 0x12) && (temp_s6_2->variant == 1)) {
+                    temp_s6_2->unk20 = temp_s6_2->unk2F[0] + 1;
+                }
+                var_s5 = (u8 *)((u8 *)var_s5 + 0x60);
+                temp_a0_2 = &D_00720030[var_s2 & 0xFFFF];
+                var_s0 = (s16)((var_s0 + 1));
+                var_s4 = ((s16)((var_s4 + 1)));
+                *temp_a0_2 = (u8) *temp_a0_2 + 1;
+                temp_s6_2->unk42 = var_s3;
+                var_s3 = (var_s3 + 1) & 0xFFFF & 7;
+                if (temp_s6_2->always != 0) {
+                    func_00689DF0((EnemySlot *)temp_s6_2);
+                }
+            }
+        }
+        D_0048BF60.unkBE = (u8) var_s0;
+        func_001B1DE0();
+    }
+}
+#endif
 #endif
 
 /* Which loaded enemy model set (2) holds a type, and its index per room. */
@@ -497,6 +800,7 @@ extern u16 D_0048B7B0[2][0x80];
 
 u16 func_00577730(s8 type, s16 room);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 u16 func_00577730(s8 type, s16 room) {
     s8 i;
 
@@ -507,6 +811,26 @@ u16 func_00577730(s8 type, s16 room) {
     }
     return 0xFFFF;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_00490910[];
+
+u16 func_00577730(s8 type, s16 room) {
+    s64 temp_a0;
+    s64 var_a3;
+
+    var_a3 = 0;
+loop_4:
+    temp_a0 = (s8)(var_a3);
+    if (temp_a0 >= 3) {
+        return 0xFFFFU;
+    }
+    if (((s8)(type)) == D_0048AC10.type[temp_a0]) {
+        return FIELD(((((s16)(room)) * 2) + (F2_D_00490910 + (temp_a0 << 8))), u16, 0);
+    }
+    var_a3 = (s8)((var_a3 + 1));
+    goto loop_4;
+}
+#endif
 #endif
 
 extern s8 **D_006FD570[];           /* by scenario: by model index: by unk5D: rooms (-1 ends) */
@@ -574,6 +898,7 @@ void func_00562100(void);
 s32 func_00583EA0(u8 i, s32 mask);
 s32 func_001AF4D0(void);
 
+#ifndef VERSION_F2
 void func_00561870(void) {
     u16 room = D_00306590.unk1A;
     s32 i;
@@ -596,6 +921,34 @@ void func_00561870(void) {
     }
     func_00562100();
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00561870(void) {
+    ItemSlot *var_s0;
+    s32 var_s1;
+    s32 temp_s0;
+
+    temp_s0 = D_00306590.unk1A;
+    func_00561640();
+    if (func_001AF4D0() == 1) {
+        func_00561B60(temp_s0);
+    } else {
+        func_00561970(temp_s0);
+    }
+    func_00561CE0(temp_s0);
+    if (D_0048BF60.unkC6 & 1) {
+        var_s1 = 0;
+        var_s0 = D_003967D0;
+        do {
+            if ((var_s0->active != 0) && (var_s0->unk6 != 0x20) && (func_00583EA0(var_s1 & 0xFF, 1) != 0) && (func_00583EA0(var_s1 & 0xFF, 0x6000) != 0) && (var_s0->unk24 <= 0)) {
+                var_s0->unk24 = 1;
+            }
+            var_s1 += 1;
+            var_s0 = (ItemSlot *)((u8 *)var_s0 + 0x3C);
+        } while (var_s1 < 0x100);
+    }
+    func_00562100();
+}
+#endif
 
 /* Ten message strings (D_006D5F20's ids) copied out, at most 38 characters each. */
 extern u16 D_006D5F20[10];

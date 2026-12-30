@@ -1,1 +1,9 @@
 // symbols that live in the single overlay
+func_007DA860 = 0x007DA860; // type:func
+// tables of functions, which splat takes for jump tables
+D_007EF1A0 = 0x007EF1A0;
+D_007EF930 = 0x007EF930;
+D_007EF990 = 0x007EF990;
+D_007EF9C0 = 0x007EF9C0;
+D_007EF9E0 = 0x007EF9E0;
+D_007EFA10 = 0x007EFA10;

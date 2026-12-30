@@ -1982,8 +1982,26 @@ void func_005705D0(DrawObjFull *o, f32 speed) {
 void func_005705E0(DrawObjFull *o, f32 speed) {
 }
 
+#ifndef VERSION_F2
 void func_005705F0(DrawObjFull *o, f32 speed) {
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0062D2C0(void *o);
+
+void func_005705F0(DrawObjFull *o, f32 speed) {
+    s32 temp_a1;
+
+    temp_a1 = o->unk212;
+    if (temp_a1 != 0) {
+        if (temp_a1 != 0x65B) {
+            return;
+        }
+        if (func_00543460(o, 1U, 174.0f, speed) != 0) {
+            func_0062D2C0(o);
+        }
+    }
+}
+#endif
 
 void func_00570600(DrawObjFull *o, f32 speed) {
 }
@@ -1997,8 +2015,29 @@ void func_00570620(DrawObjFull *o, f32 speed) {
 void func_00570630(DrawObjFull *o, f32 speed) {
 }
 
+#ifndef VERSION_F2
 void func_00570640(DrawObjFull *o, f32 speed) {
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00565950(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
+
+void func_00570640(DrawObjFull *o, f32 speed) {
+    s32 temp_a0;
+
+    temp_a0 = o->unk212;
+    if (temp_a0 != 0x660) {
+        if (temp_a0 != 0) {
+
+        }
+    } else {
+        if (o->type == 0) {
+            func_005658B0(0x1A, o, 2, 0xA, speed);
+            return;
+        }
+        func_00565950(0x1A, o, 0, 3, speed);
+    }
+}
+#endif
 
 void func_00570650(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {

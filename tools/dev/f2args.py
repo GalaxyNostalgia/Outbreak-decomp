@@ -178,6 +178,15 @@ def args(part, fresh=False):
                 ps = [x.strip() for x in m[2].split(",") if x.strip() not in ("", "void")]
                 fl = sum(1 for x in ps if re.match(r"(const )?f32 \w", x))
                 known[m[1]] = (1 << min(8, len(ps) - fl)) - 1 | ((1 << fl) - 1) << 8     # (more than 8: on the stack)
+    # by the code alone, bit by bit: what a test has to compare
+    pure = {k: 0 for k in F}
+    for _ in range(30):
+        ch = 0
+        for k, (o, labs) in F.items():
+            v = live(o, labs, pure, k)
+            if v != pure[k]: pure[k] = v; ch += 1
+        if not ch: break
+    (f.parent / f"live_{part}.json").write_text(json.dumps(pure))
     for _ in range(30):
         ch = 0
         for k, (o, labs) in F.items():

@@ -286,6 +286,7 @@ void func_006217F0(Obj250L *p) {
 #endif
 
 /* A flame at the muzzle keeps to it: the item's place and the way it points. */
+#ifndef VERSION_F2
 void func_00542290(Obj250L *p) {
     extern f32 D_00239E94;
     extern f32 D_00239CDC;          /* pi / 2 */
@@ -305,6 +306,36 @@ void func_00542290(Obj250L *p) {
     func_00190ED0((f32 *)&p->unk50, m);
     *(Vec3 *)p->ofs = v;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern f32 D_00239CDC;
+extern f32 D_00239DD8;
+extern void *D_003967EC[][15];
+
+void func_00542290(Obj250L *p) {
+    Vec3 v;
+    f32 sp30;
+    u8 *temp_a1;
+
+    u8 *temp_s0;
+
+    temp_a1 = p->target;
+    temp_s0 = *D_003967EC[FIELD(temp_a1, u8, 0xC8C)];
+    if (temp_s0 != NULL) {
+        func_001913A0(&v.x, (f32 *) D_006E5940[FIELD(temp_a1, u16, 0xCB8)].unk38, (const f32 *)((u8 *)temp_s0 + 0x1C0));
+        v.x += FIELD(temp_s0, f32, 0x200);
+        v.y += FIELD(temp_s0, f32, 0x204);
+        v.z += FIELD(temp_s0, f32, 0x208);
+        func_0018F7C0(&sp30);
+        func_0018FB70(D_00239DD8, &sp30);
+        func_0018FAD0(D_00239CDC, &sp30);
+        func_00190DB0(&sp30, (const f32 *)((u8 *)temp_s0 + 0x1C0));
+        func_00190ED0(p->unk50.m[0], &sp30);
+        p->ofs[0] = FIELD(&v.x, f32, 0);
+        p->ofs[1] = FIELD(&v.x, f32, 4);
+        p->ofs[2] = FIELD(&v.x, f32, 8);
+    }
+}
+#endif
 
 /* The flame thrown while o fires (unk5 0): every 5 frames another puff (unk5 1), until o stops. */
 void func_00542030(Obj250L *p) {
@@ -374,6 +405,7 @@ void func_00542030(Obj250L *p) {
 /* What comes off an empty weapon: starts from its place (0xD8), up and to a side at random. */
 void func_0055F890(Obj250L *p);
 #ifdef NON_MATCHING   /* the mask with 0 isn't folded */
+#ifndef VERSION_F2
 void func_0055F890(Obj250L *p) {
     extern f32 D_00239D20;
     extern f32 D_00239D24;
@@ -396,6 +428,48 @@ void func_0055F890(Obj250L *p) {
     p->unkC = 5;
     p->unkF0 = D_00239D24;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern f32 D_00239D20;
+extern f32 F2_D_002491C0;
+void func_00190F00(Mat44 *dst, const f32 *src);
+
+void func_0055F890(Obj250L *p) {
+    u8 frame[0x80];
+    f32 temp_f1;
+    u8 *temp_s1;
+
+    p->unk1 = 1;
+    p->unk8[0] = 1;
+    p->unk8[1] = 0;
+    p->pos.x = p->unkD8[0];
+    p->pos.y = p->unkD8[1];
+    p->pos.z = p->unkD8[2];
+    p->ofs[0] = p->pos.x;
+    p->ofs[1] = p->pos.y;
+    p->ofs[2] = p->pos.z;
+    FIELD(p, s16, 0x9A) = (s16) (func_001ADEF0(1) & 0xFFFF & 0x7FFF);
+    FIELD(p, s16, 0x98) = (s16) (func_001ADEF0(1) & 0xFFFF & 0x7FFF);
+    temp_s1 = p->from;
+    if (temp_s1 != NULL) {
+        func_0018F7C0((f32 *)(frame + 0x30));
+        func_00190F00((Mat44 *) (frame + 0x30), (const f32 *)((Mat44 *)((u8 *)temp_s1 + 0x50)));
+        temp_f1 = (f32) (func_001ADEF0(1) & 0xFFFF & 0xF);
+        FIELD(frame, s32, 0x74) = 0x40A00000;
+        FIELD(frame, f32, 0x70) = -(temp_f1 / 10.0f) - 4.5f;
+        FIELD(frame, f32, 0x78) = -((f32) (func_001ADEF0(1) & 0xFFFF & 0xF) / 10.0f) - 4.5f;
+        func_001913A0(p->vel, (const f32 *)(frame + 0x70), (const f32 *)(frame + 0x30));
+    } else {
+        p->vel[0] = (f32) (func_001ADEF0(1) & 0xFFFF & 7) - 3.5f;
+        p->vel[1] = 5.0f;
+        p->vel[2] = 0.0f;
+    }
+    p->acc[0] = 0.0f;
+    p->acc[1] = D_00239D20;
+    p->acc[2] = 0.0f;
+    p->unkC = 5;
+    p->unkF0 = F2_D_002491C0;
+}
+#endif
 #endif
 
 /* It flies, and is gone when it has faded or hits something. */
@@ -1513,8 +1587,6 @@ void func_00547A50(Obj250L *p) {
 
 void func_00547AA0(Obj250L *p);
 
-void func_00547A70(Obj250L *p);
-#ifdef NON_MATCHING   /* first draft */
 void func_00547A70(Obj250L *p) {
     p->unk1 = 1;
     STATE(p, 0) = 1;
@@ -1526,11 +1598,11 @@ void func_00547A70(Obj250L *p) {
     p->vel[0] = 0.0f;
     func_00547AA0(p);
 }
-#endif
 
 /* The fallen drop's sound, and the spot it leaves. */
 void func_00547E10(Obj250L *p, f32 *at);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_00547E10(Obj250L *p, f32 *at) {
     f32 hit[3];
     f32 n[3];
@@ -1562,6 +1634,39 @@ void func_00547E10(Obj250L *p, f32 *at) {
         STATE(p, 2) = 1;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00547E10(Obj250L *p, f32 *at) {
+    u8 frame[0x80];
+    Vec3 v3;
+    Vec3 v2;
+    Vec3 v;
+
+
+    if (p->unk10 == 0) {
+        if (p->unk12 != 0) {
+            func_00623520((u8 *) p->from, (s32)p->unk12, at);
+        }
+    }
+    if (p->unk8[3] == 0) {
+        func_0018FAB0(&v3.x, (const f32 *)&p->unk50);
+        FIELD(&v2.x, f32, 0) = FIELD(at, f32, 0);
+        FIELD(&v2.x, f32, 4) = (f32)FIELD(at, f32, 4);
+        FIELD(&v2.x, f32, 8) = (f32)FIELD(at, f32, 8);
+        FIELD((frame + 0x40), f32, 0) = FIELD(at, f32, 0);
+        FIELD((frame + 0x40), f32, 4) = (f32)FIELD(at, f32, 4);
+        FIELD((frame + 0x40), f32, 8) = (f32)FIELD(at, f32, 8);
+        v2.y -= 30.0f;
+        if (func_0054D420((const f32 *)(frame + 0x40), &v2.x, &v3.x, (f32 *)(frame + 0x60), 0, 0, (frame + 0x7C)) != 0) {
+            p->unk8[3] = 1;
+            v.x = FIELD(at, f32, 0);
+            v.y = 3.0f + v3.y;
+            v.z = FIELD(at, f32, 8);
+            func_00620DA0(NULL, &v.x, 0xFFFF, 0x6A, 0, 0x1A193);
+            p->unk8[2] = 1;
+        }
+    }
+}
+#endif
 #endif
 
 /* It hangs from the bone (target) until frame 0x18, then falls from where that was. */
@@ -1687,6 +1792,7 @@ void func_0055F560(Obj250L *p) {
 
 void func_0055F580(Obj250L *p);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_0055F580(Obj250L *p) {
     extern f32 D_00239D20;
     extern f32 D_00239DA4;
@@ -1725,6 +1831,50 @@ void func_0055F580(Obj250L *p) {
         p->vel[0] = r / 10.0f;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern f32 D_00239D20;
+extern f32 D_00239D24;
+
+void func_0055F580(Obj250L *p) {
+    f32 temp_f3;
+    f32 temp_f3_2;
+
+    p->unk1 = 1;
+    p->unk8[0] = 1;
+    p->unk8[1] = 0;
+    func_00621710(p);
+    p->ofs[0] = p->pos.x;
+    p->ofs[1] = p->pos.y;
+    p->ofs[2] = p->pos.z;
+    if ((s32) p->unk4 < 2) {
+        FIELD(p, u16, 0x9A) = func_001ADEF0(1);
+    } else {
+        FIELD(p, u16, 0x9A) = 0U;
+    }
+    FIELD(p, u16, 0x98) = func_001ADEF0(1);
+    FIELD(p, u16, 0x9C) = func_001ADEF0(1);
+    p->unkC = 5;
+    p->unkF0 = D_00239D24;
+    p->acc[0] = 0.0f;
+    p->acc[1] = D_00239D20;
+    p->acc[2] = 0.0f;
+    p->vel[1] = 5.0f;
+    if (p->unk5 == 0) {
+        p->vel[0] = 5.0f;
+        p->vel[2] = 0.0f;
+        if (func_001ADEF0(1) & 0xFFFF & 1) {
+            p->acc[0] = -p->acc[0];
+            p->vel[0] = -p->vel[0];
+        }
+    } else if ((s32) p->unk32 < 5) {
+        temp_f3 = (f32) (func_001ADEF0(1) & 0xFFFF & 3);
+        p->vel[2] = -3.0f - temp_f3;
+        temp_f3_2 = temp_f3 - 1.5f;
+        p->vel[1] += temp_f3_2;
+        p->vel[0] = temp_f3_2 / 10.0f;
+    }
+}
+#endif
 #endif
 
 /* It flies, and is gone when it fades or hits something. */

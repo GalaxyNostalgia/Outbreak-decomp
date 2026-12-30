@@ -99,7 +99,21 @@ MOVED = {}
 
 
 def moved(text):
-    """FIELD(o, type, offset) in File 1's C with File 2's offset, where o is known to be a character or an enemy (config/<File 2>/moved.txt)."""
+    """FIELD(o, type, offset) in File 1's C with File 2's offset, where o is known to be a character or an enemy (config/<File 2>/moved.txt).
+    What was written for File 2 has its own offsets already: the files that are all its own, and tools/dev/f2auto.py's versions beside File 1's."""
+    if text.startswith('#include "common.h"\n#ifdef VERSION_F2\n'):
+        d = 0
+        for m in re.finditer(r"(?m)^#(if|endif)", text):
+            d += 1 if m[1] == "if" else -1
+            if d == 0:
+                if not text[m.end():].strip():
+                    return text                                          # (all of it stands in that #ifdef)
+                break
+    own = re.split(r"(?ms)(^#else       /\* \(File 2: a first draft.*?^#endif\n)", text)
+    return "".join(x if k % 2 else moved_(x) for k, x in enumerate(own))
+
+
+def moved_(text):
     if not MOVED:
         for line in (ROOT / "config" / VERSIONS["f2"]["elf"] / "moved.txt").read_text().splitlines():
             if line and line[0] != "#":
@@ -148,6 +162,15 @@ def shared_sources(label, b):
                 continue
             text = f.read_text()
             to = d / f.relative_to(frm)
+            if f.suffix == ".c":                                      # (the drafts beside File 1's functions don't match: for the PC only)
+                at = 0
+                while (at := text.find("\n#else       /* (File 2: a first draft", at + 1)) >= 0:
+                    a = text.rfind("\n#ifndef VERSION_F2\n", 0, at); e = text.index("\n#endif", at); body = text.index("\n", at + 1)
+                    fn = re.search(r"(?m)^(?!extern|typedef|static inline)[A-Za-z_][\w \*]*?\b(func_[0-9A-F]{8})\([^;{}]*\)\s*\{", text[body:e])
+                    if fn and fn[1] in funcs:                               # (this one does match)
+                        continue
+                    head = text[:a] + "\n#if 1\n" + text[a + len("\n#ifndef VERSION_F2\n"):body] + "\n" * text.count("\n", body, e)
+                    text, at = head + text[e:], len(head)
             text = change(moved(text) if f.suffix == ".c" else text)
             if not to.exists() or to.read_text() != text:
                 to.parent.mkdir(parents=True, exist_ok=True)

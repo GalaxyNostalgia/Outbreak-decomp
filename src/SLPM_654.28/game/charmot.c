@@ -353,6 +353,7 @@ typedef struct {
 s8 func_00192760(s32 motion, f32 *out);
 
 /* The length (in frames, 0 or more) of motion id's layer-0 (which 0) or layer-1 (1) motion. */
+#ifndef VERSION_F2
 f32 func_005A41B0(DrawObjFull *o, s32 id, u16 which) {
     MotInfo info;
     MotRef m;
@@ -382,6 +383,42 @@ f32 func_005A41B0(DrawObjFull *o, s32 id, u16 which) {
     }
     return len;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+f32 func_005A41B0(DrawObjFull *o, s32 id, u16 which) {
+    u8 frame[0x60];
+    s32 temp_s0;
+    u16 var_s1;
+    u8 *temp_v0;
+
+    u8 *temp_v0_2;
+
+    FIELD(frame, f32, 0x5C) = 0.0f;
+    temp_v0 = (u8 *)func_005A3E60(o, id);
+    FIELD((frame + 0x48), s16, 0) = (s16)FIELD(temp_v0, s16, 0);
+    FIELD((frame + 0x48), s16, 2) = (s16)FIELD(temp_v0, s16, 2);
+    FIELD((frame + 0x48), s16, 4) = (s16)FIELD(temp_v0, s16, 4);
+    FIELD((frame + 0x48), s16, 6) = (s16)FIELD(temp_v0, s16, 6);
+    func_005A3D10(o, (MotInfo *)(frame + 0x50), (MotRef *)(frame + 0x48));
+    temp_s0 = which & 0xFFFF;
+    switch (temp_s0) {
+    case 0:
+        var_s1 = FIELD(frame, u16, 0x5A);
+        break;
+    case 1:
+        var_s1 = FIELD(frame, u16, 0x58);
+        break;
+    }
+    temp_v0_2 = func_005A3FB0(o, FIELD(frame, s8, 0x50));
+    if (temp_v0_2 == NULL) {
+        return 0.0f;
+    }
+    func_00192760((s32)FIELD(((((FIELD(((u8 *)temp_v0_2 + ((var_s1 & 0xFFFF & 0x7FFF) * 2)), u16, 0xFA4) & 0x7FFF) + temp_s0) * 2) + temp_v0_2), u16, 4), (f32 *)(frame + 0x5C));
+    if (FIELD(frame, f32, 0x5C) < 0.0f) {
+        FIELD(frame, f32, 0x5C) = 0.0f;
+    }
+    return FIELD(frame, f32, 0x5C);
+}
+#endif
 
 typedef struct {
     u8 unk0[0x1E4];
@@ -5503,6 +5540,7 @@ void func_005A69B0(DrawObjFull *o, u8 a) {
 
 /* Advances those motions by speed, their shares following the aim; func_0055BC80's result for
    layer 0 (whether it ended). */
+#ifndef VERSION_F2
 u8 func_005A6E30(DrawObjFull *o, f32 speed) {
     u32 i;
     u8 r;
@@ -5527,6 +5565,46 @@ u8 func_005A6E30(DrawObjFull *o, f32 speed) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+u8 func_005A6E30(DrawObjFull *o, f32 speed) {
+    f32 temp_f12;
+    f32 var_f0;
+    u32 var_s1;
+    u32 var_v1;
+    s32 temp_s0;
+    u8 *temp_a0;
+    u8 *temp_v0;
+
+    func_00543410(o, speed);
+    var_s1 = 1;
+    while (var_s1 < (u8) o->unk524) {
+        temp_a0 = (u8 *)o + (var_s1 << 5);
+        FIELD(o, f32, 0x4FC) = (f32) o->unk4E4[0];
+        FIELD(o, f32, 0x500) = (f32) o->unk4E4[1];
+        FIELD(o, f32, 0x504) = (f32) o->unk4E4[2];
+        FIELD(temp_a0, s16, 0x1FC) = 2;
+        FIELD(temp_a0, s32, 0x1F4) = 0;
+        var_f0 = func_00191A70((f32) o->unkBC8 / 8192.0f);
+        FIELD(temp_a0, f32, 0x1F8) = var_f0;
+        if (!(var_f0 <= 1.0f)) {
+            var_f0 = 1.0f;
+        }
+        var_s1 += 1;
+        FIELD(temp_a0, f32, 0x1F8) = (f32) (1.0f - var_f0);
+    }
+    func_0055CE10(o, 1U, speed, 1);
+    temp_f12 = FIELD(o, f32, 0x218);
+    temp_s0 = func_0055CE10(o, 1U, speed, 0) & 0xFF;
+    func_0055CB30(o, 1U, temp_f12, 1.0f - temp_f12);
+    var_v1 = 1;
+    while (var_v1 < (u8) o->unk524) {
+        temp_v0 = (u8 *)o + (var_v1 << 5);
+        var_v1 += 1;
+        FIELD(temp_v0, s16, 0x1FC) = 0;
+    }
+    return temp_s0;
+}
+#endif
 
 /* Both motions' flags: a's low half and its high one. */
 void func_005A50F0(DrawObjFull *o, s32 a) {

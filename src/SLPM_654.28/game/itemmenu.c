@@ -440,6 +440,7 @@ s32 func_006B1CB0(s32 flags, s32 index, s32 id) {
 }
 
 /* Item i's action list (of the slots, or with extra the extra ones); 0 for none. */
+#ifndef VERSION_F2
 s32 func_006AEE70(s32 i, s32 extra) {
     MenuItem *e;
     s32 r;
@@ -457,6 +458,35 @@ s32 func_006AEE70(s32 i, s32 extra) {
     SCR.action = r;
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_00723F98;
+
+s32 func_006AEE70(s32 i, s32 extra) {
+    s32 temp_a0;
+    s8 var_v0;
+    u8 temp_v1;
+
+    u8 *var_a1;
+
+    if (extra == 0) {
+        var_a1 = D_0023BFBC + (FIELD(D_0023BFBC, u8, 5) * 0x720) + (i * 0x98) + 0x20;
+    } else {
+        var_a1 = D_0023BFBC + (i * 0x98) + 0x1D38;
+    }
+    if (FIELD(var_a1, u8, 0) == 0) {
+        var_v0 = 0;
+    } else {
+        temp_a0 = FIELD(var_a1, s32, 0x48);
+        if (((temp_a0 & 2) || (temp_a0 & 0x400) || (temp_a0 & 0x800)) && ((temp_v1 = D_00476DD0[D_0048BF60.unk1D].unk54F, (temp_v1 == 0x17)) || (temp_v1 == 0x1C))) {
+            var_v0 = 0;
+        } else {
+            var_v0 = func_00583E30(FIELD(var_a1, u8, 1))->unk10[0];
+        }
+    }
+    D_00723F98 = (u8)var_v0;
+    return (s32)var_v0;
+}
+#endif
 
 /* Refreshes player's items on the menu (and ours, the extra ones). */
 #ifdef NON_MATCHING
@@ -472,6 +502,7 @@ extern u8 D_0048AC10[];
 
 void func_006AE0F0(s32 player);
 #ifdef NON_MATCHING   /* first draft (the original repeats menuSlot inline) */
+#ifndef VERSION_F2
 void func_006AE0F0(s32 player) {
     DrawObjFull *o = &D_00476DD0[player];
     MenuItem *e = MW->items[player];
@@ -502,6 +533,97 @@ void func_006AE0F0(s32 player) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_00720BD5[];
+
+void func_006AE0F0(s32 player) {
+    DrawObjFull *temp_s0;
+    MenuItem *var_s4;
+    s32 var_s0_2;
+    s32 var_s2;
+    s32 var_s2_2;
+    u8 *var_s0;
+    u8 *var_s1;
+    u8 *var_s2_3;
+    u8 *var_s3;
+    s32 temp_a0;
+    s32 temp_a0_2;
+    s32 temp_a0_3;
+    s32 temp_a0_4;
+    s32 temp_a4;
+
+    temp_s0 = &D_00476DD0[player];
+    temp_a4 = D_00720BD5[player];
+    var_s4 = (MenuItem *)(D_0023BFBC + (player * 0x720) + 0x20);
+    if (temp_a4 == 1) {
+        var_s3 = (u8 *)(u8 *)&D_0048AC10 + (player * 8) + 0x12D6;
+    } else {
+        var_s3 = temp_s0->unkC84;
+    }
+    var_s2 = 0;
+    if (player != D_0048BF60.unk1D) {
+        if (temp_s0->unkB98 == 6) {
+            var_s2_2 = 0;
+            if (temp_a4 != 1) {
+                do {
+                    temp_a0 = *var_s3;
+                    if (temp_a0 != 0) {
+                        func_006ADE30(&D_003967D0[temp_a0], var_s4);
+                    } else {
+                        memset(var_s4, 0, 0x98U);
+                    }
+                    var_s2_2 += 1;
+                    var_s3 += 1;
+                    var_s4 = (MenuItem *)((u8 *)var_s4 + 0x98);
+                } while (var_s2_2 < 4);
+                var_s0 = &temp_s0->unkC88[1];
+                while (var_s2_2 < (s32) FIELD(&D_0023BFBC[player], u8, 0x3109)) {
+                    temp_a0_2 = *var_s0;
+                    if (temp_a0_2 != 0) {
+                        func_006ADE30(&D_003967D0[temp_a0_2], var_s4);
+                    } else {
+                        memset(var_s4, 0, 0x98U);
+                    }
+                    var_s0 += 1;
+                    var_s4 = (MenuItem *)((u8 *)var_s4 + 0x98);
+                    var_s2_2 += 1;
+                }
+                return;
+            }
+        }
+        var_s2 = 0;
+        goto block_18;
+    }
+block_18:
+    while (var_s2 < (s32) FIELD(&D_0023BFBC[player], u8, 0x3109)) {
+        temp_a0_3 = *var_s3;
+        if (temp_a0_3 != 0) {
+            func_006ADE30(&D_003967D0[temp_a0_3], var_s4);
+        } else {
+            memset(var_s4, 0, 0x98U);
+        }
+        var_s3 += 1;
+        var_s4 = (MenuItem *)((u8 *)var_s4 + 0x98);
+        var_s2 += 1;
+    }
+    if (player == D_0048BF60.unk1D) {
+        var_s1 = temp_s0->unkC88;
+        var_s2_3 = D_0023BFBC + 0x1D38;
+        var_s0_2 = 0;
+        do {
+            temp_a0_4 = *var_s1;
+            if (temp_a0_4 != 0) {
+                func_006ADE30(&D_003967D0[temp_a0_4], (MenuItem *) var_s2_3);
+            } else {
+                memset(var_s2_3, 0, 0x98U);
+            }
+            var_s0_2 += 1;
+            var_s1 += 1;
+            var_s2_3 += 0x98;
+        } while (var_s0_2 < 0x20);
+    }
+}
+#endif
 #endif
 
 extern s16 D_006FFC80[4][2];    /* where each player's slots are, by their place on the menu */
@@ -585,9 +707,19 @@ extern s32 D_006FFCE0[];        /* by character: its voice for asking */
 void func_001B88D0(DrawObjFull *o, s32 a, s32 id);
 
 /* o asks aloud for an item. */
+#ifndef VERSION_F2
 void func_006ACE50(DrawObjFull *o) {
     func_001B88D0(o, 0, D_006FFCE0[o->unkB98]);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006ACE50(DrawObjFull *o) {
+    if ((o->unkBB4 == 0) || ((o->unkBB4 & 0xFFFF) == 0x5B)) {
+        func_001B88D0(o, 0, D_006FFCE0[o->unkB98]);
+        return;
+    }
+    func_001B88D0(o, 0, 0xBD);
+}
+#endif
 
 extern char D_00720890[];       /* the message */
 extern char D_0070DC78[];       /* its format: a name, the text */
@@ -595,6 +727,7 @@ extern char D_0070DC78[];       /* its format: a name, the text */
 /* Shows that we asked o for an item (0), or something of it (1). */
 void func_006AD3A0(DrawObjFull *o, u8 what);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_006AD3A0(DrawObjFull *o, u8 what) {
     char name[0x40];
     s32 k;
@@ -613,6 +746,41 @@ void func_006AD3A0(DrawObjFull *o, u8 what) {
     func_001B3720(7, (0x280 - (s32)(strlen(D_00720890) * 10)) / 2, 0x17C, 0x5A, 0x14,
                   (u8 *)D_00720890);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_00755098[];
+extern u8 F2_D_007550A0[];
+s32 F2_func_001B6150(char *s);
+void F2_func_006BC7B0(u8 *arg0, s8 *arg1, s8 *arg2);
+
+void func_006AD3A0(DrawObjFull *o, u8 what) {
+    u8 frame[0xE0];
+    s32 temp_v0_2;
+    s32 temp_v0_3;
+
+    u16 temp_v0;
+
+    temp_v0 = o->unkBB4;
+    if (temp_v0 == 0) {
+        strcpy((char *)(frame + 0xC0), F2_func_001C17D0((s32)o->unkB98));
+    } else {
+        temp_v0_2 = func_006AAFC0(temp_v0 - 1);
+        if (temp_v0_2 >= 0) {
+            strcpy((char *)(frame + 0xC0), F2_func_001C1800(temp_v0_2));
+        } else {
+            FIELD(frame, s8, 0xC0) = 0;
+        }
+    }
+    if (!(what & 0xFF)) {
+        strcpy((char *)(frame + 0x40), F2_func_001C1710(0x13));
+    } else {
+        strcpy((char *)(frame + 0x40), F2_func_001C1710(0x16));
+    }
+    F2_func_006BC7B0((frame + 0x40), (s8 *)(frame + 0x20), (s8 *) F2_D_00755098);
+    sprintf((char *)D_00720890, (const char *)F2_D_007550A0, (frame + 0x40), (frame + 0xC0), (frame + 0x20));
+    temp_v0_3 = 0x280 - (F2_func_001B6150((char *)D_00720890) * 0xA);
+    func_001B3720(7, ((temp_v0_3 < 0) ? (s32)(temp_v0_3 + 1) >> 1 : temp_v0_3 >> 1), 0x17C, 0x5A, 0x14, (u8 *)D_00720890);
+}
+#endif
 #endif
 
 /* The item in slot i stops being in hand. */

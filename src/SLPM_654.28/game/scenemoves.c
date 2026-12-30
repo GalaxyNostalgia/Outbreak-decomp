@@ -672,6 +672,7 @@ void func_005410F0(SceneThing *t) {
     }
 }
 
+#ifndef VERSION_F2
 void func_00541150(SceneThing *t) {
     FlBone ***m = (FlBone ***)&t->model;
 
@@ -702,6 +703,47 @@ void func_00541150(SceneThing *t) {
     }
     func_00192BE0(**m, t->mtx);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u16 D_0048C074[];
+
+void func_00541150(SceneThing *t) {
+    f32 sp30;
+    s32 temp_v1;
+    s32 temp_v1_2;
+
+    u32 temp_a2;
+
+    if (FIELD(t, s32, 0x118C) & 1) {
+        temp_a2 = FIELD(t, u32, 0x117C);
+        func_0055C540(*FIELD(t, FlBone **, 0x70), (u8 *)(u8 *)t + 0x1150, (s32)D_0048C074[(temp_a2 % 100) + ((temp_a2 / 100) * 0xC8)], 0.0f);
+        FIELD(t, u8, 5) = 0;
+    }
+    FIELD(t, s32, 0x118C) = (s32)(FIELD(t, s32, 0x118C) ^ 2);
+    func_005412D0(t);
+    func_00190ED0(&sp30, (f32 *)((const f32 *)((u8 *)(u8 *)t + 0x30)));
+    func_00340210((s32)FIELD(t, s16, 0x18), (s32)FIELD(t, s16, 0x1A), (s32)FIELD(t, s16, 0x1C), (f32 *)&sp30);
+    func_0018FA40((f32 *)&sp30, FIELD(t, f32, 0x20), FIELD(t, f32, 0x24), FIELD(t, f32, 0x28));
+    temp_v1 = FIELD(t, s32, 0x118C);
+    if (temp_v1 & 4) {
+        FIELD(t, s32, 0x118C) = (s32)(temp_v1 ^ 4);
+    }
+    switch (FIELD(t, u8, 5)) {
+    case 0:
+        temp_v1_2 = FIELD(t, s32, 0x118C);
+        if (temp_v1_2 & 1) {
+            FIELD(t, s32, 0x118C) = (s32)(temp_v1_2 ^ 1);
+            FIELD(t, u8, 5) = 1;
+        }
+        break;
+    case 1:
+        if ((s8)func_0055C5D0(*FIELD(t, FlBone **, 0x70), (u8 *)(u8 *)t + 0x1150, 0.5f) == 1) {
+            FIELD(t, u8, 5) = 0;
+        }
+        break;
+    }
+    func_00192BE0(*FIELD(t, FlBone **, 0x70), &sp30);
+}
+#endif
 
 /* A thing's place at a time (0x24 bytes, like the others). */
 typedef struct {

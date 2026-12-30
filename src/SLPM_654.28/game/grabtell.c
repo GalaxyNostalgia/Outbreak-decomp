@@ -404,6 +404,7 @@ s32 func_00564490(DrawObjFull *o) {
 }
 #endif
 
+#ifndef VERSION_F2
 s32 func_00564510(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
@@ -444,6 +445,36 @@ s32 func_00564510(DrawObjFull *o) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s8 F2_D_00729010[];
+
+s32 func_00564510(DrawObjFull *o) {
+    s32 temp_v1;
+
+    temp_v1 = o->act[2];
+    if (temp_v1 != 4) {
+        if (temp_v1 != 3) {
+            if (temp_v1 != 0) {
+
+            } else {
+                o->unkBA4 &= 0xFF7FFFFF;
+                o->unkCDD = (u8) F2_D_00729010[o->unkB98];
+                if (o->unk544 == 1) {
+                    o->unkBA4 |= 0x200;
+                } else {
+                    o->unkBA4 &= ~0x200;
+                }
+            }
+        } else {
+            func_00631060(o);
+        }
+    } else if (!(o->unkBA4 & 0x200) && (((s8)(func_00631060(o))) <= 0) && (o->unk544 >= 2)) {
+        o->act[2] = 5;
+        func_0064C620(o, 1U);
+    }
+    return 0;
+}
+#endif
 
 s32 func_005646C0(DrawObjFull *o) {
     switch (o->act[2]) {
@@ -799,6 +830,7 @@ s32 func_005653C0(DrawObjFull *o) {
 
 /* Item slot of o goes (func_00583720), out of its hand too; how 0 by us, 1 told by another console. */
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s8 func_005C5D10(DrawObjFull *o, u8 how, u8 slot) {
     s8 r;
 
@@ -829,6 +861,58 @@ s8 func_005C5D10(DrawObjFull *o, u8 how, u8 slot) {
     FIELD(o, u8, 0xDA2) = slot;
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+u8 func_005C14C0(DrawObjFull *o, u16 id);
+
+s8 func_005C5D10(DrawObjFull *o, u8 how, u8 slot) {
+    s32 temp_v0;
+    s32 var_v1_2;
+    s64 var_s0;
+    s64 var_v1;
+    s32 temp_a0;
+
+    var_s0 = 0;
+    if (o->type != 1) {
+        temp_v0 = how & 0xFF;
+        if (temp_v0 != 1) {
+            if (temp_v0 != 0) {
+                goto block_8;
+            }
+            if (o->kind != D_0048BF60.unk1D) {
+                return -1;
+            }
+            goto block_8;
+        }
+        if (o->kind == D_0048BF60.unk1D) {
+            return -1;
+        }
+        goto block_8;
+    }
+block_8:
+    var_v1 = (s64)0 << 0x38;
+    if (!(func_005C14C0(o, 0x1A3U) & 0xFF)) {
+        var_s0 = (s8)(func_00583720(slot));
+        var_v1 = (s64)var_s0 << 0x38;
+    }
+    if ((var_v1 >> 0x38) != 1) {
+        return 0;
+    }
+    temp_a0 = o->unkC7C;
+    var_v1_2 = how & 0xFF;
+    if (temp_a0 == (slot & 0xFF)) {
+        func_00581560(temp_a0);
+        o->unkC7C = 0;
+        o->unkCA8 = 0;
+        var_v1_2 = how & 0xFF;
+    }
+    if (var_v1_2 == 1) {
+        return (s8) var_s0;
+    }
+    o->unkD92 |= 0x8000;
+    o->unkDA2 = slot;
+    return (s8) var_s0;
+}
+#endif
 #endif
 
 /* Nothing to do. */
@@ -837,6 +921,7 @@ s32 func_00563260(DrawObjFull *o) {
 }
 
 /* What comes after action 3's step (hit), by act[1]. */
+#ifndef VERSION_F2
 void func_00563270(DrawObjFull *o) {
     if (func_00635970(o) != 0) {
         o->unkBA4 |= 4;
@@ -949,8 +1034,206 @@ void func_00563270(DrawObjFull *o) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_00631CE0(DrawObjFull *arg0);
+
+void func_00563270(DrawObjFull *o) {
+    s32 temp_v0;
+
+    if (func_00635970(o) != 0) {
+        o->unkBA4 |= 4;
+        return;
+    }
+    F2_func_00631CE0(o);
+    if (func_0061D9A0(o) == 0) {
+        temp_v0 = o->act[1];
+        if (temp_v0 != 0x55) {
+            if (temp_v0 != 0x54) {
+                if (temp_v0 != 0x53) {
+                    if (temp_v0 != 0x52) {
+                        if (temp_v0 != 0x51) {
+                            if (temp_v0 != 0x50) {
+                                if (temp_v0 != 0x4F) {
+                                    if (temp_v0 != 0x4E) {
+                                        if (temp_v0 != 0x4D) {
+                                            if (temp_v0 != 0x4C) {
+                                                if (temp_v0 != 0x4B) {
+                                                    if (temp_v0 != 0x4A) {
+                                                        if (temp_v0 != 0x49) {
+                                                            if (temp_v0 != 0x48) {
+                                                                if (temp_v0 != 0x47) {
+                                                                    if (temp_v0 != 0x46) {
+                                                                        if (temp_v0 != 0x45) {
+                                                                            if (temp_v0 != 0x44) {
+                                                                                if (temp_v0 != 0x43) {
+                                                                                    if (temp_v0 != 0x42) {
+                                                                                        if (temp_v0 != 0x41) {
+                                                                                            if (temp_v0 != 0x40) {
+                                                                                                if (temp_v0 != 0x16) {
+                                                                                                    if (temp_v0 != 0x15) {
+                                                                                                        if (temp_v0 != 0x14) {
+                                                                                                            if (temp_v0 != 0x13) {
+                                                                                                                if (temp_v0 != 0x12) {
+                                                                                                                    if (temp_v0 != 0x11) {
+                                                                                                                        if (temp_v0 != 0x10) {
+                                                                                                                            if (temp_v0 != 0xF) {
+                                                                                                                                if (temp_v0 != 0xE) {
+                                                                                                                                    if (temp_v0 != 0xD) {
+                                                                                                                                        if (temp_v0 != 0xC) {
+                                                                                                                                            if (temp_v0 != 0xB) {
+                                                                                                                                                if (temp_v0 != 0xA) {
+                                                                                                                                                    if (temp_v0 != 9) {
+                                                                                                                                                        if (temp_v0 != 8) {
+                                                                                                                                                            if (temp_v0 != 7) {
+                                                                                                                                                                if (temp_v0 != 6) {
+                                                                                                                                                                    if (temp_v0 != 5) {
+                                                                                                                                                                        if (temp_v0 != 4) {
+                                                                                                                                                                            if (temp_v0 != 3) {
+                                                                                                                                                                                if (temp_v0 != 2) {
+                                                                                                                                                                                    if (temp_v0 != 1) {
+                                                                                                                                                                                        if (temp_v0 != 0) {
+                                                                                                                                                                                            func_00563260(o);
+                                                                                                                                                                                        } else {
+                                                                                                                                                                                            func_00563260(o);
+                                                                                                                                                                                        }
+                                                                                                                                                                                    } else {
+                                                                                                                                                                                        func_00563260(o);
+                                                                                                                                                                                    }
+                                                                                                                                                                                } else {
+                                                                                                                                                                                    func_00563260(o);
+                                                                                                                                                                                }
+                                                                                                                                                                            } else {
+                                                                                                                                                                                func_00563260(o);
+                                                                                                                                                                            }
+                                                                                                                                                                        } else {
+                                                                                                                                                                            func_00563260(o);
+                                                                                                                                                                        }
+                                                                                                                                                                    } else {
+                                                                                                                                                                        func_00563260(o);
+                                                                                                                                                                    }
+                                                                                                                                                                } else {
+                                                                                                                                                                    func_00563260(o);
+                                                                                                                                                                }
+                                                                                                                                                            } else {
+                                                                                                                                                                func_00563260(o);
+                                                                                                                                                            }
+                                                                                                                                                        } else {
+                                                                                                                                                            func_00563260(o);
+                                                                                                                                                        }
+                                                                                                                                                    } else {
+                                                                                                                                                        func_00563260(o);
+                                                                                                                                                    }
+                                                                                                                                                } else {
+                                                                                                                                                    func_00563260(o);
+                                                                                                                                                }
+                                                                                                                                            } else {
+                                                                                                                                                func_00563260(o);
+                                                                                                                                            }
+                                                                                                                                        } else {
+                                                                                                                                            func_00563260(o);
+                                                                                                                                        }
+                                                                                                                                    } else {
+                                                                                                                                        func_00563260(o);
+                                                                                                                                    }
+                                                                                                                                } else {
+                                                                                                                                    func_00563260(o);
+                                                                                                                                }
+                                                                                                                            } else {
+                                                                                                                                func_00563260(o);
+                                                                                                                            }
+                                                                                                                        } else {
+                                                                                                                            func_00563870(o);
+                                                                                                                        }
+                                                                                                                    } else {
+                                                                                                                        func_00563870(o);
+                                                                                                                    }
+                                                                                                                } else {
+                                                                                                                    func_00563260(o);
+                                                                                                                }
+                                                                                                            } else {
+                                                                                                                func_00563260(o);
+                                                                                                            }
+                                                                                                        } else {
+                                                                                                            func_00563910(o);
+                                                                                                        }
+                                                                                                    } else {
+                                                                                                        func_00563260(o);
+                                                                                                    }
+                                                                                                } else {
+                                                                                                    func_00563260(o);
+                                                                                                }
+                                                                                            } else {
+                                                                                                func_00563260(o);
+                                                                                            }
+                                                                                        } else {
+                                                                                            func_00563260(o);
+                                                                                        }
+                                                                                    } else {
+                                                                                        func_00563260(o);
+                                                                                    }
+                                                                                } else {
+                                                                                    func_00563260(o);
+                                                                                }
+                                                                            } else {
+                                                                                func_00563260(o);
+                                                                            }
+                                                                        } else {
+                                                                            func_00563260(o);
+                                                                        }
+                                                                    } else {
+                                                                        func_00563920(o);
+                                                                    }
+                                                                } else {
+                                                                    func_00563260(o);
+                                                                }
+                                                            } else {
+                                                                func_00563260(o);
+                                                            }
+                                                        } else {
+                                                            func_00563260(o);
+                                                        }
+                                                    } else {
+                                                        func_00563260(o);
+                                                    }
+                                                } else {
+                                                    func_00563260(o);
+                                                }
+                                            } else {
+                                                func_00563260(o);
+                                            }
+                                        } else {
+                                            func_00563260(o);
+                                        }
+                                    } else {
+                                        func_00563260(o);
+                                    }
+                                } else {
+                                    func_00563260(o);
+                                }
+                            } else {
+                                func_00563260(o);
+                            }
+                        } else {
+                            func_00563260(o);
+                        }
+                    } else {
+                        func_00563260(o);
+                    }
+                } else {
+                    func_00563260(o);
+                }
+            } else {
+                func_00563260(o);
+            }
+        } else {
+            func_00563260(o);
+        }
+    }
+}
+#endif
 
 /* What comes after action 5's step (held), by the kind of hold. */
+#ifndef VERSION_F2
 void func_00563670(DrawObjFull *o) {
     if (func_00635970(o) != 0) {
         o->unkBA4 |= 4;
@@ -1034,6 +1317,95 @@ void func_00563670(DrawObjFull *o) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 F2_func_00568B30(DrawObjFull *arg0);
+s32 F2_func_00569450(DrawObjFull *arg0);
+
+void func_00563670(DrawObjFull *o) {
+    s32 temp_v0;
+
+    if (func_00635970(o) != 0) {
+        o->unkBA4 |= 4;
+        return;
+    }
+    if (func_001AF540(o) == 1) {
+        func_0058EB40();
+    }
+    F2_func_00631CE0(o);
+    if (o->act[2] == 0) {
+        func_006311C0(o);
+    }
+    temp_v0 = o->act[1];
+    switch (temp_v0) {
+    case 0:
+        func_00563960(o);
+        return;
+    case 1:
+        func_00563AE0(o);
+        return;
+    case 2:
+        func_00563AE0(o);
+        return;
+    case 3:
+        func_00563260(o);
+        return;
+    case 4:
+        func_00564290(o);
+        return;
+    case 5:
+        func_00564F80(o);
+        return;
+    case 6:
+        func_00564110(o);
+        return;
+    case 7:
+        func_00563F60(o);
+        return;
+    case 8:
+        func_00565100(o);
+        return;
+    case 9:
+        func_00563260(o);
+        return;
+    case 10:
+        func_00563260(o);
+        return;
+    case 11:
+        func_00563E70(o);
+        return;
+    case 12:
+        func_00563260(o);
+        return;
+    case 13:
+        F2_func_00568B30(o);
+        return;
+    case 14:
+        func_00564510(o);
+        return;
+    case 15:
+        func_005649E0(o);
+        return;
+    case 17:
+        func_005652A0(o);
+        return;
+    case 18:
+        func_00564B00(o);
+        return;
+    case 19:
+        func_00564B80(o);
+        return;
+    case 20:
+        func_00564CA0(o);
+        return;
+    case 22:
+        F2_func_00569450(o);
+        return;
+    default:
+        func_00563260(o);
+        return;
+    }
+}
+#endif
 
 /* (D_003AEF75: 0 none, else what is asked) back to none from 1, else 3. */
 void func_0058EB40(void) {

@@ -18,6 +18,7 @@ void func_005F37D0(Actor *a) {
     func_005F10B0(a);
 }
 
+#ifndef VERSION_F2
 void func_0062C1D0(Actor *a) {
     if (a->state == 1 && a->substate == 15) {
         a->prevPos.x = a->pos.x;
@@ -27,6 +28,17 @@ void func_0062C1D0(Actor *a) {
     func_00577E00(a->unkD18, a->unkD00, a->unkBA3);
     func_00629B30(a);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0062C1D0(Actor *a) {
+    if ((a->state == 1) && (a->substate == 0xB)) {
+        a->prevPos.x = a->pos.x;
+        a->prevPos.y = a->pos.y;
+        a->prevPos.z = a->pos.z;
+    }
+    func_00577E00((f32 *)((u8 *)a + 0xD30), (f32 *) a->unkD18, (s8)a->unkBA4[0x17]);
+    func_00629B30(a);
+}
+#endif
 
 void func_006994D0(Actor *a) {
     if (a->state == 1 && a->substate == 7) {
@@ -47,6 +59,7 @@ void func_001913A0(f32 *out, const f32 *v, const f32 *m);
 /* Its matrix, and a step as its motion makes it (move, in its own directions) and as it is pushed. */
 void func_00629B30(Actor *a);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_00629B30(Actor *a) {
     u8 *o = (u8 *)a;
     f32 *m = (f32 *)(o + 0x50);
@@ -72,6 +85,35 @@ void func_00629B30(Actor *a) {
     m[13] = a->pos.y;
     m[14] = a->pos.z;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00629B30(Actor *a) {
+    u8 frame[0x80];
+    Vec3 v;
+
+    u8 *temp_s0;
+
+    temp_s0 = &a->unk44[0xC];
+    func_0018F7C0((Mat44 *)temp_s0);
+    func_00340310(FIELD(a, s16, 0x90), FIELD(a, s16, 0x92), FIELD(a, s16, 0x94), (f32 *) temp_s0);
+    if (a->unkBA4[0x17] != 0) {
+        func_00191C20((f32 *)((u8 *)a + 0xD30), (f32 *)(frame + 0x30));
+        func_00190DB0((f32 *) temp_s0, (const f32 *)(frame + 0x30));
+    }
+    func_001913A0(&v.x, (f32 *) &a->unk8C[0x4C], (f32 *) temp_s0);
+    a->pos.x += v.x + FIELD(a, f32, 0xE4);
+    a->pos.y += v.y + FIELD(a, f32, 0xE8);
+    a->pos.z += v.z + FIELD(a, f32, 0xEC);
+    FIELD(a, s32, 0xE0) = 0;
+    FIELD(a, s32, 0xDC) = 0;
+    FIELD(a, s32, 0xD8) = 0;
+    FIELD(a, f32, 0xEC) = 0.0f;
+    FIELD(a, f32, 0xE8) = 0.0f;
+    FIELD(a, f32, 0xE4) = 0.0f;
+    a->prevPos.x = a->pos.x;
+    a->prevPos.y = a->pos.y;
+    a->prevPos.z = a->pos.z;
+}
+#endif
 #endif
 
 /* (Thanatos) */

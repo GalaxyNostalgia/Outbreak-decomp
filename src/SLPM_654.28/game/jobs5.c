@@ -2207,6 +2207,7 @@ void func_001AE480(s32 n);
 /* Digit n at place `at`. */
 void func_0058A350(s8 at, s8 n, u32 color);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_0058A350(s8 at, s8 n, u32 color) {
     DigitUvs t = D_006D6820;
     Sprite2D s;
@@ -2222,6 +2223,45 @@ void func_0058A350(s8 at, s8 n, u32 color) {
     s.v1 = s.v0 + s.h;
     func_001AAB10(&s);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s16 F2_D_00718860[];
+extern u8 F2_D_00718880[];
+
+void func_0058A350(s8 at, s8 n, u32 color) {
+    u8 frame[0x70];
+    u128 *var_a4;
+    s32 var_v1;
+    u8 *var_a3;
+
+    u8 *temp_v1;
+
+    var_a3 = F2_D_00718880;
+    var_a4 = (u128 *)(frame + 0x30);
+    var_v1 = 3;
+    do {
+        var_v1 -= 1;
+        *var_a4 = FIELD(var_a3, u128, 0);
+        var_a3 += 0x10;
+        var_a4 = (u128 *)((u8 *)var_a4 + 0x10);
+    } while (var_v1 > 0);
+    FIELD(var_a4, f32, 0) = (f32)FIELD(var_a3, f32, 0);
+    temp_v1 = (u8 *)(((s8)(s64)n * 4) + (s32)frame);
+    FIELD(frame, s16, 0x10) = F2_D_00718860[(s8)((s64)at)];
+    FIELD(frame, s16, 0x12) = 0x18;
+    FIELD(frame, s16, 0x14) = (s16)FIELD(temp_v1, s8, 0x32);
+    FIELD(frame, s16, 0x16) = (s16)FIELD(temp_v1, s8, 0x33);
+    FIELD(frame, u32, 0x18) = color;
+    FIELD(frame, s16, 0x1C) = (s16)FIELD(temp_v1, s8, 0x30);
+    FIELD(frame, s16, 0x1E) = (s16)FIELD(temp_v1, s8, 0x31);
+    FIELD(frame, s16, 0x20) = (FIELD(frame, s16, 0x1C) + FIELD(frame, s16, 0x14)) - 1;
+    FIELD(frame, s16, 0x22) = (FIELD(frame, s16, 0x1E) + FIELD(frame, s16, 0x16)) - 1;
+    func_001AE9C0(0x6C, 0);
+    func_001AE9C0(0x63, 0);
+    func_001AAB10((Sprite2D *)(frame + 0x10));
+    func_001AE9C0(0x63, 0x10000);
+    func_001AE9C0(0x6C, 1);
+}
+#endif
 #endif
 
 #define CLOCK_COLOUR 0xC0FFFFFF
@@ -2230,6 +2270,7 @@ void func_0058A350(s8 at, s8 n, u32 color) {
    time is up: a sign that comes and goes. */
 void func_00589FB0(void);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_00589FB0(void) {
     Job *j = D_00387650[1].j;
     s32 h;
@@ -2307,4 +2348,163 @@ void func_00589FB0(void) {
     }
     D_00387650[1].unk0 = 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_0038765C;
+extern s32 D_00387660;
+extern u8 D_0048BF00[];
+void F2_func_0058F560(s64 arg0, s64 arg1);
+s32 F2_func_00713FD0(s32 *arg0, s32 *arg1);
+
+void func_00589FB0(void) {
+    s32 sp4C;
+    s32 sp48;
+    s32 sp44;
+    s16 temp_a1;
+    s16 temp_a1_2;
+    s16 var_v1;
+    s32 temp_s0;
+    s32 var_s0;
+    s32 var_s0_2;
+    s32 var_s1;
+    s32 var_s2;
+    u32 temp_s0_2;
+    u32 temp_v1;
+    u32 temp_v1_2;
+
+    u8 var_v0;
+
+    temp_s0 = D_00387660;
+    if ((temp_s0 != 0) && (D_0038765C != 0)) {
+        sp4C = func_001D04D0(0x2604);
+        func_001AE9C0(0x6C, 1);
+        func_001AE430(4, 5);
+        func_0019CD60(1, &sp4C);
+        func_001AE9C0(4, (u32)sp4C);
+        func_001AE480(0);
+        temp_v1 = FIELD(temp_s0, u32, 0x70);
+        if (!((1 << (temp_v1 & 0x1F)) & FIELD(((u8 *)(u8 *)&D_0048AC10 + ((temp_v1 >> 5) * 4)), s32, 0))) {
+            if (D_00306590.unk1A == 0x1A) {
+                if (FIELD(temp_s0, s8, 7) == 0) {
+                    FIELD(temp_s0, s16, 0x10) += 0x10;
+                    if (FIELD(temp_s0, s16, 0x10) >= 0x100) {
+                        FIELD(temp_s0, s8, 7) = 1;
+                        FIELD(temp_s0, s16, 0x10) = 0xFF;
+                    }
+                } else {
+                    FIELD(temp_s0, s16, 0x10) -= 0x10;
+                    if (FIELD(temp_s0, s16, 0x10) < 0) {
+                        FIELD(temp_s0, s8, 7) = 0;
+                        FIELD(temp_s0, s16, 0x10) = 0;
+                    }
+                }
+                temp_a1 = FIELD(temp_s0, s16, 0x10);
+                FIELD(temp_s0, s16, 0x10) = (s16)(temp_a1 + FIELD(temp_s0, s16, 0x12));
+                if (FIELD(temp_s0, s16, 0x10) & 0x100) {
+                    FIELD(temp_s0, s16, 0x12) = (s16) -FIELD(temp_s0, s16, 0x12);
+                    FIELD(temp_s0, s16, 0x10) += FIELD(temp_s0, s16, 0x12);
+                }
+                func_0058A350(0, 0xC, (temp_a1 << 0x18) | 0xFFFFFF);
+                if ((1 << D_00306590.unk1A) & 0x68000000) {
+                    F2_func_00713FD0(&sp48, &sp44);
+                    temp_s0_2 = sp48 - sp44;
+                    F2_func_0058F560(0, (s64)(s8)temp_s0_2 / 10);
+                    F2_func_0058F560(1, (s64)(s8)temp_s0_2 % 10);
+                    F2_func_0058F560(2, 0xA);
+                }
+                func_001AE9C0(0x6C, 0);
+                goto block_51;
+            }
+            temp_v1_2 = FIELD(temp_s0, u32, 0x6C);
+            if (!((1 << (temp_v1_2 & 0x1F)) & FIELD(((u8 *)(u8 *)&D_0048AC10 + ((temp_v1_2 >> 5) * 4)), s32, 0))) {
+                var_s0 = FIELD(temp_s0, s32, 0x60);
+            } else {
+                var_s0 = FIELD(temp_s0, s32, 0x64);
+            }
+            if (var_s0 < 8) {
+                if ((D_00306590.unk1A != 0x1E) && (D_00306590.unk1A != 0x1D) && (D_00306590.unk1A != 0x1B)) {
+                    var_v1 = D_0048BF18[var_s0];
+                } else {
+                    if (func_001AF4D0() == 1) {
+                        var_v0 = D_0048BF60.unk1D;
+                    } else {
+                        var_v0 = 0;
+                    }
+                    var_v1 = (s16)FIELD(((var_s0 * 4) + (D_0048BF00 + (var_v0 * 8))), s32, 0);
+                }
+                var_s2 = var_v1 / 1800;
+                var_s1 = (s32)(var_v1 % 1800) / 30;
+                var_s0_2 = (s32)((var_v1 % 30) * 0x64) / 30;
+                if (var_s2 >= 0x64) {
+                    var_s2 = 0x63;
+                }
+                if (var_s2 < 0) {
+                    var_s2 = 0;
+                }
+                if (var_s1 >= 0x3C) {
+                    var_s1 = 0x3B;
+                }
+                if (var_s1 < 0) {
+                    var_s1 = 0;
+                }
+                if (var_s0_2 >= 0x64) {
+                    var_s0_2 = 0x63;
+                }
+                if (var_s0_2 < 0) {
+                    var_s0_2 = 0;
+                }
+                func_0058A350(0, (s8)(s8)(s64)(var_s2 / 10), 0xC0FFFFFF);
+                func_0058A350(1, (s8)(s8)(s64)(var_s2 % 10), 0xC0FFFFFF);
+                func_0058A350(2, 0xA, 0xC0FFFFFF);
+                func_0058A350(3, (s8)(s8)(s64)(var_s1 / 10), 0xC0FFFFFF);
+                func_0058A350(4, (s8)(s8)(s64)(var_s1 % 10), 0xC0FFFFFF);
+                func_0058A350(5, 0xA, 0xC0FFFFFF);
+                func_0058A350(6, (s8)(s8)(s64)(var_s0_2 / 10), 0xC0FFFFFF);
+                func_0058A350(7, (s8)(s8)(s64)(var_s0_2 % 10), 0xC0FFFFFF);
+                if ((1 << D_00306590.unk1A) & 0x68000000) {
+                    F2_func_00713FD0(&sp48, &sp44);
+                    temp_s0_2 = sp48 - sp44;
+                    F2_func_0058F560(0, (s64)(s8)temp_s0_2 / 10);
+                    F2_func_0058F560(1, (s64)(s8)temp_s0_2 % 10);
+                    F2_func_0058F560(2, 0xA);
+                }
+                func_001AE9C0(0x6C, 0);
+                goto block_51;
+            }
+        } else {
+            if (FIELD(temp_s0, s8, 5) == 0) {
+                FIELD(temp_s0, s16, 0xC) += 0x10;
+                if (FIELD(temp_s0, s16, 0xC) >= 0x100) {
+                    FIELD(temp_s0, s8, 5) = 1;
+                    FIELD(temp_s0, s16, 0xC) = 0xFF;
+                }
+            } else {
+                FIELD(temp_s0, s16, 0xC) -= 0x10;
+                if (FIELD(temp_s0, s16, 0xC) < 0) {
+                    FIELD(temp_s0, s8, 5) = 0;
+                    FIELD(temp_s0, s16, 0xC) = 0;
+                }
+            }
+            temp_a1_2 = FIELD(temp_s0, s16, 0xC);
+            FIELD(temp_s0, s16, 0xC) = (s16)(temp_a1_2 + FIELD(temp_s0, s16, 0xE));
+            if (FIELD(temp_s0, s16, 0xC) & 0x100) {
+                FIELD(temp_s0, s16, 0xE) = (s16) -FIELD(temp_s0, s16, 0xE);
+                FIELD(temp_s0, s16, 0xC) += FIELD(temp_s0, s16, 0xE);
+            }
+            func_0058A350(0, 0xB, (temp_a1_2 << 0x18) | 0xE01010);
+            if ((1 << D_00306590.unk1A) & 0x68000000) {
+                F2_func_00713FD0(&sp48, &sp44);
+                temp_s0_2 = sp48 - sp44;
+                F2_func_0058F560(0, (s64)(s8)temp_s0_2 / 10);
+                F2_func_0058F560(1, (s64)(s8)temp_s0_2 % 10);
+                F2_func_0058F560(2, 0xA);
+            }
+            func_001AE9C0(0x6C, 0);
+            goto block_51;
+        }
+    } else {
+block_51:
+        D_0038765C = 0;
+    }
+}
+#endif
 #endif

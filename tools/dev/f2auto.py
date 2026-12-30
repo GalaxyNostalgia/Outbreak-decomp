@@ -56,19 +56,23 @@ for w in (0, 1):
     p = B / f"v{w}.c"
     p.write_text(whole(w))
     import contextlib, io
-    for _ in range(8):
+    bad = set()
+    for _ in range(12):
         sys.argv = ["f2cast.py", str(p)]
         said = io.StringIO()
         with contextlib.redirect_stdout(said): f2cast.main()
         t = p.read_text()
+        # a bracket that doesn't close: gcc reads nothing behind it
+        if lost := {f for m in re.finditer(r"(?m)^\S+?:(\d+): (?:unterminated|expected declaration or statement at end)", said.getvalue()) if (f := owner(t, int(m[1]))) and f not in bad}:
+            for f in lost: why[f][w] = "brackets"
+            bad |= lost; p.write_text(whole(w, bad)); continue
         # a line of the head that says another thing than a header: the header is right
         n0 = head.count("\n")
         out = {int(m[1]) for m in re.finditer(r"(?m)^\S+?:(\d+): .*(?:conflicting types|redeclared|redefinition)", said.getvalue()) if int(m[1]) <= n0}
         if not out: break
         print("out of the head:", *(head.split("\n")[i - 1][:100] for i in sorted(out)), sep="\n  ")
         head = "\n".join("" if i + 1 in out else l for i, l in enumerate(head.split("\n")))
-        p.write_text(whole(w))
-    bad = set()
+        p.write_text(whole(w, bad))
     for l in said.getvalue().splitlines():
         m = re.match(r"\S+?:(\d+): (.*)", l)
         if not m or "incompatible implicit declaration of built" in l: continue
@@ -91,10 +95,12 @@ for w in (0, 1):
             no = [x for x in res if x[2] == "nocompile"]
             if not no: break
             err = (B / "err.txt").read_text()               # (each message: the line, what is wrong)
-            hit = 0
+            hit, where = 0, ""
             for q in re.split(r"(?m)^### mwccps2.exe Compiler:", err):
                 if "Error:" not in q: continue
+                if z := re.search(r"In: (\S+)", q): where = z[1]          # (said once, for all that follow)
                 m = re.findall(r"(?m)^#\s+(\d+): ", q)
+                if "include" in where: print("two headers that don't go together:", " ".join(q.split())[:300]); continue
                 f = owner(t, int(m[0])) if m else None
                 if m and f is None and "redeclared" in q:                 # (as above)
                     L = head.split("\n")
@@ -131,55 +137,123 @@ into, kept = {}, {}              # (kept: what doesn't fit into File 1's file st
 for f, (c, r) in list(take.items()):
     m = re.search(r"(?m)^[A-Za-z_][\w \*]*?\b((?:F2_)?func_[0-9A-F]{8})\([^;{}]*\) \{", c)
     if m and m[1] in homes: into.setdefault(homes[m[1]], []).append((f, m[1], c)); kept[f] = take.pop(f)
-for h, fs in into.items():
-    for f, n, c in fs:
-        old = h.read_text()
+def put_in(old, f, n, c):
+    """the file's text with File 2's draft of n beside File 1's"""
+    m = re.search(rf"(?ms)^(?!extern|typedef|#|/)[A-Za-z_][\w \*]*?\b{n}\([^;{{}}]*\) ?\{{\n.*?^\}}\n", old)
+    # (an earlier draft of it goes out)
+    if m and (q := re.match(r"#else       /\* \(File 2: a first draft.*?^#endif\n", old[m.end():], re.S | re.M)) and old[:m.start()].endswith("#ifndef VERSION_F2\n"):
+        old = old[:m.start() - 19] + m[0] + old[m.end() + q.end():]
         m = re.search(rf"(?ms)^(?!extern|typedef|#|/)[A-Za-z_][\w \*]*?\b{n}\([^;{{}}]*\) ?\{{\n.*?^\}}\n", old)
-        # (an earlier draft of it goes out)
-        if m and (q := re.match(r"#else       /\* \(File 2: a first draft.*?^#endif\n", old[m.end():], re.S | re.M)) and old[:m.start()].endswith("#ifndef VERSION_F2\n"):
-            old = old[:m.start() - 19] + m[0] + old[m.end() + q.end():]
-            m = re.search(rf"(?ms)^(?!extern|typedef|#|/)[A-Za-z_][\w \*]*?\b{n}\([^;{{}}]*\) ?\{{\n.*?^\}}\n", old)
-        if not m or "VERSION_F2" in old[max(0, m.start() - 40):m.start()]: left[f] = (c, c); why[f][0] = f"{h.name}: has a version of its own"; continue
-        # (File 1's types for what it takes, as its prototypes have them)
-        h1, h2 = re.match(r"(.*?)\((.*?)\) ?\{", m[0], re.S), re.match(r"(.*?)\((.*?)\) ?\{", c, re.S)
-        p1, p2 = ([x.strip() for x in q[2].split(",")] for q in (h1, h2))
-        if len(p1) == len(p2) and p1 != ["void"]:
-            nm = [re.search(r"(\w+)$", x)[1] for x in p2]
-            c = f"{h1[1]}({', '.join(re.sub(r'(\w+)((?:\[\w*\])*)$', lambda q: k + q[2], x) for x, k in zip(p1, nm))}) {{" + c[h2.end():]
-        used = set(re.findall(r"\b\w+\b", c))
-        # what it names that nothing above it declares: the file's own line further down, else the draft's, else a header's
-        bare = lambda t: re.sub(r"(?ms)\{\n.*?^\}|/\*.*?\*/", "", t)
-        hs, todo_ = set(), set(re.findall(r'#include "(\w+\.h)"', old))
-        while todo_:
-            x = todo_.pop(); hs.add(x); q = R / "include" / x
-            if q.exists(): todo_ |= set(re.findall(r'#include "(\w+\.h)"', q.read_text())) - hs
-        heads = "\n".join((R / "include" / x).read_text() for x in hs if (R / "include" / x).exists())
-        said = set(re.findall(r"\b\w+\b", bare(old[:m.start()]) + bare(heads))) | {n}
-        ext, inc_ = [], set()
-        for w in sorted(x for x in used - said if re.match(r"(?:F2_)?(?:func|D)_[0-9A-F]{8}$|(?:memset|memcpy|str\w+|sprintf|rand)$", x)):
-            rx = rf"(?m)^(?!return|typedef)(?:extern )?[A-Za-z_][\w \*]*?\b{w}(?:\([^;{{}}]*\)|(?:\[\w*\])*)"
-            for t in (old[m.start():], head, *(q.read_text() for q in sorted((R / "include").glob("*.h")))):
-                if q := re.search(rx + r"(?=;| \{)", t):
-                    if t is old or t is head or not re.search(r"\b(?!F2_|D_)[A-Z]\w*[a-z]\w*\b", q[0]) or all(x in said for x in re.findall(r"\b(?!F2_|D_)[A-Z]\w*[a-z]\w*\b", q[0])):
-                        ext.append(q[0] + ";"); break
-            else:
-                for q in sorted((R / "include").glob("*.h")):               # (of a type that this file doesn't know: the header)
-                    if q.name not in hs and re.search(rx + r"(?=;)", q.read_text()): inc_.add(q.name); break
-        new = old[:m.start()] + "#ifndef VERSION_F2\n" + m[0] + "#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */\n" + "".join(l + "\n" for l in ext) + ("\n" if ext else "") + c.rstrip() + "\n#endif\n" + old[m.end():]
-        if inc_:
-            i = new.index("\n", new.index('#include "common.h"')) + 1
-            new = new[:i] + "#ifdef VERSION_F2\n" + "".join(f'#include "{x}"\n' for x in sorted(inc_)) + "#endif\n" + new[i:]
-        h.write_text(new)
+    if not m or "VERSION_F2" in old[max(0, m.start() - 40):m.start()]: return None
+    # (File 1's types for what it takes, as its prototypes have them)
+    h1, h2 = re.match(r"(.*?)\((.*?)\) ?\{", m[0], re.S), re.match(r"(.*?)\((.*?)\) ?\{", c, re.S)
+    p1, p2 = ([x.strip() for x in q[2].split(",")] for q in (h1, h2))
+    if len(p1) == len(p2) and p1 != ["void"]:
+        nm = [re.search(r"(\w+)$", x)[1] for x in p2]
+        c = f"{h1[1]}({', '.join(re.sub(r'(\w+)((?:\[\w*\])*)$', lambda q: k + q[2], x) for x, k in zip(p1, nm))}) {{" + c[h2.end():]
+    used = set(re.findall(r"\b\w+\b", c))
+    # what it names that nothing above it declares: the file's own line further down, else the draft's, else a header's
+    bare = lambda t: re.sub(r"(?ms)\{\n.*?^\}|/\*.*?\*/", "", t)
+    hs, todo_ = set(), set(re.findall(r'#include "(\w+\.h)"', old))
+    while todo_:
+        x = todo_.pop(); hs.add(x); q = R / "include" / x
+        if q.exists(): todo_ |= set(re.findall(r'#include "(\w+\.h)"', q.read_text())) - hs
+    heads = "\n".join((R / "include" / x).read_text() for x in hs if (R / "include" / x).exists())
+    said = set(re.findall(r"\b\w+\b", bare(old[:m.start()]) + bare(heads))) | {n}
+    ext, inc_ = [], set()
+    for w in sorted(x for x in used - said if re.match(r"(?:F2_)?(?:func|D)_[0-9A-F]{8}$|(?:memset|memcpy|str\w+|sprintf|rand)$", x)):
+        rx = rf"(?m)^(?!return|typedef)(?:extern )?[A-Za-z_][\w \*]*?\b{w}(?:\([^;{{}}]*\)|(?:\[\w*\])*)"
+        for t in (old[m.start():], head, *(q.read_text() for q in sorted((R / "include").glob("*.h")))):
+            if q := re.search(rx + r"(?=;| \{)", t):
+                if t is old or t is head or not re.search(r"\b(?!F2_|D_)[A-Z]\w*[a-z]\w*\b", q[0]) or all(x in said for x in re.findall(r"\b(?!F2_|D_)[A-Z]\w*[a-z]\w*\b", q[0])):
+                    ext.append(q[0] + ";"); break
+        else:
+            for q in sorted((R / "include").glob("*.h")):               # (of a type that this file doesn't know: the header)
+                if q.name not in hs and re.search(rx + r"(?=;)", q.read_text()): inc_.add(q.name); break
+    new = old[:m.start()] + "#ifndef VERSION_F2\n" + m[0] + "#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */\n" + "".join(l + "\n" for l in ext) + ("\n" if ext else "") + c.rstrip() + "\n#endif\n" + old[m.end():]
+    if inc_:
+        i = new.index("\n", new.index('#include "common.h"')) + 1
+        new = new[:i] + "#ifdef VERSION_F2\n" + "".join(f'#include "{x}"\n' for x in sorted(inc_)) + "#endif\n" + new[i:]
+    return new
+
+
+MARK = "#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */"
+
+
+def drafts_at(t):
+    """[(function, its lines from, to)] of the drafts in a file's text"""
+    out, L, k = [], t.split("\n"), 0
+    while k < len(L):
+        if L[k] == MARK:
+            e = next(q for q in range(k, len(L)) if L[q] == "#endif")
+            if m := re.search(r"(?m)^[A-Za-z_][\w \*]*?\b(func_[0-9A-F]{8})\([^;{}]*\) ?\{$", "\n".join(L[k:e])): out.append((m[1], k + 1, e + 1))
+            k = e
+        k += 1
+    return out
+
+
+import atexit
+half = {}
+atexit.register(lambda: [h.write_text(t) for h, t in half.items()])     # (broken off: a file with drafts that aren't tested yet goes back)
+for h, fs in into.items():
+    orig = h.read_text()
+    half[h] = orig
+    todo, no = {n: (f, c) for f, n, c in fs}, {}
+    if len(todo) != len(fs): print("one name for two:", h.name)
+
+    def build():
+        t = orig
+        for n, (f, c) in list(todo.items()):
+            x = put_in(t, f, n, c)
+            if x is None: del todo[n]; left[f] = (c, c); why[f][0] = f"{h.name}: has a version of its own"
+            else: t = x
+        h.write_text(t)
         sys.argv = ["f2cast.py", str(h)]
         said_ = io.StringIO()
-        before = h.read_text()
         with contextlib.redirect_stdout(said_): f2cast.main()
-        j = B / "r2.json"; j.unlink(missing_ok=True)
-        subprocess.run([sys.executable, "-I", "tools/dev/difftest.py", part, "--f2", "--all", "--file", h.name, "--func", f"func_{f}", "-n", runs, "--json", str(j)], cwd=R, capture_output=True, text=True, env={**os.environ, "DIFFTEST_ALL": "1", "DIFFTEST_ERR": str(B / "err.txt")})
-        ok = os.environ.get("TAKE") or j.exists() and any(x[2] == "ok" for x in json.loads(j.read_text()))
-        if ok: print(f"{f} into {h.name}")
-        else:
-            print(f"{f} not into {h.name}: " + (said_.getvalue().split("\n")[0][:80] if said_.getvalue() else "differs there")); h.write_text(old); take[f] = kept[f]
+        return said_.getvalue()
+
+    def drop(n, reason):
+        f, c = todo.pop(n); no[n] = reason; take[f] = kept[f]; print(f"{f} not into {h.name}: {reason[:100]}")
+    h_said = io.StringIO()
+    sys.argv = ["f2cast.py", str(h)]
+    with contextlib.redirect_stdout(h_said): f2cast.main()             # (what gcc says of the file as it is)
+    h.write_text(orig)
+    before = {re.sub(r"^\S+?:\d+: ", "", l) for l in h_said.getvalue().splitlines()}
+    for _ in range(40):
+        if not todo: break
+        said_ = build()
+        if os.environ.get("TAKE") or not todo: break
+        t = h.read_text(); at = drafts_at(t); hit = {}
+        for l in said_.splitlines():
+            m = re.match(r"\S+?:(\d+): (.*)", l)
+            if not m or m[2] in before: continue
+            n = next((n for n, x, y in at if x <= int(m[1]) <= y), None)
+            if n in todo: hit.setdefault(n, m[2])
+            elif n is None and _ < 1 and re.search("conflicting|redefin|redecl", m[2]):            # (a header that doesn't fit)
+                for q, (f, c) in todo.items():
+                    if put_in(orig, f, q, c).count("#include") > orig.count("#include"): hit.setdefault(q, "its header: " + m[2])
+        if not hit:
+            j = B / "r2.json"; j.unlink(missing_ok=True)
+            subprocess.run([sys.executable, "-I", "tools/dev/difftest.py", part, "--f2", "--all", "--file", h.name, "-n", runs, "--json", str(j)], cwd=R, capture_output=True, text=True, env={**os.environ, "DIFFTEST_ALL": "1", "DIFFTEST_ERR": str(B / "err.txt")})
+            res = json.loads(j.read_text()) if j.exists() else []
+            if any(x[2] == "nocompile" for x in res):
+                for q in re.split(r"(?m)^### mwccps2.exe Compiler:", (B / "err.txt").read_text()):
+                    m = re.findall(r"(?m)^#\s+(\d+): ", q)
+                    n = next((n for n, x, y in at if x <= int(m[0]) <= y), None) if m else None
+                    if n in todo: hit.setdefault(n, " ".join(q.split())[-100:])
+                if not hit: hit = {n: "the file doesn't compile" for n in todo}
+            else:
+                good = set()
+                for x in res:
+                    d = x[3] if isinstance(x[3], dict) else {}
+                    if x[2] == "ok" or d and d["ok"] >= 20 and not any(k.isdigit() for k in d["bad"]): good.add(x[1][5:])
+                hit = {n: "differs there" for n, (f, c) in todo.items() if f not in good}
+                if not hit: break
+        for n, r_ in hit.items(): drop(n, r_)
+    if not todo: h.write_text(orig)
+    half.pop(h)
+    if todo: print(f"into {h.name}:", *(f for f, c in todo.values()))
 dst = S / name
 body = "\n".join(c for c, _ in take.values())
 if any("M2C_ERROR" in c for c, _ in take.values()): print("M2C_ERROR in", *[f for f, (c, r) in take.items() if "M2C_ERROR" in c])

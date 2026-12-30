@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef VERSION_F2
+#include "enemy.h"
+#endif
 #ifdef PLATFORM_PC
 #include "pcport.h"
 #endif
@@ -504,6 +507,7 @@ void func_005CF940(void) {
 }
 
 /* Starts the screen: its files are read and what was played is counted. */
+#ifndef VERSION_F2
 void func_005CFA30(void) {
     s32 n;
 
@@ -519,6 +523,23 @@ void func_005CFA30(void) {
     func_001D6CF0();
     func_0034BBC0(0);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_0034F0B0(s32 arg0);
+void F2_func_005D0E40(void);
+s32 F2_func_006BA8B0();
+
+void func_005CFA30(void) {
+    D_0023BEA4 = (OnlineResults *)((s32) D_00306590.script);
+    memset((u8 *) D_0023BEA4, 0, 0x540U);
+    FIELD(D_0023BEA4, u8 *, 0x4C) = (u8 *) D_00306590.unk6C;
+    FIELD(D_0023BEA4, u8 *, 0xB4) = &FIELD(D_0023BEA4, u8 *, 0x4C)[func_001CFBB0((const char *)D_0070AA30, FIELD(D_0023BEA4, u8 *, 0x4C), 1, 0)];
+    func_001CFBB0((const char *)D_0070AA60, FIELD(D_0023BEA4, u8 *, 0xB4), 1, 0);
+    func_001D6CF0();
+    F2_func_005D0E40();
+    FIELD(D_0023BEA4, s32, 0x90) = F2_func_006BA8B0();
+    F2_func_0034F0B0(0);
+}
+#endif
 
 /* The screen, a frame: 1 once it is over. */
 #ifdef NON_MATCHING   /* first draft */
@@ -1020,6 +1041,7 @@ void func_005D0D10(void) {
 
 /* Page 1: what we have done, in numbers, and the files found. */
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_005D15C0(void) {
     char buf[0x40];
     char **text;
@@ -1130,6 +1152,198 @@ void func_005D15C0(void) {
     }
     func_001AE9C0(0x6C, 1);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u16 D_0038968A[];
+extern u16 D_0038968C[];
+extern u16 D_0038968E[];
+extern u16 D_00389690[];
+extern u16 D_00389692;
+extern u8 F2_D_0024B0F8[];
+extern u8 F2_D_0024B0F9;
+extern u8 F2_D_0024B0FA;
+extern u8 F2_D_0024B0FB;
+extern u8 F2_D_0024B0FC[8];
+extern u8 F2_D_0071BFB0[];
+extern u8 F2_D_0071BFF0[];
+extern u8 F2_D_0071C020[];
+s32 func_00193920(void *l);
+s8 *func_001C02F0(s32 arg0);
+
+void func_005D15C0(void) {
+    u8 frame[0xC0];
+    s16 temp_a0;
+    s16 temp_a1;
+    s16 temp_s0;
+    s16 temp_s0_2;
+    s16 temp_s1;
+    s16 temp_s5;
+    s16 temp_v1_2;
+    s16 temp_v1_3;
+    s16 var_a0;
+    s32 temp_v1;
+    s32 var_at;
+    s32 var_s1;
+    s32 var_s1_2;
+    s32 var_s1_3;
+    s32 var_s2;
+    s8 *temp_s2;
+    s8 *var_s4;
+    u8 *var_s0;
+    u8 *var_s3;
+    u8 *var_s4_2;
+
+    u8 var_s3_2;
+
+    func_005D0370();
+    func_005D1B20(D_006D9C50, 4, 0xFFB712FF, 0);
+    func_005D1B20(D_006D9C80, 8, -1, 0);
+    func_005D1B20(D_006D9CE0, 0xA, 0xFF2006C0, 0);
+    func_005D1B20(D_006D9D58, 0x35, -1, 0);
+    func_005D2050();
+    func_001B4340(-2);
+    func_001B4370(0);
+    var_s4 = (s8 *)F2_func_001C1AA0(0);
+    var_s3 = F2_D_0071BFB0;
+    var_s2 = 0;
+    do {
+        func_001B4380(*D_006D9530);
+        temp_s1 = FIELD(var_s3, s16, 0);
+        temp_s0 = FIELD(var_s3, s16, 2);
+        var_s3 += 4;
+        if (var_s2 == 5) {
+            func_001B4380(*D_006D9520);
+            if (*D_00389695 == 0) {
+                func_001B4300(0x12);
+                func_001B4320((s32)temp_s1, (s32)temp_s0);
+                func_001B43C0((char *)FIELD(var_s4, u8 *, 0));
+            }
+        } else if (var_s2 == 6) {
+            func_001B4380(*D_006D9520);
+            if (*D_00389694 == 0) {
+                func_001B4300(0x12);
+                func_001B4320((s32)temp_s1, (s32)temp_s0);
+                func_001B43C0((char *)FIELD(var_s4, u8 *, 0));
+            }
+        } else {
+            if (var_s2 < 7) {
+                func_001B4300(0x12);
+            } else {
+                func_001B4300(0x10);
+            }
+            func_001B4320((s32)temp_s1, (s32)temp_s0);
+            func_001B43C0((char *)FIELD(var_s4, u8 *, 0));
+        }
+        var_s2 += 1;
+        var_s4 += 4;
+    } while (var_s2 < 0xE);
+    temp_s2 = (s8 *)F2_func_001C1AA0(0);
+    func_001B4380(*D_006D9520);
+    var_s4_2 = F2_D_0071BFF0;
+    var_s3_2 = 0;
+    func_0034CE90(F2_D_0024B0F8);
+    var_s1 = 0;
+    var_at = 0 < 0xC;
+    do {
+        if (var_at != 0) {
+            switch (var_s1) {
+            case 0:
+                var_s3_2 = *F2_D_0024B0F8;
+                break;
+            case 1:
+                var_s3_2 = F2_D_0024B0F9;
+                break;
+            case 2:
+                var_s3_2 = F2_D_0024B0FA;
+                break;
+            case 3:
+                var_s3_2 = F2_D_0024B0FB;
+                break;
+            case 4:
+                var_s3_2 = *F2_D_0024B0FC;
+                break;
+            case 5:
+                var_s3_2 = (u8)(s32)func_00636540(0);
+                break;
+            case 6:
+                var_s3_2 = (u8) *D_00389688;
+                break;
+            case 7:
+                var_s3_2 = (u8) *D_0038968A;
+                break;
+            case 8:
+                var_s3_2 = (u8) *D_0038968C;
+                break;
+            case 9:
+                var_s3_2 = (u8) *D_0038968E;
+                break;
+            case 0xA:
+                var_s3_2 = (u8) *D_00389690;
+                break;
+            case 0xB:
+                var_s3_2 = (u8)D_00389692;
+                break;
+            }
+        }
+        sprintf((char *)(frame + 0x70), (const char *)D_0070AB88, var_s3_2);
+        if (D_00306590.unk3D == 0) {
+            if (var_s1 >= 6) {
+                strcat((char *)(frame + 0x70), (const char *)FIELD(temp_s2, s8 *, 0x64));
+            } else {
+                strcat((char *)(frame + 0x70), (const char *)FIELD(temp_s2, s8 *, 0x68));
+            }
+        } else if (var_s1 < 6) {
+            strcat((char *)(frame + 0x70), (const char *)FIELD(temp_s2, s8 *, 0x68));
+        }
+        temp_s0_2 = FIELD(var_s4_2, s16, 0);
+        temp_s5 = FIELD(var_s4_2, s16, 2);
+        var_s4_2 += 4;
+        func_001B4300(0x10);
+        func_001B4320((s32)temp_s0_2, (s32)temp_s5);
+        func_001B43C0((char *)((u8 *) (frame + 0x70)));
+        var_s1 += 1;
+        var_at = (u32)var_s1 < 0xC;
+    } while (var_s1 < 0xC);
+    func_001B4300(0x10);
+    temp_v1 = FIELD(D_0023BEA4, s32, 0x1CC);
+    var_s0 = F2_D_0071C020;
+    if (temp_v1 >= 6) {
+        var_s1_2 = 0;
+        if (temp_v1 < 0xC) {
+            var_s1_3 = 0;
+            do {
+                var_a0 = FIELD(var_s0, s16, 0);
+                temp_v1_2 = FIELD(var_s0, s16, 2);
+                var_s0 += 4;
+                if (var_a0 == 0x140) {
+                    var_a0 = 0x113;
+                }
+                temp_v1_3 = temp_v1_2 + 8;
+                FIELD(frame, s16, 0xB0) = var_a0;
+                FIELD(frame, s16, 0xB2) = temp_v1_3;
+                FIELD(frame, s16, 0xB4) = var_a0 + 0xA0;
+                FIELD(frame, s16, 0xB6) = temp_v1_3;
+                FIELD(frame, s32, 0xB8) = -1;
+                func_00193920((frame + 0xB0));
+                var_s1_3 += 1;
+            } while (var_s1_3 < 8);
+        } else {
+            goto block_42;
+        }
+    } else {
+        var_s1_2 = 0;
+block_42:
+        while (var_s1_2 < (s32) *D_0048AEA9) {
+            temp_a0 = FIELD(var_s0, s16, 0);
+            temp_a1 = FIELD(var_s0, s16, 2);
+            var_s0 += 4;
+            func_001B4320((s32)temp_a0, (s32)temp_a1);
+            func_001B43C0((char *)((u8 *)(func_001C02F0((s32)FIELD(((u8 *)(u8 *)&D_0048AC10 + (var_s1_2 * 2)), u16, 0x12F6)))));
+            var_s1_2 += 1;
+        }
+    }
+    func_001AE9C0(0x6C, 1);
+}
+#endif
 #endif
 
 /* Page 2: the events seen, eight at a time. */
@@ -1327,6 +1541,7 @@ void func_005D2170(void) {
 #endif
 
 /* State 13, online: the results, then the system save is written. */
+#ifndef VERSION_F2
 void func_005D2390(void) {
     switch (D_0023AAD0->step) {
     case 0:
@@ -1391,3 +1606,79 @@ void func_005D2390(void) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 F2_func_001C2E20(void);
+void func_0034B7D0(s32 a, s32 b, s32 c);
+
+void func_005D2390(void) {
+    switch (D_0023AAD0->step) {
+    case 0:
+        func_001B9E90();
+        func_001BA870();
+        func_001BA0F0(0);
+        func_001BA0B0(1, 1);
+        func_001CFC50();
+        if (D_0023AAD0->unk2A != 0) {
+            func_0034B7D0(0xD, 0, 0);
+        }
+        D_0023AAD0->step += 1;
+        break;
+    case 1:
+        func_005CFA30();
+        D_0023AAD0->step += 1;
+    case 2:
+        if (func_005CFB00() != 0) {
+            D_0023AAD0->step += 1;
+            D_0023AAD0->step2 = 1;
+            return;
+        }
+        break;
+    case 3:
+        D_0023AAD0->step2--;
+        if ((s8)(s64)D_0023AAD0->step2 == 0) {
+            D_0023AAD0->step += 1;
+            D_0023AAD0->step2 = 1;
+        }
+        break;
+    case 4:
+        D_0023AAD0->step2--;
+        if ((s8)(s64)D_0023AAD0->step2 == 0) {
+            func_005D21E0();
+            func_001BA7A0(0xA);
+            D_0023AAD0->step2 = 0xA;
+            D_0023AAD0->step += 1;
+        }
+        break;
+    case 5:
+        D_0023AAD0->step2--;
+        if ((s8)(s64)D_0023AAD0->step2 == 0) {
+            func_001C0940(2, 5);
+            D_0023AAD0->step += 1;
+        }
+        func_005D2270();
+        break;
+    case 6:
+        if (F2_func_001C2E20() == 0) {
+            D_0023AAD0->step += 1;
+            func_001BA7A0(9);
+            D_0023AAD0->step2 = 0xA;
+        }
+        func_005D2270();
+        break;
+    case 7:
+        D_0023AAD0->step2--;
+        if ((s8)(s64)D_0023AAD0->step2 == 0) {
+            func_001BA870();
+            func_005D2240();
+            D_0023AAD0->step2 = 0xA;
+            D_0023AAD0->step += 1;
+            return;
+        }
+        func_005D2270();
+        break;
+    case 8:
+        func_005CE710(0xF);
+        break;
+    }
+}
+#endif
