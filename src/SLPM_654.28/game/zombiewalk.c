@@ -219,7 +219,7 @@ void func_00668200(Thing *t) {
 void func_006682D0(Thing *t) {
     if (func_00679E60(t, t->unk9A - t->rot[1], 0x80)) {
         t->act[2]++;
-        func_00678E60(t, 0x57, 0);
+        func_00678E60(t, GAME(0x57, 0x32), 0);
         func_0055C4E0(t);
     }
     func_0055C030(t, 1.0f);
@@ -229,7 +229,7 @@ void func_00668350(Thing *t) {
     if (func_0055C030(t, 1.0f) == 1) {
         t->act[2]++;
         HURT(t) &= 0xFE;
-        func_00678E60(t, 0x58, 0);
+        func_00678E60(t, GAME(0x58, 0x33), 0);
         func_0055C4E0(t);
     }
 }

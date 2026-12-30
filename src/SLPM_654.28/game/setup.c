@@ -611,7 +611,7 @@ void func_00574B40(void) {
     s32 j;
     char *dst;
 
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < GAME(10, 11); i++) {
         src = func_001C0020(D_006D5F20[i]);
         n = strlen(src);
         if (n >= 0x27) {

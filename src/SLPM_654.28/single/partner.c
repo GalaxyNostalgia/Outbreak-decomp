@@ -1172,7 +1172,7 @@ s32 func_00823780(DrawObjFull *obj) {
 s32 func_00824B10(DrawObjFull *obj) {
     if (obj->unkFFC[0] == 0) {
         obj->unkFFC[0]++;
-        func_0082A690(obj, 4);
+        func_0082A690(obj, GAME(4, 5));
     }
     if (obj->unkFF8 == 0) {
         if (obj->unk1096 != 0 && func_00823780(obj) != 0) {
@@ -1202,7 +1202,7 @@ s32 func_00824B90(DrawObjFull *obj) {
 s32 func_00824C10(DrawObjFull *obj) {
     if (obj->unkFFC[0] == 0) {
         obj->unkFFC[0]++;
-        func_0082A690(obj, 6);
+        func_0082A690(obj, GAME(6, 5));
     }
     if (obj->unkFF8 == 0) {
         if (obj->unk1096 != 0 && func_00823780(obj) != 0) {
@@ -3794,7 +3794,7 @@ void func_0082BE00(DrawObjFull *obj) {
         obj->unk1008[i] = 0;
     }
     FIELD(obj, u8, 0x103A) = 0;
-    if (!(obj->unkBA0 & 0x20)) {
+    if (!(obj->unkBA0 & GAME(0x20, 0x40))) {
         func_00827130(obj->unk38, obj->unk1E2, obj->unk100C);
     }
 }

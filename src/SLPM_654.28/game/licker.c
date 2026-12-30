@@ -2140,7 +2140,7 @@ void func_005F05D0(Thing *t) {
         }
         func_005F06E0(t, 4, 4);
     } else if (t->unk520 == 0x21) {
-        func_005F06E0(t, 1, 0xD);
+        func_005F06E0(t, 1, GAME(0xD, 0xA));
     } else {
         func_005F0440(t);
     }

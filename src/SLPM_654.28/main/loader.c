@@ -445,7 +445,7 @@ void func_001A9DA0(const char *name, Slot1468 *m, s32 id, u32 flags) {
 
 /* Reads file fid of the partition into buf. */
 void func_001A9380(RoomPart *pt, s32 fid, void *buf) {
-    s32 online = func_001A8AD0(7, 1);
+    s32 online = func_001A8AD0(GAME(7, 9), 1);
 
     while ((D_0023BB04 = ADXF_OpenAfs(pt->ptid, fid)) == NULL) {
     }

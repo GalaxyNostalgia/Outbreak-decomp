@@ -1916,7 +1916,7 @@ s32 func_0065DC50(u32 *args) {
 s32 func_00660740(u32 *args) {
     s32 i = args[0];
 
-    if ((u32)i > 3) {
+    if ((u32)i > GAME(3, 7)) {
         return 0;
     }
     (&D_0048BE70.unkC8)[i] = args[1];
@@ -1926,7 +1926,7 @@ s32 func_00660740(u32 *args) {
 s32 func_006609A0(u32 *args) {
     s32 i;
 
-    for (i = 3; i >= 0; i--) {
+    for (i = GAME(3, 7); i >= 0; i--) {
         (&D_0048BE70.unkC8)[i] = 0;
     }
     return 0;

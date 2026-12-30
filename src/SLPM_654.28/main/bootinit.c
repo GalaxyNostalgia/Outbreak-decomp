@@ -418,7 +418,7 @@ void func_0018D730(void);
 
 /* The logos' textures. */
 void func_001D53D0(void) {
-    func_001D0300(1, 3);
+    func_001D0300(1, GAME(3, 15));
     func_0018D730();
 }
 
@@ -450,7 +450,7 @@ void func_001D5400(s32 *tex) {
 }
 
 void func_001D54D0(void) {
-    func_001D0300(1, 6);
+    func_001D0300(1, GAME(6, 15));
     func_0018D730();
 }
 

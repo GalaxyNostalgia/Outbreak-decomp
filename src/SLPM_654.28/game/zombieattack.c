@@ -585,19 +585,19 @@ void func_0066BD80(Thing *t) {
         if (t->hp <= 0) {
             t->hp = 1;
         }
-        func_00678E60(t, 0x4B, 0);
+        func_00678E60(t, GAME(0x4B, 0x27), 0);
     } else if (t->unkB1E == 4) {
         t->act[2] = 5;
         t->hp -= 10;
         if (t->hp <= 0) {
             t->hp = 1;
         }
-        func_00678E60(t, 0x4A, 0);
+        func_00678E60(t, GAME(0x4A, 0x26), 0);
     } else if (func_0055C030(t, 1.0f) == 1) {
         if (--t->unkE < 0) {
             t->act[2] = 5;
             TOLD(o) = 0x63;
-            func_00678E60(t, 0x4B, 0);
+            func_00678E60(t, GAME(0x4B, 0x27), 0);
         }
     }
 }
@@ -653,7 +653,7 @@ void func_0066C790(Thing *t) {
         t->act[2]++;
         t->unkB1E = 0;
         HURT(t) &= ~1;
-        func_00678E60(t, 0x6B, 0);
+        func_00678E60(t, GAME(0x6B, 0x3A), 0);
         func_0055C4E0(t);
         v = D_006E5548;
         FACING(t, v);
@@ -721,14 +721,14 @@ void func_0066CC60(Thing *t) {
     ATSET(t, v);
     if (t->unkB1E == 6) {
         t->act[2] = 5;
-        func_00678E60(t, 0x23, 0);
+        func_00678E60(t, GAME(0x23, 0x3E), 0);
         t->unk32 = 0xFF;
         return;
     }
     if (func_0055C030(t, 1.0f) > 0) {
         t->act[2]++;
         t->unkE = 5;
-        func_00678E60(t, 0x70, 0);
+        func_00678E60(t, GAME(0x70, 0x3C), 0);
         func_0055C4E0(t);
     }
 }
@@ -743,25 +743,25 @@ void func_0066CDB0(Thing *t) {
     told = t->unkB1E;
     if (told == 5) {
         t->act[2] = 5;
-        func_00678E60(t, 0x25, 0);
+        func_00678E60(t, GAME(0x25, 0x3E), 0);
         t->unk32 = 0xFF;
     } else if (told == 3) {
         t->act[2]++;
-        func_00678E60(t, 0x6C, 0);
+        func_00678E60(t, GAME(0x6C, 0x3D), 0);
         t->unk32 = 0xFF;
     } else if (told == 4 || told == 6) {
         t->act[2] = 5;
-        func_00678E60(t, 0x25, 0);
+        func_00678E60(t, GAME(0x25, 0x3E), 0);
         t->unk32 = 0xFF;
     } else if (func_0055C030(t, 1.0f) == 1) {
         if (--t->unkE <= 0) {
             t->act[2] = 4;
             TOLD(o) = 0x63;
-            func_00678E60(t, 0x6C, 0);
+            func_00678E60(t, GAME(0x6C, 0x3D), 0);
             t->unk32 = 0xFF;
             return;
         }
-        func_00678E60(t, 0x70, 0);
+        func_00678E60(t, GAME(0x70, 0x3C), 0);
     }
 }
 

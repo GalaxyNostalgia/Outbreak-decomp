@@ -522,7 +522,7 @@ void func_0066FDE0(Thing *t) {
     case 0:
         t->act[2]++;
         t->unkBA3 = 2;
-        func_00678E60(t, 0x32, 0);
+        func_00678E60(t, GAME(0x32, 0x12), 0);
         break;
     case 1:
         if (D_0071A030[t->set].unk2E != 0) {
@@ -566,11 +566,11 @@ void func_00673030(Thing *t) {
             t->visible = 1;
             if (D_00306590.unk1A == 1 && D_00306590.unk1C == 1 && D_00306590.unk1E == 1) {
                 t->act[2] = 3;
-                func_00678E60(t, 0x36, 0);
+                func_00678E60(t, GAME(0x36, 0x14), 0);
             } else {
                 t->act[2]++;
                 t->unkE = t->unkBAC[5] * 60 / D_0023BF7C;
-                func_00679370(t, 8, 0);
+                func_00679370(t, GAME(8, 3), 0);
                 func_0055C4E0(t);
             }
         }
@@ -584,13 +584,13 @@ void func_00673030(Thing *t) {
     case 3:
         if (func_0055C030(t, 1.0f) > 0) {
             t->act[2]++;
-            func_00678E60(t, 8, 0);
+            func_00678E60(t, GAME(8, 3), 0);
         }
         break;
     case 4:
         if (func_0055C030(t, 1.0f) > 0) {
             t->act[2]++;
-            func_00678E60(t, 0x68, 0);
+            func_00678E60(t, GAME(0x68, 0x37), 0);
         }
         break;
     case 5:
@@ -613,7 +613,7 @@ void func_0066FF40(Thing *t) {
     case 0:
         t->act[2]++;
         t->unkBA3 = 6;
-        func_00678E60(t, 0x38, 0);
+        func_00678E60(t, GAME(0x38, 0x16), 0);
         break;
     case 1:
         if (D_0071A030[t->set].unk2E != 0) {
@@ -1028,7 +1028,7 @@ void func_0066EA90(Thing *t) {
     case 0:
         t->act[2]++;
         t->unkBA3 = 1;
-        func_00678E60(t, 0x52, 0);
+        func_00678E60(t, GAME(0x52, 0x2E), 0);
         D_00386310[t->set] = 0xFF;
         break;
     case 1:
@@ -2253,7 +2253,7 @@ void func_0066E500(Thing *t) {
     case 0:
         t->act[2]++;
         t->unkBA3 = 2;
-        func_00679370(t, 0x37, 0);
+        func_00679370(t, GAME(0x37, 0x15), 0);
         D_00386310[t->set] = 0xFF;
         t->unkC2E = 0;
         break;
@@ -2261,7 +2261,7 @@ void func_0066E500(Thing *t) {
         if (func_0055C030(t, 1.0f) > 0) {
             t->unkBA3 = 0;
             func_00678180(t, 1, 0);
-        } else if (t->unkD45 != 0 && !(t->layers[0].unk0 <= 50.0f)) {
+        } else if (t->unkD45 != 0 && !(t->layers[0].unk0 <= GAME(50.0f, 90.0f))) {
             func_00679CE0(t);
         }
         break;
@@ -2721,7 +2721,7 @@ void func_006677F0(Thing *t) {
     t->act[2]++;
     t->unkC40 = 3.0f;
     t->unkE = 3;
-    func_00678E60(t, 5, 0);
+    func_00678E60(t, GAME(5, 2), 0);
     func_0055C4E0(t);
 }
 
@@ -2774,7 +2774,7 @@ void func_00665CC0(Thing *t) {
     func_00679ED0(t, t->unkC44, t->unkBDA);
     if (func_0055C030(t, D_006F4DC0[t->unkBA1][0]) > 0) {
         t->act[2] = 1;
-        func_00678E60(t, 5, 0);
+        func_00678E60(t, GAME(5, 2), 0);
         func_0055C4E0(t);
     }
 }
@@ -2922,19 +2922,19 @@ s32 func_0067A6B0(Thing *t) {
         return 0;
     }
     s = t->act[1];
-    if (s == 1 && t->unk520 == 0x37 && !(t->layers[0].unk0 < 90.0f)) {
+    if (s == 1 && t->unk520 == GAME(0x37, 0x15) && !(t->layers[0].unk0 < 90.0f)) {
         return 1;
     }
-    if ((s == 3 || s == 0xC) && t->unk520 == 0x36 && !(t->layers[0].unk0 < 90.0f)) {
+    if ((s == 3 || s == 0xC) && t->unk520 == GAME(0x36, 0x14) && !(t->layers[0].unk0 < 90.0f)) {
         return 1;
     }
-    if (s == 4 && t->unk520 == 0x52 && !(t->layers[0].unk0 < 90.0f)) {
+    if (s == 4 && t->unk520 == GAME(0x52, 0x2E) && !(t->layers[0].unk0 < 90.0f)) {
         return 1;
     }
-    if (s == 5 && t->unk520 == 0x38 && !(t->layers[0].unk0 < 90.0f)) {
+    if (s == 5 && t->unk520 == GAME(0x38, 0x16) && !(t->layers[0].unk0 < 90.0f)) {
         return 1;
     }
-    if (s == 6 && (t->unk520 == 0x3A || t->unk520 == 0x3B) && !(t->layers[0].unk0 < 90.0f)) {
+    if (s == 6 && (t->unk520 == GAME(0x3A, 0x17) || t->unk520 == GAME(0x3B, 0x18)) && !(t->layers[0].unk0 < 90.0f)) {
         return 1;
     }
     return 0;
@@ -3491,9 +3491,9 @@ void func_0066D970(Thing *t) {
         t->act[2]++;
         func_006057B0(t, t->unkC24);
         if (t->unkB1F == 0) {
-            func_00678E60(t, 0x21, 0);
+            func_00678E60(t, GAME(0x21, 0xB), 0);
         } else {
-            func_00678E60(t, 0x22, 0);
+            func_00678E60(t, GAME(0x22, 0xC), 0);
         }
         break;
     case 1:
@@ -3617,7 +3617,7 @@ void func_0066DEF0(Thing *t) {
     case 0:
         t->act[2]++;
         t->parts[0x21] |= 1;
-        func_00678E60(t, 0x25, 0);
+        func_00678E60(t, GAME(0x25, 0x3E), 0);
         break;
     case 1:
         if (func_0055C030(t, 1.0f) > 0) {
@@ -3632,7 +3632,7 @@ void func_0066DFD0(Thing *t) {
     case 0:
         t->act[2]++;
         t->unkE = 10;
-        func_00678E60(t, 0x33, 0);
+        func_00678E60(t, GAME(0x33, 0x13), 0);
         func_0055C4E0(t);
         break;
     case 1:
@@ -3651,7 +3651,7 @@ void func_0066E070(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        func_00679280(t, 0x4B, 0, 46.0f);
+        func_00679280(t, GAME(0x4B, 0x27), 0, 46.0f);
         break;
     case 1:
         if (func_0055C030(t, 1.0f) > 0) {
@@ -4211,7 +4211,7 @@ void func_006665D0(Thing *t) {
     t->act[2]++;
     t->unkC40 = 3.0f;
     t->unkE = 3;
-    func_00678E60(t, 5, 0);
+    func_00678E60(t, GAME(5, 2), 0);
     func_0055C4E0(t);
 }
 

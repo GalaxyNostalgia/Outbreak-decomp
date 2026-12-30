@@ -961,7 +961,7 @@ s32 func_0068E370(Thing *t) {
     }
     for (i = 0; i < 4; i++) {
         o = &D_00476DD0[t->unkBB6[i]];
-        if (o->unkBA0 == 0x178) {
+        if (o->unkBA0 == GAME(0x178, 0x1C8)) {
             continue;
         }
         if (func_00634640(o, 0) != 0) {

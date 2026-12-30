@@ -137,7 +137,7 @@ s8 func_00574F30(Job *j, s8 yes, s8 no) {
 
 /* Whether we can't be asked: a menu is up, or we're hurt. */
 s32 func_00589C90(void) {
-    if (D_0048BF60.unk1E[0] != 0 || (D_00476DD0[D_0048BF60.unk1D].unkBA0 & 0x80000)) {
+    if (D_0048BF60.unk1E[0] != 0 || (D_00476DD0[D_0048BF60.unk1D].unkBA0 & GAME(0x80000, 0x8000000))) {
         return 1;
     }
     return 0;
@@ -147,7 +147,7 @@ s32 func_00589C90(void) {
 s32 func_00589B70(Job *j, s8 last, s32 letgo) {
     DrawObjFull *o = &D_00476DD0[D_0048BF60.unk1D];
 
-    if ((o->unkBA0 & 0x20000) || func_00589C90()) {
+    if ((o->unkBA0 & GAME(0x20000, 0x4000000)) || func_00589C90()) {
         j->step = last;
         if (letgo == 1) {
             func_00540CC0(o, 0);

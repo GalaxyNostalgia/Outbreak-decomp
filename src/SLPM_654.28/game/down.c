@@ -324,7 +324,7 @@ void func_0059A300(DrawObjFull *o) {
         case 0:
             o->act[2]++;
             o->unk54F = 0xA0;
-            o->unkBA0 |= 0x160;
+            o->unkBA0 |= GAME(0x160, 0x1C0);
             o->unkD10[0] = 1;
             o->unk544 = 0;
             func_00635920(o);
@@ -369,7 +369,7 @@ void func_0059A4D0(DrawObjFull *o) {
         case 0:
             o->act[2]++;
             o->unk54F = 0xA0;
-            o->unkBA0 |= 0x120;
+            o->unkBA0 |= GAME(0x120, 0x140);
             o->unkD10[0] = 1;
             o->unk544 = 0;
             func_00635920(o);
@@ -402,7 +402,7 @@ void func_0059A5C0(DrawObjFull *o) {
         case 0:
             o->act[2]++;
             o->unk54F = 0xA0;
-            o->unkBA0 |= 0x120;
+            o->unkBA0 |= GAME(0x120, 0x140);
             o->unkD10[0] = 1;
             o->unk544 = 0;
             func_00635920(o);
@@ -482,7 +482,7 @@ void func_0059A8D0(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         o->unk54F = 0xA0;
-        o->unkBA0 |= 0x120;
+        o->unkBA0 |= GAME(0x120, 0x140);
         o->unkD10[0] = 1;
         o->unk544 = 0;
         func_00635920(o);

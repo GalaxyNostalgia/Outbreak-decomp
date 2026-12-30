@@ -154,7 +154,7 @@ void func_005AD030(u8 *t, f32 *m, f32 *pos, s32 id) {
     Obj250L *p;
 
     clear((u8 *)&v, sizeof(v));
-    if (id < 0x44) {
+    if (id < GAME(0x44, 0x48)) {
         k = D_006D7BD0[id][0];
         mask = D_006DE480[k];
         switch (k) {
@@ -295,7 +295,7 @@ void func_00541DD0(Obj250L *p) {
         p->unk8[0]++;
         p->unk1 = 1;
         p->unk1F8 = *(s32 *)((u8 *)p->unk1F4 + 0x18);
-        p->unkC = 240;
+        p->unkC = GAME(240, 150);
     case 1:
         if (--p->unkC < 0) {
             p->unk8[0]++;

@@ -795,7 +795,7 @@ void func_001B0FB0(void) {
         b[0] = 0;
         b[1] = 0;
     }
-    for (i = 0x3D; i >= 0; i--) {
+    for (i = GAME(0x3D, 0x41); i >= 0; i--) {
         D_0048C030[i] = 0xFF;
     }
 }

@@ -553,7 +553,7 @@ void func_005D5390(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        func_005D8D50(t, 0xD, 0.0f);
+        func_005D8D50(t, GAME(0xD, 0xB), 0.0f);
         break;
     case 1:
         if (ENDED(t, D_006F4DC0[t->unkBA1][1])) {
@@ -707,7 +707,7 @@ void func_005D5A20(Thing *t) {
         t->pull.step[2] /= t->pull.time;
         t->pull.turn /= t->pull.time;
         if (t->pull.walk != 0) {
-            func_005D8D50(t, 8, 0.0f);
+            func_005D8D50(t, GAME(8, 7), 0.0f);
             func_0055C4E0(t);
         } else {
             func_005D8D50(t, 5, 0.0f);
@@ -1094,7 +1094,7 @@ void func_005D6B80(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        func_005D8D50(t, 0x26, 0.0f);
+        func_005D8D50(t, GAME(0x26, 0x22), 0.0f);
         break;
     case 1:
         if (ENDED(t, 1.0f)) {
@@ -1281,7 +1281,7 @@ void func_005D73D0(Thing *t) {
     case 0:
         t->act[2]++;
         t->visible = 1;
-        func_005D8D50(t, 8, 0.0f);
+        func_005D8D50(t, GAME(8, 7), 0.0f);
         func_0055C4E0(t);
         t->unkE = t->unkBAC[0] * 60 / D_0023BF7C;
         break;
@@ -1928,7 +1928,7 @@ void func_005D8D50(Thing *t, s32 motion, f32 start) {
 /* Its first motion. */
 void func_005D8E20(Thing *t) {
     if (t->act[0] == 4) {
-        func_00578150(t, 0x2B, 102.0f, 0.0f);
+        func_00578150(t, GAME(0x2B, 0x24), 102.0f, 0.0f);
     } else {
         func_00578150(t, (s16)(s32)t->act[3], 0.0f, 0.0f);
         func_0055C4E0(t);
@@ -2298,10 +2298,10 @@ void func_005DA160(Thing *t, f32 drop, f32 up) {
 /* Running, turns to who is behind it: in a curve, or on the spot. */
 void func_005DA220(Thing *t) {
     if (t->unkBD8 < 0) {
-        func_005D8D50(t, 0xA, 0.0f);
+        func_005D8D50(t, GAME(0xA, 0x9), 0.0f);
         t->unk9A = D_0023BF7C * -0x139;
     } else {
-        func_005D8D50(t, 9, 0.0f);
+        func_005D8D50(t, GAME(9, 8), 0.0f);
         t->unk9A = D_0023BF7C * 0x139;
     }
     func_0055C4E0(t);
@@ -2310,9 +2310,9 @@ void func_005DA220(Thing *t) {
 void func_005DA290(Thing *t) {
     t->unk9A = t->unkBD8;
     if (t->unkBD8 < 0) {
-        func_005D8D50(t, 0xF, 12.0f);
+        func_005D8D50(t, GAME(0xF, 0xD), 12.0f);
     } else {
-        func_005D8D50(t, 0xE, 12.0f);
+        func_005D8D50(t, GAME(0xE, 0xC), 12.0f);
     }
 }
 

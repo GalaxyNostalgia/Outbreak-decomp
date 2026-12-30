@@ -873,10 +873,10 @@ void func_0059CEB0(Thing *t) {
         t->pull.step[2] /= t->pull.time;
         t->pull.turn /= t->pull.time;
         if (t->pull.walk != 0) {
-            func_0059F6D0(t, 3, 0.0f);
+            func_0059F6D0(t, GAME(3, 7), 0.0f);
             func_0055C4E0(t);
         } else {
-            func_0059F6D0(t, 2, 0.0f);
+            func_0059F6D0(t, GAME(2, 6), 0.0f);
             func_0055C4E0(t);
         }
         break;

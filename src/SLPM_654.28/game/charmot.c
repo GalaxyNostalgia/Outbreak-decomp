@@ -38,10 +38,10 @@ MotRef *func_005A3E60(DrawObjFull *o, s32 id) {
     u16 *tbl;
     u16 x;
 
-    if (o->unkBA0 & 0x18) {
+    if (o->unkBA0 & GAME(0x18, 0x8)) {
         cond = 3;
     }
-    if (o->unkBA0 & 0x20) {
+    if (o->unkBA0 & GAME(0x20, 0x40)) {
         cond = 0;
     }
     x = id;

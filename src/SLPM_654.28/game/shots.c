@@ -405,7 +405,7 @@ void func_00552FA0(Shot *t) {
             t->pos[1] = t->floor;
             func_001B79B0(t->owner, 7, 0);
             for (i = 0; i < 4; i++) {
-                func_005524F0(t->unk24, (f32 *)&t->mtx, t->pos, t->rot, 7, i);
+                func_005524F0(t->unk24, (f32 *)&t->mtx, t->pos, t->rot, GAME(7, 3), i);
             }
             t->unk115 |= 1;
             func_00552BA0(t);

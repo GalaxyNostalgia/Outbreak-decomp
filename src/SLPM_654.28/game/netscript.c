@@ -511,7 +511,7 @@ s32 func_006CF700(u32 *args) {
     if (p->active == 0 || p->isNpc == 0) {
         return 0;
     }
-    p->unkBA0 |= 0x5E0;
+    p->unkBA0 |= GAME(0x5E0, 0x1F0);
     func_005C5A90(p, 0);
     p->active = 0;
     p->visible = 0;

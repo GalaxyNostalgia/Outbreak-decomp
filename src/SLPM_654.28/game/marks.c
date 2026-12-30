@@ -491,7 +491,7 @@ typedef struct {
 void func_0064BFC0(s32 id, u8 on, s32 player) {
     FlagMsg m;
 
-    if (D_00476DD0[D_0048BF60.unk1D].unkBA0 & 0x5C0) {
+    if (D_00476DD0[D_0048BF60.unk1D].unkBA0 & GAME(0x5C0, 0x1B0)) {
         return;
     }
     if (func_001AF510() == 0) {

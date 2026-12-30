@@ -641,7 +641,7 @@ s32 func_005C2380(DrawObjFull *o, u8 *slot) {
     }
     switch (func_005C11E0(o, *slot)) {
     case 0:
-        if (!(o->unkBA0 & 0x1B8) && o->act[1] != 0x2F) {
+        if (!(o->unkBA0 & GAME(0x1B8, 0x168)) && o->act[1] != 0x2F) {
             o->unkC7F = *slot;
             o->unkD92 |= 0x40;
             o->act[0] = 1;

@@ -3273,7 +3273,7 @@ s32 func_006CFAA0(u32 *args) {
         return 0;
     }
     o->unk31[1] = 1;
-    o->unkBA0 |= 0x400000;
+    o->unkBA0 |= GAME(0x400000, 0x10000000);
     return 0;
 }
 

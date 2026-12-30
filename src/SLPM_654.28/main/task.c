@@ -100,7 +100,7 @@ void func_001B6880(void) {
 
     func_001B6630(D_5CD580, 4);
     if (online == 1) {
-        func_001B67C0(2, 7);
+        func_001B67C0(2, GAME(7, 9));
     } else if (online == 0) {
         func_001B67C0(2, 8);
     }

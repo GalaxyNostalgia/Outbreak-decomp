@@ -473,7 +473,7 @@ void func_00683A80(u8 n) {
 
 /* Starts the door's switch n opening (o, holding a partner, doesn't work it itself). */
 void func_00683590(DrawObjFull *o, u8 n) {
-    RoomSwitch *e = (RoomSwitch *)(D_00470090 + n * 0x60 + 0x4730);
+    RoomSwitch *e = (RoomSwitch *)(D_00470090 + n * 0x60 + GAME(0x4730, 0x4F40));
     SwitchZone *z = func_00551820(n);
     u8 model;
     u8 type;

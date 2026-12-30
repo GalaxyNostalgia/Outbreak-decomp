@@ -2491,7 +2491,7 @@ void func_006C5290(Thing *t) {
     if (t->def != 0) {
         t->act[0] = 7;
     } else {
-        t->act[0] = 4;
+        t->act[0] = GAME(4, 11);
     }
     t->act[1] = 0;
     t->act[2] = 0;

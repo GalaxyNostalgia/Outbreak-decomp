@@ -1159,7 +1159,7 @@ s32 func_005C7B50(TalkCond *c, DrawObjFull *p) {
     if (c->not == 0) {
         switch (c->val) {
         case 0:
-            return !((p->unkBA0 & 0xB3) != 0);
+            return !((p->unkBA0 & GAME(0xB3, 0x6B)) != 0);
         case 1:
             return (p->unkBA0 & 1) != 0;
         case 2:
@@ -1167,18 +1167,18 @@ s32 func_005C7B50(TalkCond *c, DrawObjFull *p) {
         case 3:
             return 0;
         case 4:
-            return (p->unkBA0 & 0x10) != 0;
+            return (p->unkBA0 & GAME(0x10, 0x8)) != 0;
         case 5:
-            return (p->unkBA0 & 0x20) != 0;
+            return (p->unkBA0 & GAME(0x20, 0x40)) != 0;
         case 6:
-            return (p->unkBA0 & 0x80) != 0;
+            return (p->unkBA0 & GAME(0x80, 0x20)) != 0;
         default:
             return 0;
         }
     } else if (c->not == 1) {
         switch (c->val) {
         case 0:
-            return (p->unkBA0 & 0xB3) != 0;
+            return (p->unkBA0 & GAME(0xB3, 0x6B)) != 0;
         case 1:
             return !((p->unkBA0 & 1) != 0);
         case 2:
@@ -1186,11 +1186,11 @@ s32 func_005C7B50(TalkCond *c, DrawObjFull *p) {
         case 3:
             return 0;
         case 4:
-            return !((p->unkBA0 & 0x10) != 0);
+            return !((p->unkBA0 & GAME(0x10, 0x8)) != 0);
         case 5:
-            return !((p->unkBA0 & 0x20) != 0);
+            return !((p->unkBA0 & GAME(0x20, 0x40)) != 0);
         case 6:
-            return !((p->unkBA0 & 0x80) != 0);
+            return !((p->unkBA0 & GAME(0x80, 0x20)) != 0);
         default:
             return 0;
         }

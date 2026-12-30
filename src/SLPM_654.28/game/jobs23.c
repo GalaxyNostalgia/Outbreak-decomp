@@ -134,7 +134,7 @@ void func_00574D20(char **text, s32 timer, s32 n) {
 s32 func_00589C20(void) {
     DrawObjFull *o = US;
 
-    if ((o->unkBA0 & 0x20000) || func_00589C90() != 0) {
+    if ((o->unkBA0 & GAME(0x20000, 0x4000000)) || func_00589C90() != 0) {
         return 1;
     }
     return 0;

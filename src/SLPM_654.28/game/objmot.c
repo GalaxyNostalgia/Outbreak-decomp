@@ -1964,7 +1964,7 @@ void func_00570550(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x640:
         if (func_00543460(o, 1, 60.0f, speed) != 0) {
-            func_001B6FD0(o->unk38, 0x34);
+            func_001B6FD0(o->unk38, GAME(0x34, 0x103));
         }
         break;
     }

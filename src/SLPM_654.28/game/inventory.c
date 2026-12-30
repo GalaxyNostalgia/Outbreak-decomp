@@ -619,7 +619,7 @@ s8 func_005C4400(DrawObjFull *o, u8 mode, u8 from, u8 drop, u8 slot) {
             func_005C1A60(o, slot);
             func_005C15E0(o);
             if (from) {
-                if (D_00476DD0[from - 1].unkBA0 & 0x5E4) {
+                if (D_00476DD0[from - 1].unkBA0 & GAME(0x5E4, 0x3F0)) {
                     func_00585C20(from - 1, slot);
                     func_00585DA0(from - 1);
                 } else {
@@ -635,7 +635,7 @@ s8 func_005C4400(DrawObjFull *o, u8 mode, u8 from, u8 drop, u8 slot) {
     case 2:
         r = 2;
         if (from) {
-            if (D_00476DD0[from - 1].unkBA0 & 0x5E4) {
+            if (D_00476DD0[from - 1].unkBA0 & GAME(0x5E4, 0x3F0)) {
                 func_00585C20(from - 1, slot);
                 func_00585DA0(from - 1);
             } else {

@@ -423,7 +423,7 @@ s8 func_0034CF90(void) {
 
 /* Whether o got out. */
 u8 func_0034D0C0(DrawObjFull *o) {
-    if (func_00634640(o, 0) != 0 || (o->unkBA0 & 0x80)) {
+    if (func_00634640(o, 0) != 0 || (o->unkBA0 & GAME(0x80, 0x20))) {
         if (o->unkBA4 & 0x20000000) {
             return 1;
         }

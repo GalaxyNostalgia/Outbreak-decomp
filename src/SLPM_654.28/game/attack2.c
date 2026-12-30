@@ -730,7 +730,7 @@ void func_006009D0(DrawObjFull *o) {
     case 0:
         SPECIAL(o);
         o->unkBC8 = 0;
-        o->unk31[1] = D_00306590.unkC ? 5 : 10;
+        o->unk31[1] = D_00306590.unkC ? GAME(5, 12) : GAME(10, 24);
     case 1:
         o->act[2]++;
         func_0055C520(o);

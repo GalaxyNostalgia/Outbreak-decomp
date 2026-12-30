@@ -86,7 +86,7 @@ s8 func_0062E5B0(DrawObjFull *o, s32 n, s8 how) {
     r = func_0062E4F0(o, n, how);
     if (o->unk1E2 != D_00306590.unk1C) {
         if (r == 1) {
-            o->unkBA0 |= 0x18;
+            o->unkBA0 |= GAME(0x18, 0x8);
         }
         func_0062E0F0(o);
     }
@@ -265,7 +265,7 @@ void func_0062E1E0(DrawObjFull *o, s32 a) {
 }
 
 void func_0062E2D0(DrawObjFull *o) {
-    o->unkBA0 |= 0x400;
+    o->unkBA0 |= GAME(0x400, 0x10);
     func_005C5A90(o, 0);
 }
 
@@ -328,7 +328,7 @@ DrawObjFull *func_00634C00(s32 id) {
 }
 
 void func_00634BE0(DrawObjFull *o) {
-    o->unkBA0 &= ~0x80000;
+    o->unkBA0 &= ~GAME(0x80000, 0x8000000);
 }
 
 void func_00635340(DrawObjFull *o) {
@@ -385,7 +385,7 @@ void func_006373F0(DrawObjFull *o) {
             o->unkCF0 = 0;
             o->unkCE8 = -1;
         }
-        o->unkBA0 &= ~0x10000;
+        o->unkBA0 &= ~GAME(0x10000, 0x2000000);
         SET_ACT(o, 1, 0, 0, 0)
     }
 }
@@ -393,7 +393,7 @@ void func_006373F0(DrawObjFull *o) {
 /* o's controls are taken away (and, ours, D_00306590's 0x18). */
 void func_00637B90(DrawObjFull *o) {
     o->unkBD0 = 0;
-    o->unkBA0 |= 0x10000;
+    o->unkBA0 |= GAME(0x10000, 0x2000000);
     if (func_001AF540(o) == 1) {
         D_00306590.unk18 = 1;
     }

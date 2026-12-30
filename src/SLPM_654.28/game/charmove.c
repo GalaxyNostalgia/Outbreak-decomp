@@ -1957,10 +1957,10 @@ void func_00636CF0(DrawObjFull *o) {
 void func_00636D50(DrawObjFull *o) {
     if ((o->unkBA4 & 0x1000) && o->act[0] != 4) {
         o->unkBAC = 0;
-        if (o->unkBA0 & 0x18) {
+        if (o->unkBA0 & GAME(0x18, 0x8)) {
             if (o->unkC62 != 0) {
                 if (--o->unkC62 == 0) {
-                    o->unkBA0 |= 0x40000000;
+                    o->unkBA0 |= GAME(0x40000000, 0x10000);
                     func_005C5A90(o, 0);
                     o->unk54F = 0xA0;
                     o->act[0] = 4;
@@ -2324,7 +2324,7 @@ u8 func_00634640(DrawObjFull *p, s32 a) {
     if (a != 0) {
         return 0;
     }
-    r = (p->unkBA0 & 0x5E0) != 0;
+    r = (p->unkBA0 & GAME(0x5E0, 0x1F0)) != 0;
     if (p->active == 0) {
         r = 1;
     }
@@ -2605,7 +2605,7 @@ void func_0062EE10(DrawObjFull *o) {
         case 1:
         case 2:
             f = o->unkBA0;
-            if (!(f & 0x1F0)) {
+            if (!(f & GAME(0x1F0, 0x1E8))) {
                 if (o->type == 1) {
                     func_005C5A90(o, 0);
                     o->unk54F = 0xA0;
@@ -2617,12 +2617,12 @@ void func_0062EE10(DrawObjFull *o) {
                 } else if (o->unkBA4 & 0x100) {
                     func_0062E1E0(o, 0);
                 }
-            } else if (f & 0x80) {
+            } else if (f & GAME(0x80, 0x20)) {
                 if (o->unkC5E != 0) {
                     o->unkC5E--;
                 }
                 if (o->unkC5E == 0 && (o->unkBA4 & 0x100)) {
-                    o->unkBA0 |= 0x120;
+                    o->unkBA0 |= GAME(0x120, 0x140);
                     func_005C5A90(o, 0);
                     o->unk54F = 0xA0;
                     o->act[0] = 4;
@@ -2631,8 +2631,8 @@ void func_0062EE10(DrawObjFull *o) {
                     o->act[3] = 0;
                     func_00635920(o);
                 }
-            } else if (!(f & 0x10)) {
-                o->unkBA0 = f | 0x120;
+            } else if (!(f & GAME(0x10, 0x8))) {
+                o->unkBA0 = f | GAME(0x120, 0x140);
                 func_005C5A90(o, 0);
                 o->unk54F = 0xA0;
                 o->act[0] = 4;
@@ -2754,7 +2754,7 @@ s32 func_0061C590(DrawObjFull *o, u8 set) {
 
 /* Aiming (0x400 at the nearest target, 0x40 at nothing): action 2. */
 s32 func_0061CE50(DrawObjFull *o) {
-    if (o->unkBA0 & 0x98) {
+    if (o->unkBA0 & GAME(0x98, 0x28)) {
         return 0;
     }
     if ((u16)o->unkCA8 != 0 && !(D_006E5940[(u16)o->unkCA8].flags & 1)) {
@@ -2832,7 +2832,7 @@ s32 func_0061D000(DrawObjFull *o) {
 
 /* (Busy, 0xBA0 & 0x80) 0x20 pressed: step 0xB7. */
 s32 func_0061D090(DrawObjFull *o) {
-    if (!(o->unkBA0 & 0x80)) {
+    if (!(o->unkBA0 & GAME(0x80, 0x20))) {
         return 0;
     }
     if (!(o->ctrl.pressed & 0x20)) {
@@ -3873,9 +3873,9 @@ void func_006197E0(DrawObjFull *o) {
 void func_006196E0(DrawObjFull *o) {
     if (o->unkAD4) {
         o->unkAD4 = 0;
-        if (!(o->unkBA0 & 0x80)) {
+        if (!(o->unkBA0 & GAME(0x80, 0x20))) {
             func_005F4C20(o);
-            o->unkBA0 &= ~0x80000;
+            o->unkBA0 &= ~GAME(0x80000, 0x8000000);
             D_006DDA80[o->unkAD5](o);
         }
     }
@@ -10635,7 +10635,7 @@ void func_00637BD0(DrawObjFull *o, f32 *pos) {
 }
 
 void func_006383C0(DrawObjFull *o) {
-    o->unkBA0 &= ~0x200000;
+    o->unkBA0 &= ~GAME(0x200000, 0x8000000);
 }
 
 /* (a step that does nothing) */

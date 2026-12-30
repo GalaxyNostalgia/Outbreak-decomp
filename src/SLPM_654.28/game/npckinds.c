@@ -649,7 +649,7 @@ void func_00690760(Npc *n) {
 
 void func_006908D0(Npc *n) {
     switch (D_00306590.unk1A) {
-    case 0x29:
+    case GAME(0x29, 0x1A):
         func_00690910(n);
         break;
     }
@@ -1208,7 +1208,7 @@ void func_006BA9C0(Npc *n) {
 
 void func_006BAB10(Npc *n) {
     switch (D_00306590.unk1A) {
-    case 0x1C:
+    case GAME(0x1C, 0x1A):
         func_006BAB50(n);
         break;
     }

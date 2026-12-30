@@ -66,6 +66,7 @@ func_0034B950 func_0034EE40
 func_0034B9F0 func_0034EEE0
 func_0034BB70 func_0034F060
 func_0034CF90 func_003505D0
+func_0034D0C0 func_00350710
 # and the other names in them, with their addresses in File 2:
 D_00239CD4 = 0x00249134
 D_00239CE4 = 0x00249140

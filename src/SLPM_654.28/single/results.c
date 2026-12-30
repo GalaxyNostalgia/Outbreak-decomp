@@ -684,7 +684,7 @@ char *func_008381D0(s32 n) {
     s32 len;
     s32 i;
 
-    if (n < 0 || n > 14) {
+    if (n < 0 || n > GAME(14, 16)) {
         return NULL;
     }
     s = (s8 *)D_0023C268->lines;

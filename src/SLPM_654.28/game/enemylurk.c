@@ -189,7 +189,7 @@ void func_006BB1C0(Thing *t) {
 /* Makes a sound now and then. */
 void func_006BB230(Thing *t) {
     if (--t->unk10 <= 0) {
-        t->unk10 = 0x1E;
+        t->unk10 = GAME(0x1E, 0x96);
         func_001B79B0(t, (func_001ADEF0(1) & 0xFFFF) % 2 + 0x32, 0);
     }
     if (NEAR(t)) {

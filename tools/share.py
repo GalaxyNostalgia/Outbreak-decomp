@@ -117,29 +117,35 @@ def objects(t):
     """{function: (words, {index: (type, name, addend)}, object)} of File 1's C, compiled for File 2."""
     out = {}
     for obj in compiled(t):
-        d = obj.read_bytes()
-        shoff, = struct.unpack_from("<I", d, 0x20)
-        size, num, _ = struct.unpack_from("<HHH", d, 0x2E)
-        sh = [struct.unpack_from("<10I", d, shoff + i * size) for i in range(num)]
-        name = lambda strtab, off: d[strtab[4] + off:d.index(b"\0", strtab[4] + off)].decode()
-        sym = next(s for s in sh if s[1] == 2)
-        syms = [struct.unpack_from("<IIIBBH", d, sym[4] + k * 16) for k in range(sym[5] // 16)]
-        rels = {s[7]: s for s in sh if s[1] == 9}
-        for n_off, value, _, info, _, idx in syms:
-            if info & 15 != 2 or idx >= num:
-                continue
-            sec = sh[idx]
-            words = list(struct.unpack("<%dI" % (sec[5] // 4), d[sec[4]:sec[4] + sec[5] // 4 * 4]))
-            while len(words) > 1 and words[-1] == 0 and not is_jump(words[-2]):
-                words.pop()
-            r = {}
-            if idx in rels:
-                s = rels[idx]
-                for k in range(s[5] // 8):
-                    off, i = struct.unpack_from("<II", d, s[4] + k * 8)
-                    q = syms[i >> 8]
-                    r[off // 4] = (i & 255, name(sh[sym[6]], q[0]) if q[0] else ("section", q[5]), q[1])
-            out[name(sh[sym[6]], n_off)] = (words, r, obj.name)
+        out.update(functions_of(obj))
+    return out
+
+
+def functions_of(obj):
+    out = {}
+    d = obj.read_bytes()
+    shoff, = struct.unpack_from("<I", d, 0x20)
+    size, num, _ = struct.unpack_from("<HHH", d, 0x2E)
+    sh = [struct.unpack_from("<10I", d, shoff + i * size) for i in range(num)]
+    name = lambda strtab, off: d[strtab[4] + off:d.index(b"\0", strtab[4] + off)].decode()
+    sym = next(s for s in sh if s[1] == 2)
+    syms = [struct.unpack_from("<IIIBBH", d, sym[4] + k * 16) for k in range(sym[5] // 16)]
+    rels = {s[7]: s for s in sh if s[1] == 9}
+    for n_off, value, _, info, _, idx in syms:
+        if info & 15 != 2 or idx >= num:
+            continue
+        sec = sh[idx]
+        words = list(struct.unpack("<%dI" % (sec[5] // 4), d[sec[4]:sec[4] + sec[5] // 4 * 4]))
+        while len(words) > 1 and words[-1] == 0 and not is_jump(words[-2]):
+            words.pop()
+        r = {}
+        if idx in rels:
+            s = rels[idx]
+            for k in range(s[5] // 8):
+                off, i = struct.unpack_from("<II", d, s[4] + k * 8)
+                q = syms[i >> 8]
+                r[off // 4] = (i & 255, name(sh[sym[6]], q[0]) if q[0] else ("section", q[5]), q[1])
+        out[name(sh[sym[6]], n_off)] = (words, r, obj.name)
     return out
 
 

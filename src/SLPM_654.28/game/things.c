@@ -706,13 +706,13 @@ void func_00606030(void) {
         }
         switch (t->kind) {
         case 1:
-            func_00606150(t, (s8 *)t + 0xD44);
+            func_00606150(t, (s8 *)t + GAME(0xD44, 0xD5C));
             break;
         case 0x29:
-            func_00606150(t, (s8 *)t + 0xD38);
+            func_00606150(t, (s8 *)t + GAME(0xD38, 0xD50));
             break;
         case 0x2D:
-            func_00606150(t, (s8 *)t + 0xD24);
+            func_00606150(t, (s8 *)t + GAME(0xD24, 0xD3C));
             break;
         default:
             func_005E5AF0(t, t->pos, 0xFF);

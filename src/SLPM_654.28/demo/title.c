@@ -246,7 +246,7 @@ void func_00540C40(TitleWork *w) {
 }
 
 void func_00540C60(TitleWork *w) {
-    w->sub = 2;
+    w->sub = GAME(2, 1);
     w->step = 0;
     w->unk3 = 0;
     w->unk8 = 0;
@@ -1571,7 +1571,7 @@ void func_001D55D0(s32 n);
 /* Leaving the select screen: stop the music, free select.tex. */
 void func_00542F70(TitleWork *w) {
     func_001AD470();
-    func_001D55D0(0x1C);
+    func_001D55D0(GAME(0x1C, 0x24));
 }
 
 extern Sprite2D D_005595B0;     /* the save data picture */
