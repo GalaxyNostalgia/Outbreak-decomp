@@ -481,7 +481,7 @@ loop_9:
         FIELD(arg0, s16, 0x242) = (s16)FIELD((F2_D_003AE026 + temp_a1), s8, 0);
 loop_6:
         temp_v0 = FIELD(arg0, s16, 0x242);
-        if (var_v1 < (s16)D_0039A3D0.rootId[temp_v0]) {
+        if (var_v1 < D_0039A3D0.count[temp_v0]) {
             temp_a4 = var_v1 << 6;
             FIELD(((u8 *)(u8 *)arg0 + var_v1), s8, 0x30) = 1;
             var_a2 = 8;

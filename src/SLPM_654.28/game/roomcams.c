@@ -77,8 +77,8 @@ typedef struct {
     u8 unk26;           /* 0x26 */
     u8 unk27;
     f32 unk28;          /* 0x28 */
-    u8 unk2C[8];
-    RoomCam cams[32];   /* 0x34 */
+    u8 unk2C[GAME(8, 4)];
+    RoomCam cams[32];   /* 0x34 (File 2: 0x30) */
 } RoomCams;             /* 0x3334 */
 
 typedef struct {
@@ -829,7 +829,12 @@ void func_00345740(void);
 #include "object.h"
 #include "pcport.h"
 /* The third-person camera takes the place of a camera that nothing holds; all of the room that any camera shows is shown then. */
+#ifdef VERSION_F2
+void pc_show_camera(void) {       /* (its func_0058E7B0 is in f2g5841E0.c) */
+    RoomCams *t = &D_003AEF50;
+#else
 static void show_camera(RoomCams *t) {
+#endif
     DrawObjFull *p = (DrawObjFull *)D_00476DD0 + t->unk24;
     static u8 was;
     u16 i;
@@ -853,7 +858,11 @@ static void show_camera(RoomCams *t) {
     }
     func_00345740();
 }
+#ifdef VERSION_F2
+#define SHOW_CAMERA() pc_show_camera()
+#else
 #define SHOW_CAMERA() show_camera(t)
+#endif
 #else
 #define SHOW_CAMERA() func_00345740()
 #endif

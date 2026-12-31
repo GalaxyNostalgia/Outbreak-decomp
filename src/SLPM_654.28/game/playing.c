@@ -324,6 +324,21 @@ void func_005CDB90(void) {
         F2_func_005CED80();
         return;
     }
+ #ifdef PLATFORM_PC
+    if (D_00720BE0.open == 0 && pc_camera_preview()) {         /* the options window shows the third-person camera while one sets it */
+        func_001AFC60(&D_00476DD0[D_0048BF60.unk1D]);
+        func_0058E7B0();
+        return;
+    }
+    /* the item page and the map stop the game too, but not what our player does with an item */
+    if (pc_pages_pause() && (D_00720BE0.open == 1 || D_00720BE0.open == 2) && D_00389740[5] == 0
+        && D_00476DD0[D_0048BF60.unk1D].act[0] == 1 && D_00476DD0[D_0048BF60.unk1D].act[1] < 12) {
+        func_001AFC60(&D_00476DD0[D_0048BF60.unk1D]);
+        func_006AC510();
+        F2_func_005CED80();
+        return;
+    }
+ #endif
     func_005CDE40();
     if (func_005CDFA0() == 0) {
         if (func_005CDFB0() == 0) {

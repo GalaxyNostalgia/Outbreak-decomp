@@ -523,7 +523,7 @@ loop_14:
         func_00192BE0(temp_s1, (f32 *)(frame + 0x70));
         temp_v1_2 = var_s4 & 0xFFFF;
         temp_a1 = (u8 *)&D_0039A3D0 + (temp_v1_2 * 0x180);
-        temp_a0_2 = &D_0039A3D0.rootId[temp_v1_2];
+        temp_a0_2 = (u16 *)&D_0039A3D0.count[temp_v1_2];
         temp_v1_3 = (u8 *)((temp_v1_2 * 2) + (s32)frame);
         *temp_a0_2 = 0;
         var_a4 = FIELD(temp_v1_3, u16, 0xC0);

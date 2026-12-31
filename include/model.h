@@ -33,10 +33,17 @@ typedef struct {
     Mat44 pose[0x60][6];    /* 0x09820 */
     s16 nroots;             /* 0x12820 */
     u8 unk12822[2];
+#ifndef VERSION_F2
     u16 rootId[0x60];       /* 0x12824 */
     s16 count[0x60];        /* 0x128E4 */
     u8 unk129A4[0xC];
-} RoomObjModel;             /* 0x129B0 */
+#else   /* File 2: the count comes first; an object names its root in a table with its materials */
+    s16 count[0x60];        /* 0x12824 */
+    struct { s16 id; s8 root; s8 nmats; } obj[0x60];    /* 0x128E4 */
+    s32 mats[0x60][0x20];   /* 0x12A64 */
+    u8 unk15A64[0xC];
+#endif
+} RoomObjModel;             /* 0x129B0 (File 2: 0x15A70) */
 
 /* Materials: 0x258 of them (D_004BEEF0; D_004BDA90 says which are in use), a model's listed in
    Slot1468.ids. Colours as in the model file, in another order. */

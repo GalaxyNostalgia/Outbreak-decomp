@@ -742,7 +742,8 @@ void func_0057FBD0(Thing *t) {
         case 1:
             if (((s32)D_00306590.unk1A >= 0x15) && ((s32)D_00306590.unk1A < 0x18)) {
                 temp_a0 = (s16)(-t->rot[1]);
-                temp_a1_2 = (s16)(((var_v1 < 0) ? (s32)(var_v1 + 1) >> 1 : ((temp_a0 < 0) ? -temp_a0 : temp_a0) >> 1));
+                var_v1 = (temp_a0 < 0) ? -temp_a0 : temp_a0;
+                temp_a1_2 = (s16)((var_v1 < 0) ? (s32)(var_v1 + 1) >> 1 : var_v1 >> 1);
                 if (temp_a1_2 != 0) {
                     t->rot[1] += func_006034E0((s16)temp_a0, (s16)temp_a1_2);
                 }

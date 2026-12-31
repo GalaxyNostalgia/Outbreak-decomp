@@ -3492,7 +3492,8 @@ block_50:
         func_001B4380(0x80404040);
     }
     func_001B4320((s32)FIELD(D_006FF510, s16, 0x18), (s32)FIELD(D_006FF510, s16, 0x1A));
-    if (((D_00306590.adjustY < 0) ? (s32)(D_00306590.adjustY + 1) >> 1 : (s8)D_00306590.adjustY >> 1) == 0) {
+    var_a2_2 = (D_00306590.adjustY < 0) ? (s32)(D_00306590.adjustY + 1) >> 1 : (s8)D_00306590.adjustY >> 1;
+    if (var_a2_2 == 0) {
         sprintf((char *)(frame + 0x50), (const char *)D_0070DF30, var_a2_2);
     } else if (var_a2_2 > 0) {
         sprintf((char *)(frame + 0x50), (const char *)D_0070DF38, var_a2_2);
@@ -7742,7 +7743,7 @@ void func_006B72D0(void) {
     FIELD(frame, s16, 0x186) = 0xE0;
     FIELD(frame, s32, 0x188) = 0xA0C00000;
     func_00193920((MapRect2D *)(frame + 0x180));
-    FIELD(frame, s16, 0x180) = (s16)((*D_00281DBC < 0) ? (s32)(*D_00281DBC + 1) >> 1 : (s32) *D_00281DBC >> 1);
+    FIELD(frame, s16, 0x180) = (s16)(var_v1 = (*D_00281DBC < 0) ? (s32)(*D_00281DBC + 1) >> 1 : (s32) *D_00281DBC >> 1);
     FIELD(frame, s16, 0x182) = 0;
     FIELD(frame, s16, 0x184) = (s16)var_v1;
     FIELD(frame, s16, 0x186) = 0x1C0;

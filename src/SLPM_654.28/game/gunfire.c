@@ -1344,6 +1344,11 @@ void func_0062CF10(DrawObjFull *o, u8 item) {
                 func_00682090(o, 0);
             }
         } else {
+ #ifdef PLATFORM_PC
+            if (func_001AF540(o) == 1 && pc_third_person() && o->act[0] == 2) {
+                pc_third_shot(&v3.x, (f32 *)(frame + 0x80));
+            }
+ #endif
             v.z = D_006E6D30[FIELD((D_006E5945 + ((u16)o->unkCA8 * 0x44)), u8, 0)][o->unkB98];
             func_00191410(&v.x, (const f32 *)(frame + 0x80));
             v3.x += v.x;

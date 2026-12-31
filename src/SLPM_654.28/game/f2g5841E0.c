@@ -2180,6 +2180,12 @@ void func_0058B550(DrawObjFull *o, f32 speed) {
 }
 
 
+#ifdef PLATFORM_PC
+void pc_show_camera(void);         /* roomcams.c: the third-person camera in place of this one */
+#define SHOW_CAMERA() pc_show_camera()
+#else
+#define SHOW_CAMERA() func_00345740()
+#endif
 void func_0058E7B0(void) {
     s32 temp_a0;
     s32 temp_a2;
@@ -2253,7 +2259,7 @@ block_14:
             if (FIELD(D_003AEF50, u8, 3) == 0xFF) {
                 goto block_21;
             }
-            func_00345740();
+            SHOW_CAMERA();
             return;
         }
 block_21:
@@ -2271,7 +2277,7 @@ block_21:
             if ((s32)FIELD(((temp_a0 * 0x198) + D_003AEF50), u8, 0x197) < (s32)FIELD(((FIELD(D_003AEF50, u8, 3) * 0x198) + D_003AEF50), u8, 0x197)) {
                 if ((s32)FIELD(D_003AEF50, u8, 0x26) < 8) {
                     FIELD(D_003AEF50, u8, 0x26) += 1;
-                    func_00345740();
+                    SHOW_CAMERA();
                     return;
                 }
                 FIELD(D_003AEF50, s8, 4) = 1;
@@ -2342,7 +2348,7 @@ block_41:
         } else {
             func_0058F230((u8 *)temp_a4_2 + 0x30);
         }
-        func_00345740();
+        SHOW_CAMERA();
     }
 }
 

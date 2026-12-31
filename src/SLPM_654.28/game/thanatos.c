@@ -3429,7 +3429,8 @@ s32 func_006C3270(Thing *t, const f32 *to, u16 heading, u16 frames) {
         FIELD(t, f32, 0x4EC) = temp_f0_2;
         FIELD(t, f32, 0xD7C) = temp_f0_2;
         t->unkC = (s16)temp_lo;
-        if ((((u16)t->rot[1] < var_a2) ? var_a2 - (u16)t->rot[1] : (u16)t->rot[1] - var_a2) >= 0x8001) {
+        var_a0 = ((u16)t->rot[1] < var_a2) ? var_a2 - (u16)t->rot[1] : (u16)t->rot[1] - var_a2;
+        if (var_a0 >= 0x8001) {
             var_a0 = 0x10000 - var_a0;
         }
         if (var_a2 < (u16)t->rot[1]) {

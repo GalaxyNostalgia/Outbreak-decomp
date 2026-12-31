@@ -363,6 +363,13 @@ Thing *func_0062D3B0(DrawObjFull *o, f32 range) {
 
     u8 *temp_a2;
 
+ #ifdef PLATFORM_PC
+    if (func_001AF540(o) == 1 && pc_third_person()) {          /* nothing is picked for him: he aims at what the camera looks at */
+        o->unkCD4 = 0;
+        o->unkCDC = 0xFF;
+        return NULL;
+    }
+ #endif
     if ((func_001AF4D0() == 1) && (o->type == 0) && (o->isNpc != 0)) {
         temp_a2 = o->unk1068;
         if (temp_a2 != NULL) {
@@ -3428,7 +3435,8 @@ void func_0062E950(DrawObjFull *o) {
     }
     temp_s1 = var_a0 & 0xFFFF;
     if (D_00306590.unkC != 0) {
-        var_v1 = ((D_00306590.unk1A == 0xF) ? 6 : 0xC) >> 1;
+        var_a0_2 = (D_00306590.unk1A == 0xF) ? 6 : 0xC;
+        var_v1 = var_a0_2 >> 1;
         if (var_a0_2 < 0) {
             var_v1 = (s32)(var_a0_2 + 1) >> 1;
         }
@@ -7217,6 +7225,11 @@ void func_006307E0(DrawObjFull *o) {
         var_s1 = 1;
     }
     if (o->ctrl.rmag < 0x10) {
+ #ifdef PLATFORM_PC
+        if (func_001AF540(o) == 1) {
+            pc_stick_released();
+        }
+ #endif
         o->unkFAA = 0;
         o->unkFA8 = 0;
         o->unkBA0 &= 0xFF7FFFFF;
@@ -7297,8 +7310,23 @@ void func_006307E0(DrawObjFull *o) {
                 o->unkFAA = 1;
                 o->unkFA8 = o->ctrl.rangle;
             }
+ #ifdef PLATFORM_PC
+            temp_a1_2 = ((s16)((((s16)(func_00346C50(D_00306338, D_00306344))) & 0xFFF0))) + ((s16)((o->ctrl.rangle & 0xFFF0)));
+            if (func_001AF540(o) == 1 && pc_third_person()) {
+                o->unkFAA = 0;
+            } else if (func_001AF540(o) == 1) {
+                s16 kept = pc_stick_heading((s16)func_00346C50(D_00306338, D_00306344) & 0xFFF0, o->ctrl.rangle & 0xFFF0, o->unk92, *D_003AEF54, D_00306590.unk1C);
+
+                if (pc_improved(PC_DIRECTION)) {
+                    temp_a1_2 = kept;
+                    o->unkFAA = 0;
+                }
+            }
+            *D_003AEF54 = 0;
+ #else
             *D_003AEF54 = 0;
             temp_a1_2 = ((s16)((((s16)(func_00346C50(D_00306338, D_00306344))) & 0xFFF0))) + ((s16)((o->ctrl.rangle & 0xFFF0)));
+ #endif
             temp_a2 = (temp_a1_2 - o->unk92) & 0xFFFF;
             if ((o->unkFAA == 0) || (o->act[0] != 2) || (var_s0_2 = temp_a2 & 0xFFFF, (o->act[1] != 0x32))) {
                 o->unkBCE = temp_a1_2;
@@ -11570,7 +11598,8 @@ block_11:
             temp_v0 = func_00543800(o, func_005A9680);
             if (temp_v0 != NULL) {
                 if (D_00306590.unkC != 0) {
-                    var_v1 = ((o->unkB9B == 2) ? 0x22 : 0x1A) >> 1;
+                    var_a0 = (o->unkB9B == 2) ? 0x22 : 0x1A;
+                    var_v1 = var_a0 >> 1;
                     if (var_a0 < 0) {
                         var_v1 = (s32)(var_a0 + 1) >> 1;
                     }
@@ -13242,7 +13271,29 @@ void func_00646570(DrawObjFull *o) {
     temp_a1 = o->unkBA0;
     o->unkBA0 = temp_a1 & ~0x400;
     o->unkBA4 |= 0x100;
+ #ifdef PLATFORM_PC
+    if (func_001AF540(o) == 1 && pc_third_person() && (o->act[1] <= 6 || o->act[1] == 9 || o->act[1] == 0xC)) {
+        s16 pitch;
+
+        pc_third_aim(&o->unk92, &pitch);
+        o->unkBC8 = pitch - o->unkCD4;
+    }
+ #endif
     ((s16 (*)(DrawObjFull *, s32)) F2_D_0071FFB0[o->act[1]])(o, temp_a1);
+ #ifdef PLATFORM_PC
+    if (func_001AF540(o) == 1 && pc_third_person()) {
+        f32 frame;
+        f32 share;
+        f32 side;
+        f32 ahead;
+        f32 turn;
+        s32 can = o->act[0] == 2 && (o->act[1] <= 2 || o->act[1] == 9 || o->act[1] == 0xC) && !(o->unkBA0 & GAME(0x1F0, 0x1E8));
+
+        if (pc_third_walk(can ? o->ctrl.rmag : 0, o->ctrl.rangle, o->unkB9B >= 2, &frame, &share, &side, &ahead, &turn) && can) {
+            pc_walk_aiming(o, frame, share, side, ahead, turn);
+        }
+    }
+ #endif
 }
 #endif
 
@@ -14264,6 +14315,11 @@ s32 func_00555210(DrawObjFull *o) {
     s32 temp_v1_3;
     u8 *temp_v1_2;
 
+ #ifdef PLATFORM_PC   /* the camera turns him, not the stick */
+    if (func_001AF540(o) == 1 && pc_third_person()) {
+        o->ctrl.cur &= ~0xF;
+    }
+ #endif
     if ((o->type == 0) && (func_0061D9A0(o) != 0)) {
         return 1;
     }
@@ -14492,6 +14548,11 @@ void func_00556800(DrawObjFull *o, s32 a) {
 
     u8 *temp_v1;
 
+ #ifdef PLATFORM_PC
+    if (func_001AF540(o) == 1 && pc_third_person()) {
+        return;
+    }
+ #endif
     var_s0 = NULL;
     if ((o->type != 1) && (o->kind == D_0048BF60.unk1D)) {
         if ((func_001AF4D0() == 1) && (o->isNpc != 0) && (func_008330E0(o) != 0)) {

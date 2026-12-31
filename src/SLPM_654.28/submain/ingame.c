@@ -447,6 +447,9 @@ void func_00341B80(void) {
     func_00552030();
     func_00543860();
     func_001AE9C0(0x6C, (void *)1);
+ #ifdef PLATFORM_PC
+    pc_draw_late();
+ #endif
     if (D_0048BF60.unk28 != 0) {
         var_s1_2 = D_0035FFD0.things;
         var_s0_3 = 0;
@@ -1593,6 +1596,11 @@ s32 func_00347BB0(DrawObjFull *o) {
         FIELD(D_0023BCF8, s64, 8) = 1;
         D_0023BCF8 += 0x10;
         var_f1 = FIELD(FIELD(o->model, u8 *, 0x820), f32, 0x34) - 200.0f;
+ #ifdef PLATFORM_PC
+        if (pc_improved(PC_SHADOWS)) {
+            var_f1 = shadow_end(o, var_f1);
+        }
+ #endif
         if (var_f1 == 0.0f) {
             var_f1 = D_00239E0C;
         }
