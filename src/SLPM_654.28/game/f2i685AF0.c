@@ -836,7 +836,7 @@ void F2_func_0070CD70(u8 *arg0) {
         FIELD(arg0, u8, 0xC56) = (u8)FIELD(arg0, u8, 0xB);
         temp_a0 = FIELD(arg0, u8, 0xC56);
         if (temp_a0 < (u32)D_0023BE14) {
-            temp_v0 = (u8 *)(D_00476DD0->unk38 + (temp_a0 * 0x1100));
+            temp_v0 = (u8 *)((u8 *)D_00476DD0->unk38 + (temp_a0 * 0x1100));
             var_f0 = FIELD(temp_v0, f32, 8);
             FIELD(arg0, f32, 0xD18) = (f32)FIELD(temp_v0, f32, 0);
             FIELD(arg0, f32, 0xD1C) = (f32)FIELD(temp_v0, f32, 4);

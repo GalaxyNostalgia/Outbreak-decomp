@@ -1498,12 +1498,12 @@ block_13:
             FIELD(arg0, s16, 0x9A) = 0x2000;
             var_s0 = ((s16)(func_00346C50(arg0->unk38, (f32 *) &arg0->unkC50))) - arg0->unk92;
             if (var_s0 < 0) {
-                var_s0 = (s32)(var_s0 + 0xFF00);
+                var_s0 += 0x10000;
             }
             temp_v1 = FIELD(arg0, s16, 0x9A);
-            if (var_s0 >= temp_v1) {
+            if (var_s0 - 0x100 >= temp_v1) {
                 var_s0_2 = temp_v1;
-            } else if (var_s0 < temp_v1) {
+            } else if (var_s0 + 0x100 < temp_v1) {
                 var_s0_2 = var_s0 + ((func_001ADEF0(0x200) & 0xFFFF) - 0x100);
                 F2_func_006F1C10((u8 *) arg0);
             } else {
@@ -1589,12 +1589,12 @@ block_10:
             FIELD(arg0, s16, 0x9A) = 0x2000;
             var_s0 = ((s16)(func_00346C50(arg0->unk38, (f32 *) &arg0->unkC50))) - arg0->unk92;
             if (var_s0 < 0) {
-                var_s0 = (s32)(var_s0 + 0xFF00);
+                var_s0 += 0x10000;
             }
             temp_v1 = FIELD(arg0, s16, 0x9A);
-            if (var_s0 >= temp_v1) {
+            if (var_s0 - 0x100 >= temp_v1) {
                 var_s0_2 = temp_v1;
-            } else if (var_s0 < temp_v1) {
+            } else if (var_s0 + 0x100 < temp_v1) {
                 var_s0_2 = var_s0 + ((func_001ADEF0(0x200) & 0xFFFF) - 0x100);
                 F2_func_006F1C10((u8 *) arg0);
             } else {

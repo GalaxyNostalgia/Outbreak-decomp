@@ -554,7 +554,7 @@ void F2_func_00629910(Obj250L *arg0) {
     }
     var_s0 = 0;
     while (var_s0 < (s32)arg0->nparts) {
-        arg0->unkF4[var_s0] = func_00621060(arg0, FIELD((arg0->partIds + (var_s0 * 4)), EffectPart *, 0x20), (s32)arg0->partIds[var_s0], 4);
+        arg0->unkF4[var_s0] = func_00621060(arg0, FIELD(((u8 *)arg0->partIds + (var_s0 * 4)), EffectPart *, 0x20), (s32)arg0->partIds[var_s0], 4);
         var_s0 += 1;
     }
     arg0->unkE -= 2;

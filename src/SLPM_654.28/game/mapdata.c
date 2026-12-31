@@ -3270,7 +3270,7 @@ block_14:
                             func_001B4380(0x80008080);
                         }
                         func_001B4320(0x96, var_s0);
-                        func_001B43C0((const char *)(FIELD((F2_func_001C1D40() + (var_s1 * 4)), u8 *, 0)));
+                        func_001B43C0((const char *)(FIELD(((u8 *)F2_func_001C1D40() + (var_s1 * 4)), u8 *, 0)));
                         func_001B4380(0x80808080);
                     }
                     var_s0 += 0x14;
@@ -3344,7 +3344,7 @@ block_50:
         } else {
             func_001B4380(0x80404040);
         }
-        func_001B43C0((const char *)(FIELD((F2_func_001C1D80() + (var_s3 * 4)), u8 *, 0)));
+        func_001B43C0((const char *)(FIELD(((u8 *)F2_func_001C1D80() + (var_s3 * 4)), u8 *, 0)));
         var_s0_2 += 1;
         var_s3 += 1;
     } while ((s32)var_s0_2 < 7);
@@ -3362,11 +3362,11 @@ block_50:
     func_001B43C0((const char *)(frame + 0xD8));
     temp_s1 = D_006FF540[D_00306590.unk2C];
     func_001B4320((s32)D_006FF4F0[1][0], (s32)D_006FF4F0[1][1]);
-    func_001B43C0((const char *)(FIELD((F2_func_001C1D60() + (FIELD(temp_s1, u8, 0) * 4)), u8 *, 0)));
+    func_001B43C0((const char *)(FIELD(((u8 *)F2_func_001C1D60() + (FIELD(temp_s1, u8, 0) * 4)), u8 *, 0)));
     func_001B4320((s32)D_006FF4F0[2][0], (s32)D_006FF4F0[2][1]);
-    func_001B43C0((const char *)(FIELD((F2_func_001C1D60() + (temp_s1[1] * 4)), u8 *, 0)));
+    func_001B43C0((const char *)(FIELD(((u8 *)F2_func_001C1D60() + (temp_s1[1] * 4)), u8 *, 0)));
     func_001B4320((s32)D_006FF4F0[3][0], (s32)D_006FF4F0[3][1]);
-    func_001B43C0((const char *)(FIELD((F2_func_001C1D60() + (temp_s1[2] * 4)), u8 *, 0)));
+    func_001B43C0((const char *)(FIELD(((u8 *)F2_func_001C1D60() + (temp_s1[2] * 4)), u8 *, 0)));
     func_001B4320((s32)D_006FF4F0[4][0], (s32)D_006FF4F0[4][1]);
     if (D_00720BE1 == 1) {
         func_001B4380(0x80808080);
@@ -3904,7 +3904,7 @@ void func_006A6D60(MapView *v) {
             FIELD(v, s16, 0x26) = (s16)(s32)(FIELD(v, f32, 0x20) * (((f32)FIELD(temp_s0, s16, 0x4E) / 100.0f) * FIELD(v, f32, 0x1C)));
             FIELD(v, s16, 0x28) = 0;
             FIELD(v, s16, 0x2A) = 0;
-            FIELD(v, s16, 0x16) = (s16)(s32)(FIELD(v, f32, 0x20) * (FIELD(v, f32, 0x1C) * ((FIELD((D_00476DD0->unk38 + (D_0048BF60.unk1D * 0x1100)), f32, 0) - (f32)FIELD(temp_s0, s16, 0x4A)) / 100.0f)));
+            FIELD(v, s16, 0x16) = (s16)(s32)(FIELD(v, f32, 0x20) * (FIELD(v, f32, 0x1C) * ((FIELD(((u8 *)D_00476DD0->unk38 + (D_0048BF60.unk1D * 0x1100)), f32, 0) - (f32)FIELD(temp_s0, s16, 0x4A)) / 100.0f)));
             var_v1 = (s32)(FIELD(v, f32, 0x20) * (FIELD(v, f32, 0x1C) * ((FIELD(((u8 *)&D_00476DD0->unk38[2] + (D_0048BF60.unk1D * 0x1100)), f32, 0) - (f32)FIELD(temp_s0, s16, 0x4E)) / 100.0f)));
         }
         FIELD(v, s16, 0x18) = (s16)var_v1;

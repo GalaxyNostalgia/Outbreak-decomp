@@ -1559,7 +1559,7 @@ loop_9:
     if ((var_v0 < 0) || (var_v0 >= *D_00395EAC)) {
         return 0;
     }
-    if ((1 << (temp_a0 & 0x1F)) & FIELD((&(*D_00710C00)[temp_a0 >> 5] + (var_v0 * 0xC)), s32, 0)) {
+    if ((1 << (temp_a0 & 0x1F)) & FIELD(((u8 *)(&(*D_00710C00)[temp_a0 >> 5]) + (var_v0 * 0xC)), s32, 0)) {
         return 0;
     }
     var_v0 += 1;

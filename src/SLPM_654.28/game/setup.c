@@ -1078,7 +1078,7 @@ void func_006AB120(void) {
     if (temp_v0 != 0) {
         var_s2 = F2_D_0076A6E0;
         var_s1 = F2_D_0076A6A0;
-        var_a2 = temp_s0;
+        var_a2 = temp_s0 + 8;
         var_a0 = 0;
         while (var_a0 < FIELD(D_00306590.unk4C, s32, 0xA0004)) {
             var_a0 += 1;
@@ -1089,7 +1089,7 @@ void func_006AB120(void) {
             var_s1 += 4;
         }
     }
-    temp_s0_2 = (s32)((u8 *)temp_s0 + temp_v0) & ~0x3F;
+    temp_s0_2 = (s32)((u8 *)temp_s0 + temp_v0 + 0x3F) & ~0x3F;
     sprintf((char *)(frame + 0x40), (const char *)F2_D_00755030, D_00306590.unk1A);
     temp_v0_2 = func_001CFBB0((const char *)(frame + 0x40), (u8 *) temp_s0_2, 0x10001, 0);
     var_v1 = temp_s0_2 + temp_v0_2;

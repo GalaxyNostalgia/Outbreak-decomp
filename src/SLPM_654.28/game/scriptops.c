@@ -1422,7 +1422,7 @@ void func_005BF080(void) {
         tab = (s32 *)(base + 4);
         memset(&D_0070E530, 0, sizeof(D_0070E530));
         if (*tab != 0) {
-            D_0070E530.dur = e->dur / 2;
+            D_0070E530.dur = GAME(e->dur / 2, D_00306590.unkC != 0 ? e->dur / 2 : e->dur);
             D_0070E530.index = e->fx;
             D_0070E530.data = (s32 *)(base + tab[D_0070E530.index * 2]);
             n = tab[D_0070E530.index * 2 + 1];
@@ -2386,6 +2386,7 @@ s32 func_001AF540(DrawObjFull *o);
 /* The kind-5 zone with id args[0] armed with one of args[1..4] (picked at random by the
    difficulty's table): none when it's -1, already among the scene's (up to 8) or meant for
    another character (high half: 8 any). */
+#ifndef VERSION_F2
 s32 func_00661040(u32 *args) {
     Zone *z;
     s32 id = args[0];
@@ -2438,6 +2439,74 @@ s32 func_00661040(u32 *args) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_00308096;
+void func_005A8D50(Zone *z);
+
+s32 func_00661040(u32 *args) {
+    u8 frame[0x40];
+    Zone *var_s1;
+    s32 temp_a1;
+    s32 var_a3;
+    u32 temp_a1_2;
+    u32 temp_s0;
+
+    u8 *temp_v1;
+
+    temp_s0 = FIELD(args, u32, 0);
+    FIELD(frame, s32, 0x30) = FIELD(args, s32, 4);
+    FIELD(frame, s32, 0x34) = FIELD(args, s32, 8);
+    FIELD(frame, s32, 0x38) = FIELD(args, s32, 0xC);
+    FIELD(frame, s32, 0x3C) = FIELD(args, s32, 0x10);
+    if (D_0023BD88 == 0x80) {
+        return 0;
+    }
+    if (func_001AF540(&D_00476DD0[D_0048BF60.unk1D]) == 0) {
+        return 0;
+    }
+    var_s1 = D_0023BD90;
+loop_24:
+    if (var_s1 == NULL) {
+        return 0;
+    }
+    if (var_s1->kind == 5) {
+        if (var_s1->u.id != temp_s0) {
+            var_s1 = var_s1->next;
+            goto loop_24;
+        }
+        temp_v1 = (u8 *)((D_0048BF60.unkBA * 4) + (s32)frame);
+        temp_a1 = FIELD(temp_v1, s32, 0x30);
+        if (temp_a1 == -1) {
+            return 0;
+        }
+        var_a3 = 0;
+loop_14:
+        if (var_a3 >= (s32) *D_0048AEA9) {
+            temp_a1_2 = (u32)(temp_a1 & 0xFFFF0000) >> 0x10;
+            if ((temp_a1_2 != 8) && (temp_a1_2 != FIELD(((u8 *)&D_00476DD0->unkB98 + (D_0048BF60.unk1D * 0x1100)), u8, 0))) {
+                return 0;
+            }
+            if (var_s1->on == 0) {
+                if (F2_D_00308096 != 0) {
+                    func_005A8D50(var_s1);
+                }
+            }
+            func_00593FA0(var_s1);
+            var_s1->on = 1;
+            var_s1->unk32 -= 1;
+            var_s1->unk52 = (u16)FIELD(temp_v1, s16, 0x30) | 0x4000;
+            return 0;
+        }
+        if (FIELD(((u8 *)(u8 *)&D_0048AC10 + (var_a3 * 2)), u16, 0x12F6) == (u16)FIELD(temp_v1, s16, 0x30)) {
+            return 0;
+        }
+        var_a3 += 1;
+        goto loop_14;
+    }
+    var_s1 = var_s1->next;
+    goto loop_24;
+}
+#endif
 
 void func_005A8D50(Zone *z);
 

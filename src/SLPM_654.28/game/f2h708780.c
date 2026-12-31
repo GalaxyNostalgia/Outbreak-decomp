@@ -3493,7 +3493,7 @@ loop_6:
         var_s0->unkE = 0x12C;
         if (arg0->unkC38 < (u32)D_0023BE14) {
             var_s1 = (s16)(F2_func_00710070((u8 *)arg0, (s32) &D_00476DD0[arg0->unkC38]));
-            temp_v1 = (u8 *)(D_00476DD0->unk38 + (arg0->unkC38 * 0x1100));
+            temp_v1 = (u8 *)((u8 *)D_00476DD0->unk38 + (arg0->unkC38 * 0x1100));
             FIELD((frame + 0x40), f32, 0) = FIELD(temp_v1, f32, 0);
             FIELD((frame + 0x40), f32, 4) = (f32)FIELD(temp_v1, f32, 4);
             FIELD((frame + 0x40), f32, 8) = (f32)FIELD(temp_v1, f32, 8);

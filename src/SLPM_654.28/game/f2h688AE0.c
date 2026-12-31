@@ -642,7 +642,7 @@ loop_10:
         if (var_a4 >= *D_00395EAC) {
             return 0;
         }
-        if ((1 << (temp_v1 & 0x1F)) & FIELD((&(*D_00710C00)[temp_v1 >> 5] + (var_a4 * 0xC)), s32, 0)) {
+        if ((1 << (temp_v1 & 0x1F)) & FIELD(((u8 *)(&(*D_00710C00)[temp_v1 >> 5]) + (var_a4 * 0xC)), s32, 0)) {
             return 0;
         }
         var_a4 += 1;

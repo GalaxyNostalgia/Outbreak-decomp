@@ -1605,7 +1605,7 @@ s32 func_00347BB0(DrawObjFull *o) {
             temp_v1 = (u8 *)(temp_s3 + ((var_v0 + var_s6) * 2));
             if (FIELD(temp_v1, u16, 2) != 0) {
                 var_s4 = FIELD(temp_v1, u16, 4);
-                func_00190ED0((Mat44 *)D_0035D310.m[0], (const Mat44 *)(FIELD((o->model + (FIELD(temp_v1, u16, 0) * 4)), f32 *, 0x820)));
+                func_00190ED0((Mat44 *)D_0035D310.m[0], (const Mat44 *)(FIELD(((u8 *)o->model + (FIELD(temp_v1, u16, 0) * 4)), f32 *, 0x820)));
                 var_s5 = 0;
                 while (var_s5 < (s32)FIELD(temp_v1, u16, 2)) {
                     func_00347D60((Vec3 *)(temp_s2 + (var_s4 * 0xC)));

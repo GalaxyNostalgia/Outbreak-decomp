@@ -956,7 +956,7 @@ void F2_func_006BBA00(void) {
 
     D_00723EA0[0] = (u16)D_0048BF60.unkC0;
     if (func_001AF510() == 1) {
-        var_v1 = FIELD((&D_00476DD0->ctrl.cur + (D_0048BF60.unk1D * 0x1100)), u32, 0);
+        var_v1 = FIELD(((u8 *)&D_00476DD0->ctrl.cur + (D_0048BF60.unk1D * 0x1100)), u32, 0);
     } else {
         var_v1 = D_00476DD0->ctrl.cur;
     }

@@ -1330,7 +1330,7 @@ s32 F2_func_006B3710(u8 *arg0, s32 arg1) {
         return 0;
     }
     if (D_00476DD0[temp_v1].active != 0) {
-        temp_v1_2 = (u8 *)(D_00476DD0->unk38 + temp_a2);
+        temp_v1_2 = (u8 *)((u8 *)D_00476DD0->unk38 + temp_a2);
         FIELD(&v.x, f32, 0) = FIELD(temp_v1_2, f32, 0);
         FIELD(&v.x, f32, 4) = (f32)FIELD(temp_v1_2, f32, 4);
         FIELD(&v.x, f32, 8) = (f32)FIELD(temp_v1_2, f32, 8);

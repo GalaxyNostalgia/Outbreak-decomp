@@ -741,6 +741,7 @@ def main():
         txt = f'#include "common.h"\n#ifdef VERSION_F2\n{heads[len('#include "common.h"') + 1:]}\n{own_types}' + "\n".join(sorted(ext)) + "\n\n"
         for f, (x, y) in both.items():
             txt += f"#if DRAFT_{f[5:]} == 0\n{x}#else\n{y}#endif\n\n"
+        txt = re.sub(r"\bu\.def\b", "u.id", txt)                      # (a Zone's 0x40: here nearly always the number)
         Path(a.file).write_text(txt + "#endif\n")
     Path(a.out).write_text("\n".join(res))
     print(f"{len(res)} drafts; called without a prototype: {' '.join(sorted(c for c in calls if c not in sigs and c not in bodies and c not in given and c not in have)) or 'none'}")

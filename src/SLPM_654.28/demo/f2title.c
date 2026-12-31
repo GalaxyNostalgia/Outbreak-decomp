@@ -8106,7 +8106,7 @@ block_113:
                             func_001B4300(0x12);
                             temp_s0 = FIELD(((FIELD(arg0, u8, 0xD) * 4) + ((FIELD(arg0, u8, 0xC) << 5) + (u8 *)arg1)), s32, 0x7914);
                             if (temp_s0 >= 0) {
-                                func_001B43C0(FIELD((F2_func_001C1CC0() + (temp_s0 * 4)), u8 *, 0));
+                                func_001B43C0(FIELD(((u8 *)F2_func_001C1CC0() + (temp_s0 * 4)), u8 *, 0));
                             }
                         }
                     }
