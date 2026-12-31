@@ -337,7 +337,7 @@ void func_006030A0(Thing *t, s16 motion, u32 blend, f32 start) {
     m += 2;
     for (i = 0; i < t->anims->per; i++) {
         if (t->layers[i].unk10[0xB] == 0) {
-            func_0055B6D0(t, t->anims, *(s16 *)m, i, start, (f32)blend);
+            func_0055B6D0(t, t->anims, *(s16 *)m, i, start, (f32)GAME(blend, (s32)blend));
             t->layers[i].frame = *(s16 *)m;
         }
     }
@@ -1704,6 +1704,7 @@ void func_00657DC0(Thing *t) {
 
 /* (0 walking, 1 fast) turning on the spot first when they are behind it; strikes when near enough. */
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_00657EE0(Thing *t) {
     u32 a;
     u16 rot;
@@ -1782,6 +1783,146 @@ void func_00657EE0(Thing *t) {
         t->rot[1] += func_00605690(t, t->unkC44, t->unkBDA, 0x6AA4, t->unkC84);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00657EE0(Thing *t) {
+    f32 var_f0;
+    f32 var_f0_2;
+    f32 var_f2;
+    f32 var_f2_2;
+    s16 temp_v1_4;
+    s16 var_v1;
+    s32 var_v0;
+    s32 var_v0_2;
+    s64 temp_v1_3;
+    u16 temp_v1_2;
+    u32 temp_a0;
+    u32 temp_v0;
+
+    u32 var_a0;
+
+    if ((func_00604000(t, 0xFA) != 0) && (func_006035C0(t, D_0023BF28, 0x6388, 190.0f, 0x35) != 0)) {
+        t->act[0] = 2;
+        t->act[1] = 0;
+        t->act[2] = 0xFF;
+        t->act[3] = 0;
+        func_0055C030(t, D_0023BF20);
+        return;
+    }
+    if (t->unkBF8[t->unkC26] < 0xFA) {
+        func_00658520(t);
+        t->unkC30 = 0;
+        return;
+    }
+    switch (t->act[2]) {
+    case 0xFF:
+        t->unkC36 = 0x13;
+    case 0:
+        if (func_006055F0(t, t->unkC44, 0x3FFC) == 0) {
+            t->act[2] = 2;
+            t->unkE = (s16)(0xB4 / (s32)D_0023BF7C);
+            temp_v1_2 = (u16)t->rot[1];
+            var_a0 = func_00346C50(t->pos, t->unkC44) & 0xFFFF;
+            if (var_a0 < temp_v1_2) {
+                var_a0 += 0x10000;
+            }
+            temp_a0 = var_a0 - temp_v1_2;
+            if (temp_a0 >= 0x8001) {
+                temp_v0 = temp_a0 - 0x8000;
+                if (temp_v0 >= 0x5551) {
+                    if ((s32)temp_v0 >= 0) {
+                        var_f2 = (f32)temp_v0;
+                    } else {
+                        var_f2 = 2.0f * (f32)((temp_v0 >> 1) | (temp_v0 & 1));
+                    }
+                    if ((s32)D_0023BF7C >= 0) {
+                        var_f0 = (f32)D_0023BF7C;
+                    } else {
+                        var_f0 = 2.0f * (f32)(((u8)D_0023BF7C >> 1) | (D_0023BF7C & 1));
+                    }
+                    var_v0 = (s32) -(((65536.0f * (var_f2 / (f32)0x5555)) / 360.0f) * var_f0);
+                } else {
+                    var_v0 = -(D_0023BF7C * 0xB6);
+                }
+                t->unk9A = (s16)var_v0;
+                func_00658760(t, 4, 0, 0.0f, 10.0f);
+            } else {
+                if (temp_a0 >= 0x5551) {
+                    if ((s32)temp_a0 >= 0) {
+                        var_f2_2 = (f32)temp_a0;
+                    } else {
+                        var_f2_2 = 2.0f * (f32)((temp_a0 >> 1) | (temp_a0 & 1));
+                    }
+                    if ((s32)D_0023BF7C >= 0) {
+                        var_f0_2 = (f32)D_0023BF7C;
+                    } else {
+                        var_f0_2 = 2.0f * (f32)(((u8)D_0023BF7C >> 1) | (D_0023BF7C & 1));
+                    }
+                    var_v0_2 = (s32)(((65536.0f * (var_f2_2 / (f32)0x5555)) / 360.0f) * var_f0_2);
+                } else {
+                    var_v0_2 = D_0023BF7C * 0xB6;
+                }
+                t->unk9A = (s16)var_v0_2;
+                func_00658760(t, 5, 0, 0.0f, 10.0f);
+            }
+            return;
+        }
+        t->act[2] = 1;
+        if (t->act[1] == 0) {
+            func_00658760(t, 2, 0, 0.0f, 10.0f);
+        } else {
+            func_00658760(t, 3, 0, 0.0f, 10.0f);
+        }
+    default:
+        if ((s8)t->padC83 != 0) {
+            var_v1 = t->rot[1] + func_00605690(t, t->unkC44, (s32)t->unkBDC, 0xE38, 0);
+        } else {
+            var_v1 = t->rot[1] + func_00605690(t, t->unkC44, (s32)t->unkBDA, 0x6AA4, t->unkC84);
+        }
+        t->rot[1] = var_v1;
+        break;
+    case 1:
+        if (t->act[1] == 0) {
+            func_006567C0(t, 2);
+        } else {
+            func_006567C0(t, 3);
+        }
+        temp_v1_3 = (s64)func_0055C030(t, D_0023BF20) << 0x38;
+        t->unkC--;
+        if ((((s16)(t->unkC)) <= 0) && (((s8)((temp_v1_3 >> 0x38))) > 0)) {
+            func_00659AE0(t);
+        }
+        if ((s8)t->padC83 != 0) {
+            var_v1 = t->rot[1] + func_00605690(t, t->unkC44, (s32)t->unkBDC, 0xE38, 0);
+        } else {
+            var_v1 = t->rot[1] + func_00605690(t, t->unkC44, (s32)t->unkBDA, 0x6AA4, t->unkC84);
+        }
+        t->rot[1] = var_v1;
+        break;
+    case 2:
+        func_0055C030(t, D_0023BF20);
+        t->rot[1] += t->unk9A;
+        if (t->layers[0].unk0 < t->layers[0].unk4) {
+            if ((func_006055F0(t, t->unkC44, 0x71C) == 0) || (temp_v1_4 = t->unkE - 1, t->unkE = temp_v1_4, (((s16)(temp_v1_4)) <= 0))) {
+                t->act[2] = 1;
+                if (t->act[1] == 0) {
+                    func_00658760(t, 2, 0, 0.0f, 10.0f);
+                } else {
+                    func_00658760(t, 3, 0, 0.0f, 10.0f);
+                }
+                return;
+            }
+        } else {
+            t->act[2] = 1;
+            if (t->act[1] == 0) {
+                func_00658760(t, 2, 0, 0.0f, 10.0f);
+            } else {
+                func_00658760(t, 3, 0, 0.0f, 10.0f);
+            }
+        }
+        break;
+    }
+}
+#endif
 #endif
 
 /* The same, swiping. */

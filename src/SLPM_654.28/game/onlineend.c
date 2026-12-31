@@ -488,7 +488,7 @@ s32 F2_func_001CE640(void);
 void F2_func_0034DBC0(s32 arg0);
 s32 F2_func_0034E530(s32 arg0);
 void func_001AEC40(s32 arg0);
-s32 func_001AECB0(void);
+void func_001AECB0(void *);
 void func_001AEE30(void);
 void func_001B3960(void);
 void func_0034A970(void);
@@ -746,7 +746,7 @@ block_77:
         }
         F2_func_001C2930();
         if (*D_003064D0 & 0x8000) {
-            func_001AECB0();
+            func_001AECB0(F2_D_001B3FA0);
             func_001B3960();
             D_00306590.unk3C = 0;
             func_00349E20();

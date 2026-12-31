@@ -522,6 +522,7 @@ u8 *func_005C06B0(void) {
 /* Sets one of the message's characters up as unkB98, from the player who is it when there is one (whose
    model it takes when it's the detailed one). */
 #ifdef NON_MATCHING   /* the character's copy for the loop */
+#ifndef VERSION_F2
 void func_005C0720(DrawObjFull *o, MsgSet *s, s32 high) {
     s32 i;
     u8 chr;
@@ -566,6 +567,55 @@ found:
         D_0035FFD0.chr[who] = 0xFF;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005C0720(DrawObjFull *o, MsgSet *s, s32 high) {
+    s64 temp_s3_2;
+    s64 var_s4;
+    s64 var_s6;
+    u8 temp_s3;
+
+    u8 temp_s5;
+
+    var_s6 = 0;
+    var_s4 = -1;
+    temp_s5 = o->unkB98;
+loop_4:
+    if (var_s6 >= 8) {
+        s->unk1[1] = 1;
+    } else if (D_0035FFD0.chr[var_s6] == temp_s5) {
+        s->unk1[1] = 0;
+        temp_s3 = o->kind;
+        memcpy(o, &D_00476DD0[var_s6], 0x1100);
+        o->kind = temp_s3;
+        var_s4 = (s8)(var_s6);
+    } else {
+        var_s6 += 1;
+        goto loop_4;
+    }
+    o->active = 1;
+    o->visible = 0;
+    o->act[0] = 6;
+    o->act[3] = 0;
+    o->act[2] = 0;
+    o->act[1] = 0;
+    o->unkB38 = 0;
+    o->unkBB4 = 0;
+    o->unkB98 = temp_s5;
+    o->unk1E2 = D_00306590.unk1C;
+    memset(&o->unkB3C, 0, 0x50);
+    s->type = 0;
+    s->id = (s32)o;
+    temp_s3_2 = (s8)(var_s4);
+    s->unk1[2] = (u8)high;
+    o->unk54D = (u8)high;
+    s->unk1[0] = (u8)var_s4;
+    if ((temp_s3_2 != -1) && ((s8)s->unk1[2] == 1)) {
+        s->unk1[1] = 1;
+        func_005BB710((s32)temp_s3_2, &D_00476DD0[temp_s3_2]);
+        D_0035FFD0.chr[temp_s3_2] = 0xFF;
+    }
+}
+#endif
 #endif
 
 #define ALIGNED(n) ((n) & ~3)

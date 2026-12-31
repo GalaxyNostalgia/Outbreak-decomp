@@ -691,7 +691,7 @@ void F2_func_006CA1C0(void);
 s32 func_001AD190(s32 n);
 s32 func_001AD1E0(s32 n);
 void func_001AEC40(s32 arg0);
-s32 func_001AECB0(void);
+void func_001AECB0(void *);
 
 void func_006BA610(void) {
     s32 temp_a0;
@@ -744,7 +744,7 @@ block_14:
                 func_001AD1E0(0);
                 func_001AD1E0(0);
                 func_001B6EB0();
-                func_001AECB0();
+                func_001AECB0(F2_func_006CA1C0);
                 D_0048BF60.unkC7[0] = 0;
                 D_0048BF60.unkC4 = 0;
                 func_006AE930();
@@ -754,7 +754,7 @@ block_14:
             func_001B6EA0();
             D_00720BE0.unk33C1 = *D_00306646;
             func_001C0940(3, 1);
-            func_001AECB0();
+            func_001AECB0(F2_func_006CA1C0);
             D_00720BE0.unk0[0] += 1;
             return;
         }

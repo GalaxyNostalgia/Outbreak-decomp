@@ -469,6 +469,7 @@ void func_00689980(Thing *t, EnemySet *e) {
 
 /* Some types' things outside their room start differently. */
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_00578850(Thing *t) {
     if (t == NULL) {
         return;
@@ -501,6 +502,45 @@ void func_00578850(Thing *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00578850(Thing *t) {
+    u8 var_v1;
+
+    if (t != NULL) {
+        t->visible = 0;
+        var_v1 = 1;
+        if (t->kind != 0x2D) {
+            var_v1 = 4;
+            if (t->kind != 0x2B) {
+                var_v1 = 2;
+                if (t->kind != 0x29) {
+                    var_v1 = 7;
+                    if (t->kind != 0x20) {
+                        var_v1 = 1;
+                        if (t->kind != 0x1B) {
+                            var_v1 = 1;
+                            if (t->kind != 0x16) {
+                                var_v1 = 0x11;
+                                if (t->kind != 1) {
+                                    return;
+                                }
+                                goto block_15;
+                            }
+                            goto block_15;
+                        }
+                        goto block_15;
+                    }
+                    goto block_15;
+                }
+                goto block_15;
+            }
+            goto block_15;
+        }
+block_15:
+        t->unkC2B = var_v1;
+    }
+}
+#endif
 #endif
 
 extern s8 D_0023BF7C;
@@ -888,6 +928,7 @@ void *memset(void *p, s32 c, u32 n);
 extern u16 D_003065AC[];
 
 /* Set e's thing comes in by its door (roaming.c): what it does first, by its type. */
+#ifndef VERSION_F2
 void func_00578910(Thing *t, EnemySet *e) {
     if (t == NULL) {
         return;
@@ -942,3 +983,56 @@ void func_00578910(Thing *t, EnemySet *e) {
         func_00578850(t);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00578910(Thing *t, EnemySet *e) {
+    if (t != NULL) {
+        if (e->room == D_00306590.unk1C) {
+            t->visible = 0;
+            t->hp = e->hp;
+            t->unkBA3 = e->unk20;
+            memset(t->act, 0, 4);
+            memset(&t->unkC, 0, 8);
+            switch (t->kind) {
+            case 1:
+                t->act[0] = 7;
+                if ((s32)e->door >= 0x10) {
+                    t->act[1] = 5;
+                    return;
+                }
+                t->act[1] = 4;
+                return;
+            case 0x16:
+                t->act[0] = 7;
+                if ((s32)e->door >= 0x10) {
+                    t->act[1] = 1;
+                    return;
+                }
+                t->act[1] = 0;
+                return;
+            case 0x1B:
+                t->unkC2B = 2;
+                return;
+            case 0x20:
+                t->unkC2B = 6;
+                return;
+            case 0x29:
+                t->unkC2B = 1;
+                return;
+            case 0x2B:
+                t->unkC2B = 2;
+                return;
+            case 0x2D:
+                t->act[0] = 7;
+                if ((s32)e->door >= 0x10) {
+                    t->act[1] = 3;
+                    return;
+                }
+                t->act[1] = 2;
+                return;
+            }
+        } else {
+            func_00578850(t);
+        }
+    }
+}
+#endif

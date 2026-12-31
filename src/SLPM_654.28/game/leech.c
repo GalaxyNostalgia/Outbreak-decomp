@@ -1636,6 +1636,7 @@ void func_005B7E40(Thing *t) {
 /* It was hit: 1 when that killed it (and how it dies). */
 u8 func_005B8050(Thing *t);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 u8 func_005B8050(Thing *t) {
     DrawObjFull *by = func_00605D80(t);
 
@@ -1670,11 +1671,54 @@ u8 func_005B8050(Thing *t) {
     t->act[3] = 0;
     return 1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+u8 func_005B8050(Thing *t) {
+    DrawObjFull *temp_v0;
+
+    temp_v0 = func_00605D80(t);
+    t->unk11C = temp_v0;
+    if (FIELD(t, s32, 0x138) <= 0) {
+        return 0;
+    }
+    D_006F74F0[t->pad140[1]](t, 0x37);
+    func_001B79B0(t, 6, 0);
+    if (FIELD(t, s32, 0x138) > 0) {
+        func_006352F0(temp_v0);
+    }
+    if (((s8)(func_0060F0C0(t, temp_v0, 0x3E8))) == 1) {
+        FIELD((D_0071A075 + (t->set * 0x60)), s8, 0) = 1;
+        t->unkBE8[0] = t->act[0];
+        t->unkBE8[1] = t->act[1];
+        if (t->act[0] == 2) {
+            t->parts[0x21] |= 1;
+            t->act[0] = 4;
+            t->act[1] = 2;
+            t->act[2] = 0;
+            t->act[3] = 0;
+            return 1;
+        }
+        if (t->act[0] == 4) {
+            return 0;
+        }
+        t->act[0] = 4;
+        if (t->pad140[0] == 2) {
+            t->act[1] = 0;
+        } else {
+            t->act[1] = 1;
+        }
+        t->act[2] = 0;
+        t->act[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+#endif
 #endif
 
 /* Moves it by its motion, turned and stretched as it is (the jumps go further). */
 void func_005B81D0(Thing *t);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_005B81D0(Thing *t) {
     f32 m[16];
     f32 s[16];
@@ -1703,6 +1747,30 @@ void func_005B81D0(Thing *t) {
     t->unkC0[2] *= t->unkF0;
     vec_add(t->pos, t->unkC0);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005B81D0(Thing *t) {
+    u8 frame[0xA0];
+
+
+    func_0018F7C0((f32 *)(frame + 0x60));
+    func_00340310(t->rot[0], t->rot[1], t->rot[2], (f32 *)(frame + 0x60));
+    if ((t->act[0] == 2) && (t->act[1] == 0)) {
+        func_0018F830(1.0f, t->unkC40, t->unkC40, (f32 *)(frame + 0x20));
+        func_00190D50((f32 *)(frame + 0x60), (const f32 *)(frame + 0x20), (const f32 *)(frame + 0x60));
+    } else if (!(t->unk54A & 8)) {
+        func_0018F830(t->scale[0], 1.0f, t->scale[2], (f32 *)(frame + 0x20));
+        func_00190D50((f32 *)(frame + 0x60), (const f32 *)(frame + 0x20), (const f32 *)(frame + 0x60));
+    }
+    t->unk54A &= 0xFFF7;
+    func_001913A0(t->unkC0, (f32 *) &t->pad264[0x280], (const f32 *)(frame + 0x60));
+    t->unkC0[0] *= t->unkF0;
+    t->unkC0[1] *= t->unkF0;
+    t->unkC0[2] *= t->unkF0;
+    t->pos[0] += t->unkC0[0];
+    t->pos[1] += t->unkC0[1];
+    t->pos[2] += t->unkC0[2];
+}
+#endif
 #endif
 
 /* Its motion, unless it plays already. */

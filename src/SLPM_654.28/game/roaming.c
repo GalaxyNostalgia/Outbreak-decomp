@@ -1202,6 +1202,7 @@ s32 func_006A2330(EnemySetRoom *e, Mark *m) {
    strikes it; 1 when it went through. */
 s32 func_006A23D0(EnemySetRoom *e, Mark *m);
 #ifdef NON_MATCHING   /* registers */
+#ifndef VERSION_F2
 s32 func_006A23D0(EnemySetRoom *e, Mark *m) {
     f32 pos[3];
     s8 leg[4];
@@ -1325,6 +1326,147 @@ s32 func_006A23D0(EnemySetRoom *e, Mark *m) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_006A23D0(EnemySetRoom *e, Mark *m) {
+    u8 frame[0x70];
+    s16 temp_v0_2;
+    s32 var_s0;
+    s64 var_s3;
+    s64 var_s4;
+    s8 *temp_v0;
+    s8 *temp_v0_3;
+    s8 *temp_v0_4;
+    u8 temp_v1;
+
+    u8 temp_v1_2;
+
+    var_s0 = 0;
+    temp_v0 = func_006A1ED0((EnemySet *) e);
+    if (temp_v0 == NULL) {
+        return 0;
+    }
+    switch (FIELD(m, u8, 0x18)) {
+    case 0:
+        if (FIELD(e, u8, 0x2E) == 0) {
+            FIELD(m, u8, 0x18) = 8;
+            return var_s0;
+        }
+        temp_v1 = FIELD(e, u8, 0x45);
+        if (temp_v1 & 1) {
+            if (func_006A2080(e) != 0) {
+                FIELD(m, u8, 0x18) = 0x14;
+            } else {
+                FIELD(m, u8, 0x18) = 0x15;
+            }
+            return var_s0;
+        }
+        if (temp_v1 & 2) {
+            FIELD(m, u8, 0x18) = 0x16;
+            return var_s0;
+        }
+        if (D_0048BF60.unk28 != 0) {
+            FIELD(m, u8, 0x18) = 0xA;
+            return var_s0;
+        }
+        if (FIELD(m, s16, 0x16) < 0) {
+            return 0;
+        }
+        temp_v1_2 = FIELD(e, u8, 0x40);
+        if (temp_v1_2 == 0xFF) {
+            return 0;
+        }
+        func_006A2D30(e, temp_v0, (s8)((s8)(temp_v1_2)), (s8 *)(frame + 0x6C));
+        temp_v0_2 = FIELD(m, s16, 0x12) - 1;
+        FIELD(m, s16, 0x12) = temp_v0_2;
+        if (((s16)(temp_v0_2)) <= 0) {
+            func_006A2010(e, m);
+            if (FIELD(m, s16, 0x16) == 0) {
+                FIELD(m, u16, 0x10) += 1;
+                FIELD(m, s16, 0x16) = (s16)((s8)(func_005CD130((f32 *)(frame + 0x60), FIELD(frame, s8, 0x6D), FIELD(frame, s8, 0x6E), FIELD(frame, s8, 0x6C), (s8)FIELD(m, s8, 0x10))));
+                func_00576CC0(e, (f32 *)(frame + 0x60));
+            } else {
+                FIELD(m, u8, 0x18) += 1;
+                FIELD(m, s16, 0x12) = 0x5A;
+            }
+        }
+    default:
+        return var_s0;
+    case 1:
+        func_006A2D30(e, temp_v0, (s8)FIELD(e, u8, 0x40), (s8 *)(frame + 0x6C));
+        switch (((s8)(func_006A29D0(e, m, FIELD(frame, s8, 0x6E))))) {
+        case 1:
+            func_006A2BE0(e, m, FIELD(frame, s8, 0x6E), temp_v0);
+            FIELD(m, u8, 0x18) = 0;
+            var_s0 = 1;
+            break;
+        case -1:
+            FIELD(m, u8, 0x18) += 1;
+            break;
+        }
+        return var_s0;
+    case 2:
+        func_006A2D30(e, temp_v0, (s8)FIELD(e, u8, 0x40), (s8 *)(frame + 0x6C));
+        if (func_006A2AB0(e, m, FIELD(frame, s8, 0x6E)) != 0) {
+            func_006A2BE0(e, m, FIELD(frame, s8, 0x6E), temp_v0);
+            FIELD(m, u8, 0x18) = 0;
+            var_s0 = 1;
+        }
+        return var_s0;
+    case 8:
+        if (FIELD(e, u8, 0x2E) != 0) {
+            func_006A2870(e, m);
+        }
+        return var_s0;
+    case 0xA:
+        if (D_0048BF60.unk28 == 0) {
+            func_006A2870(e, m);
+        }
+        return var_s0;
+    case 0x14:
+        if (func_006A20A0(e) != 0) {
+            FIELD(m, u8, 0x18) = 0;
+            func_006A20F0(e, m);
+        }
+        return var_s0;
+    case 0x15:
+        temp_v0_3 = func_006A1ED0((EnemySet *) e);
+        if (temp_v0_3 == NULL) {
+            return 0;
+        }
+        var_s4 = (s8)(func_006A1F80(FIELD(e, s8, 0x22), temp_v0_3));
+        if (var_s4 < 0) {
+            return 0;
+        }
+        func_006A2D30(e, temp_v0_3, (s8)FIELD(e, u8, 0x40), (s8 *)(frame + 0x6C));
+        if ((u8)FIELD(e, s8, 0x22) == FIELD(frame, s8, 0x6D)) {
+            var_s4 = (s64)(s8)FIELD(e, u8, 0x40);
+        }
+        func_006A2D30(e, temp_v0_3, (s8)var_s4, (s8 *)(frame + 0x6C));
+        if ((FIELD(e, u8, 0x45) & 1) && (FIELD(e, u8, 0x44) != 2) && (D_00386310[FIELD(e, u8, 0)] == 0xFF)) {
+            func_006A2240(e, m, (s32)FIELD(e, s16, 0x1E), 0, (s8 *)(frame + 0x6C), var_s4 & 0xFF);
+block_59:
+            FIELD(m, u8, 0x18) = 0;
+        }
+        return var_s0;
+    case 0x16:
+        temp_v0_4 = func_006A1ED0((EnemySet *) e);
+        if (temp_v0_4 == NULL) {
+            return 0;
+        }
+        var_s3 = (s8)(func_006A1F80(FIELD(e, s8, 0x22), temp_v0_4));
+        if (var_s3 < 0) {
+            return 0;
+        }
+        func_006A2D30(e, temp_v0_4, (s8)FIELD(e, u8, 0x40), (s8 *)(frame + 0x6C));
+        if ((u8)FIELD(e, s8, 0x22) == FIELD(frame, s8, 0x6D)) {
+            var_s3 = (s64)(s8)FIELD(e, u8, 0x40);
+        }
+        func_006A2D30(e, temp_v0_4, (s8)var_s3, (s8 *)(frame + 0x6C));
+        func_006A2240(e, m, (s32)FIELD(e, s16, 0x1C), FIELD(e, u8, 0x45) & ~2 & 0xFF, (s8 *)(frame + 0x6C), var_s3 & 0xFF);
+        goto block_59;
+    }
+}
+#endif
 #endif
 
 s32 func_005A07C0(EnemySetRoom *e, Mark *m);

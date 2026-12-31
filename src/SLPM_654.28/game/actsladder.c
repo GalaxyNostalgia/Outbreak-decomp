@@ -671,6 +671,7 @@ void func_0063DE70(DrawObjFull *o) {
 }
 
 /* Action 0x1D. */
+#ifndef VERSION_F2
 void func_0063DFB0(DrawObjFull *o) {
     o->unk54A |= 0xD;
     o->unk31[1] = 0xFF;
@@ -738,6 +739,95 @@ void func_0063DFB0(DrawObjFull *o) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0063DFB0(DrawObjFull *o) {
+    f32 var_f13;
+    f32 var_f13_2;
+
+    f32 var_f13_3;
+
+    o->unk54A |= 0xD;
+    o->unk31[1] = 0xFF;
+    if (func_00635970(o) != 0) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 0xF;
+        o->unkD10[0] = 1;
+        func_00635920(o);
+        o->unkBA8 = 1.0f;
+        o->act[3] = 0;
+        o->unkC34[0] = o->unkABC[0];
+        o->unkC34[2] = o->unkABC[2];
+        o->unkC34[1] = o->unk38[1];
+        o->unkC4C = (s16)o->unkAC8;
+        func_0063C1B0(o, 0);
+        break;
+    default:
+        if (func_0063C1B0(o, 0) != 0) {
+            o->act[2] = 1;
+        }
+        break;
+    case 1:
+        o->act[2] = 0xA;
+    case 0xA:
+        o->act[2]++;
+        o->unkBA8 = 1.0f;
+        func_0055C520((DrawObjFull *)o);
+        if (o->act[3] != 2) {
+            if (o->act[3] != 1) {
+                if (o->unkB9B == 2) {
+                    var_f13 = -16.0f;
+                } else {
+                    var_f13 = -8.0f;
+                }
+                func_005A4490(o, 0x203A, 0.0f, var_f13);
+                return;
+            }
+            if (o->unkB9B == 2) {
+                var_f13_2 = -16.0f;
+            } else {
+                var_f13_2 = -8.0f;
+            }
+            func_005A4490(o, 0x203D, 0.0f, var_f13_2);
+            return;
+        }
+        if (o->unkB9B == 2) {
+            var_f13_3 = -16.0f;
+        } else {
+            var_f13_3 = -8.0f;
+        }
+        func_005A4490(o, 0x2040, 0.0f, var_f13_3);
+        break;
+    case 0xB:
+        if (((s8)(func_0055C030((DrawObjFull *)o, o->unkBA8))) > 0) {
+            o->act[2]++;
+        }
+        break;
+    case 0xC:
+        o->act[2] = 0x14;
+        o->unkBA8 = 1.0f;
+        switch (o->act[3]) {
+        default:
+            func_005A4490(o, 0x203B, 0.0f, 0.0f);
+            break;
+        case 1:
+            func_005A4490(o, 0x203E, 0.0f, 0.0f);
+            break;
+        case 2:
+            func_005A4490(o, 0x2041, 0.0f, 0.0f);
+            break;
+        }
+        func_0055C4E0((DrawObjFull *)o);
+        o->unk92 += -0x8000;
+        break;
+    case 0x14:
+        func_0055C030((DrawObjFull *)o, o->unkBA8);
+        break;
+    }
+}
+#endif
 
 /* Action 0x1E. */
 void func_0063E220(DrawObjFull *o);
@@ -1862,6 +1952,7 @@ void func_006416A0(DrawObjFull *o) {
 /* Actions 0x33, 0x5D. */
 void func_006416B0(DrawObjFull *o);
 #ifdef NON_MATCHING   /* close */
+#ifndef VERSION_F2
 void func_006416B0(DrawObjFull *o) {
     f32 n;
 
@@ -1940,6 +2031,107 @@ void func_006416B0(DrawObjFull *o) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006416B0(DrawObjFull *o) {
+    f32 temp_f20;
+    f32 var_f13;
+
+    f32 var_f13_2;
+
+    o->unk54A |= 0xF;
+    o->unk31[1] = 0xFF;
+    if (func_00635970(o) != 0) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 0x1A;
+        o->unkD10[0] = 1;
+        func_00635920(o);
+        o->unkBA8 = 1.0f;
+        o->unkC34[0] = o->unkABC[0];
+        o->unkC34[2] = o->unkABC[2];
+        o->unkC34[1] = o->unk38[1];
+        o->unkC4C = (s16)o->unkAC8;
+        if (o->act[1] != 0x33) {
+            func_0063C1B0(o, 0);
+            return;
+        }
+        o->act[2] = 1;
+        break;
+    default:
+        if (func_0063C1B0(o, 0) != 0) {
+            o->act[2] = 1;
+        }
+        break;
+    case 1:
+        o->act[2]++;
+        o->unkBA8 = 1.0f;
+        func_0055C520((DrawObjFull *)o);
+        switch (o->act[1]) {
+        case 0x33:
+            if (o->unkB9B == 2) {
+                var_f13 = -16.0f;
+            } else {
+                var_f13 = -8.0f;
+            }
+            func_005A4490(o, 0x205B, 0.0f, var_f13);
+            o->unkC40[0] = o->unk38[0];
+            o->unkC40[1] = o->unk38[1];
+            o->unkC40[2] = o->unk38[2];
+            o->unkC4E = o->unk92;
+            o->unk12 = (D_00306590.unkC == 0) ? 0x14 : 0xA;
+            break;
+        case 0x5D:
+            if (o->unkB9B == 2) {
+                var_f13_2 = -16.0f;
+            } else {
+                var_f13_2 = -8.0f;
+            }
+            func_005A4490(o, 0x205C, 0.0f, var_f13_2);
+            break;
+        }
+        break;
+    case 2:
+        if (o->act[1] != 0x33) {
+            if (func_0055C030((DrawObjFull *)o, o->unkBA8) != 0) {
+                o->act[2]++;
+                return;
+            }
+        } else {
+            if (o->unk12 != 0) {
+                o->unk12--;
+                temp_f20 = (f32)((D_00306590.unkC == 0) ? 0x14 : 0xA);
+                func_00634420(o->unk38, o->unkC40, o->unkC34, temp_f20 - o->unk12, temp_f20);
+                func_00634580(&o->unk92, &o->unkC4E, &o->unkC4C, temp_f20 - o->unk12, temp_f20);
+                NO_STEP(o);
+                if (o->unk12 == 0) {
+                    o->unk38[0] = o->unkC34[0];
+                    o->unk38[1] = o->unkC34[1];
+                    o->unk38[2] = o->unkC34[2];
+                    o->unk92 = o->unkC4C;
+                }
+            }
+            if (func_0055C030((DrawObjFull *)o, 1.0f) != 0) {
+                o->act[2]++;
+            }
+        }
+        break;
+    case 3:
+        if (o->act[1] == 0x5D) {
+            o->unk92 += -0x8000;
+            func_0055C520((DrawObjFull *)o);
+            func_005A4490(o, 0x205F, 0.0f, 0.0f);
+        }
+        o->act[0] = 1;
+        o->act[1] = 0x34;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        break;
+    }
+}
+#endif
 #endif
 
 /* Action 0x34. */

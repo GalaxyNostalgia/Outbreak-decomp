@@ -175,6 +175,7 @@ static inline u16 rnd(void) {
 /* A pull to where another console has it: how far, and whether it walks there or runs. */
 void func_005DE350(Thing *t);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_005DE350(Thing *t) {
     f32 d;
 
@@ -203,6 +204,56 @@ void func_005DE350(Thing *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005DE350(Thing *t) {
+    f32 temp_f0;
+
+    if (t->pull.act[0] != 1) {
+        return;
+    }
+    if (t->pull.act[1] >= 8) {
+        return;
+    }
+    switch (t->pull.act[1]) {
+    case 1: goto swNone_1;
+    case 2: goto swNone_2;
+    case 3: goto swNone_3;
+    case 4: goto swNone_4;
+    case 5: goto swNone_5;
+    case 6: goto swNone_6;
+    case 7: goto swNone_7;
+    }
+swNone_1:;
+swNone_2:;
+swNone_3:;
+swNone_4:;
+swNone_5:;
+swNone_6:;
+swNone_7:;
+    func_00340560(t->pull.step, t->pull.pos, t->pos);
+    temp_f0 = func_00191690(t->pull.step);
+    t->pull.turn = t->pull.rot - t->rot[1];
+    if (temp_f0 <= 10.0f) {
+        return;
+    }
+    if (temp_f0 < 500.0f) {
+        if (!(temp_f0 <= 200.0f)) {
+            goto block_8;
+        }
+        t->pull.walk = 0;
+        return;
+    }
+    return;
+    if (!(temp_f0 <= 200.0f)) {
+        goto block_8;
+    }
+    t->pull.walk = 0;
+    return;
+block_8:
+    t->pull.walk = 1;
+    return;
+}
+#endif
 #endif
 
 void func_005DE410(Thing *t) {
@@ -3022,6 +3073,7 @@ void func_005E3FB0(Thing *t, s32 motion) {
 /* How long the action just begun lasts. */
 void func_005E4000(Thing *t);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_005E4000(Thing *t) {
     t->unkE = 0;
     t->unkC = 0;
@@ -3050,6 +3102,69 @@ void func_005E4000(Thing *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005E4000(Thing *t) {
+    t->unkE = 0;
+    t->unkC = 0;
+    if (t->act[0] != 5) {
+        switch (t->act[0]) {
+        default:
+            if (t->act[0] != 2) {
+                if (t->act[0] != 1) {
+                    return;
+                }
+                if (t->act[1] != 4) {
+                    if (t->act[1] != 3) {
+                        if (t->act[1] != 2) {
+                            if (t->act[1] != 1) {
+                                if (t->act[1] != 0) {
+                                    return;
+                                }
+                                t->unkE = func_00603480();
+                                return;
+                            }
+                            t->unkE = (s16)((s32)(((func_001ADEF0(1) & 0xFFFF & 3) * 0x3C) + 0x78) / (s32)D_0023BF7C);
+                            return;
+                        }
+                        t->unkC = (s16)(0x3C / (s32)D_0023BF7C);
+                        t->unkE = (s16)((s32)(((func_001ADEF0(1) & 0xFFFF & 3) * 0x3C) + 0x3C) / (s32)D_0023BF7C);
+                        return;
+                    }
+                    t->unkC = (s16)(0x3C / (s32)D_0023BF7C);
+                    t->unkE = (s16)(0x78 / (s32)D_0023BF7C);
+                    return;
+                }
+                t->unkC = (s16)(0x3C / (s32)D_0023BF7C);
+                t->unkE = (s16)(0x168 / (s32)D_0023BF7C);
+            }
+            break;
+        case 3:
+            if (t->act[1] != 7) {
+                return;
+            }
+            if (t->unkB1F != 0) {
+                t->unkE = 0x2A;
+                return;
+            }
+            t->unkE = 0x24;
+            break;
+        case 4:
+                        if ((t->act[1] != 3) && (t->act[1] != 1)) {
+                            if ((t->act[1] != 4) && (t->act[1] != 2) && (t->act[1] != 0)) {
+                                return;
+                            }
+                            if (t->unkBE8[0] != 4) {
+                                goto block_31;
+                            }
+                        } else if (t->unkBE8[0] != 4) {
+            block_31:
+                            t->unkC = 1;
+                        }
+            break;
+        }
+    }
+}
+#endif
 #endif
 
 /* Its next action. */

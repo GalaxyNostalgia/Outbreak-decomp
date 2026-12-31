@@ -829,6 +829,7 @@ char *func_005C1150(u8 i) {
 #endif
 
 /* o uses item i on to; with the message. As func_00581B30. */
+#ifndef VERSION_F2
 s8 func_005C1270(u8 i, DrawObjFull *o, DrawObjFull *to, s32 a) {
     s8 r = func_00581B30(i, to);
 
@@ -860,6 +861,51 @@ s8 func_005C1270(u8 i, DrawObjFull *o, DrawObjFull *to, s32 a) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_00389741;
+extern u8 D_00389748[];
+
+s8 func_005C1270(u8 i, DrawObjFull *o, DrawObjFull *to, s32 a) {
+    s64 temp_s0;
+    s8 temp_v0;
+
+    u16 temp_v1_2;
+
+    temp_v0 = func_00581B30(i, to);
+    o->unkC82 = i;
+    o->unkC7F = i;
+    temp_s0 = (s8)(temp_v0);
+    o->unkD92 |= 0x10;
+    o->unkDA2 = to->kind;
+    func_00631760(o, 1, 2);
+    switch (((s8)(temp_s0))) {
+    case 0:
+        temp_v1_2 = *D_003967D6[i & 0xFF];
+        if (temp_v1_2 == 0x2CF4 || temp_v1_2 == 0x2B02 || temp_v1_2 == 0x3201) {
+            o->unkD92 &= 0xFFEF;
+        }
+        D_0023BE94 = func_005C1150(i);
+        D_0023BE90 = 0x78;
+        func_006B98C0(D_0023BE94, 0x78);
+        break;
+    case 1:
+        if (D_00389748[D_00389741] != 7) {
+            D_0023BE94 = func_006B59B0();
+            D_0023BE90 = 0x78;
+            func_006B98C0(D_0023BE94, 0x78);
+        }
+        break;
+    case 2:
+        if (D_00389748[D_00389741] != 7) {
+            D_0023BE94 = func_006B59B0();
+            D_0023BE90 = 0x78;
+            func_006B98C0(D_0023BE94, 0x78);
+        }
+        break;
+    }
+    return (s8)temp_s0;
+}
+#endif
 
 /* The player nearest to o within range (and test); NULL if none. */
 DrawObjFull *func_00634F10(DrawObjFull *o, s32 test, f32 range) {

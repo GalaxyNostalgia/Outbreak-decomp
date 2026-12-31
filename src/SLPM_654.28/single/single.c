@@ -1251,6 +1251,9 @@ void func_0067D0C0(u8 item F2_ARG(s32 who));
 /* (Offline, standing in for the server) an item request from player to (func_0064E360's kinds),
    answered (func_00820FD0: 1 yes, 2 no); with c, ours is only granted when func_00821C30 says. */
 void func_00821D60(FwdMsg *f, s32 to, s32 c);
+#ifdef VERSION_F2
+void F2_func_0068B880(s32 item, s32 who);
+#endif
 #ifdef NON_MATCHING   /* registers differ; the original repeats the switch's range test for the c branch */
 void func_00821D60(FwdMsg *f, s32 to, s32 c) {
     s32 r;
@@ -1293,7 +1296,11 @@ void func_00821D60(FwdMsg *f, s32 to, s32 c) {
         func_00820FD0(to, r, req);
         break;
     case 4:
+#ifdef VERSION_F2
+        F2_func_0068B880(item, to);
+#else
         func_0067E290(item);
+#endif
         func_00820FD0(to, 1, req);
         break;
     case 5:

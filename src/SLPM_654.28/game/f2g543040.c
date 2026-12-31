@@ -394,7 +394,7 @@ void func_00556A00(DrawObjFull *o);
 void func_00558440(DrawObjFull *o);
 void func_0055BC70(Thing *t, f32 start, s32 m, f32 blend);
 void func_0055C540(void *root, void *l, s32 motion, f32 start);
-void func_0055CEF0(Thing *t, EnemyMotions *h, u16 m);
+u16 func_0055CEF0(Thing *t, EnemyMotions *h, u16 m);
 void func_0055D070(void *a, void *b, f32 frame_);
 void func_0055E400(DrawObjFull *o, f32 *m, s32 w);
 void func_0055E580(Obj250L *p);
@@ -3279,40 +3279,5 @@ block_8:
 }
 
 
-void func_0055CEF0(Thing *t, EnemyMotions *h, u16 m) {
-    s32 temp_a0_2;
-    s32 temp_a2;
-    s32 temp_a2_2;
-    s32 var_a3;
-    s32 var_a4;
-
-    if ((t->type != 1) && (t->type != 0)) {
-        temp_a0_2 = m & 0xFFFF;
-        var_a3 = 0;
-loop_15:
-        temp_a2 = var_a3 & 0xFF;
-        if (temp_a2 < (s32)h->per) {
-            if (h->anims[(temp_a2 - h->count) + (((temp_a0_2 / 100) * 0xC8) + ((temp_a0_2 % 100) * h->per))] == 0) {
-                var_a3 = (var_a3 + 1) & 0xFF;
-                goto loop_15;
-            }
-        }
-    } else {
-        if (h->per != 1) {
-            if (h->count == 0) {
-                var_a4 = 0;
-loop_8:
-                temp_a2_2 = var_a4 & 0xFF;
-                if (temp_a2_2 >= (s32)h->per) {
-                    return;
-                }
-                if (h->anims[temp_a2_2 + (FIELD(((u8 *)h + ((m & 0xFFFF & 0x7FFF) * 2)), u16, 0xFA4) & 0x7FFF)] == 0) {
-                    var_a4 = (var_a4 + 1) & 0xFF;
-                    goto loop_8;
-                }
-            }
-        }
-    }
-}
 
 #endif

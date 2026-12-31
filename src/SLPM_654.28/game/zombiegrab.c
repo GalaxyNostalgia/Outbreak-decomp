@@ -74,6 +74,7 @@ void func_0066C1B0(Thing *t) {
 }
 #endif
 
+#ifndef VERSION_F2
 void func_0066C210(Thing *t) {
     if (func_0055C030(t, 1.0f) > 0) {
         func_00677260(t);
@@ -84,6 +85,19 @@ void func_0066C210(Thing *t) {
         func_001B79B0(t, 0xE, 0);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0066C210(Thing *t) {
+    if (((s8)(func_0055C030(t, 1.0f))) > 0) {
+        func_00677260(t);
+        return;
+    }
+    if ((t->unkB1E == 1) && (func_00579C10(t) != 0)) {
+        func_00678180(t, 2, 2);
+        t->unkC94 |= 0x2000;
+        func_001B79B0(t, 0xE, 0);
+    }
+}
+#endif
 
 #ifndef VERSION_F2
 void func_0066C2C0(Thing *t) {

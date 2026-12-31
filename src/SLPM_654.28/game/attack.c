@@ -1094,6 +1094,7 @@ void func_00639D30(DrawObjFull *o) {
 /* What the player's buttons do during each of them (func_00554EF0's kinds): 1 when they changed
    the action. The shot (2): an automatic weapon goes on while 0x20 and the aim are held and
    rounds are left; past the frame the motion allows (0xCE2 bit 7) any button does as at the aim. */
+#ifndef VERSION_F2
 s32 func_00555610(DrawObjFull *o) {
     if (o->type == 0 && func_0061D9A0(o)) {
         return 1;
@@ -1131,6 +1132,70 @@ s32 func_00555610(DrawObjFull *o) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s16 D_003967F4[][0x1E];
+s32 F2_func_00556720(DrawObjFull *arg0);
+
+s32 func_00555610(DrawObjFull *o) {
+    u32 temp_a2;
+
+    u8 temp_s1;
+
+    if (o->type == 0 && func_0061D9A0(o) != 0) {
+        return 1;
+    }
+    temp_a2 = D_006E5940[(u16)o->unkCA8].flags;
+    if (temp_a2 & 8) {
+        if (!(o->ctrl.cur & 0x20)) {
+            o->act[0] = 2;
+            o->act[1] = 8;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        }
+        if (!(o->ctrl.cur & 0x440)) {
+            o->act[0] = 2;
+            o->act[1] = 8;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        }
+        if (*D_003967F4[o->unkC7C] == 0) {
+            o->act[0] = 2;
+            o->act[1] = 8;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        }
+        if ((temp_a2 & 0x200000) && (o->ctrl.cur & 0x800) && (o->ctrl.cur & 0xF)) {
+            temp_s1 = o->act[3];
+            o->act[0] = 2;
+            o->act[1] = 0x32;
+            o->act[2] = 0x14;
+            o->act[3] = 0;
+            func_00635920(o);
+            o->act[3] = temp_s1;
+            F2_func_00556720(o);
+            return 1;
+        }
+        if (o->unkCE2 & 0x80) {
+            if ((o->ctrl.cur & 0xB3F) && (func_00555210(o) != 0)) {
+                return 1;
+            }
+        
+            return 0;
+        }
+        return 0;
+    }
+    if ((o->unkCE2 & 0x80) && ((o->ctrl.cur & 0xB3F) && (func_00555210(o) != 0))) {
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 /* The blow (3): the same, but only the aim's buttons. */
 s32 func_00555770(DrawObjFull *o) {

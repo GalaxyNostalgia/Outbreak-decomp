@@ -2768,7 +2768,7 @@ u16 func_0055CEF0(Thing *t, EnemyMotions *h, u16 m) {
             if (h->count == 0) {
                 row = (u16 *)((u8 *)h + (m & 0x7FFF) * 2 + 0xFA4);
                 for (i = 0; i < h->per; i++) {
-                    if ((v = h->anims[*row + i]) != 0) {
+                    if ((v = h->anims[GAME(*row, *row & 0x7FFF) + i]) != 0) {
                         return v;
                     }
                 }

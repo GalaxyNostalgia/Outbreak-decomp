@@ -293,6 +293,7 @@ void func_005B93D0(DrawObjFull *o, s32 b) {
 }
 
 /* At pos if there is water; size: its scale (or NULL). */
+#ifndef VERSION_F2
 void func_005B95C0(f32 *pos, f32 *size, s32 kind) {
     u8 ground;
     f32 at[3];
@@ -313,6 +314,28 @@ void func_005B95C0(f32 *pos, f32 *size, s32 kind) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005B95C0(f32 *pos, f32 *size, s32 kind) {
+    u8 frame[0x40];
+    Vec3 v;
+
+    Obj250L *temp_v0;
+
+    FIELD(&v.x, f32, 0) = FIELD(pos, f32, 0);
+    FIELD(&v.x, f32, 4) = (f32)FIELD(pos, f32, 4);
+    FIELD(&v.x, f32, 8) = (f32)FIELD(pos, f32, 8);
+    v.y = func_005E5B40(&v.x, (frame + 0x3F), 0x81);
+    if (FIELD(frame, u8, 0x3F) == 0x81) {
+        temp_v0 = func_005B97D0(NULL, kind, &v.x);
+        if ((temp_v0 != NULL) && (size != NULL)) {
+            temp_v0->unkB4[0] = FIELD(size, f32, 0);
+            temp_v0->unkB4[1] = FIELD(size, f32, 4);
+            temp_v0->unkB4[2] = FIELD(size, f32, 8);
+            temp_v0->unk23E |= 4;
+        }
+    }
+}
+#endif
 
 /* The same at o's part (and ofs from it); on dry ground too with dry 1. */
 void func_005B9670(DrawObjFull *o, s32 part, f32 *ofs, f32 *size, s32 kind, s32 dry);

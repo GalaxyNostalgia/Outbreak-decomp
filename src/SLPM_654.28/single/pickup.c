@@ -71,6 +71,7 @@ s8 func_00833740(DrawObjFull *obj, u8 item, u8 *out);
 s8 func_00833C90(DrawObjFull *obj, u8 item, u8 *out);
 
 /* What obj makes of item: 0 leaves it, 1 and 3 takes it, 2 takes it for *out, 4 adds it to *out. */
+#ifndef VERSION_F2
 s8 func_008333F0(DrawObjFull *obj, u8 item, u8 *out) {
     ItemSlot *e;
     s8 r;
@@ -102,6 +103,60 @@ s8 func_008333F0(DrawObjFull *obj, u8 item, u8 *out) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s8 func_008333F0(DrawObjFull *obj, u8 item, u8 *out) {
+    ItemSlot *temp_v1;
+    s32 temp_a0;
+
+    s64 var_v0;
+
+    *out = 0;
+    if (obj->unkBA4 & 0x02000000) {
+        return 0;
+    }
+    temp_a0 = item & 0xFF;
+    if (FIELD(obj, u16, 0x10BA) & 1) {
+        return 0;
+    }
+    if (temp_a0 == 0) {
+        return 0;
+    }
+    temp_v1 = &D_003967D0[temp_a0];
+    if (temp_v1->active != 0) {
+        if (!(temp_v1->flags & 1)) {
+            return 0;
+        }
+        if ((u16)temp_v1->owner == 0) {
+            if ((u8)temp_v1->unk1 != FIELD(obj, u8, 0x1E2)) {
+                return 0;
+            }
+            if (func_00583E30(item)->unk15[1] != 0) {
+                return 0;
+            }
+            if (func_00562C80((u16)obj->kind, item) == 0) {
+                return 0;
+            }
+            var_v0 = (s8)(func_00833530(obj, item, out));
+            if ((var_v0 != 0) && (var_v0 == 2)) {
+                var_v0 = (s8)(func_00833740(obj, (s32)item, out));
+            }
+            return (s8)var_v0;
+        }
+        if (obj->unk1E2 != D_00306590.unk1C) {
+            return 0;
+        }
+        if (func_00562C80((u16)obj->kind, item) == 0) {
+            return 0;
+        }
+        var_v0 = (s8)(func_00833530(obj, item, out));
+        if ((var_v0 != 0) && (var_v0 == 2)) {
+            var_v0 = (s8)(func_00833740(obj, (s32)item, out));
+        }
+        return (s8)var_v0;
+    }
+    return 0;
+}
+#endif
 
 /* Is there room for it: 1 yes, 3 in the bag (character 6), 4 on top of *out, 2 if something goes. */
 #ifdef NON_MATCHING   /* registers */
@@ -382,7 +437,7 @@ s8 func_008366A0(DrawObjFull *obj, u8 *items, s32 n) {
     bestGun = bestOther;
     for (; i < n; i++) {
         u8 *p = &items[i];
-        if (*p != 0 && func_00583EA0(*p, 1) && D_003967D0[*p].unk6 != 0x135 && D_003967D0[*p].unk6 != 0x20) {
+        if (*p != 0 && func_00583EA0(*p, 1) && D_003967D0[*p].unk6 != 0x135 F1_ONLY(&& D_003967D0[*p].unk6 != 0x20)) {
             w = func_00584800(*p);
             if (w != 0) {
                 v = func_00836150(obj, *p);
@@ -406,6 +461,7 @@ s8 func_008366A0(DrawObjFull *obj, u8 *items, s32 n) {
 #endif
 
 /* A weapon. */
+#ifndef VERSION_F2
 s8 func_00836840(DrawObjFull *obj, u8 *items, s32 n) {
     s32 i;
     s8 r = -1;
@@ -424,6 +480,40 @@ s8 func_00836840(DrawObjFull *obj, u8 *items, s32 n) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s8 func_00836840(DrawObjFull *obj, u8 *items, s32 n) {
+    s32 temp_v1;
+    s32 var_s0;
+    s64 var_s1;
+    s64 var_s2;
+    u8 *temp_s6;
+    u8 temp_a0;
+
+    u8 temp_a1;
+
+    var_s2 = 0;
+    var_s1 = -1;
+    var_s0 = 0xFF;
+loop_7:
+    temp_s6 = &items[var_s2];
+    if (var_s2 < n) {
+        temp_a0 = *temp_s6;
+        if ((temp_a0 != 0) && (func_00583EA0(temp_a0, 1) != 0)) {
+            temp_a1 = *temp_s6;
+            if (D_003967D0[temp_a1].unk6 != 0x135) {
+                temp_v1 = func_00836150(obj, temp_a1) & 0xFF;
+                if (temp_v1 < (var_s0 & 0xFF)) {
+                    var_s0 = temp_v1;
+                    var_s1 = (s8)(var_s2);
+                }
+            }
+        }
+        var_s2 += 1;
+        goto loop_7;
+    }
+    return (s8)var_s1;
+}
+#endif
 
 /* Medicine. */
 s8 func_00836940(DrawObjFull *obj, u8 *items, s32 n) {

@@ -823,6 +823,7 @@ void func_00571AB0(Job *j) {
     (((o)->isNpc == 0 || (o)->unk1E2 == D_00306590.unk22) && D_0048BF50[0] == 0 && ((o)->unkBA4 & 0x40))
 
 /* 5: back to step unk3 when he is here, over when he isn't. */
+#ifndef VERSION_F2
 void func_00571B40(Job *j, DrawObjFull *o) {
     if (IS_HERE(o)) {
         j->step = j->unk3;
@@ -836,6 +837,30 @@ void func_00571B40(Job *j, DrawObjFull *o) {
     }
     func_00588E30(j);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00571B40(Job *j, DrawObjFull *o) {
+    if ((D_00306590.unk1A == 6) && (o->isNpc != 0)) {
+        func_005405F0((u32)j->args[1], 0, j->player);
+        if (j->shown != 0) {
+            func_0064E600(j->args[2], 0, 0);
+            j->shown = 0;
+        }
+        func_00588E30(j);
+        return;
+    }
+    if (((o->isNpc == 0) || (o->unk1E2 == D_00306590.unk22)) && ((u8) *D_0048BF50 == 0) && (o->unkBA4 & 0x40)) {
+        j->step = (s8)j->unk3;
+        j->unk3 = 5;
+        return;
+    }
+    func_005405F0((u32)j->args[1], 0, j->player);
+    if (j->shown != 0) {
+        func_0064E600(j->args[2], 0, 0);
+        j->shown = 0;
+    }
+    func_00588E30(j);
+}
+#endif
 
 extern Vec3 D_006D5DE8;
 

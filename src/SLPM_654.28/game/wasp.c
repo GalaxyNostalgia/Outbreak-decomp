@@ -947,6 +947,7 @@ void func_006947A0(Thing *t) {
 /* 11: flies about, until it comes to a wall. */
 void func_00694850(Thing *t);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_00694850(Thing *t) {
     f32 zero[3];
     Vec3 v;
@@ -1004,6 +1005,98 @@ void func_00694850(Thing *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00694850(Thing *t) {
+    u8 frame[0x40];
+    Vec3 v;
+    f32 *var_a0;
+    f32 temp_f1;
+    f32 var_f0_2;
+    s16 var_v0;
+    s32 var_v1;
+    u8 temp_v1;
+
+    u8 temp_v1_2;
+
+    var_a0 = (f32 *)(frame + 0x30);
+    var_v1 = 0xC;
+    if (var_a0 != NULL) {
+        do {
+            FIELD(var_a0, s8, 0) = 0;
+            var_v1 -= 1;
+            var_a0 = (f32 *)((u8 *)var_a0 + 1);
+        } while (var_v1 != 0);
+    }
+    t->unkBA5 = 1;
+    t->unkBA3 = 3;
+    temp_v1 = t->act[2];
+    switch (temp_v1) {
+    case 0:
+        t->act[2] = temp_v1 + 1;
+        t->unkBA3 = 3;
+        func_00698060(t, 2, 48.0f);
+        func_0055C4E0(t);
+        FIELD(&v.x, s64, 0) = (s64)FIELD(&D_006FC1F8, s64, 0);
+        FIELD(&v.x, f32, 8) = (f32)D_006FC1F8.z;
+        func_00191590(&v.x, (D_00239E18 * (f32)(u16)t->rot[1]) / 65536.0f);
+        t->pos[0] += v.x;
+        t->pos[2] += v.z;
+        break;
+    case 1:
+        t->act[2] = temp_v1 + 1;
+        temp_v1_2 = (u8)D_0023B060[func_001ADEF0(1) & 0xFFFF & 7];
+        if (temp_v1_2 != 2) {
+            var_v0 = 0x200;
+            switch (temp_v1_2) {
+            case 0:
+                t->unk9A = 0;
+                break;
+            case 1:
+                goto block_14;
+            }
+        } else {
+            var_v0 = -0x200;
+block_14:
+            t->unk9A = var_v0;
+        }
+        t->unkE = 0x14;
+    case 2:
+        func_0055C030(t, 1.0f);
+        t->rot[1] += t->unk9A;
+        if (t->unk174 != 0xFF) {
+            temp_f1 = FIELD(t, f32, 0xD40);
+            if (!((200.0f + temp_f1) < t->pos[1])) {
+                var_f0_2 = t->pos[1] + 10.0f;
+                goto block_21;
+            }
+            if ((300.0f + temp_f1) <= t->pos[1]) {
+                var_f0_2 = t->pos[1] - 10.0f;
+block_21:
+                t->pos[1] = var_f0_2;
+            }
+        }
+        if (func_00604000(t, 0xFA) != 0) {
+            func_00697930(t, 1, 4);
+            return;
+        }
+        if ((t->unk5 == 0) && (func_00698470(t, (f32 *) &t->pushA.unk2[6], (f32 *) t->pushB.unk2, 0, D_00239E60) != 0)) {
+            t->rot[1] = func_00346C50((f32 *) &t->pushA.unk2[6], (const f32 *)(frame + 0x30));
+            func_00697930(t, 1, 6);
+        } else {
+            t->unkE--;
+            if (((s16)(t->unkE)) <= 0) {
+                t->act[2] = 1;
+            }
+        }
+        FIELD(&v.x, s64, 0) = (s64)FIELD(&D_006FC1F8, s64, 0);
+        FIELD(&v.x, f32, 8) = (f32)D_006FC1F8.z;
+        func_00191590(&v.x, (D_00239E18 * (f32)(u16)t->rot[1]) / 65536.0f);
+        t->pos[0] += v.x;
+        t->pos[2] += v.z;
+        break;
+    }
+}
+#endif
 #endif
 
 /* 12: crawls out of the wall. */
@@ -2403,6 +2496,7 @@ void func_006975F0(Thing *t) {
         (t)->act[1] = 1; \
     }
 
+#ifndef VERSION_F2
 void func_00697650(Thing *t) {
     DrawObjFull *who = t->target;
 
@@ -2432,8 +2526,59 @@ void func_00697650(Thing *t) {
     func_006979D0(t);
     t->unkC36 = 1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00697650(Thing *t) {
+    u8 var_v0;
+
+    u8 *temp_s0;
+
+    temp_s0 = t->target;
+    if (FIELD(((t->unkC26 * 2) + (((u8)t->unkC25 * 0x14) + (u8 *)t)), s16, 0xC00) < 0xFA) {
+        var_v0 = 0x10;
+        t->act[0] = 1;
+        goto block_17;
+    }
+    switch (((s8)(func_00575E40(t, 0x10000, 0x18, 400.0f)))) {
+    case 3:
+    case 4:
+        if (FIELD(temp_s0, s32, 0xBB8) & 0x8DC8) {
+            var_v0 = 4;
+            t->act[0] = 1;
+            goto block_17;
+        }
+        t->act[0] = 2;
+        if (func_001ADEF0(1) & 0xFFFF & 1) {
+            t->act[1] = 0;
+        } else {
+            var_v0 = 1;
+block_17:
+            t->act[1] = var_v0;
+        }
+        break;
+    default:
+    case 1:
+    case 2:
+        if (t->unkBE8[0] == 1) {
+            if (t->unkBE8[1] == 4) {
+                t->act[0] = 1;
+                var_v0 = 0xF;
+            } else {
+                goto block_16;
+            }
+        } else {
+block_16:
+            var_v0 = 4;
+            t->act[0] = 1;
+        }
+        goto block_17;
+    }
+    func_006979D0(t);
+    t->unkC36 = 1;
+}
+#endif
 
 /* (By the nest.) */
+#ifndef VERSION_F2
 void func_006977D0(Thing *t) {
     DrawObjFull *who;
 
@@ -2464,6 +2609,52 @@ void func_006977D0(Thing *t) {
     func_006979D0(t);
     t->unkC36 = 1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006977D0(Thing *t) {
+    s64 temp_a1;
+    u8 var_v0;
+
+    u8 *temp_s1;
+
+    if (func_00604000(t, 0xFA) == 0) {
+        func_00697930(t, 1, 0xE);
+        return;
+    }
+    temp_s1 = t->target;
+    temp_a1 = (s8)(func_00575E40(t, 0x10000, 0x18, 400.0f));
+    switch (temp_a1) {
+    case 4:
+        if (FIELD(temp_s1, s32, 0xBB8) & 0x8DC8) {
+            t->act[0] = 1;
+            var_v0 = 0xE;
+            goto block_16;
+        }
+        t->act[0] = 2;
+        if (func_001ADEF0(1) & 0xFFFF & 1) {
+            t->act[1] = 0;
+        } else {
+            var_v0 = 1;
+block_16:
+            t->act[1] = var_v0;
+        }
+        break;
+    case 1:
+    case 2:
+    default:
+    case 3:
+        if (func_001ADEF0(1) & 0xFFFF & 3) {
+            var_v0 = 0xE;
+            t->act[0] = 1;
+        } else {
+            var_v0 = 0xF;
+            t->act[0] = 1;
+        }
+        goto block_16;
+    }
+    func_006979D0(t);
+    t->unkC36 = 1;
+}
+#endif
 
 /* Action act, step `step`. */
 void func_00697930(Thing *t, u8 act, u8 step) {

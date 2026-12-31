@@ -196,7 +196,7 @@ extern u8 F2_D_00753B68[];
 extern u8 F2_D_007604F4[];
 extern u8 F2_D_00760672[];
 f32 F2_func_0063BCD0(void *arg0);
-f32 F2_func_0069F480(Thing *arg0, s32 arg1, s32 arg2, f32 fparg0, f32 f1);
+void F2_func_0069F480(Thing *arg0, s32 arg1, s32 arg2, f32 fparg0, f32 f1);
 f32 func_005E5B80(const f32 *p, u8 *sub, s32 want);
 f32 func_00634380(DrawObjFull *o, f32 *pos);
 f32 func_0067DAF0(u8 area);

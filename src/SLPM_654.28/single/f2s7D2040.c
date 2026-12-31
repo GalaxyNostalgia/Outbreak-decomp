@@ -176,7 +176,8 @@ s32 F2_func_007EC8F0(DrawObjFull *arg0);
 s32 F2_func_007ECFC0(DrawObjFull *arg0);
 s32 F2_func_007EDB70(DrawObjFull *arg0);
 s32 func_00193920(void *l);
-s32 func_001AECB0(void);
+void F2_func_007D4890(void);
+void func_001AECB0(void *);
 s32 func_001AF540(DrawObjFull *o);
 s32 func_001B87F0(s32 n, s32 bgm, s32 c);
 s32 func_001CFBB0(const char *name, void *buf, s32 flags, s32 byNumber);
@@ -676,7 +677,7 @@ loop_72:
         temp_v0_6 = FIELD(D_0023C268, s32, 0x318) - 1;
         FIELD(D_0023C268, s32, 0x318) = temp_v0_6;
         if (temp_v0_6 == 0) {
-            func_001AECB0();
+            func_001AECB0(F2_func_007D4890);
             func_001D0300(0x2600, 5);
             D_0023C268 = 0;
             return 1;

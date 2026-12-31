@@ -576,6 +576,7 @@ void func_0058AA70(DrawObjFull *o, f32 speed) {
     }
 }
 
+#ifndef VERSION_F2
 void func_0058BA20(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
@@ -637,6 +638,80 @@ void func_0058BA20(DrawObjFull *o, f32 speed) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0058BA20(DrawObjFull *o, f32 speed) {
+    switch (o->unk212) {
+    case 0x65:
+        func_00565790(0x1E, o, 0, speed, 0);
+        func_00565790(0x4E, o, 0, speed, 0);
+        func_00565DA0(0x1E, o, 6, 0x81, 0, speed);
+        func_00565DA0(0x4E, o, 6, 0x82, 0, speed);
+        break;
+    case 0x66:
+        func_00565790(0x16, o, 0, speed, 0);
+        func_00565790(0x4E, o, 0, speed, 0);
+        func_00565790(0x84, o, 0, speed, 0);
+        func_00565790(0xB4, o, 0, speed, 0);
+        func_00565DA0(0x16, o, 6, 0x41, 0, speed);
+        func_00565DA0(0x4E, o, 6, 0x42, 0, speed);
+        func_00565DA0(0x84, o, 6, 0x41, 0, speed);
+        func_00565DA0(0xB4, o, 6, 0x42, 0, speed);
+        break;
+    case 0x67:
+        func_00565790(0x1A, o, 1, speed, 0);
+        func_00565790(0x32, o, 1, speed, 0);
+        func_00565790(0x4A, o, 1, speed, 0);
+        func_005658B0(0x34, o, 2, 8, speed);
+        func_00565DA0(0x1A, o, 6, 0x81, 0, speed);
+        func_00565DA0(0x32, o, 6, 0x82, 0, speed);
+        func_00565DA0(0x4A, o, 6, 0x81, 0, speed);
+        break;
+    case 0x68:
+        func_00565790(8, o, 0, speed, 0);
+        func_00565790(0x18, o, 0, speed, 0);
+        break;
+    case 0x12C:
+        func_005658B0(0xA, o, 0, 0x10, speed);
+        func_00565790(0xE, o, 0, speed, 0);
+        func_00565790(0x10, o, 0, speed, 0);
+        func_00565790(0x20, o, 4, speed, 0);
+        break;
+    case 0x12D:
+        func_00565790(4, o, 4, speed, 0);
+        func_00565790(8, o, 4, speed, 0);
+        func_00565790(0x16, o, 4, speed, 0);
+        func_00565790(0x24, o, 4, speed, 0);
+        func_00565790(0x30, o, 4, speed, 0);
+        func_00565790(0x3E, o, 4, speed, 0);
+        break;
+    case 0x12E:
+        func_00565790(0xC, o, 0, speed, 0);
+        func_00565790(0x1E, o, 0, speed, 0);
+        func_00565790(0x2A, o, 0, speed, 0);
+        break;
+    case 0x12F:
+        func_005658B0(6, o, 2, 3, speed);
+        func_00565790(0x18, o, 0, speed, 0);
+        func_00565790(0x22, o, 0, speed, 0);
+        func_00565C80(8, o, 0, 0x7F, speed);
+        func_00565C80(0x10, o, 3, 0, speed);
+        break;
+    case 0x130:
+        func_005658B0(0x1C, o, 2, 3, speed);
+        func_00565790(0x2E, o, 0, speed, 0);
+        func_00565790(0x3E, o, 0, speed, 0);
+        func_00565C80(0x1C, o, 0, 0x80, speed);
+        func_00565C80(0x28, o, 3, 0, speed);
+        break;
+    case 0x131:
+        func_00565790(8, o, 0, speed, 0);
+        func_00565790(0x1A, o, 0, speed, 0);
+        func_00565790(0x2E, o, 0, speed, 0);
+
+        break;
+    }
+}
+#endif
 
 /* The same for another item's motions. */
 void func_0058BE00(DrawObjFull *o, f32 speed) {

@@ -322,6 +322,7 @@ void func_0034BBC0(u8 offline) {
 #endif
 
 /* Whether the ending with the credits comes (not after the first clear of scenario 4 offline). */
+#ifndef VERSION_F2
 s32 func_0034CA70(void) {
     if (D_00389650.cleared == 0) {
         return 1;
@@ -331,6 +332,31 @@ s32 func_0034CA70(void) {
     }
     return D_00301D60.totals[1].scen[D_002F88B6[0]].clears != 1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_00389696[];
+
+s32 func_0034CA70(void) {
+    s32 var_a1;
+    s32 var_a2;
+
+    u8 *temp_v0;
+
+    if (*D_00389696 == 0) {
+        return 1;
+    }
+    if (*D_002F88B6 != 5) {
+        return 1;
+    }
+    var_a1 = 0;
+    var_a2 = 0;
+    do {
+        temp_v0 = (u8 *)&D_00301D60 + (*D_002F88B6 * 0x90) + (var_a2 * 2);
+        var_a2 += 1;
+        var_a1 += FIELD(temp_v0, u16, 0xA54);
+    } while (var_a2 < 4);
+    return var_a1 != 1;
+}
+#endif
 
 /* The points offline: the events', the files, 500 for getting out, by the difficulty, the partners
    alive, the bonuses and the rank. */

@@ -709,6 +709,7 @@ s32 func_00349AF0(void) {
    continue movie); none found stops the player. */
 void func_00349B40(void);
 #ifdef NON_MATCHING   /* first draft: the message bytes' loads and the counters' registers */
+#ifndef VERSION_F2
 void func_00349B40(void) {
     s32 skip;
     s32 i;
@@ -769,6 +770,108 @@ void func_00349B40(void) {
     D_0023BC70->unk91 = 0;
     func_001AE8E0(0);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_0034CFD0(s32 arg0, s32 arg1);
+void F2_func_0034D0F0(s32 arg0, s32 arg1);
+
+void func_00349B40(void) {
+    s32 temp_v0_2;
+    s32 temp_v1;
+    s32 var_a4;
+    s32 var_s0;
+    s32 var_s0_2;
+    s32 var_s1;
+    s32 var_s2;
+    u8 *temp_a0;
+    u8 temp_a1;
+    u8 temp_a2;
+    u8 temp_a3;
+
+    u8 *temp_v0;
+
+    if (func_001B6980(0xE) == 0) {
+        var_s0 = 0;
+        if ((D_00306590.unk0 != 0) && (D_00306590.unk3C == 2)) {
+            var_s0 = 1;
+            D_00306590.unk3C = 1;
+        }
+        D_0023BC70 = (Movie *)&D_003209B0;
+        temp_a0 = (u8 *)D_0023BC70;
+        if (((FIELD(temp_a0, s32, 0) != 0) || (func_003498B0(0x200, 0x140), (FIELD(D_0023BC70, s32, 0) != 0))) && (var_s0 == 0)) {
+            var_s1 = 0;
+            FIELD(temp_a0, s8, 0x91) = 1;
+            var_s0_2 = 0;
+loop_8:
+            var_s2 = 0;
+            if (D_00306590.unk0 != 0) {
+loop_23:
+                if (var_s2 >= (s32)D_0048BF60.unk3B) {
+                    if (var_s1 == 0) {
+                        func_00349E20();
+                        return;
+                    }
+                    goto block_26;
+                }
+                temp_v0 = (u8 *)&D_0048BF60 + (var_s2 * 3);
+                temp_a3 = FIELD(temp_v0, u8, 0x67);
+                temp_a1 = FIELD(temp_v0, u8, 0x68);
+                temp_a2 = FIELD(temp_v0, u8, 0x66);
+                if (var_s0_2 == 0) {
+                    var_a4 = temp_a1 & 0xFF;
+                    if (D_00306590.unk1A == 6) {
+                        temp_v1 = temp_a2 & 0xFF;
+                        if (temp_v1 == 0x16) {
+                            if (!(temp_a3 & 0xFF)) {
+                                F2_func_0034CFD0(var_s2, D_0048BF60.unk3B & 0xFF);
+                                var_s0_2 = 1;
+                                goto loop_8;
+                            }
+                            if ((temp_v1 == 0x17) && !(temp_a3 & 0xFF)) {
+                                F2_func_0034D0F0(var_s2, D_0048BF60.unk3B & 0xFF);
+                                var_s0_2 = 1;
+                                goto loop_8;
+                            }
+                            goto block_19;
+                        }
+                        if ((temp_v1 == 0x17) && !(temp_a3 & 0xFF)) {
+                            F2_func_0034D0F0(var_s2, D_0048BF60.unk3B & 0xFF);
+                            var_s0_2 = 1;
+                            goto loop_8;
+                        }
+                        goto block_19;
+                    }
+                    sprintf((char *)D_0035D350, D_0035BA60, temp_a2 & 0xFF, temp_a3 & 0xFF, var_a4);
+                    temp_v0_2 = func_003418C0((const char *)D_0035D350);
+                    if (temp_v0_2 != -1) {
+                        D_0023A148 = temp_v0_2;
+                        mwPlyEntryAfs((MwPly *)FIELD(D_0023BC70, s32, 0), 2, temp_v0_2);
+                        var_s1 += 1;
+                    }
+                    var_s2 += 1;
+                    goto loop_23;
+                }
+block_19:
+                var_a4 = temp_a1 & 0xFF;
+                sprintf((char *)D_0035D350, D_0035BA60, temp_a2 & 0xFF, temp_a3 & 0xFF, var_a4);
+                temp_v0_2 = func_003418C0((const char *)D_0035D350);
+                if (temp_v0_2 != -1) {
+                    D_0023A148 = temp_v0_2;
+                    mwPlyEntryAfs((MwPly *)FIELD(D_0023BC70, s32, 0), 2, temp_v0_2);
+                    var_s1 += 1;
+                }
+                var_s2 += 1;
+                goto loop_23;
+            }
+block_26:
+            mwPlySetLpFlg((MwPly *)FIELD(D_0023BC70, s32, 0), 0);
+            mwPlyStartSeamless((MwPly *)FIELD(D_0023BC70, s32, 0));
+            mwPlyReleaseSeamless((MwPly *)FIELD(D_0023BC70, s32, 0));
+            FIELD(D_0023BC70, s8, 0x91) = 0;
+            func_001AE8E0(0);
+        }
+    }
+}
+#endif
 #endif
 
 /* Stops the movie (it ends at its end). */

@@ -2954,6 +2954,7 @@ void func_005F06E0(Thing *t, u8 act, u8 step) {
 
 /* Which way the next goes (act[3]). */
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_005F0730(Thing *t) {
     switch (t->act[0]) {
     case 1:
@@ -3013,11 +3014,78 @@ void func_005F0730(Thing *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005F0730(Thing *t) {
+    u8 temp_a0_2;
+    u8 temp_a1;
+
+    u8 var_v1;
+
+    temp_a1 = t->act[0];
+    switch (temp_a1) {
+    case 1:
+        switch (t->act[1]) {
+        case 3:
+            var_v1 = func_001ADEF0(1) & 0xFFFF & 1;
+            t->act[3] = var_v1;
+            break;
+        case 7:
+            if (t->unkBD8 < 0) {
+                t->act[3] = 1;
+                return;
+            }
+            t->act[3] = 0;
+            break;
+        case 9:
+            if (t->unkBD8 < 0) {
+                t->act[3] = 1;
+                return;
+            }
+            t->act[3] = 0;
+            break;
+        }
+        break;
+    case 2:
+        if (t->act[1] == 0) {
+            var_v1 = func_001ADEF0(1) & 0xFFFF & 1;
+            t->act[3] = var_v1;
+            return;
+        }
+        if (temp_a1 == 3) {
+        case 3:
+            if (t->act[1] == 0) {
+                var_v1 = 2;
+                if ((u32)(t->unk520 - 4) >= 2) {
+                    if (((u32)(t->unk520 - 0x1A) < 2) || (t->unk520 == 0x1D) || (t->unk520 == 0x1E)) {
+                        var_v1 = 2;
+                    } else {
+                        var_v1 = func_001ADEF0(1) & 0xFFFF & 1;
+                    }
+                }
+                t->act[3] = var_v1;
+                return;
+            }
+            if ((temp_a1 == 4) && ((temp_a0_2 = t->act[1], (temp_a0_2 == 3)) || (temp_a0_2 == 7))) {
+                var_v1 = func_001ADEF0(1) & 0xFFFF & 7;
+                t->act[3] = var_v1;
+                return;
+            }
+            break;
+        }
+        if ((temp_a1 == 4) && ((temp_a0_2 = t->act[1], (temp_a0_2 == 3)) || (temp_a0_2 == 7))) {
+            var_v1 = func_001ADEF0(1) & 0xFFFF & 7;
+            t->act[3] = var_v1;
+        }
+        break;
+    }
+}
+#endif
 #endif
 
 #define WAITS(t, least, more) (t)->unkE = (RANDOM(more) + (least)) / SKIP;
 
 /* How long it does what it does now. */
+#ifndef VERSION_F2
 void func_005F0900(Thing *t) {
     t->unkE = 0;
     switch (t->act[0]) {
@@ -3067,6 +3135,48 @@ void func_005F0900(Thing *t) {
     }
     func_005F0730(t);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005F0900(Thing *t) {
+    t->unkE = 0;
+    switch (t->act[0]) {
+    case 1:
+        switch (t->act[1]) {
+        case 0:
+            t->unkE = func_00603480();
+            break;
+        case 1:
+        case 5:
+            t->unkE = (s16)((s32)(((s32)(func_001ADEF0(1) & 0xFFFF) % 480) + 0x78) / (s32)D_0023BF7C);
+            break;
+        case 2:
+            t->unkE = (func_001ADEF0(1) & 0xFFFF & 1) + 2;
+            break;
+        case 3:
+            t->unkE = (s16)((s32)(((s32)(func_001ADEF0(1) & 0xFFFF) % 15) + 0xF) / (s32)D_0023BF7C);
+            break;
+        case 4:
+            t->unkE = (s16)((s32)(((s32)(func_001ADEF0(1) & 0xFFFF) % 30) + 0x1E) / (s32)D_0023BF7C);
+            break;
+        case 6:
+        case 0xA:
+            t->unkE = (s16)((s32)(((s32)(func_001ADEF0(1) & 0xFFFF) % 60) + 0x3C) / (s32)D_0023BF7C);
+            break;
+        case 7:
+        case 9:
+            t->unkE = (s16)((s32)(((s32)(func_001ADEF0(1) & 0xFFFF) % 180) + 0x78) / (s32)D_0023BF7C);
+            break;
+        }
+        break;
+    case 4:
+        if ((t->act[1] == 3) || (t->act[1] == 7)) {
+            t->unkE = func_00603260(t, t->unkC2A);
+            break;
+        }
+        break;
+    }
+    func_005F0730(t);
+}
+#endif
 
 /* Only pushed. */
 #define PUSHED(t) \
@@ -3210,6 +3320,7 @@ void func_005F0EF0(Thing *t) {
 
 /* Its matrix. */
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_005F10B0(Thing *t) {
     f32 q[16];
     Vec3 v;
@@ -3235,6 +3346,35 @@ void func_005F10B0(Thing *t) {
     t->mtx[13] = t->pos[1];
     t->mtx[14] = t->pos[2];
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005F10B0(Thing *t) {
+    u8 frame[0x80];
+    Vec3 v;
+
+    f32 *temp_s0;
+
+    temp_s0 = t->mtx;
+    func_0018F7C0(temp_s0);
+    func_00340310(t->rot[0], t->rot[1], t->rot[2], temp_s0);
+    if (t->unkBA3 != 0) {
+        func_00191C20((f32 *) &t->pushB.unk2[0xC], (f32 *)(frame + 0x30));
+        func_00190DB0(temp_s0, (const f32 *)(frame + 0x30));
+    }
+    func_001913A0(&v.x, &t->unkD8, temp_s0);
+    t->pos[0] += v.x + FIELD(t, f32, 0xE4);
+    t->pos[1] += v.y + FIELD(t, f32, 0xE8);
+    t->pos[2] += v.z + FIELD(t, f32, 0xEC);
+    FIELD(t, s32, 0xE0) = 0;
+    FIELD(t, s32, 0xDC) = 0;
+    t->unkD8 = 0.0f;
+    FIELD(t, f32, 0xEC) = 0.0f;
+    FIELD(t, f32, 0xE8) = 0.0f;
+    FIELD(t, f32, 0xE4) = 0.0f;
+    t->mtx[0xC] = t->pos[0];
+    t->mtx[0xD] = t->pos[1];
+    t->mtx[0xE] = t->pos[2];
+}
+#endif
 #endif
 
 /* The heading from a to b as it goes sideways, by its motion. */
@@ -3895,6 +4035,7 @@ void func_005F2D30(Thing *t) {
 
 /* After a corner: the one for step `step`. */
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_005F2DC0(Thing *t, s8 step) {
     switch (step) {
     case 1:
@@ -3926,6 +4067,47 @@ void func_005F2DC0(Thing *t, s8 step) {
     }
     func_0055C4E0(t);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005F2DC0(Thing *t, s8 step) {
+    switch (((s8)(step))) {
+    default:
+        switch (t->unkBA3) {
+        case 0:
+            func_005F2810(t, 0, 0.0f);
+            break;
+        case 1:
+            func_005F2810(t, 0, 0.0f);
+            break;
+        case 2:
+            func_005F2810(t, 1, 0.0f);
+            break;
+        }
+        break;
+    case 1:
+    case 5:
+        func_005F2810(t, 6, 0.0f);
+        break;
+    case 6:
+    case 0xE:
+        func_005F2810(t, 7, 0.0f);
+        break;
+    case 7:
+    case 9:
+        switch (t->unk520) {
+        case 0xE:
+        case 0x10:
+            func_005F2810(t, 0xA, 0.0f);
+            break;
+        case 0xF:
+        case 0x11:
+            func_005F2810(t, 0xB, 0.0f);
+            break;
+        }
+        break;
+    }
+    func_0055C4E0(t);
+}
+#endif
 #endif
 
 /* From a growl back to standing (10, 11), and the other way round (12, 13). */

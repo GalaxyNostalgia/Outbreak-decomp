@@ -1424,6 +1424,7 @@ s32 func_001CA540(NetBufX *q) {
 
 /* Have all given this sign? (4: enough of those who were heard of) */
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_001CA660(u8 sign) {
     s32 i;
     s32 n;
@@ -1447,6 +1448,58 @@ s32 func_001CA660(u8 sign) {
     }
     return 1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_00243950[];
+extern u8 F2_D_003257FC;
+void func_001CCE70(s64 arg4, s64 arg5, s64 arg6, s64 arg7);
+
+s32 func_001CA660(u8 sign) {
+    s32 temp_v1;
+    s32 var_a0;
+    s32 var_a1;
+    s32 var_s0;
+    s32 var_s1;
+    s32 var_v0;
+    u8 *temp_a0;
+
+    u8 *temp_a1;
+
+    temp_v1 = sign & 0xFF;
+    var_s1 = 1;
+    if (temp_v1 == 4) {
+        var_s0 = 0;
+        var_a1 = 0;
+        while (var_a1 < (s32)D_003181D5) {
+            temp_a0 = (u8 *)&D_003181D0 + (var_a1 * 0x3C);
+            if ((FIELD(temp_a0, u8, 0x4C) != 0) && ((s32)FIELD(temp_a0, u8, 0x4E) >= (s32)F2_D_003257FC) && (FIELD(temp_a0, s32, 0x50) != 0)) {
+                var_s0 += 1;
+            }
+            var_a1 += 1;
+        }
+        func_001CCE70(1, 7, 0, (s64)F2_D_00243950);
+        var_v0 = 1;
+        if (var_s0 != (D_003181D5 - F2_D_003257FC)) {
+            var_s1 = 0;
+            goto block_16;
+        }
+    } else {
+        var_a0 = 0;
+loop_15:
+        if (var_a0 < (s32)D_003181D5) {
+            temp_a1 = (u8 *)&D_003181D0 + (var_a0 * 0x3C);
+            if ((FIELD(temp_a1, u8, 0x4C) != 0) && !(FIELD(temp_a1, u8, 0x4D) & (1 << temp_v1))) {
+                var_s1 = 0;
+            } else {
+                var_a0 += 1;
+                goto loop_15;
+            }
+        }
+block_16:
+        var_v0 = var_s1;
+    }
+    return var_v0;
+}
+#endif
 #endif
 
 /* Gives a sign. */

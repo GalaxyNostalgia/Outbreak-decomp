@@ -734,6 +734,7 @@ s32 func_00652540(u16 model, s8 scenario, f32 *pos, u16 heading) {
 /* The NPC of a model is no longer placed. */
 s32 func_006527B0(u16 model);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_006527B0(u16 model) {
     u8 i;
 
@@ -745,6 +746,38 @@ s32 func_006527B0(u16 model) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_003614F7[];
+
+s32 func_006527B0(u16 model) {
+    NpcRecord *temp_a1_2;
+    s32 temp_a1;
+    s32 var_a3;
+
+    s32 var_v0;
+
+    var_a3 = 0;
+loop_6:
+    temp_a1 = var_a3 & 0xFF;
+    if ((var_a3 & 0xFF) < 0x40) {
+        temp_a1_2 = &D_003614F0[temp_a1];
+        var_v0 = var_a3 + 1;
+        if (model == temp_a1_2->model) {
+            if (temp_a1_2->unk2[1] == 0) {
+                *(D_003614F7 + (temp_a1 * 0x78)) &= 0xFE;
+            } else {
+                var_v0 = var_a3 + 1;
+                var_a3 = var_v0 & 0xFF;
+                goto loop_6;
+            }
+        } else {
+            var_a3 = var_v0 & 0xFF;
+            goto loop_6;
+        }
+    }
+    return 0;
+}
+#endif
 #endif
 
 void func_0018D730(void);
@@ -1127,9 +1160,15 @@ s32 func_0068B0A0(Npc *n) {
     return 1;
 }
 /* Always 1 (a byte tested against 0x20000000). */
+#ifndef VERSION_F2
 s32 func_0068B130(Npc *n, DrawObjFull *p) {
     return !(p->unk54F & 0x20000000);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0068B130(Npc *n, DrawObjFull *p) {
+    return (p->unk54F & 0x800) == 0;
+}
+#endif
 f32 func_00634380(Npc *n, f32 *pos);
 /* Stops following (telling the others if it's ours) and isn't held any more. */
 void func_0068B150(Npc *n) {

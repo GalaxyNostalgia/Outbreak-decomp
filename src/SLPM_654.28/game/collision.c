@@ -352,6 +352,7 @@ extern u8 D_004747C0[0x10][0x60];   /* (D_00470090's switch entries, see aots.c)
    (D_003938A8.unk40[0]), and a kind-1 (door) triangle's switch is shut (with open: or opening). */
 s32 func_005E6050(CollTri *t, u32 want, u32 skip, s32 open);
 #ifdef NON_MATCHING   /* first draft: registers, the 0xFFFF compare's constant */
+#ifndef VERSION_F2
 s32 func_005E6050(CollTri *t, u32 want, u32 skip, s32 open) {
     s32 ok = 0;
     s32 i;
@@ -401,6 +402,86 @@ s32 func_005E6050(CollTri *t, u32 want, u32 skip, s32 open) {
     }
     return 1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u32 D_003938E8;
+extern u8 D_004747C1[];
+extern u8 D_004747D4[];
+
+s32 func_005E6050(CollTri *t, u32 want, u32 skip, s32 open) {
+    s32 temp_a4;
+    s32 temp_a5;
+    s32 var_a1;
+    s32 var_a5;
+    s32 var_a6;
+    s32 var_v0;
+    s32 var_v0_2;
+    u32 temp_a2;
+    u32 temp_a4_2;
+
+    u32 temp_a4_3;
+
+    temp_a4 = want & 0xFFFF;
+    var_a6 = 0;
+    if (temp_a4 != 0xFFFF) {
+        var_a5 = 0;
+        var_v0 = 1 << 0;
+        do {
+            if ((temp_a4 & var_v0) && (FIELD(t, u8, 0) == var_a5)) {
+                var_a6 = 1;
+            }
+            var_a5 += 1;
+            var_v0 = 1 << var_a5;
+        } while (var_a5 < 0x10);
+        if (var_a6 == 0) {
+            return 0;
+        }
+        goto block_8;
+    }
+block_8:
+    temp_a5 = (s32)FIELD(t, s32, 0);
+    temp_a4_2 = temp_a5 & 0xFFFF0000;
+    if (!(temp_a4_2 & want)) {
+        return 0;
+    }
+    var_v0_2 = temp_a4_2 & skip;
+    if ((skip & 0xFF) != 0xFFFF) {
+        var_a1 = 0;
+loop_16:
+        if (var_a1 >= 0x10) {
+            var_v0_2 = temp_a4_2 & skip;
+            goto block_18;
+        }
+        if ((skip & 0xFFFF & (1 << var_a1)) && ((temp_a5 & 0xFF) == var_a1)) {
+            return 0;
+        }
+        var_a1 += 1;
+        goto loop_16;
+    }
+block_18:
+    if (var_v0_2 != 0) {
+        return 0;
+    }
+    if (temp_a4_2 & D_003938E8) {
+        return 0;
+    }
+    temp_a2 = temp_a4_2 >> 0x10;
+    if ((temp_a5 & 0xFF) == 1) {
+        temp_a4_3 = (u32)(temp_a2 & 0xF00) >> 8;
+        if ((open != 0) && (FIELD((D_004747D4 + (temp_a4_3 * 0x60)), u8, 0) != 2)) {
+            return 1;
+        }
+        if (FIELD((D_004747C1 + (temp_a4_3 * 0x60)), u8, 0) == 2) {
+            if (!(temp_a2 & 0x40)) {
+                return 0;
+            }
+            return 1;
+        }
+
+        return 1;
+    }
+    return 1;
+}
+#endif
 #endif
 
 /* A triangle's flags with its kind as a bit (kinds 0-15). */

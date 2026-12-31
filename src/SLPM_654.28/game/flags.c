@@ -289,11 +289,13 @@ void func_0064C130(u8 *m) {
     case 9:
         func_00585490(*(u16 *)&m[4], m[6], m[7], m + 8);
         break;
+#ifndef VERSION_F2
     case 10:
         D_0048BE24[m[2]][m[5]] = m[4];
         D_0048BE28[m[2]][m[5]] = m[6];
         D_0048BE2C[m[2]][m[5]] = *(u16 *)&m[8];
         break;
+#endif
     }
 }
 #endif

@@ -505,6 +505,7 @@ void func_00581320(u8 i);
 s32 func_001AF4D0(void);
 
 /* (0x24) The item held out: shown while the action lasts, and said (to the others). */
+#ifndef VERSION_F2
 void func_005A89C0(ActTask *t) {
     DrawObjFull *o = t->who;
     EightInts line = D_006D79D0;
@@ -537,6 +538,61 @@ void func_005A89C0(ActTask *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005A89C0(ActTask *a0) {
+    u8 frame[0x50];
+    DrawObjFull *temp_s0;
+    u8 temp_a0;
+
+    u8 temp_a0_2;
+
+    temp_s0 = FIELD(a0, DrawObjFull *, 0x28);
+    FIELD((frame + 0x30), u128, 0) = (u128)FIELD((u8 *)&D_006D79D0, u128, 0);
+    FIELD((frame + 0x30), u128, 0x10) = (u128)FIELD((u8 *)&D_006D79D0, u128, 0x10);
+    if (temp_s0->act[0] == 1) {
+        if (temp_s0->act[1] != 0x24) {
+            goto block_3;
+        }
+    } else {
+block_3:
+        FIELD(a0, u8, 8) = 0xFF;
+    }
+    if (temp_s0->unkBA4 & 0x02000000) {
+        FIELD(a0, u8, 8) = 0xFF;
+    }
+    temp_a0 = FIELD(a0, u8, 8);
+    if (temp_a0 != 1) {
+        if (temp_a0 != 0) {
+            temp_a0_2 = FIELD(a0, u8, 0x80);
+            if (temp_a0_2 != 0) {
+                func_00581320(temp_a0_2);
+            }
+            func_005436F0((u8 *) a0);
+        } else {
+            FIELD(a0, u8, 8) = (u8)(temp_a0 + 1);
+            FIELD(a0, u8, 0x80) = (u8)temp_s0->unkC7F;
+            func_005837B0(FIELD(a0, u8, 0x80));
+            if (func_001AF4D0() == 1) {
+                if (temp_s0->kind != 0) {
+                    func_00540080(0);
+                    if ((temp_s0->unkBB4 == 0) || ((temp_s0->unkBB4 & 0xFFFF) == 0x5B)) {
+                        func_001B88D0(temp_s0, 1, FIELD(((temp_s0->unkB98 * 4) + (s32)frame), s32, 0x30));
+                        return;
+                    }
+                    func_001B88D0(temp_s0, 1, 0xBD);
+                }
+            } else if (temp_s0->kind != D_0048BF60.unk1D) {
+                func_00540080(0);
+                if ((temp_s0->unkBB4 == 0) || ((temp_s0->unkBB4 & 0xFFFF) == 0x5B)) {
+                    func_001B88D0(temp_s0, 1, FIELD(((temp_s0->unkB98 * 4) + (s32)frame), s32, 0x30));
+                    return;
+                }
+                func_001B88D0(temp_s0, 1, 0xBD);
+            }
+        }
+    }
+}
+#endif
 
 extern f32 D_00239D30;          /* 2 pi */
 void func_00191590(f32 *v, f32 angle);

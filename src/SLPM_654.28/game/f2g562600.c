@@ -131,7 +131,7 @@ extern void *D_0023AC20[];
 extern void *D_0023AC24[];
 extern void *D_003967EC[][15];
 extern void *D_006D5C30[];
-f32 F2_func_0056A330(u8 *arg0, u8 arg1, u8 arg2);
+void F2_func_0056A330(u8 *arg0, u8 arg1, u8 arg2);
 f32 func_00191950(u32 a);
 f32 func_005794A0(Thing *t, s8 i);
 f32 func_00579870(Thing *t, s8 i);

@@ -457,6 +457,7 @@ ret_s8 func_00833740(DrawObjFull *obj, u8 item, u8 *at);
    its zone, the result func_00833530's (2: and then func_00833740's). */
 s8 func_00833250(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, u8 *at);
 #ifdef NON_MATCHING   /* first draft: registers, the loop's layout */
+#ifndef VERSION_F2
 s8 func_00833250(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, u8 *at) {
     s8 r = 0;
     s32 i;
@@ -500,6 +501,52 @@ s8 func_00833250(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, u8 *at) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 F2_func_007E4B20(u8 *arg1, s32 a1);
+
+s8 func_00833250(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, u8 *at) {
+    Zone **spAC;
+    ItemSlot *temp_s6;
+    Zone *temp_s0;
+    s32 var_s1;
+    s64 var_s3;
+    s64 var_v0;
+
+    u8 temp_s2;
+
+    spAC = found;
+    var_s3 = 0;
+    if (obj->unkBA4 & 0x02000000) {
+        return 0;
+    }
+    if (FIELD(obj, u16, 0x10BA) & 1) {
+        return 0;
+    }
+    if (D_00306590.unk1C != obj->unk1E2) {
+        return 0;
+    }
+    *at = 0;
+    var_s1 = 0;
+loop_19:
+    if (var_s1 >= n) {
+        goto block_20;
+    }
+    temp_s0 = zones[var_s1];
+    if ((temp_s0 != NULL) && (temp_s0->kind == 0x80) && (temp_s2 = FIELD(temp_s0, u8, 0x40), temp_s6 = &D_003967D0[temp_s2], (temp_s2 != 0)) && (temp_s6->active != 0) && ((u16)temp_s6->owner == 0) && (func_00562BF0(temp_s0, obj) != 0) && (((s8)(F2_func_007E4B20((u8 *) obj, (s32)temp_s6))) != 0) && (func_00562C80((u16)obj->kind, temp_s2) != 0) && (var_s3 = (s8)(func_00833530(obj, temp_s2, at)), (var_s3 != 0))) {
+        *spAC = temp_s0;
+        var_v0 = var_s3;
+        if (var_s3 == 2) {
+            var_s3 = (s8)(func_00833740(obj, (s32)temp_s2, at));
+block_20:
+            var_v0 = var_s3;
+        }
+    } else {
+        var_s1 += 1;
+        goto loop_19;
+    }
+    return (s8)var_v0;
+}
+#endif
 #endif
 typedef struct {
     u16 v[5];
@@ -1267,6 +1314,9 @@ extern s8 D_0023B980[8];        /* per character: rounds below which to reload w
 /* Ammunition for the weapon in slot w when it isn't full: the fullest other weapon of its kind
    (func_00583880 12) with more in it, else the fullest box that loads it (1 or 0x16); 0 none. */
 u8 func_00836490(DrawObjFull *obj, u8 w);
+#ifdef VERSION_F2
+s32 F2_func_007E8AD0(DrawObjFull *obj, s32 w);
+#endif
 #ifdef NON_MATCHING   /* registers differ (the two best slots, the slot pointer/entry) */
 u8 func_00836490(DrawObjFull *obj, u8 w) {
     u8 slots[8];
@@ -1288,6 +1338,11 @@ u8 func_00836490(DrawObjFull *obj, u8 w) {
         return 0;
     }
     n = func_00836BD0(obj, slots SLOTS8);
+#ifdef VERSION_F2
+    if (D_003967D0[w].unk6 >= 0xF && D_003967D0[w].unk6 < 0x13) {
+        return F2_func_007E8AD0(obj, w);
+    }
+#endif
     for (i = 0; i < n; i++) {
         u8 *p = &slots[i];
         if (*p != 0 && *p != w) {
@@ -2540,6 +2595,7 @@ block_43:
 #endif
 
 /* Thinking step: go to a place (0: pick and set off, 1: on the way, 2: wait there). */
+#ifndef VERSION_F2
 s32 func_00823FF0(DrawObjFull *obj) {
     s32 done = 0;
     s8 place;
@@ -2605,6 +2661,87 @@ s32 func_00823FF0(DrawObjFull *obj) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_00823FF0(DrawObjFull *obj) {
+    u8 frame[0x40];
+    s32 var_s0;
+    s64 temp_a2;
+
+    var_s0 = 0;
+    switch (obj->unkFFC[0]) {
+    case 0:
+        temp_a2 = (s8)(func_008264F0(obj, (s32)obj->unk100C, (s32)obj->unk1E2, 0));
+        if (temp_a2 == -1) {
+            func_00823340(obj, 0);
+        } else {
+            func_00827130((f32 *)(frame + 0x30), (s32)obj->unk1E2, (s32)temp_a2);
+            if (func_00826850(obj, (f32 *)(frame + 0x30), (s32)obj->unk1E2) == -1) {
+                func_00823340(obj, 0);
+            } else {
+                func_0082A690(obj, 2);
+                obj->unk1070 = 0x3C;
+                obj->unkFFC[0] += 1;
+            default:
+block_27:
+                if (obj->unk54F == 0x16) {
+                    if (FIELD(obj, u16, 0x10D6) != 0) {
+                        obj->unkFF2[0] = 0;
+                    } else {
+                        obj->unkFF2[0] = 1;
+                    }
+                }
+                if (func_00823980(obj, 0xFFF) != 0) {
+                    var_s0 = 1;
+                }
+                if (var_s0 != 0) {
+                    func_0082A690(obj, 0);
+                    func_00823340(obj, 0);
+block_36:;
+                }
+            }
+        }
+        return 0;
+    case 1:
+        obj->unk105A = func_00826BD0(obj);
+        if (obj->unk105A < 0) {
+            func_0082A690(obj, 0);
+            func_00823340(obj, 0);
+            goto block_36;
+        }
+        if (!(obj->unk1034 & 1) && (func_008270C0(400.0f, obj->unk38, obj->unk1010) == 0)) {
+            obj->unkFF2[0] = 0;
+        }
+        if (func_00829350((s32)obj->unk1058, (s32)D_0048AEB0[obj->unk1058], (s32)obj->unk100D) != NULL) {
+            if (obj->unk1E2 != obj->unk1058) {
+                var_s0 = 1;
+            }
+            goto block_27;
+        }
+        if (obj->unkFF8 == 0) {
+            if (obj->unk105A == 1) {
+                obj->unk1096 = 0xF;
+                if (func_00823780(obj) != 0) {
+                    return 1;
+                }
+                obj->unkFFC[0] += 1;
+                obj->unk1000[0] = (u16)func_00825CA0(1, 4);
+                goto block_27;
+            }
+            var_s0 = 1;
+            goto block_27;
+        }
+        goto block_27;
+    case 2:
+        if (obj->unk1000[0] == 0) {
+            var_s0 = 1;
+        } else {
+            obj->unk1000[0] = (u16)(obj->unk1000[0] - 1);
+            goto block_27;
+        }
+        goto block_27;
+    }
+}
+#endif
 
 /* A partner's thinking: its steps until one says stop. */
 void func_008232F0(DrawObjFull *obj) {
@@ -2665,6 +2802,7 @@ void func_0082BB30(DrawObjFull *obj, s32 how);
 /* Thinking step: going through the zone obj->unk1054 >> 8 names (a door or the like): (0, 1)
    until func_0082B870 gets it there, (2) by what func_00551C20 says of it (2 done, 3-5 ..., 1 / 6
    turn to it), into motion 10 or the 0x20000 state, (3) until it's through (or back to 2). */
+#ifndef VERSION_F2
 void func_0082AB20(DrawObjFull *obj) {
     s32 r = -1;
     u16 dir;
@@ -2740,6 +2878,108 @@ void func_0082AB20(DrawObjFull *obj) {
     }
     func_0082BB30(obj, r);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0082AB20(DrawObjFull *obj) {
+    Zone *temp_v0;
+    s32 temp_s1;
+    s32 var_s3;
+    u16 var_s2;
+
+    u8 temp_a0;
+
+    var_s3 = -1;
+    temp_v0 = func_0082A030(obj, ((s32)obj->unk1054 >> 8) & 0xFF);
+    if (temp_v0 != NULL) {
+        if (temp_v0->kind == 2) {
+            var_s2 = FIELD(temp_v0, u16, 0x4C);
+        } else {
+            var_s2 = (FIELD(temp_v0, s32, 0x58) - 0x8000) & 0xFFFF;
+        }
+        temp_a0 = obj->unk1008[0];
+        temp_s1 = func_00551C20((s32)temp_v0->u.id & 0xFFFF);
+        if (temp_a0 != 3) {
+            if (temp_a0 != 2) {
+                if (temp_a0 != 1) {
+                    if (temp_a0 != 0) {
+                        goto block_33;
+                    }
+                    obj->unk1008[0] = temp_a0 + 1;
+                    obj->unk103A = 1;
+                    if ((temp_v0->kind == 2) && (temp_s1 == 6)) {
+                        obj->unk103A = 0;
+                    }
+                    var_s3 = func_0082B870(obj, ((s32)obj->unk1054 >> 8) & 0xFF);
+                    if (var_s3 != 0) {
+                        obj->unk1066 = obj->unk100C;
+                        obj->unk1008[0] += 1;
+                        goto block_15;
+                    }
+                    goto block_33;
+                }
+                if ((temp_v0->kind == 2) && (temp_s1 == 6)) {
+                    obj->unk103A = 0;
+                }
+                var_s3 = func_0082B870(obj, ((s32)obj->unk1054 >> 8) & 0xFF);
+                if (var_s3 != 0) {
+                    obj->unk1066 = obj->unk100C;
+                    obj->unk1008[0] += 1;
+                    goto block_15;
+                }
+                goto block_33;
+            }
+block_15:
+            var_s3 = func_0082B870(obj, ((s32)obj->unk1054 >> 8) & 0xFF);
+            switch (temp_s1) {
+            case 2:
+                func_0082A690(obj, 0);
+                return;
+            case 3:
+            case 4:
+            case 5:
+                obj->unkFF2[1] = 1;
+            default:
+block_20:
+                if ((u8)FIELD(obj, s8, 0x1070) == 3) {
+                    if (obj->unk1066 != obj->unk100C) {
+                        if ((obj->unk54F != 0xA) && !(obj->unkBA4 & 0x20000)) {
+                            goto block_33;
+                        }
+                        obj->unk103A = 0;
+                        obj->unk1008[0] += 1;
+                        goto block_28;
+                    }
+                    goto block_33;
+                }
+                if ((obj->unk54F == 0xA) || (obj->unkBA4 & 0x20000)) {
+                    obj->unk103A = 0;
+                    obj->unk1008[0] += 1;
+                    goto block_28;
+                }
+                goto block_33;
+            case 1:
+            case 6:
+                obj->unk1038 = var_s2;
+                var_s3 = 0;
+                goto block_20;
+            }
+        } else {
+block_28:
+            if ((u8)FIELD(obj, s8, 0x1070) == 3) {
+                if (obj->unk105A == 1) {
+                    func_0082A690(obj, 0);
+                    return;
+                }
+                goto block_33;
+            }
+            if (!(obj->unkBA4 & 0x10000)) {
+                obj->unk1008[0] = 2;
+            }
+block_33:
+            func_0082BB30(obj, var_s3);
+        }
+    }
+}
+#endif
 Zone *func_00829FA0(DrawObjFull *obj, Zone **zones, s32 n, s32 sw);
 
 s32 func_005494C0(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b,
@@ -4675,6 +4915,7 @@ s8 func_00827190(f32 *pos, s32 id) {
 
 /* Whether the way from `from` to `to` (10 up, `to` 20 up) is blocked by something other than
    the kinds a partner can pass (hit gets what it hit). */
+#ifndef VERSION_F2
 s32 func_0082A2F0(f32 *from, f32 *to, s32 *hit) {
     f32 a[4];
     f32 b[4];
@@ -4703,6 +4944,38 @@ s32 func_0082A2F0(f32 *from, f32 *to, s32 *hit) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0082A2F0(f32 *from, f32 *to, s32 *hit) {
+    Vec3 v2;
+    Vec3 v;
+    f32 temp_f0;
+
+    u16 temp_v1;
+
+    FIELD(&v2.x, f32, 0) = FIELD(from, f32, 0);
+    FIELD(&v2.x, f32, 4) = (f32)FIELD(from, f32, 4);
+    FIELD(&v2.x, f32, 8) = (f32)FIELD(from, f32, 8);
+    FIELD(&v.x, f32, 0) = FIELD(to, f32, 0);
+    FIELD(&v.x, f32, 4) = (f32)FIELD(to, f32, 4);
+    FIELD(&v.x, f32, 8) = (f32)FIELD(to, f32, 8);
+    temp_f0 = v2.y + 10.0f;
+    v2.y = temp_f0;
+    v.y = temp_f0;
+    v.y = temp_f0 + 10.0f;
+    if (func_00549860(&v2.x, &v.x, 0x1FFFF, 0, hit) != 0) {
+        temp_v1 = FIELD(hit, u16, 0);
+        if (temp_v1 != 0x8000) {
+            if ((temp_v1 != 0x1000) && (temp_v1 != 0x80) && (temp_v1 != 0x100) && (temp_v1 != 0x40) && (temp_v1 != 0x20) && (temp_v1 != 8) && (temp_v1 != 0x10) && (temp_v1 != 4)) {
+                return 1;
+            }
+            return 0;
+        }
+
+        return 0;
+    }
+    return 0;
+}
+#endif
 
 f32 func_003400C0(s16 a);
 f32 func_00340100(s16 a);
@@ -4831,6 +5104,7 @@ s32 func_00829D50(f32 r, DrawObjFull *obj, f32 *pos, Zone **out) {
 #endif
 
 /* Whether the partner is busy (in an action outside the free ones, held, or 0xBA0 & 0x200). */
+#ifndef VERSION_F2
 s32 func_00823B90(DrawObjFull *obj) {
     switch (obj->unk54F) {
     case 0:
@@ -4856,6 +5130,17 @@ s32 func_00823B90(DrawObjFull *obj) {
     }
     return (obj->unkBA0 & GAME(0x200, 0x400)) != 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_00823B90(DrawObjFull *obj) {
+    if ((obj->unk54F != 0x3B) && (obj->unk54F != 0x2F) && (obj->unk54F != 0x2E) && (obj->unk54F != 0x2D) && (obj->unk54F != 0x24) && (obj->unk54F != 0x23) && (obj->unk54F != 0x22) && (obj->unk54F != 0x21) && (obj->unk54F != 5) && (obj->unk54F != 3) && (obj->unk54F != 2) && (obj->unk54F != 1) && (obj->unk54F != 0)) {
+        return 1;
+    }
+    if (obj->unkBA4 & 0x04030000) {
+        return 1;
+    }
+    return (obj->unkBA0 & 0x400) != 0;
+}
+#endif
 
 
 
@@ -4967,6 +5252,7 @@ extern f32 D_006E6EE4[];        /* the share of the maximum health below which d
 /* Which item the partner obj (a medic, 7) would use on player: its own healing item (slot 0x1C,
    item 0x131) when the player is in danger with health under that share; with the player's
    0xBA0 bit 0 set, the first of slots 0xA-0x12 holding item 0x12D. 1 with *item set, or 0. */
+#ifndef VERSION_F2
 s8 func_00835C50(DrawObjFull *obj, DrawObjFull *player, u8 *item, u16 id) {
     u8 *slots;
     f32 lim;
@@ -5003,6 +5289,68 @@ s8 func_00835C50(DrawObjFull *obj, DrawObjFull *player, u8 *item, u16 id) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s8 func_00835C50(DrawObjFull *obj, DrawObjFull *player, u8 *item, u16 id) {
+    ItemSlot *temp_a4;
+    s32 temp_a0;
+    s32 var_a6;
+    s32 var_v1;
+    u8 temp_a3_2;
+
+    u8 var_a5;
+
+    if (obj->unkBA4 & 0x02000000) {
+        return 0;
+    }
+    if (FIELD(obj, u16, 0x10BA) & 0x100) {
+        return 0;
+    }
+    if (obj->unkB98 != 7) {
+        return 0;
+    }
+    if (!(player->unkBA0 & 8)) {
+        var_v1 = player->unkBA0 & 1;
+        if (player->unkB9B == 2) {
+            if ((player->unk544 > 0) && ((f32)player->unk544 < (((f32)player->unk546 * *D_006E6EE4) / 100.0f))) {
+                if ((obj->unkC88[0x1C] != 0) && (D_003967D0[obj->unkC88[0x1C]].active != 0) && (*D_003967D6[obj->unkC88[0x1C]] == 0x131)) {
+                    *item = obj->unkC88[0x1C];
+                    return 1;
+                }
+            }
+            goto block_14;
+        }
+        goto block_15;
+    }
+block_14:
+    var_v1 = player->unkBA0 & 1;
+block_15:
+    if (var_v1 != 0) {
+        var_a5 = 0;
+        var_a6 = 0;
+loop_22:
+        if (var_a6 < 9) {
+            temp_a3_2 = FIELD(&obj->unkC88[var_a6], u8, 0xA);
+            if ((temp_a3_2 != 0) && (temp_a4 = &D_003967D0[temp_a3_2], (temp_a4->active != 0)) && (temp_a4->unk6 == 0x12D)) {
+                var_a5 = temp_a3_2;
+            } else {
+                var_a6 += 1;
+                goto loop_22;
+            }
+        }
+        temp_a0 = var_a5 & 0xFF;
+        if (temp_a0 != 0) {
+            if (*D_003967D6[temp_a0] == 0x12D) {
+                *item = var_a5;
+                return 1;
+            }
+            return 0;
+        }
+
+        return 0;
+    }
+    return 0;
+}
+#endif
 
 /* Empty. */
 void func_00825DA0(void) {
@@ -5302,6 +5650,7 @@ extern u16 D_003967D6[][0x1E];  /* its thing */
 
 /* The one who keeps nothing back (character 6) takes item from whose it is. */
 #ifdef NON_MATCHING   /* registers */
+#ifndef VERSION_F2
 s32 func_008344E0(DrawObjFull *obj, u8 item, u8 at) {
     s32 r = 0;
     DrawObjFull *p;
@@ -5330,9 +5679,46 @@ s32 func_008344E0(DrawObjFull *obj, u8 item, u8 at) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_008344E0(DrawObjFull *obj, u8 item, u8 at) {
+    DrawObjFull *temp_s2;
+    s32 temp_a0;
+    s32 temp_v0;
+    s32 var_s2;
+
+    u16 temp_s1;
+
+    var_s2 = 0;
+    if (obj->unkB98 != 6) {
+        return 0;
+    }
+    temp_a0 = item & 0xFF;
+    temp_s1 = FIELD(D_003967F8[temp_a0], u16, 0);
+    if (((s8)(func_00581230(item, (u16)obj->kind))) == 1) {
+        func_005C1AC0(obj, item);
+        temp_v0 = temp_s1 & 0xFFFF;
+        var_s2 = 1;
+        if (temp_v0 != 0) {
+            temp_s2 = &D_00476DD0[temp_v0 - 1];
+            func_005C1430(temp_s2, item);
+            func_005C15E0(temp_s2);
+            obj->unkD92 |= 1;
+            obj->unkDA2 = item;
+            obj->unkDA3 = (u8)temp_s1;
+            if (func_001AF540(temp_s2) == 1) {
+                *D_0038968E += 1;
+                func_0034B7D0(0xA, (s32) *D_003967D6[temp_a0], (((obj->unkB98 & 0xF) << 0xC) | (obj->unkBB4 & 0xFFF)) & 0xFFFF);
+            }
+            var_s2 = 1;
+        }
+    }
+    return var_s2;
+}
+#endif
 #endif
 
 /* Combines item with its own at (4: 0xD92). */
+#ifndef VERSION_F2
 s32 func_00834630(DrawObjFull *obj, u8 item, u8 at) {
     s32 r = 0;
     DrawObjFull *p;
@@ -5364,6 +5750,43 @@ s32 func_00834630(DrawObjFull *obj, u8 item, u8 at) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_00834630(DrawObjFull *obj, u8 item, u8 at) {
+    DrawObjFull *temp_s2;
+    s32 temp_a2;
+    s32 temp_v0;
+    s32 var_s2;
+    s64 temp_v1;
+
+    u16 temp_s1;
+
+    var_s2 = 0;
+    if (!(at & 0xFF)) {
+        return 0;
+    }
+    temp_a2 = item & 0xFF;
+    temp_s1 = FIELD(D_003967F8[temp_a2], u16, 0);
+    temp_v1 = (s8)(func_00582F40(at, item));
+    if (temp_v1 != 0) {
+        temp_v0 = temp_s1 & 0xFFFF;
+        if ((temp_v1 == 2) && (temp_v0 > 0)) {
+            temp_s2 = &D_00476DD0[temp_v0 - 1];
+            func_005C1430(temp_s2, item);
+            func_005C15E0(temp_s2);
+            if (func_001AF540(temp_s2) == 1) {
+                *D_0038968E += 1;
+                func_0034B7D0(0xA, (s32) *D_003967D6[temp_a2], (((obj->unkB98 & 0xF) << 0xC) | (obj->unkBB4 & 0xFFF)) & 0xFFFF);
+            }
+        }
+        var_s2 = 1;
+        obj->unkD92 |= 0x100;
+        obj->unkDA2 = item;
+        obj->unkDA3 = at;
+        obj->unkDA4 = (u8)temp_s1;
+    }
+    return var_s2;
+}
+#endif
 
 s32 func_00836BD0(DrawObjFull *obj, u8 *slots F2_SLOTS);
 
@@ -6700,6 +7123,7 @@ s32 func_00823DA0(DrawObjFull *obj) {
 }
 
 /* 1: stands a while, wanders to a place, and again until its time is up. */
+#ifndef VERSION_F2
 s32 func_00823DB0(DrawObjFull *obj) {
     f32 pos[4];
     s8 place;
@@ -6767,6 +7191,123 @@ s32 func_00823DB0(DrawObjFull *obj) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_00823DB0(DrawObjFull *obj) {
+    u8 frame[0x30];
+    s64 temp_a2;
+    s8 temp_v1_2;
+    u16 temp_v0;
+
+    u8 temp_v1;
+
+    temp_v1 = obj->unkFFC[0];
+    switch (temp_v1) {
+    case 0:
+        obj->unkFFC[0] = temp_v1 + 1;
+        obj->unk1000[0] = 0x1C2;
+        obj->unk1000[1] = D_00838D80[obj->unkB98];
+        obj->unk1070 = 0x96;
+        func_0082A690(obj, 1);
+    default:
+        temp_v0 = obj->unk1000[1];
+        if (temp_v0 != 0) {
+            obj->unk1000[1] = temp_v0 - 1;
+        }
+        if (!(obj->unk1034 & 1)) {
+            obj->unkFF2[0] = 0;
+        }
+        if (func_00823980(obj, 0xFFF) != 0) {
+            func_0082A690(obj, 0);
+            func_00823340(obj, 0);
+        }
+        break;
+    case 1:
+        if (obj->unk1000[0] != 0) {
+            obj->unk1000[0]--;
+            temp_v0 = obj->unk1000[1];
+            if (temp_v0 != 0) {
+                obj->unk1000[1] = temp_v0 - 1;
+            }
+            if (!(obj->unk1034 & 1)) {
+                obj->unkFF2[0] = 0;
+            }
+            if (func_00823980(obj, 0xFFF) != 0) {
+                func_0082A690(obj, 0);
+                func_00823340(obj, 0);
+            }
+            break;
+        }
+        obj->unkFFC[0] = temp_v1 + 1;
+        if ((s32)obj->unk10D0[0] >= 0xFA) {
+            func_00823340(obj, 0);
+        } else {
+        case 2:
+            temp_a2 = (s8)(func_008264F0(obj, (s32)obj->unk100C, (s32)obj->unk1E2, 1));
+            if (temp_a2 == -1) {
+                func_00823340(obj, 0);
+            } else {
+                func_00827130((f32 *)(frame + 0x20), (s32)obj->unk1E2, (s32)temp_a2);
+                if (func_00826850(obj, (f32 *)(frame + 0x20), (s32)obj->unk1E2) == -1) {
+                    func_00823340(obj, 0);
+                } else {
+                    func_0082A690(obj, 2);
+                    obj->unk1070 = 0x5A;
+                    obj->unkFFC[0] += 1;
+                    temp_v0 = obj->unk1000[1];
+                    if (temp_v0 != 0) {
+                        obj->unk1000[1] = temp_v0 - 1;
+                    }
+                    if (!(obj->unk1034 & 1)) {
+                        obj->unkFF2[0] = 0;
+                    }
+                    if (func_00823980(obj, 0xFFF) != 0) {
+                        func_0082A690(obj, 0);
+                        func_00823340(obj, 0);
+                    }
+                    break;
+                }
+            }
+        }
+        break;
+    case 3:
+        obj->unk105A = func_00826BD0(obj);
+        temp_v1_2 = obj->unk105A;
+        if (temp_v1_2 < 0) {
+            func_0082A690(obj, 0);
+            func_00823340(obj, 0);
+        } else {
+            if (obj->unkFF8 == 0) {
+                if (temp_v1_2 == 1) {
+                    if (obj->unk1000[1] != 0) {
+                        obj->unkFFC[0] = 1;
+                        obj->unk1000[0] = func_00825CA0(1, 4);
+                        func_0082A690(obj, 1);
+                    } else {
+                        func_00823340(obj, 0);
+                    }
+                } else {
+                    obj->unk1000[0] = func_00825CA0(1, 4);
+                    func_0082A690(obj, 1);
+                }
+            }
+            temp_v0 = obj->unk1000[1];
+            if (temp_v0 != 0) {
+                obj->unk1000[1] = temp_v0 - 1;
+            }
+            if (!(obj->unk1034 & 1)) {
+                obj->unkFF2[0] = 0;
+            }
+            if (func_00823980(obj, 0xFFF) != 0) {
+                func_0082A690(obj, 0);
+                func_00823340(obj, 0);
+            }
+            break;
+        }
+        break;
+    }
+    return 0;
+}
+#endif
 
 /* Whether one gets on from place through a crawl space (kind 12) only. */
 #ifdef NON_MATCHING   /* a few registers */
@@ -7369,6 +7910,7 @@ s32 func_008255A0(DrawObjFull *obj) {
 #endif
 
 /* 14: dying: calls for help every 180 frames. */
+#ifndef VERSION_F2
 s32 func_008257E0(DrawObjFull *obj) {
     if (obj->unk54F != 0x3B) {
         func_00823340(obj, 0);
@@ -7393,6 +7935,36 @@ s32 func_008257E0(DrawObjFull *obj) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_008257E0(DrawObjFull *obj) {
+    if (obj->unk54F != 0x3B) {
+        func_00823340(obj, 0);
+        func_0082A690(obj, 0);
+    } else {
+        if (FIELD(obj, u16, 0x10BA) & 0x400) {
+            obj->ctrl.pressed = 0x10;
+            obj->ctrl.cur = 0x10;
+        }
+        if (obj->unkFFC[0] == 0) {
+            obj->unkFFC[0]++;
+            obj->unk1000[0] = 0xA;
+            obj->unk1000[1] = 0xB4;
+        }
+        if (obj->unk1000[0] != 0) {
+            obj->unk1000[0]--;
+        } else {
+            obj->unk1000[0] = obj->unk1000[1];
+            if (obj->unkFFC[1] == 0) {
+                obj->unkFFC[1]++;
+                func_00823090(obj, 2);
+            } else {
+                func_00823090(obj, 3);
+            }
+        }
+    }
+    return 0;
+}
+#endif
 
 /* 15: the medic comes and heals our player. */
 s32 func_008258A0(DrawObjFull *obj);

@@ -54,6 +54,7 @@ extern f32 D_006D76F0[][3];     /* the big ones' */
    there's no such door. */
 s32 func_005510C0(u8 n, Thing *t, f32 *pos, s32 *rot, u8 x);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_005510C0(u8 n, Thing *t, f32 *pos, s32 *rot, u8 x) {
     f32 v[4];
     DoorSide *z;
@@ -131,11 +132,102 @@ s32 func_005510C0(u8 n, Thing *t, f32 *pos, s32 *rot, u8 x) {
     func_003404F0(pos, pos, v);
     return 1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_00719550[];
+
+s32 func_005510C0(u8 n, Thing *t, f32 *pos, s32 *rot, u8 x) {
+    u8 frame[0x60];
+    Zone *var_a3;
+    Zone *var_s0;
+
+    s32 temp_a2;
+
+    if (D_0023BD88 == 0x80) {
+        return 0;
+    }
+    var_a3 = D_0023BD90;
+    temp_a2 = n & 0xFF;
+    var_s0 = NULL;
+    while (var_a3 != NULL) {
+        if (var_a3->kind == 0) {
+            if (var_a3->u.id == temp_a2) {
+                var_s0 = var_a3;
+                goto block_7;
+            }
+        } else {
+block_7:
+            if (var_a3->kind == 2) {
+                if ((var_a3->u.id == temp_a2) && (FIELD(var_a3, s32, 0x50) == (x & 0xFF))) {
+                    var_s0 = var_a3;
+                }
+            }
+        }
+        var_a3 = var_a3->next;
+    }
+    if (var_s0 == NULL) {
+        return 0;
+    }
+    if (var_s0->kind == 0) {
+        func_0018FAB0(pos, &D_00470090.partMtx[var_s0->unk4C]);
+    } else {
+        func_0018FAB0(pos, &D_00470090.partMtx[var_s0->unk44]);
+    }
+    switch (t->type) {
+    case 1:
+        if (var_s0->kind == 0) {
+            func_001913A0((f32 *)(frame + 0x50), D_006D7600[FIELD(var_s0, s32, 0x54)], (const Mat44 *)(D_00470090.partMtx[var_s0->unk4C].m[0]));
+            *rot = (FIELD(var_s0, s32, 0x58) - 0x8000) & 0xFFFF;
+        } else {
+            func_001913A0((f32 *)(frame + 0x50), D_006D7600[var_s0->unk48], (const Mat44 *)(D_00470090.partMtx[var_s0->unk44].m[0]));
+            *rot = (s32)(u16)FIELD(var_s0, s16, 0x4C);
+        }
+        func_003404F0((f32 *)pos, (const f32 *)pos, (const f32 *)((Vec3 *) (frame + 0x50)));
+        return 1;
+    case 2:
+        switch (t->kind) {
+        case 1:
+        case 0x16:
+        case 0x2D:
+            if (var_s0->kind == 0) {
+                func_001913A0((f32 *)(frame + 0x50), (const f32 *)(F2_D_00719550 + (FIELD(var_s0, s32, 0x54) * 0xC)), (const Mat44 *)(D_00470090.partMtx[var_s0->unk4C].m[0]));
+                *rot = (FIELD(var_s0, s32, 0x58) - 0x8000) & 0xFFFF;
+            } else {
+                func_001913A0((f32 *)(frame + 0x50), (const f32 *)(F2_D_00719550 + (var_s0->unk48 * 0xC)), (const Mat44 *)(D_00470090.partMtx[var_s0->unk44].m[0]));
+                *rot = (s32)(u16)FIELD(var_s0, s16, 0x4C);
+            }
+            break;
+        case 0x29:
+            if (var_s0->kind == 0) {
+                func_001913A0((f32 *)(frame + 0x50), D_006D7660[FIELD(var_s0, s32, 0x54)], (const Mat44 *)(D_00470090.partMtx[var_s0->unk4C].m[0]));
+                *rot = (FIELD(var_s0, s32, 0x58) - 0x8000) & 0xFFFF;
+            } else {
+                func_001913A0((f32 *)(frame + 0x50), D_006D7660[var_s0->unk48], (const Mat44 *)(D_00470090.partMtx[var_s0->unk44].m[0]));
+                *rot = (s32)(u16)FIELD(var_s0, s16, 0x4C);
+            }
+            break;
+        case 0x2B:
+            if (var_s0->kind == 0) {
+                func_001913A0((f32 *)(frame + 0x50), D_006D76F0[FIELD(var_s0, s32, 0x54)], (const Mat44 *)(D_00470090.partMtx[var_s0->unk4C].m[0]));
+                *rot = (FIELD(var_s0, s32, 0x58) - 0x8000) & 0xFFFF;
+            } else {
+                func_001913A0((f32 *)(frame + 0x50), D_006D76F0[var_s0->unk48], (const Mat44 *)(D_00470090.partMtx[var_s0->unk44].m[0]));
+                *rot = (s32)(u16)FIELD(var_s0, s16, 0x4C);
+            }
+            break;
+        }
+        func_003404F0((f32 *)pos, (const f32 *)pos, (const f32 *)((Vec3 *) (frame + 0x50)));
+        return 1;
+    default:
+        return 0;
+    }
+}
+#endif
 #endif
 
 /* The same for ladder n (kind 1): its place and heading are in the zone. */
 s32 func_00551450(u8 n, Thing *t, f32 *pos, s32 *rot, u8 x);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_00551450(u8 n, Thing *t, f32 *pos, s32 *rot, u8 x) {
     DoorSide *z;
     DoorSide *d = NULL;
@@ -168,6 +260,39 @@ s32 func_00551450(u8 n, Thing *t, f32 *pos, s32 *rot, u8 x) {
     }
     return 1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_00551450(u8 n, Thing *t, f32 *pos, s32 *rot, u8 x) {
+    Zone *var_a4;
+
+    Zone *var_a5;
+
+    if (D_0023BD88 == 0x80) {
+        return 0;
+    }
+    var_a5 = D_0023BD90;
+    var_a4 = NULL;
+    while (var_a5 != NULL) {
+        if (var_a5->kind != 1) {
+        } else if (var_a5->u.id != (n & 0xFF)) {
+        } else {
+            var_a4 = var_a5;
+        }
+        var_a5 = var_a5->next;
+    }
+    if (var_a4 == NULL) {
+        return 0;
+    }
+    if (t->type == 2) {
+        if (t->kind == 0x2D || t->kind == 0x2B || t->kind == 0x29 || t->kind == 0x16 || t->kind == 1) {
+            FIELD(pos, f32, 0) = (*(f32 *)&var_a4->unk4C);
+            FIELD(pos, f32, 4) = (f32)FIELD(var_a4, f32, 0x50);
+            FIELD(pos, f32, 8) = (f32)FIELD(var_a4, f32, 0x54);
+            *rot = (FIELD(var_a4, s32, 0x58) - 0x8000) & 0xFFFF;
+        }
+    }
+    return 1;
+}
+#endif
 #endif
 
 ItemInfo *func_00583DD0(ItemSlot *e);
@@ -611,6 +736,7 @@ extern s16 D_006DC3C8[];
 extern s16 D_006DC3D0[];
 
 /* Motion m of a kind that has a matching one for the others' hands: that one is started. */
+#ifndef VERSION_F2
 s32 func_005A4390(DrawObjFull *o, s16 m, f32 a, f32 b) {
     switch (m) {
     case 0x2050:
@@ -635,6 +761,39 @@ s32 func_005A4390(DrawObjFull *o, s16 m, f32 a, f32 b) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_0071DEF8[];
+extern u16 F2_D_0071DEFE;
+extern u16 F2_D_0071DF06;
+void func_0055C520(DrawObjFull *o);
+
+s32 func_005A4390(DrawObjFull *o, s16 m, f32 a, f32 b) {
+    switch (((s16)(m))) {
+    case 0x2050:
+    case 0x2002:
+    case 0x2051:
+        if (o->unk1F2 != F2_D_0071DEFE) {
+            func_0055C520((DrawObjFull *)o);
+            func_005A4880(o, a, 2.0f * b, (s16 *) F2_D_0071DEF8);
+        }
+        return 1;
+    case 0x2003:
+    case 0x2005:
+    case 0x2010:
+    case 0x2011:
+    case 0x2012:
+    case 0x2013:
+    case 0x2014:
+    case 0x2015:
+        if (o->unk1F2 != F2_D_0071DF06) {
+            func_005A4880(o, a, b, D_006DC3C8);
+        }
+        return 1;
+    default:
+        return 0;
+    }
+}
+#endif
 
 /* Bones 24 and 26 of a model (what 0x820 points to) */
 typedef struct {

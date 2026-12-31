@@ -66,6 +66,7 @@ void func_00635390(DrawObjFull *o, u8 slot);
    four in hand). */
 s32 func_0065BD80(u32 *args);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_0065BD80(u32 *args) {
     s8 p = S8(0);
     s16 kind = S16(1);
@@ -96,11 +97,59 @@ s32 func_0065BD80(u32 *args) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0065BD80(u32 *args) {
+    DrawObjFull *temp_a0;
+    s32 var_a3;
+    s32 var_a3_2;
+    s64 temp_v0;
+
+    s8 temp_a1;
+
+    temp_a1 = FIELD(args, s8, 0);
+    if ((temp_a1 < 0) || (temp_v0 = (s16)(FIELD(args, s16, 4)), (temp_v0 < 0))) {
+    } else if (temp_a1 < FIELD(&D_0023BE14, s8, 0)) {
+        temp_a0 = &D_00476DD0[temp_a1];
+        if (temp_a0->active == 0) {
+        } else if (temp_v0 >= 0x190) {
+            var_a3 = 0;
+            if (temp_v0 < 0x1A2) {
+                var_a3_2 = 0;
+loop_13:
+                if (var_a3_2 < 0x20) {
+                    if ((temp_a0->unkC88[var_a3_2] != 0) && (temp_v0 == D_003967D0[temp_a0->unkC88[var_a3_2]].unk6)) {
+                        func_00635390(temp_a0, temp_a0->unkC88[var_a3_2]);
+                    } else {
+                        var_a3_2 += 1;
+                        goto loop_13;
+                    }
+                }
+            } else {
+                goto block_16;
+            }
+        } else {
+            var_a3 = 0;
+block_16:
+loop_21:
+            if (var_a3 < 4) {
+                if ((temp_a0->unkC84[var_a3] != 0) && (temp_v0 == D_003967D0[temp_a0->unkC84[var_a3]].unk6)) {
+                    func_00635390(temp_a0, temp_a0->unkC84[var_a3]);
+                } else {
+                    var_a3 += 1;
+                    goto loop_21;
+                }
+            }
+        }
+    }
+    return 0;
+}
+#endif
 #endif
 
 /* 0x3C: the same for character args[0]. */
 s32 func_0065BEC0(u32 *args);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_0065BEC0(u32 *args) {
     s8 who = S8(0);
     s16 kind = S16(1);
@@ -132,6 +181,60 @@ s32 func_0065BEC0(u32 *args) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0065BEC0(u32 *args) {
+    DrawObjFull *var_s2;
+    s32 var_a0;
+    s32 var_a0_2;
+    s32 var_s3;
+    s64 temp_s0;
+
+    s8 temp_s1;
+
+    temp_s1 = FIELD(args, s8, 0);
+    if ((temp_s1 < 0) || (temp_s0 = (s16)(FIELD(args, s16, 4)), (temp_s0 < 0))) {
+        return 0;
+    }
+    var_s3 = 0;
+    var_s2 = D_00476DD0;
+    while (var_s3 < FIELD(&D_0023BE14, s8, 0)) {
+        if ((var_s2->active != 0) && (var_s2->unkB98 == temp_s1)) {
+            if (temp_s0 >= 0x190) {
+                var_a0 = 0;
+                if (temp_s0 < 0x1A2) {
+                    var_a0_2 = 0;
+loop_13:
+                    if (var_a0_2 < 0x20) {
+                        if ((var_s2->unkC88[var_a0_2] != 0) && (temp_s0 == D_003967D0[var_s2->unkC88[var_a0_2]].unk6)) {
+                            func_00635390(var_s2, var_s2->unkC88[var_a0_2]);
+                        } else {
+                            var_a0_2 += 1;
+                            goto loop_13;
+                        }
+                    }
+                } else {
+                    goto block_16;
+                }
+            } else {
+                var_a0 = 0;
+block_16:
+loop_21:
+                if (var_a0 < 4) {
+                    if ((var_s2->unkC84[var_a0] != 0) && (temp_s0 == D_003967D0[var_s2->unkC84[var_a0]].unk6)) {
+                        func_00635390(var_s2, var_s2->unkC84[var_a0]);
+                    } else {
+                        var_a0 += 1;
+                        goto loop_21;
+                    }
+                }
+            }
+        }
+        var_s3 += 1;
+        var_s2 = (DrawObjFull *)((u8 *)var_s2 + 0x1100);
+    }
+    return 0;
+}
+#endif
 #endif
 
 /* An item's zone (kind 0x80): what happens when item kind args[0] is taken. */
@@ -2957,6 +3060,7 @@ extern u8 D_0048BBE0[];         /* per item: who has it (player + 1) */
 /* 0x156: if player (args[0] 0) or character (1) args[1] is what args[2] and args[3] say (args[4]) */
 s32 func_00661930(u32 *args);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_00661930(u32 *args) {
     u32 by = args[0];
     u32 who = args[1];
@@ -3049,6 +3153,123 @@ s32 func_00661930(u32 *args) {
     }
     SKIP();
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_00661930(u32 *args) {
+    DrawObjFull *temp_s1;
+    s32 temp_s2;
+    s32 temp_s3;
+    s32 var_s0;
+    u32 temp_a2;
+    u32 temp_a4;
+    u32 temp_v1;
+    u32 var_a3;
+
+    u32 var_v0;
+
+    var_v0 = 0xFF;
+    temp_a2 = FIELD(args, u32, 0);
+    temp_a4 = FIELD(args, u32, 4);
+    temp_v1 = FIELD(args, u32, 8);
+    temp_s3 = FIELD(args, s32, 0xC);
+    temp_s2 = FIELD(args, s32, 0x10);
+    *(&D_0048BEE8[D_0048BF51]) += 1;
+    if (temp_a2 == 0) {
+        var_v0 = temp_a4;
+        if (temp_a4 == 4) {
+            var_v0 = (u32)D_0048BF60.unk1D;
+        }
+    } else if (temp_a2 == 1) {
+        var_a3 = 0;
+loop_8:
+        if (var_a3 < (u32)D_0023BE14) {
+            if (temp_a4 == D_00476DD0[var_a3].unkB98) {
+                var_v0 = var_a3;
+            } else {
+                var_a3 += 1;
+                goto loop_8;
+            }
+        }
+    }
+    var_s0 = 0;
+    if (var_v0 < (u32)D_0023BE14) {
+        temp_s1 = &D_00476DD0[var_v0];
+        switch (temp_v1) {
+        case 0:
+            if (temp_s3 & 0x80000000) {
+                if (temp_s3 & 0xF & (1 << temp_s1->kind)) {
+                    var_s0 = 1;
+                }
+            } else if (temp_s1->kind == temp_s3) {
+                var_s0 = 1;
+            }
+            break;
+        case 1:
+            if (temp_s3 & 0x80000000) {
+                if (temp_s3 & 0xFF & (1 << temp_s1->unkB98)) {
+                    var_s0 = 1;
+                }
+            } else if (temp_s1->unkB98 == temp_s3) {
+                var_s0 = 1;
+            }
+            break;
+        case 2:
+            if ((u8)temp_s1->unkB99 == temp_s3) {
+                var_s0 = 1;
+            }
+            break;
+        case 6:
+            if (func_001AF4D0() == 1) {
+                if (temp_s1->unkBA0 & 0x40) {
+                    var_s0 = 1;
+                }
+            } else if (temp_s1->unkBA0 & 0x100) {
+                var_s0 = 1;
+            }
+            break;
+        case 8:
+            if (!(func_00634640(temp_s1, 0) & 0xFF)) {
+                if (D_00306590.unk22 == temp_s3) {
+                    var_s0 = 1;
+                } else {
+                case 4:
+                    goto block_33;
+                }
+            } else {
+block_33:
+                if (!(func_00634640(temp_s1, 0) & 0xFF) && (temp_s1->unk1E2 == temp_s3)) {
+                    var_s0 = 1;
+                }
+            }
+            break;
+        case 5:
+            if ((temp_s1->kind + 1) == D_0048BBE0[temp_s3]) {
+                var_s0 = 1;
+            }
+            break;
+        case 3:
+            if (func_00634640(temp_s1, 0) != 0) {
+                var_s0 = 1;
+            }
+            if ((temp_s3 == 1) && (var_s0 == 0) && (temp_s1->unkBA0 & 8)) {
+                var_s0 = 1;
+            }
+            break;
+        case 7:
+            if ((func_001AF4D0() == 1) && (temp_s1->isNpc != 0)) {
+                var_s0 = 1;
+            }
+            break;
+        }
+    } else {
+        var_s0 = temp_s2 ^ 1;
+    }
+    if (var_s0 == temp_s2) {
+        return 0;
+    }
+    func_0065AAF0();
+    return 2;
+}
+#endif
 #endif
 
 /* The zone of kind 12 (sub-kind 0) with id n, or NULL. */
@@ -3514,6 +3735,7 @@ void func_006196E0(DrawObjFull *o);
 /* 0x1A2: partner args[0] is at place args[2] of room args[1] now */
 s32 func_006CF160(u32 *args);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_006CF160(u32 *args) {
     s32 room = args[1];
     s32 place = args[2];
@@ -3543,6 +3765,59 @@ s32 func_006CF160(u32 *args) {
     func_00822150(o, 1);
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_007E94E0(DrawObjFull *arg0, s32 arg1);
+
+s32 func_006CF160(u32 *args) {
+    DrawObjFull *temp_s2;
+    s32 temp_s0;
+    s32 temp_s1;
+
+    s32 temp_v0;
+
+    temp_s1 = FIELD(args, s32, 4);
+    temp_s0 = FIELD(args, s32, 8);
+    temp_s2 = &D_00476DD0[FIELD(args, u32, 0)];
+    if (temp_s2->active != 0) {
+        if (temp_s2->isNpc == 0) {
+            return 0;
+        }
+        temp_s2->unk1E2 = (u16)temp_s1;
+        temp_s2->unk100C = (s8)temp_s0;
+        func_00827130(temp_s2->unk38, temp_s1, temp_s0);
+        func_00823340(temp_s2, 0);
+        func_0082A690(temp_s2, 0);
+        if (temp_s2->unk1E2 != D_00306590.unk1C) {
+            temp_s2->visible = 0;
+            temp_s2->unkBA4 &= 0xFFFF3FFF;
+            temp_s2->unkCEC = 0;
+            temp_s2->unkCF0 = 0;
+            temp_s2->unkCE8 = -1;
+        }
+        temp_s2->unk54F = 0;
+        temp_s2->act[0] = 1;
+        temp_s2->act[1] = 0;
+        temp_s2->act[2] = 0;
+        temp_s2->act[3] = 0;
+        func_00635920(temp_s2);
+        temp_v0 = func_00829690(temp_s1, temp_s0);
+        if (temp_v0 != -1) {
+            temp_s2->unk1054 = (u16)temp_v0;
+            temp_s2->unk100D = (s8)temp_s0;
+            temp_s2->unk1058 = (u16)temp_s1;
+            if (func_00829830(temp_s2, 1) == -1) {
+            } else {
+                goto block_10;
+            }
+        } else {
+block_10:
+            F2_func_007E94E0(temp_s2, 1);
+        }
+        return 0;
+    }
+    return 0;
+}
+#endif
 #endif
 
 /* 0x1A3: partner args[0]'s reaction args[1] */

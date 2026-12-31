@@ -175,6 +175,7 @@ extern s8 D_0023BF48;
 void func_00631CA0(void *o);
 void func_00606030(void);
 
+#ifndef VERSION_F2
 void func_005A9D20(void) {
     Npc *n;
     u32 i;
@@ -189,6 +190,28 @@ void func_005A9D20(void) {
     D_0023BF48 = 0;
     func_00606030();
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005A9D20(void) {
+    DrawObjFull *var_s0_2;
+    s32 var_v1;
+
+    u32 var_s0;
+
+    var_s0 = 0;
+    var_v1 = 0 * 0x10;
+    do {
+        func_00631CA0((DrawObjFull *)((u8 *)D_00476DD0 + ((var_v1 + var_s0) << 8)));
+        var_s0 += 1;
+        var_v1 = var_s0 * 0x10;
+    } while (var_s0 < 8);
+    var_s0_2 = (DrawObjFull *)D_0023BE04;
+    while (var_s0_2 != NULL) {
+        func_00631CA0(var_s0_2);
+        var_s0_2 = var_s0_2->next;
+    }
+    func_00606030();
+}
+#endif
 
 /* The room's item things, once a frame. */
 extern Updatable *D_0023BDB8;

@@ -232,7 +232,7 @@ s32 func_001AB8E0(void);
 s32 func_001AD190(s32 n);
 s32 func_001AD1E0(s32 n);
 s32 func_001ADBA0(s32 n);
-s32 func_001AECB0(void);
+void func_001AECB0(void *);
 s32 func_001AF500(void);
 s32 func_001AF540(DrawObjFull *o);
 s32 func_001B9BA0(s16 frames, u32 color);

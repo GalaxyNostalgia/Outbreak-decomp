@@ -226,6 +226,7 @@ s32 func_005765B0(Thing *t, DrawObjFull *o, s32 a, f32 r, u8 n) {
 #endif
 
 /* Whether o is out of reach: away, or on a ladder, in a hole and the like. */
+#ifndef VERSION_F2
 s32 func_00636E80(DrawObjFull *o) {
     if (o->visible == 0) {
         return 1;
@@ -254,6 +255,40 @@ s32 func_00636E80(DrawObjFull *o) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_00636E80(DrawObjFull *o) {
+    if (o->visible == 0) {
+        return 1;
+    }
+    if (o->unkBA0 & 0x1C8) {
+        return 1;
+    }
+    if (o->act[0] != 1) {
+        return 0;
+    }
+    switch (o->unk54F) {
+    case 8:
+    case 0xA:
+    case 0xB:
+    case 0xD:
+    case 0x1A:
+    case 0x21:
+    case 0x22:
+    case 0x23:
+    case 0x24:
+    case 0x27:
+    case 0x2B:
+    case 0x30:
+    case 0x31:
+    case 7:
+    case 0x44:
+    case 0x46:
+        return 1;
+    default:
+        return 0;
+    }
+}
+#endif
 
 /* What is left of it on the floor. */
 void func_005AE7A0(Thing *t) {

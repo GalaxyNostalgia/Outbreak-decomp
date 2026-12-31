@@ -446,6 +446,7 @@ extern f32 D_00239D80;
 f32 func_005E5B40(const f32 *p, u8 *sub, s32 want);
 
 /* The pool of blood that spreads on the floor under pos. */
+#ifndef VERSION_F2
 void func_005AEF10(DrawObjFull *o, f32 *pos) {
     Obj250L *p;
     Vec3 v;
@@ -467,6 +468,36 @@ void func_005AEF10(DrawObjFull *o, f32 *pos) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005AEF10(DrawObjFull *o, f32 *pos) {
+    u8 frame[0x40];
+    Vec3 v;
+    Obj250L *temp_v0;
+
+    f32 temp_f1;
+
+    FIELD(&v.x, f32, 0) = FIELD(pos, f32, 0);
+    FIELD(&v.x, f32, 4) = (f32)FIELD(pos, f32, 4);
+    FIELD(&v.x, f32, 8) = (f32)FIELD(pos, f32, 8);
+    v.y += 200.0f;
+    v.y = func_005E5B40(&v.x, (frame + 0x3F), 0x81);
+    if (FIELD(frame, u8, 0x3F) == 0x81) {
+        temp_f1 = v.y;
+        if (o->unk38[1] <= temp_f1) {
+            v.y = temp_f1 + 3.0f;
+            temp_v0 = func_00620DB0(NULL, &v.x, 0xFF, 0x1E, 0, 0x1A193, func_00622780);
+            if (temp_v0 != NULL) {
+                func_00621770(temp_v0, D_00239CF0, 0.0f, 0.0f);
+                temp_v0->unkA8 = D_00239D80;
+                temp_v0->unk23E |= 0x100;
+                temp_v0->unkC = 0;
+                temp_v0->unk12 = 0x12C;
+                temp_v0->unkF0 = D_00239CCC;
+            }
+        }
+    }
+}
+#endif
 
 extern Vec3 D_006D7DE0;
 

@@ -766,6 +766,7 @@ block_6:
 #endif
 
 /* Kind 0x13: p's health against val (op c->not: ==, !=, <, >, <=, >=). */
+#ifndef VERSION_F2
 s32 func_005C7980(TalkCond *c, DrawObjFull *p) {
     switch (c->not) {
     case 0:
@@ -784,6 +785,40 @@ s32 func_005C7980(TalkCond *c, DrawObjFull *p) {
         return 0;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_005C7980(TalkCond *c, DrawObjFull *p) {
+    f32 temp_f1;
+    s32 temp_a1;
+    s32 var_v1;
+
+    u8 temp_v0;
+
+    temp_f1 = 100.0f * ((f32)p->unk544 / (f32)p->unk546);
+    if (!(temp_f1 >= 2.1474836e9f)) {
+        var_v1 = (s32)temp_f1;
+    } else {
+        var_v1 = (s32)(temp_f1 - 2.1474836e9f) | 0x80000000;
+    }
+    temp_v0 = FIELD(c, u8, 1);
+    temp_a1 = var_v1 & 0xFFFF;
+    switch (temp_v0) {
+    case 0:
+        return (temp_a1 & 0xFFFF) == FIELD(c, s32, 4);
+    case 1:
+        return (temp_a1 & 0xFFFF) != FIELD(c, s32, 4);
+    case 2:
+        return (temp_a1 & 0xFFFF) < FIELD(c, s32, 4);
+    case 3:
+        return FIELD(c, s32, 4) < (temp_a1 & 0xFFFF);
+    case 4:
+        return FIELD(c, s32, 4) >= (temp_a1 & 0xFFFF);
+    case 5:
+        return (temp_a1 & 0xFFFF) >= FIELD(c, s32, 4);
+    default:
+        return 0;
+    }
+}
+#endif
 
 extern u8 D_30659C[];
 extern u32 D_00719628[];        /* the timers running (a bit each) */
@@ -1126,6 +1161,7 @@ s32 func_00583EA0(u8 slot, s32 mask);
    partner offline is free in actions 0-11, anyone in all but nine. */
 s32 func_005C0E20(DrawObjFull *o, u8 item);
 #ifdef NON_MATCHING   /* delay slots of the action compares filled differently */
+#ifndef VERSION_F2
 s32 func_005C0E20(DrawObjFull *o, u8 item) {
     if (o->act[0] != 1) {
         return 1;
@@ -1165,10 +1201,54 @@ s32 func_005C0E20(DrawObjFull *o, u8 item) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_005C0E20(DrawObjFull *o, u8 item) {
+    if (o->act[0] != 1) {
+        return 1;
+    }
+    if ((o->type == 0) && (func_001AF4D0() == 1) && (o->isNpc != 0)) {
+        switch (o->act[1]) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 0xA:
+        case 0xB:
+            return 0;
+        default:
+            return 1;
+        }
+    } else {
+        switch (o->act[1]) {
+        case 0x1A:
+        case 0x34:
+        case 0x4A:
+        case 0x6D:
+        case 0x74:
+        case 0x81:
+        case 0x98:
+        case 0xA3:
+        case 0xC5:
+        case 0xCD:
+        case 0xBA:
+            return 1;
+        default:
+            return 0;
+        }
+    }
+}
+#endif
 #endif
 
 /* Whether o can't do what now (1 pick up, 3 / 9 / 6 / 7 ...): its status, not standing, or
    func_005C0E20 busy (7 also on floor kind 1). */
+#ifndef VERSION_F2
 s32 func_005C0F30(DrawObjFull *o, u8 what) {
     s32 f = o->unkBA0;
 
@@ -1207,6 +1287,57 @@ s32 func_005C0F30(DrawObjFull *o, u8 what) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_005C0F30(DrawObjFull *o, u8 what) {
+    s32 temp_a0_2;
+
+    if (o->unkBA0 & 0x1C0) {
+        return 1;
+    }
+    if (o->act[0] != 1) {
+        return 1;
+    }
+    if (o->unkBD0 != 0) {
+        return 1;
+    }
+    if (o->unkBA0 & 0x20) {
+        return 1;
+    }
+    if ((o->unkBA0 & 8) && ((what & 0xFF) != 2)) {
+        return 1;
+    }
+    temp_a0_2 = what & 0xFF;
+    if (o->act[1] == 0xBA) {
+        return 1;
+    }
+    switch (temp_a0_2) {
+    case 9:
+        if (o->act[0] == 1) {
+            if (o->act[1] != 0x98) {
+            case 1:
+            case 3:
+            case 6:
+                goto block_22;
+            }
+            return 0;
+        }
+block_22:
+        if (func_005C0E20(o, what) != 0) {
+            return 1;
+        }
+    default:
+        return 0;
+    case 7:
+        if (func_005C0E20(o, what) != 0) {
+            return 1;
+        }
+        if (o->unk174 == 1) {
+            return 1;
+        }
+        return 0;
+    }
+}
+#endif
 
 s8 func_00584800(u8 i);
 

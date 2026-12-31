@@ -130,6 +130,7 @@ void func_00677000(Thing *t) {
     func_0067A370(t, 0);
 }
 
+#ifndef VERSION_F2
 void func_00677070(Thing *t) {
     f32 hit[3];
     f32 n[3];
@@ -163,6 +164,35 @@ void func_00677070(Thing *t) {
     func_006782F0(t);
     func_0067A370(t, 0);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00677070(Thing *t) {
+    u8 frame[0x50];
+
+
+    FIELD(frame, s32, 0x24) = 0x42DC0000;
+    FIELD(frame, f32, 0x20) = 0.0f;
+    FIELD(frame, s32, 0x28) = 0x42F00000;
+    if (func_005E6200(t, (f32 *)(frame + 0x20), t->rot[1], (f32 *)(frame + 0x40), (f32 *)(frame + 0x30)) == 1) {
+        func_00678180(t, 1, 0x12);
+        return;
+    }
+    if (t->unkB9A != 0) {
+        if (func_001ADEF0(1) & 0xFFFF & 1) {
+            goto block_8;
+        }
+        t->unkBA0 = 0x20;
+    } else if (func_001ADEF0(1) & 0xFFFF & 1) {
+        t->unkBA0 = 1;
+    } else {
+block_8:
+        t->unkBA0 = 0;
+    }
+    t->act[0] = 1;
+    t->act[1] = t->unkBA0;
+    func_006782F0(t);
+    func_0067A370(t, 0);
+}
+#endif
 
 void func_00677250(Thing *t) {
     func_00678180(t, 1, 4);

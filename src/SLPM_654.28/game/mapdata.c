@@ -2786,6 +2786,7 @@ s32 func_001AF500(void);
 void func_006AC8D0(u8 mode);
 /* Whether player p may open the map now (in one of its plain standing or moving actions):
    0 no, 1 yes, 2 yes but hurt (status 0x480). */
+#ifndef VERSION_F2
 s32 func_005C1060(DrawObjFull *p) {
     if (p->unkBD0 != 0) {
         return 0;
@@ -2815,6 +2816,56 @@ s32 func_005C1060(DrawObjFull *p) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_005C1060(DrawObjFull *p) {
+    s32 var_v0;
+
+    s32 var_v0_2;
+
+    if (p->unkBD0 == 0) {
+        if (D_0048BF60.unkBD != 0) {
+            return 0;
+        }
+        if (D_0048BF60.unkB9 & 1) {
+            return 0;
+        }
+        if (p->unkBA0 & 0x1C0) {
+            return 0;
+        }
+        if (p->act[0] != 1) {
+            return 0;
+        }
+        var_v0_2 = p->unkBA0 & 0x30;
+        switch (p->act[1]) {
+        case 0xA3:
+            if (p->ctrl.pressed & 0x200) {
+                return 2;
+            }
+        case 0:
+        case 0x1A:
+        case 0x34:
+        case 0x4A:
+        case 0x6D:
+        case 0x74:
+        case 0x81:
+        case 0x98:
+        case 0xC5:
+        case 0xCD:
+            var_v0_2 = p->unkBA0 & 0x30;
+        case 0xBA:
+            var_v0 = 1;
+            if (var_v0_2 != 0) {
+                var_v0 = 2;
+            }
+            return var_v0;
+        default:
+            return 0;
+        }
+    } else {
+        return 0;
+    }
+}
+#endif
 extern s16 D_0023BB98;
 extern s16 D_0048BDE0[];
 extern u8 D_00720BA4[];
@@ -4647,6 +4698,7 @@ void func_00191610(f32 *v, f32 angle);
 
 /* Whether room was seen (part unused). */
 #ifdef NON_MATCHING   /* if (x) return 1; return 0; folds into sltu */
+#ifndef VERSION_F2
 s32 func_006AB470(s32 part, s32 room) {
     MapData *m = &D_00720990;
 
@@ -4658,6 +4710,14 @@ s32 func_006AB470(s32 part, s32 room) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_006AB470(s32 part, s32 room) {
+    if (FIELD((u8 *)&D_00720990, s32, 0) == 0) {
+        return 0;
+    }
+    return FIELD((FIELD((u8 *)&D_00720990, s32, 0x18) + room), u8, 0) != 0;
+}
+#endif
 #endif
 
 /* Map part i's doors (their count in *n); with no n, marks them all seen and gives NULL. */
@@ -5751,6 +5811,7 @@ extern u8 D_00306659[];
    resets them, 9 asks before quitting the game (11 then quits), 10 closes. */
 void func_006B9D20(void);
 #ifdef NON_MATCHING   /* first draft (follows the asm) */
+#ifndef VERSION_F2
 void func_006B9D20(void) {
     MapScreen *m = &D_00720BE0;
     u16 held = D_003063E0.pressed;
@@ -5984,6 +6045,356 @@ void func_006B9D20(void) {
     }
     func_001AE010();
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern Ctrl D_003063F8;
+s32 F2_func_001B3820(void);
+
+void func_006B9D20(void) {
+    s32 temp_a0;
+    s32 temp_a0_2;
+    s32 temp_a0_3;
+    s32 temp_s1;
+    s32 temp_v1;
+    s32 temp_v1_2;
+    s32 temp_v1_3;
+    s32 temp_v1_4;
+    s32 temp_v1_5;
+    s32 temp_v1_6;
+    s32 temp_v1_7;
+    s32 temp_v1_8;
+    s32 temp_v1_9;
+    s32 var_v0_3;
+    s32 var_v0_4;
+    s32 var_v0_7;
+    s32 var_v0_8;
+    s8 var_v0_5;
+    s8 var_v0_6;
+    u16 temp_s0;
+    u16 temp_s2;
+    u8 temp_s0_2;
+    u8 temp_v0_2;
+    u8 var_v0;
+
+    u8 var_v0_2;
+
+    temp_s2 = FIELD(&D_003063E0, u16, 0);
+    temp_s0 = FIELD(&D_0048BF60, u16, 0xC0);
+    temp_s1 = (FIELD(&D_003063F8, u16, 0) | temp_s2) & 0xFFFF;
+    switch (D_00720BE0.unk0[0]) {
+    case 0:
+        func_006AC8A0();
+        D_00720BE0.unk0[0] += 1;
+        D_00720BE0.unk0[1] = 0xA;
+        D_00720BE0.unk0[2] = 0;
+        func_006B95C0();
+        break;
+    case 1:
+        if ((func_001AF500() == 1) && (temp_s2 & 0xFFFF & 0x4000)) {
+            func_006AE930();
+            D_0048BF60.unkC4 = 0;
+            func_006AB4E0(0);
+            return;
+        }
+        temp_v1 = temp_s1 & 0xFFFF;
+        if (D_00720BE0.unk0[2] == 0) {
+            if (temp_v1 & 1) {
+                if (D_00720BE0.unk0[1] == 0) {
+                    var_v0 = 0xA;
+                } else {
+                    var_v0 = D_00720BE0.unk0[1] - 1;
+                }
+                D_00720BE0.unk0[1] = var_v0;
+                if (D_00720BE0.unk0[1] == 2) {
+                    D_00720BE0.unk0[1] = 1;
+                }
+                func_001B6EC0();
+                return;
+            }
+            if (temp_v1 & 2) {
+                if (D_00720BE0.unk0[1] == 0xA) {
+                    D_00720BE0.unk0[1] = 0;
+                } else {
+                    D_00720BE0.unk0[1] += 1;
+                }
+                if (D_00720BE0.unk0[1] == 2) {
+                    D_00720BE0.unk0[1] = 3;
+                }
+                func_001B6EC0();
+                return;
+            }
+            goto block_22;
+        }
+block_22:
+        switch (D_00720BE0.unk0[1]) {
+        case 0:
+            temp_v1_2 = temp_s1 & 0xFFFF;
+            if (temp_v1_2 & 8) {
+                if (D_00306590.unk2C == 5) {
+                    D_00306590.unk2C = 0;
+                } else {
+                    D_00306590.unk2C += 1;
+                }
+                func_001B6EC0();
+            } else if (temp_v1_2 & 4) {
+                if (D_00306590.unk2C == 0) {
+                    var_v0_2 = 5;
+                } else {
+                    var_v0_2 = D_00306590.unk2C - 1;
+                }
+                D_00306590.unk2C = var_v0_2;
+                func_001B6EC0();
+            }
+            break;
+        case 1:
+            temp_v1_3 = temp_s1 & 0xFFFF;
+            temp_s0_2 = D_00306590.vibration;
+            if (temp_v1_3 & 8) {
+                D_00306590.vibration = (temp_s0_2 + 1) & 1;
+                func_001B6EC0();
+            } else if (temp_v1_3 & 4) {
+                D_00306590.vibration = (temp_s0_2 - 1) & 1;
+                func_001B6EC0();
+            }
+            if ((temp_s0_2 != D_00306590.vibration) && (D_00306590.vibration == 1)) {
+                func_001B9060(2);
+            }
+            break;
+        case 2:
+            temp_v1_4 = temp_s1 & 0xFFFF;
+            if (temp_v1_4 & 8) {
+                D_00306590.sound = (D_00306590.sound + 1) & 1;
+                func_001B6D70((s32)D_00306590.sound);
+                func_001B6EC0();
+            } else if (temp_v1_4 & 4) {
+                D_00306590.sound = (D_00306590.sound - 1) & 1;
+                func_001B6D70((s32)D_00306590.sound);
+                func_001B6EC0();
+            }
+            break;
+        case 3:
+            temp_a0 = temp_s1 & 0xFFFF;
+            var_v0_3 = temp_a0 & 4;
+            if (temp_a0 & 8) {
+                if (D_00306590.bgmVol != 7) {
+                    D_00306590.bgmVol += 1;
+                    func_001B6E30((s32)D_00306590.bgmVol);
+                    func_001B6EC0();
+                } else {
+                    var_v0_3 = temp_a0 & 4;
+                    goto block_49;
+                }
+            } else {
+block_49:
+                if ((var_v0_3 != 0) && (D_00306590.bgmVol != 0)) {
+                    D_00306590.bgmVol -= 1;
+                    func_001B6E30((s32)D_00306590.bgmVol);
+                    func_001B6EC0();
+                }
+            }
+            break;
+        case 4:
+            temp_a0_2 = temp_s1 & 0xFFFF;
+            var_v0_4 = temp_a0_2 & 4;
+            if (temp_a0_2 & 8) {
+                if (D_00306590.seVol != 7) {
+                    D_00306590.seVol += 1;
+                    func_001B6DA0((s32)D_00306590.seVol);
+                    func_001B6EC0();
+                } else {
+                    var_v0_4 = temp_a0_2 & 4;
+                    goto block_56;
+                }
+            } else {
+block_56:
+                if ((var_v0_4 != 0) && (D_00306590.seVol != 0)) {
+                    D_00306590.seVol -= 1;
+                    func_001B6DA0((s32)D_00306590.seVol);
+                    func_001B6EC0();
+                }
+            }
+            break;
+        case 5:
+            temp_v1_5 = temp_s1 & 0xFFFF;
+            if (temp_v1_5 & 8) {
+                temp_v1_6 = D_00306590.brightness - 0x80;
+                if (temp_v1_6 == 0) {
+                    var_v0_5 = D_00306590.brightness + 1;
+                    goto block_67;
+                }
+                if (temp_v1_6 > 0) {
+                    var_v0_5 = D_00306590.brightness + 1;
+                    if (var_v0_5 < 0xA4) {
+                        goto block_67;
+                    }
+                } else {
+                    var_v0_5 = D_00306590.brightness + 2;
+                    if (var_v0_5 < 0xA4) {
+block_67:
+                        D_00306590.brightness = var_v0_5;
+                    }
+                }
+                if (temp_v1_6 != (D_00306590.brightness - 0x80)) {
+                    func_001B6EC0();
+                }
+            } else if (temp_v1_5 & 4) {
+                temp_v1_7 = D_00306590.brightness - 0x80;
+                if (temp_v1_7 == 0) {
+                    var_v0_6 = D_00306590.brightness - 2;
+                    goto block_78;
+                }
+                if (temp_v1_7 > 0) {
+                    var_v0_6 = D_00306590.brightness - 1;
+                    if (var_v0_6 >= 0x39) {
+                        goto block_78;
+                    }
+                } else {
+                    var_v0_6 = D_00306590.brightness - 2;
+                    if (var_v0_6 >= 0x39) {
+block_78:
+                        D_00306590.brightness = var_v0_6;
+                    }
+                }
+                if (temp_v1_7 != (D_00306590.brightness - 0x80)) {
+                    func_001B6EC0();
+                }
+            }
+            break;
+        case 6:
+            temp_v1_8 = temp_s1 & 0xFFFF;
+            var_v0_7 = temp_v1_8 & 4;
+            if (temp_v1_8 & 8) {
+                if (D_00306590.adjustX < 0xA) {
+                    D_00306590.adjustX += 1;
+                    func_001AE9D0((s32)D_00306590.adjustX, (s32)D_00306590.adjustY);
+                    func_001B6EC0();
+                } else {
+                    var_v0_7 = temp_v1_8 & 4;
+                    goto block_85;
+                }
+            } else {
+block_85:
+                if ((var_v0_7 != 0) && (D_00306590.adjustX >= -9)) {
+                    D_00306590.adjustX -= 1;
+                    func_001AE9D0((s32)D_00306590.adjustX, (s32)D_00306590.adjustY);
+                    func_001B6EC0();
+                }
+            }
+            break;
+        case 7:
+            temp_v1_9 = temp_s1 & 0xFFFF;
+            var_v0_8 = temp_v1_9 & 4;
+            if (temp_v1_9 & 8) {
+                if (D_00306590.adjustY < 0xA) {
+                    D_00306590.adjustY += 2;
+                    func_001AE9D0((s32)D_00306590.adjustX, (s32)D_00306590.adjustY);
+                    func_001B6EC0();
+                } else {
+                    var_v0_8 = temp_v1_9 & 4;
+                    goto block_92;
+                }
+            } else {
+block_92:
+                if ((var_v0_8 != 0) && (D_00306590.adjustY >= -9)) {
+                    D_00306590.adjustY -= 2;
+                    func_001AE9D0((s32)D_00306590.adjustX, (s32)D_00306590.adjustY);
+                    func_001B6EC0();
+                }
+            }
+            break;
+        case 8:
+            if (temp_s0 & 0xFFFF & 0x20) {
+                D_00306590.unk2C = 0;
+                D_00306590.vibration = 1;
+                D_00306590.sound = 0;
+                D_00306590.brightness = 0x80;
+                D_00306590.bgmVol = 7;
+                D_00306590.seVol = 7;
+                D_00306590.adjustX = 0;
+                D_00306590.adjustY = 0;
+                func_001B6D70((s32)D_00306590.sound);
+                func_001B6E30((s32)D_00306590.bgmVol);
+                func_001B6DA0((s32)D_00306590.seVol);
+                func_001AE9D0((s32)D_00306590.adjustX, (s32)D_00306590.adjustY);
+                func_001B6EA0();
+            }
+            break;
+        case 9:
+            switch ((D_00720BE0.unk0[2] & 0xFF)) {
+            case 0:
+                if (temp_s0 & 0xFFFF & 0x20) {
+                    D_0048BF60.unkC0 &= ~0x20;
+                    func_001B6EA0();
+                    D_00720BE0.unk0[2] += 1;
+                    D_00720BE0.unk0[3] = 1;
+                }
+                break;
+            case 1:
+                temp_a0_3 = temp_s1 & 0xFFFF;
+                if (temp_a0_3 & 8) {
+                    if (D_00720BE0.unk0[3] == 0) {
+                        D_00720BE0.unk0[3] = 1;
+                        func_001B6EC0();
+                    }
+                } else if (temp_a0_3 & 4) {
+                    if (D_00720BE0.unk0[3] == 1) {
+                        D_00720BE0.unk0[3] = 0;
+                        func_001B6EC0();
+                    }
+                } else if (temp_s0 & 0xFFFF & 0x20) {
+                    D_0048BF60.unkC0 &= ~0x20;
+                    func_001B6EA0();
+                    if (D_00720BE0.unk0[3] == 0) {
+                        D_00720BE0.unk0[2] = 0xA;
+                        D_00720BE0.unk0[1] = 0xB;
+                    } else {
+                        goto block_123;
+                    }
+                } else if (temp_a0_3 & 0x10) {
+                    func_001B6EB0();
+block_123:
+                    D_00720BE0.unk0[2] = 0;
+                }
+                break;
+            }
+            break;
+        case 0xA:
+            if (temp_s0 & 0xFFFF & 0x20) {
+                D_0048BF60.unkC0 &= ~0x20;
+                func_001B6EA0();
+                func_006AE930();
+                D_0048BF60.unkC4 = 0;
+                func_006AB4E0(0);
+            }
+            break;
+        case 0xB:
+            temp_v0_2 = D_00720BE0.unk0[2] - 1;
+            D_00720BE0.unk0[2] = temp_v0_2;
+            if (!(temp_v0_2 & 0xFF)) {
+                func_00637ED0(&D_00476DD0[D_0048BF60.unk1D]);
+                D_0048BF60.unkA7 = 1;
+                D_0048BF60.unkA6 = 1;
+                D_0048BF60.unk2A = 1;
+                func_006AE930();
+                if (func_001AF500() == 0) {
+                    *D_00306659 = 1;
+                }
+            }
+            break;
+        case 0xC:
+            if (!(D_00720BE0.unk0[2] & 0xFF)) {
+                if (temp_s0 & 0xFFFF & 0x20) {
+                    D_00720BE0.unk0[2] = 1;
+                }
+            } else if (F2_func_001B3820() != 0) {
+                goto block_123;
+            }
+            break;
+        }
+        func_001AE010();
+        break;
+    }
+}
+#endif
 #endif
 void func_006BA610(void);
 
@@ -6807,7 +7218,7 @@ block_5:
             D_007209B8 = 0x17;
             D_007209D0 = (s32)(func_001B4290(6, (u8 *)(F2_D_0031388C + 0x2000)));
             if (kind == 0) {
-                temp_a0 = (u8 *)D_0023BFC8 + 8;
+                temp_a0 = (s32 *)((u8 *)D_0023BFC8 + 8);
                 FIELD((u8 *)&D_007209B0, s32, 4) = (s32)FIELD(D_0023BFC8, s32, 4);
                 FIELD((u8 *)&D_007209B0, s32 *, 0x10) = temp_a0;
                 temp_a0_2 = (u8 *)temp_a0 + FIELD((u8 *)&D_007209B0, s32, 4);
@@ -8450,6 +8861,7 @@ block_6:
    (online: the downed ones there, and the others around). */
 void func_006AD7A0(void);
 #ifdef NON_MATCHING   /* first draft (follows the asm) */
+#ifndef VERSION_F2
 void func_006AD7A0(void) {
     DrawObjFull *o;
     s32 n;
@@ -8482,6 +8894,47 @@ void func_006AD7A0(void) {
         D_0023BFBC[0x14 + n] = 0xFF;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006AD7A0(void) {
+    DrawObjFull *temp_s2;
+    s32 var_s0;
+
+    u8 var_s1;
+
+    FIELD(D_0023BFBC, u8, 0x14) = (u8)D_0048BF60.unk1D;
+    func_006AD690((s32)D_0048BF60.unk1D);
+    var_s0 = 1;
+    var_s1 = 0;
+    while (var_s1 < (u32)D_0023BE14) {
+        temp_s2 = &D_00476DD0[var_s1];
+        if (var_s1 != D_0048BF60.unk1D) {
+            if (func_001AF500() == 1) {
+                if (temp_s2->unkBA0 & 0x70) {
+                    if (temp_s2->unk1E2 == D_00306590.unk1C) {
+                        FIELD(&D_0023BFBC[var_s0], u8, 0x14) = var_s1;
+                        func_006AD690((s32)var_s1);
+                        goto block_10;
+                    }
+                } else if (func_001AF3C0((s32)var_s1) == 1) {
+                    FIELD(&D_0023BFBC[var_s0], u8, 0x14) = var_s1;
+                    func_006AD690((s32)var_s1);
+                    goto block_10;
+                }
+            } else if (temp_s2->unk1E2 == D_00306590.unk1C) {
+                FIELD(&D_0023BFBC[var_s0], u8, 0x14) = var_s1;
+                func_006AD690((s32)var_s1);
+block_10:
+                var_s0 += 1;
+            }
+        }
+        var_s1 += 1;
+    }
+    while (var_s0 < 4) {
+        FIELD(&D_0023BFBC[var_s0], s8, 0x14) = 0xFF;
+        var_s0 += 1;
+    }
+}
+#endif
 #endif
 
 /* Whether the item menu must close (we're down or busy, ...); closes it. */

@@ -307,6 +307,7 @@ void func_005F3930(Thing *t) {
 
 s32 func_0062C240(Thing *t);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_0062C240(Thing *t) {
     f32 d;
 
@@ -329,6 +330,77 @@ s32 func_0062C240(Thing *t) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0062C240(Thing *t) {
+    f32 temp_f0;
+
+    s32 var_v0;
+
+    var_v0 = 0;
+    if (t->visible != 0) {
+        goto block_2;
+    }
+    return 0;
+block_2:
+    if (t->unkBA3 != 0) {
+        return var_v0;
+    }
+    if (FIELD(&t->pull, u8, 0x27) != 0) {
+        return var_v0;
+    }
+    if (t->pull.act[0] != 1) {
+        return var_v0;
+    }
+    if (t->pull.act[1] >= 9) {
+        return var_v0;
+    }
+    switch (t->pull.act[1]) {
+    case 0: goto swNone_0;
+    case 1: goto swNone_1;
+    case 2: goto swNone_2;
+    case 3: goto swNone_3;
+    case 4: goto swNone_4;
+    case 5: goto swNone_5;
+    case 6: goto swNone_6;
+    case 7: goto swNone_7;
+    case 8: goto swNone_8;
+    }
+swNone_0:;
+swNone_1:;
+swNone_2:;
+swNone_3:;
+swNone_4:;
+swNone_5:;
+swNone_6:;
+swNone_7:;
+swNone_8:;
+    func_00340560(t->pull.step, t->pull.pos, t->pos);
+    temp_f0 = func_00191690(t->pull.step);
+    t->pull.turn = t->pull.rot - t->rot[1];
+    if (temp_f0 <= 10.0f) {
+        return 0;
+    }
+    if (temp_f0 < 500.0f) {
+        if (!(temp_f0 <= 200.0f)) {
+            goto block_12;
+        }
+        t->pull.walk = 0;
+        var_v0 = 1;
+        return var_v0;
+    }
+    return 0;
+    if (!(temp_f0 <= 200.0f)) {
+        goto block_12;
+    }
+    t->pull.walk = 0;
+    var_v0 = 1;
+    return var_v0;
+block_12:
+    t->pull.walk = 1;
+    var_v0 = 1;
+    return var_v0;
+}
+#endif
 #endif
 
 void func_0062C320(Thing *t) {

@@ -433,6 +433,8 @@ extern DrawObjFull D_00476DD0[];
 s32 func_0065BA30(u32 *args);
 #ifdef NON_MATCHING   /* first draft: registers/order differ */
 /* 0x39: puts effect args[1] on character args[0] */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 s32 func_0065BA30(u32 *args) {
     s16 n = *(s16 *)&args[0];
     s16 id = *(s16 *)&args[1];
@@ -471,6 +473,55 @@ s32 func_0065BA30(u32 *args) {
     }
     return 0;
 }
+#endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0065BA30(u32 *args) {
+    DrawObjFull *temp_a2;
+    ItemSlot *temp_v0_2;
+    s16 temp_s1;
+    s16 temp_v0;
+    s32 var_a1;
+    s32 var_a1_2;
+
+    s64 temp_s0;
+
+    temp_s1 = FIELD(args, s16, 0);
+    temp_v0 = FIELD(args, s16, 4);
+    if ((temp_s1 < 0) || (temp_s0 = (s16)(temp_v0), (temp_s0 < 0))) {
+    } else {
+        temp_v0_2 = func_005626B0(temp_s1 & 0xFFFF, temp_v0 & 0xFFFF, FIELD(args, s16, 8));
+        if (temp_v0_2 == NULL) {
+        } else if (temp_s1 < FIELD(&D_0023BE14, s8, 0)) {
+            temp_a2 = &D_00476DD0[temp_s1];
+            if (temp_a2->active != 0) {
+                var_a1 = 0;
+                if ((temp_s0 >= 0x190) && (temp_s0 < 0x1A2)) {
+                    var_a1_2 = 0;
+loop_14:
+                    if (var_a1_2 >= 0x20) {
+                    } else if (temp_a2->unkC88[var_a1_2] == 0) {
+                        temp_a2->unkC88[var_a1_2] = temp_v0_2->index;
+                    } else {
+                        var_a1_2 += 1;
+                        goto loop_14;
+                    }
+                } else {
+loop_20:
+                    if (var_a1 < 4) {
+                        if (temp_a2->unkC84[var_a1] == 0) {
+                            temp_a2->unkC84[var_a1] = temp_v0_2->index;
+                        } else {
+                            var_a1 += 1;
+                            goto loop_20;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+#endif
 #endif
 
 s32 func_0065BB60(u32 *args);
@@ -1469,7 +1520,11 @@ void func_005BEC50(void) {
         tab = (s32 *)(base + 4);
         memset(&D_0070E530, 0, sizeof(D_0070E530));
         if (*tab != 0) {
+#ifdef VERSION_F2
+            D_0070E530.dur = D_00306590.unkC != 0 ? e->dur / 2 : e->dur;
+#else
             D_0070E530.dur = e->dur / 2;
+#endif
             D_0070E530.index = e->fx;
             D_0070E530.data = (s32 *)(base + tab[D_0070E530.index * 2]);
             n = tab[D_0070E530.index * 2 + 1];

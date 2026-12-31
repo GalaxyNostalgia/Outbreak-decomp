@@ -397,7 +397,7 @@ s32 func_001ABE10(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2);
 s32 func_001AD190(s32 n);
 s32 func_001AD1E0(s32 n);
 s32 func_001ADBA0(s32 n);
-s32 func_001AECB0(void);
+void func_001AECB0(void *);
 s32 func_001AF0A0(void);
 s32 func_001AF4D0(void);
 s32 func_001AF500(void);

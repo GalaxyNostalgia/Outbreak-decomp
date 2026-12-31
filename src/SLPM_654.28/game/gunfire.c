@@ -459,6 +459,7 @@ s8 func_00581A00(u8 i, DrawObjFull *obj) {
 #endif
 
 /* o fires item, in hand: its rounds, our notes; 0 it clicks. */
+#ifndef VERSION_F2
 s8 func_0062CDE0(DrawObjFull *o, u8 item) {
     extern u8 D_00389695[];         /* (our notes) we fired */
     extern s32 D_0038965C[];        /* shots with a gun */
@@ -492,6 +493,49 @@ s8 func_0062CDE0(DrawObjFull *o, u8 item) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_0038965C[];
+extern u8 D_00389695[];
+extern u16 D_003967D6[][0x1E];
+void func_00581560(u8 i);
+
+s8 func_0062CDE0(DrawObjFull *o, u8 item) {
+    s64 temp_s1;
+
+    if (!(item & 0xFF)) {
+        return 0;
+    }
+    temp_s1 = (s8)(func_00581A00(item, o));
+    if ((func_001AF540(o) == 1) && (temp_s1 != 0)) {
+        *D_00389695 = 1;
+        if (D_006E5940[(u16)o->unkCA8].flags & 0x10) {
+            *D_0038965C += 1;
+        }
+    }
+    switch (((s8)(temp_s1))) {
+    case 1:
+        break;
+    case 0:
+        func_001B7310(o, 1);
+        break;
+    case 2:
+        func_005C13D0(o, o->unkC7C);
+        o->unkC7C = 0;
+        o->unkCA8 = func_005C1240(o);
+        func_005C15E0(o);
+        break;
+    case 3:
+        if (*D_003967D6[o->unkC7C] == 0x1C2) {
+            func_00581560(o->unkC7C);
+            o->unkC7C = 0;
+            o->unkCA8 = func_005C1240(o);
+            func_005C15E0(o);
+        }
+        break;
+    }
+    return (s8)temp_s1;
+}
+#endif
 
 /* A free second light (0x38 bytes: scene.c's RoomLight). */
 u8 *func_00680880(void) {

@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef VERSION_F2
+#include "weapon.h"
+#endif
 #include "options.h"
 #include "game.h"
 #include "object.h"
@@ -190,6 +193,7 @@ s32 func_0062E6A0(DrawObjFull *o, u16 n, s8 how) {
 }
 
 /* Whether o, poisoned, may feel it now (standing, walking, held ...). */
+#ifndef VERSION_F2
 s32 func_0062E880(DrawObjFull *o) {
     if (!(o->unkBA0 & 2)) {
         return 0;
@@ -217,8 +221,43 @@ s32 func_0062E880(DrawObjFull *o) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0062E880(DrawObjFull *o) {
+    if (!(o->unkBA0 & 2)) {
+        return 0;
+    }
+    if (o->unkBA4 & 0x10000) {
+        return 0;
+    }
+    switch (o->unk54F) {
+    case 0x1A:
+        if (o->act[1] != 0x34) {
+        case 0x23:
+        case 0x22:
+        case 0x2F:
+        case 0x2E:
+        case 7:
+        case 3:
+        case 2:
+        case 1:
+        case 0x24:
+            return 1;
+        }
+    default:
+        if (o->act[0] == 2) {
+            if (o->act[1] == 0x32) {
+                return 1;
+            }
+
+            return 0;
+        }
+        return 0;
+    }
+}
+#endif
 
 /* o starts to bleed (1), or is poisoned (2: for 40-150 seconds). */
+#ifndef VERSION_F2
 void func_0062ED10(DrawObjFull *o, s32 what) {
     s32 from;
     s32 max;
@@ -242,6 +281,40 @@ void func_0062ED10(DrawObjFull *o, s32 what) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0062ED10(DrawObjFull *o, s32 what) {
+    s32 temp_v0;
+
+    s32 var_v1_2;
+
+    switch (what) {
+    case 1:
+        o->unkBA0 |= 1;
+        break;
+    case 2:
+        if (!(o->unkBA0 & 2)) {
+            o->unkBA0 |= 2;
+            o->unkC58 = (D_00306590.unkC == 0) ? 0x3C : 0x1E;
+            if (D_00306590.unkC != 0) {
+                temp_v0 = ((s32)(func_001ADEF0(1) & 0xFFFF) % 6600) + 0x960;
+                var_v1_2 = temp_v0 >> 1;
+                if (temp_v0 < 0) {
+                    var_v1_2 = (s32)(temp_v0 + 1) >> 1;
+                }
+            } else {
+                var_v1_2 = ((s32)(func_001ADEF0(1) & 0xFFFF) % 6600) + 0x960;
+            }
+            o->unkC5A = (u16)var_v1_2;
+            func_005AEDB0(o);
+            func_0064C620(o, 0xE);
+        }
+        break;
+    case 4:
+        o->unkBA0 |= 4;
+        break;
+    }
+}
+#endif
 
 #define SET_ACT(o, a, b, c, d) \
     (o)->act[0] = a; \
@@ -251,6 +324,7 @@ void func_0062ED10(DrawObjFull *o, s32 what) {
     func_00635920(o);
 
 /* What o was doing ends by being hit, for the ones that have their own way out; 1 if so. */
+#ifndef VERSION_F2
 s32 func_0062EFC0(DrawObjFull *o) {
     switch (o->unk54F) {
     case 0xB:
@@ -285,6 +359,92 @@ s32 func_0062EFC0(DrawObjFull *o) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0062EFC0(DrawObjFull *o) {
+    switch (o->unk54F) {
+    case 0xB:
+        if (o->act[1] == 0x47) {
+            o->unkF4[0x4C] = 2;
+            o->act[0] = 3;
+            o->act[1] = 0;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        }
+    default:
+        return 0;
+    case 0x31:
+        o->act[0] = 3;
+        o->act[1] = 0x15;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    case 0x41:
+        if ((o->act[0] == 2) && (o->act[1] == 0x20)) {
+            o->unkF4[0x4F] &= 0xF7;
+            o->act[0] = 3;
+            o->act[1] = 0x16;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        }
+        return 0;
+    case 0x27:
+        o->act[0] = 3;
+        o->act[1] = 0x14;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    case 0x30:
+        if (o->act[1] == 0xC5) {
+            o->act[0] = 1;
+            o->act[1] = 0xC7;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            return 1;
+        }
+        if (o->act[1] == 0xC8) {
+            switch (D_00306590.unk1A) {
+            case 1:
+            case 6:
+            case 0x1E:
+                o->act[0] = 1;
+                o->act[1] = 0xCA;
+                o->act[2] = 0;
+                o->act[3] = 0;
+                func_00635920(o);
+                return 1;
+            default:
+            case 0x28:
+                o->act[0] = 1;
+                o->act[1] = 0x84;
+                o->act[2] = 0;
+                o->act[3] = 0;
+                func_00635920(o);
+                return 1;
+            }
+        } else {
+            return 0;
+        }
+        break;
+    case 0x28:
+        o->unk544 = 0;
+        return 1;
+    case 0x1A:
+        o->act[0] = 3;
+        o->act[1] = 0x12;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
+    }
+}
+#endif
 
 /* o falls (action 0x60, down but alive), or dies when the hit killed outright (hit flag 8, or
    0xBA0 & 0x800). */
@@ -537,6 +697,7 @@ void func_00637B90(DrawObjFull *o) {
 }
 
 /* (Ours) tells the others which item is in hand. */
+#ifndef VERSION_F2
 void func_0062CDA0(DrawObjFull *o) {
     if (o->type == 0 && o->kind == ME) {
         o->unkC7F = o->unkC7C;
@@ -544,6 +705,21 @@ void func_0062CDA0(DrawObjFull *o) {
         o->unkDA2 = o->kind;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0062CDA0(DrawObjFull *o) {
+    if ((o->type == 0) && (o->kind == D_0048BF60.unk1D)) {
+        if (D_006E5940[(u16)o->unkCA8].flags & 8) {
+            if ((s32)o->unkFB0[0xA] < 0xFF) {
+                o->unkFB0[0xA]++;
+            }
+        } else {
+            o->unkC7F = o->unkC7C;
+            o->unkD92 |= 0x20;
+            o->unkDA2 = o->kind;
+        }
+    }
+}
+#endif
 
 /* What o does after being let go, by what it was doing (0x54F); in water (floor 4) it swims. */
 void func_00637240(DrawObjFull *o, s32 a) {

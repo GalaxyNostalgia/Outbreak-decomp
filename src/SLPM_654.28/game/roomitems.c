@@ -1245,6 +1245,7 @@ f32 func_00340100(s16 a);
 f32 func_003400C0(s16 a);
 void func_005AD2D0(f32 *pos, s16 *wait);
 
+#ifndef VERSION_F2
 void func_005621E0(ItemObj *o) {
     s16 z;
     f32 p[3];
@@ -1284,6 +1285,45 @@ void func_005621E0(ItemObj *o) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005621E0(ItemObj *o) {
+    Vec3 v;
+
+    if ((o->id != 0x76) && (o->id != 0x2CF5) && (o->id != 0x2B2C) && (o->id != 0x2B2B) && (o->id != 0x2B2A) && (o->id != 0x299C) && (o->id != 0x299B) && (o->id != 0x299A) && (o->id != 0x12D) && (o->id != 0x12E) && (o->id != 0x12C)) {
+        switch (o->glint) {
+        case 0:
+            o->unkE--;
+            if (((s16)(o->unkE)) < 0) {
+                o->flags |= 0x1000;
+                o->glint = 1;
+                o->unkE = 0;
+                if (o->unk218 != 0.0f) {
+                    if (o->rot[2] != 0) {
+                        v.x = o->pos[0] + (o->unk218 * (func_00340100(o->rot[1]) * func_00340100(o->rot[2])));
+                        v.y = o->pos[1] + (-o->unk218 * func_003400C0(o->rot[2]));
+                        v.z = o->pos[2] + (o->unk218 * (func_003400C0(o->rot[1]) * func_00340100(o->rot[2])));
+                        func_005AD2D0(&v.x, &o->unk12);
+                        return;
+                    }
+                    func_005AD2D0(o->pos, &o->unk12);
+                    return;
+                }
+                func_005AD2D0(o->pos, &o->unk12);
+                return;
+            }
+            break;
+        case 1:
+            o->unkE += 1;
+            if (o->unkE >= 4) {
+                o->flags &= ~0x1000;
+                o->unkE = o->unk12 & 0xFFF;
+                o->glint = 0;
+            }
+            break;
+        }
+    }
+}
+#endif
 
 /* Each frame, an item thing: one carried (flag 0x20000) shows only while its holder is
    drawn in our game (and isn't us aiming); otherwise its matrix from rot and scale. */
@@ -1470,6 +1510,7 @@ ret_u8 func_005C14C0(DrawObjFull *o, u16 id);
 
 /* Whether character who (players 0-3, NPCs 4 on) may take item slot item: not a one-of-a-kind
    (0x8000000) it has, nor (scenario 0x23) one of the 0x34BC-0x34BE set it can't hold together. */
+#ifndef VERSION_F2
 s32 func_00562C80(u16 who, u8 item) {
     ItemSlot *it = &D_003967D0[item];
     DrawObjFull *o;
@@ -1509,6 +1550,84 @@ s32 func_00562C80(u16 who, u8 item) {
     }
     return 1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_00562C80(u16 who, u8 item) {
+    DrawObjFull *var_v0;
+    ItemSlot *temp_s1;
+    s32 temp_a0;
+    s32 temp_v1;
+    s32 temp_v1_2;
+
+    temp_s1 = &D_003967D0[item & 0xFF];
+    if (temp_s1->active == 0) {
+        return 0;
+    }
+    temp_a0 = who & 0xFFFF;
+    if (temp_a0 < 4) {
+        var_v0 = &D_00476DD0[temp_a0];
+    } else {
+        var_v0 = (DrawObjFull *)func_00651300(temp_a0 - 4);
+    }
+    if (var_v0 == NULL) {
+        return 0;
+    }
+    if ((func_00583EA0(item, 0x08000000) != 0) && (func_005C14C0(var_v0, temp_s1->unk6) & 0xFF)) {
+        return 0;
+    }
+    if (D_00306590.unk1A == 6) {
+        temp_v1 = temp_s1->unk6;
+        if (temp_v1 != 0x296D) {
+            if (temp_v1 != 0x296C) {
+                if (temp_v1 != 0x296B) {
+                    if (temp_v1 != 0x2972) {
+                        if (temp_v1 != 0x2971) {
+                            goto block_38;
+                        }
+                        if (func_005C14C0(var_v0, 0x2972U) & 0xFF) {
+                            return 0;
+                        }
+                        goto block_38;
+                    }
+                    if (func_005C14C0(var_v0, 0x2971U) & 0xFF) {
+                        return 0;
+                    }
+                    goto block_38;
+                }
+                if ((func_005C14C0(var_v0, 0x296CU) & 0xFF) || (func_005C14C0(var_v0, 0x296DU) & 0xFF)) {
+                    return 0;
+                }
+                goto block_38;
+            }
+            if ((func_005C14C0(var_v0, 0x296BU) & 0xFF) || (func_005C14C0(var_v0, 0x296DU) & 0xFF)) {
+                return 0;
+            }
+            goto block_38;
+        }
+        if ((func_005C14C0(var_v0, 0x296BU) & 0xFF) || (func_005C14C0(var_v0, 0x296CU) & 0xFF)) {
+            return 0;
+        }
+        goto block_38;
+    }
+    if (D_00306590.unk1A == 0xF) {
+        temp_v1_2 = temp_s1->unk6;
+        if (temp_v1_2 != 0x2D1E) {
+            if (temp_v1_2 != 0x2CEE) {
+                goto block_38;
+            }
+            if (func_005C14C0(var_v0, 0x2D1EU) & 0xFF) {
+                return 0;
+            }
+            goto block_38;
+        }
+        if (func_005C14C0(var_v0, 0x2CEEU) & 0xFF) {
+            return 0;
+        }
+        goto block_38;
+    }
+block_38:
+    return 1;
+}
+#endif
 
 extern f32 D_006E76E0[4];       /* the pick-up heights: how high the item sits above the feet */
 void func_00540120(u16 msg, s32 a, s32 b);
@@ -1567,6 +1686,7 @@ s8 func_00582920(ItemSlot *a, ItemSlot *b, s32 arg) {
 }
 
 /* Combine kind: a becomes item arg, b stays (1). */
+#ifndef VERSION_F2
 s8 func_00582970(ItemSlot *a, ItemSlot *b, s32 arg) {
     s8 r = 0;
 
@@ -1576,6 +1696,25 @@ s8 func_00582970(ItemSlot *a, ItemSlot *b, s32 arg) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s8 func_00582970(ItemSlot *a, ItemSlot *b, s32 arg) {
+    s64 temp_s0;
+
+    s8 var_v0;
+
+    var_v0 = 0;
+    temp_s0 = (s16)(arg);
+    if (temp_s0 >= 0) {
+        func_005846A0(a->index, (s16)arg);
+        var_v0 = 1;
+        if (temp_s0 == 0x72) {
+            a->unk24 = 5;
+            var_v0 = 1;
+        }
+    }
+    return var_v0;
+}
+#endif
 s8 func_005829B0(ItemSlot *a, ItemSlot *b, s32 arg);
 s8 func_00582C60(ItemSlot *a, ItemSlot *b, s32 arg);
 s8 func_00582CB0(ItemSlot *a, ItemSlot *b, s32 arg);

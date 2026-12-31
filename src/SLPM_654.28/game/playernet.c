@@ -184,6 +184,7 @@ void func_00650100(u8 *m) {
 
 /* An action that brings its own place along (3: its steps as well): 0xA2, 0xAD. */
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_00650150(DrawObjFull *o, u8 *m) {
     s32 r;
 
@@ -211,6 +212,70 @@ s32 func_00650150(DrawObjFull *o, u8 *m) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_00650150(DrawObjFull *o, u8 *m) {
+    s32 var_v0;
+
+    var_v0 = 1;
+    if (FIELD(m, u8, 0) != 1) {
+        var_v0 = 0;
+        
+        return var_v0;
+    }
+    switch (FIELD(m, u8, 1)) {
+    case 0xA3:
+        switch (o->act[1]) {
+        case 0xA3:
+        case 0xA4:
+        case 0xA5:
+        case 0xA6:
+        case 0xA7:
+        case 0xA8:
+        case 0xA9:
+        case 0xAA:
+        case 0xAB:
+            return 3;
+        default:
+            return 1;
+        }
+        break;
+    case 0xA2:
+        if ((o->unk54F != 0x16) || (o->act[1] == 0xA2)) {
+            return 3;
+        }
+        return var_v0;
+    case 0xAD:
+        if ((o->unk54F != 0x3B) || (o->act[1] == 0xAD)) {
+            return 3;
+        }
+
+        return var_v0;
+    default:
+    case 0x98:
+    case 0x99:
+    case 0x9A:
+    case 0x9B:
+    case 0x9C:
+    case 0x9D:
+    case 0x9E:
+    case 0x9F:
+    case 0xA0:
+    case 0xA1:
+    case 0xA4:
+    case 0xA5:
+    case 0xA6:
+    case 0xA7:
+    case 0xA8:
+    case 0xA9:
+    case 0xAA:
+    case 0xAB:
+    case 0xAC:
+        var_v0 = 0;
+
+        return var_v0;
+    }
+}
+#endif
 #endif
 
 /* Someone calls: a mark on the map where he is, for a while. */

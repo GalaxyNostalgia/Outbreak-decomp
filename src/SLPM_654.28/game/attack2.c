@@ -7,6 +7,12 @@
 #include "enemy.h"
 #include "thing.h"
 #include "effect.h"
+#define NO_STEP(o) \
+    do { \
+        (o)->unk4E4[0] = 0; \
+        (o)->unk4E4[1] = 0; \
+        (o)->unk4E4[2] = 0; \
+    } while (0)
 s32 func_005C5560(DrawObjFull *o, u8 who);
 
 /* The rest of action 2's kinds (D_006DF100, from 0xA; the others are in attack.c): the turn to a
@@ -1088,6 +1094,7 @@ void func_006009D0(DrawObjFull *o) {
 /* 2 / 0x1A, down to the ground and up again facing the other way. */
 void func_00600BA0(DrawObjFull *o);
 #ifdef NON_MATCHING   /* float registers in one division */
+#ifndef VERSION_F2
 void func_00600BA0(DrawObjFull *o) {
     extern s16 D_006DC4E0[];
     extern s16 D_006DC4E8[];
@@ -1152,6 +1159,112 @@ void func_00600BA0(DrawObjFull *o) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s16 D_006DC4E0[];
+extern s16 D_006DC4E8[];
+extern s16 D_006DC4F0[];
+
+void func_00600BA0(DrawObjFull *o) {
+    f32 var_f12;
+    f32 var_f1;
+
+    f32 var_f2;
+
+    if (func_00635970(o) != 0) {
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        func_005A4490(o, 0x2050, 0.0f, 10.0f);
+        func_0055C4E0((DrawObjFull *)o);
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 0x41;
+        o->unkD10[0] = 1;
+        func_00635920(o);
+        o->act[2]++;
+        NO_STEP(o);
+        o->unkBC8 = 0;
+    case 1:
+        o->act[2]++;
+        func_0055C520((DrawObjFull *)o);
+        if (o->act[3] != 0) {
+            var_f12 = 12.0f;
+        } else {
+            var_f12 = 0.0f;
+        }
+        func_005A4880(o, var_f12, 10.0f, D_006DC4E0);
+        func_0055C4E0((DrawObjFull *)o);
+        o->unk548 |= 1;
+        o->unkB90 = 0.0f;
+        if (D_00306590.unkC != 0) {
+            var_f1 = FIELD(o, f32, 0x1E8) / 2.0f;
+        } else {
+            var_f1 = FIELD(o, f32, 0x1E8);
+        }
+        o->unkB94 = 1.0f / var_f1;
+        break;
+    case 2:
+        if (((s8)(func_0055C030((DrawObjFull *)o, 1.0f))) == 1) {
+            o->act[2]++;
+        }
+        if (!(o->unk1E4 < (FIELD(o, f32, 0x1E8) / 2.0f))) {
+            o->unk31[1] = 0xFF;
+        }
+        break;
+    case 3:
+        o->act[2]++;
+        o->unk92 += -0x8000;
+        func_0055C520((DrawObjFull *)o);
+        func_005A4880(o, 0.0f, 0.0f, D_006DC4E8);
+        func_0055C4E0((DrawObjFull *)o);
+        o->unk31[1] = 0xFF;
+        break;
+    case 4:
+        if (((s8)(func_0055C030((DrawObjFull *)o, 1.0f))) == 1) {
+            o->act[2] = 0xFF;
+        }
+        o->unk31[1] = 0xFF;
+        break;
+    case 0xFF:
+        o->act[2] = 5;
+        func_0055C520((DrawObjFull *)o);
+        func_005A4880(o, 0.0f, ((o->kind == D_0048BF60.unk1D) ? 10.0f : 0.0f), D_006DC4F0);
+        func_0055C4E0((DrawObjFull *)o);
+        o->unk31[1] = (D_00306590.unkC == 0) ? 0x1E : 0xF;
+        o->unk548 |= 1;
+        o->unkB90 = 1.0f;
+        if (D_00306590.unkC != 0) {
+            var_f2 = FIELD(o, f32, 0x1E8) / 2.0f;
+        } else {
+            var_f2 = FIELD(o, f32, 0x1E8);
+        }
+        o->unkB94 = -1.0f * (1.0f / var_f2);
+        break;
+    case 5:
+        if (((s8)(func_0055C030((DrawObjFull *)o, 1.0f))) == 1) {
+            o->act[2]++;
+        }
+        break;
+    case 6:
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        func_005A4490(o, 0x2050, 0.0f, 10.0f);
+        func_0055C4E0((DrawObjFull *)o);
+        break;
+    }
+}
+#endif
 #endif
 
 /* 2 / 0x1B, a dodge: nothing touches him for a second. */

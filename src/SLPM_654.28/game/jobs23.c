@@ -618,8 +618,6 @@ void func_005875C0(Job *j) {
 }
 
 /* Kind 6: how many rooms were gone through: enough of them, and in room 0x18 routine args[0] runs. */
-void func_00587770(Job *j);
-#ifdef NON_MATCHING   /* first draft */
 void func_00587770(Job *j) {
     DrawObjFull *o = &D_00476DD0[j->player];
 
@@ -663,7 +661,6 @@ void func_00587770(Job *j) {
         break;
     }
 }
-#endif
 
 /* Lets camera set n and us go. */
 void func_00588A00(s32 n) {
@@ -861,8 +858,6 @@ extern s8 D_0023A870[8];
 extern u8 D_006D6690[16][4];
 
 /* Kind 5: at the start: what is where in this game. */
-void func_00587FC0(Job *j);
-#ifdef NON_MATCHING   /* first draft */
 void func_00587FC0(Job *j) {
     s32 r = func_001ADEF0(0) & 7;
     s32 n;
@@ -886,7 +881,6 @@ void func_00587FC0(Job *j) {
     }
     func_00588E30(j);
 }
-#endif
 
 /* Kind 10: switch args[0] ours: routine args[1]. */
 void func_005881C0(Job *j) {
@@ -1147,6 +1141,7 @@ typedef struct {
 /* Whether o may set zone z off. */
 s32 func_005924E0(ZoneWants *z, DrawObjFull *o);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_005924E0(ZoneWants *z, DrawObjFull *o) {
     if (z->unk31 == 2) {
         return 0;
@@ -1208,6 +1203,115 @@ s32 func_005924E0(ZoneWants *z, DrawObjFull *o) {
     }
     return 1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_005924E0(ZoneWants *z, DrawObjFull *o) {
+    u32 temp_v1_2;
+
+    if (FIELD(z, u8, 0x31) == 2) {
+        return 0;
+    }
+    if (FIELD(z, s32, 0x6C) == 6) {
+        return 0;
+    }
+    switch (o->type) {
+    default:
+        if (o->type != 0) {
+            return 1;
+        }
+        switch (FIELD(z, u32, 0x7C)) {
+        case 1:
+            if (func_001AF540(o) != 1) {
+                return 0;
+            }
+        case 0:
+            if (o->kind != D_0048BF60.unk1D) {
+                return 0;
+            }
+            return 1;
+        case 2:
+            if (func_001AF540(o) != 1) {
+                return 0;
+            }
+            if (o->unkB98 != FIELD(z, s32, 0x80)) {
+                return 0;
+            }
+            if (o->kind != D_0048BF60.unk1D) {
+                return 0;
+            }
+            return 1;
+        case 3:
+            if (func_001AF540(o) != 1) {
+                return 0;
+            }
+            if (o->kind != FIELD(z, s32, 0x80)) {
+                return 0;
+            }
+            if (o->kind != D_0048BF60.unk1D) {
+                return 0;
+            }
+            return 1;
+        case 4:
+            if (func_001AF5C0(o) != 1) {
+                return 0;
+            }
+            if (o->kind != D_0048BF60.unk1D) {
+                return 0;
+            }
+            return 1;
+        case 5:
+            if (func_001AF5C0(o) != 1) {
+                return 0;
+            }
+            if (o->unkB98 != FIELD(z, s32, 0x80)) {
+                return 0;
+            }
+            if (o->kind != D_0048BF60.unk1D) {
+                return 0;
+            }
+            return 1;
+        case 6:
+            if (func_001AF5C0(o) != 1) {
+                return 0;
+            }
+            if (o->kind != FIELD(z, s32, 0x80)) {
+                return 0;
+            }
+            if (o->kind != D_0048BF60.unk1D) {
+                return 0;
+            }
+            return 1;
+        case 9:
+            if (o->unkB98 != FIELD(z, s32, 0x80)) {
+                return 0;
+            }
+            if (o->kind != D_0048BF60.unk1D) {
+                return 0;
+            }
+            return 1;
+        default:
+            return 0;
+        }
+        break;
+    case 1:
+        if (FIELD(z, u32, 0x7C) != 0) {
+            return 0;
+        }
+        return 1;
+    case 2:
+        temp_v1_2 = FIELD(z, u32, 0x7C);
+        if (temp_v1_2 != 8) {
+            if ((temp_v1_2 != 7) && (temp_v1_2 != 0)) {
+                return 0;
+            }
+            return 1;
+        }
+        if (FIELD(z, s32, 0x80) != o->kind) {
+            return 0;
+        }
+        return 1;
+    }
+}
+#endif
 #endif
 
 /* A kind that is nothing: over at once. */

@@ -1685,6 +1685,7 @@ DOG_DROPS(func_005D7040, 0x29)
 DOG_DROPS(func_005D70D0, 0x2A)
 
 /* (4, 5): fades away; another comes later (5, 5). */
+#ifndef VERSION_F2
 void func_005D7160(Thing *t) {
     s32 n;
 
@@ -1709,6 +1710,44 @@ void func_005D7160(Thing *t) {
     }
     func_0055C030(t, 0.0f);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_0071A05A[];
+
+void func_005D7160(Thing *t) {
+    s32 temp_lo;
+
+    s32 temp_lo_2;
+
+    t->unk32 = 0xFF;
+    t->unkC94 |= 0x201;
+    t->unk54A |= 4;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->hp = 0;
+        temp_lo = 0x3C / (s32)D_0023BF7C;
+        t->unkC = (s16)temp_lo;
+        t->unkE = (s16)temp_lo;
+        break;
+    case 1:
+        t->unkE--;
+        if (((s16)(t->unkE)) <= 0) {
+            func_005D8650(t, 5, 4);
+            t->unkC2B = 5;
+            FIELD((D_0071A05A + (t->set * 0x60)), s8, 0) = 5;
+            func_00576690(t, 0x32);
+        } else {
+            temp_lo_2 = (s32)(t->unkE * 0xFF) / (s16)t->unkC;
+            t->color[2] = (u8)temp_lo_2;
+            t->color[1] = (u8)temp_lo_2;
+            t->color[0] = (u8)temp_lo_2;
+            t->color[3] = (u8)temp_lo_2;
+        }
+        break;
+    }
+    func_0055C030(t, 0.0f);
+}
+#endif
 
 /* ---- 5: not there yet, or no more ---- */
 
@@ -2276,6 +2315,7 @@ void func_005D8650(Thing *t, u8 act, u8 kind) {
 }
 
 /* What its act[3] says: which motion, or way round. */
+#ifndef VERSION_F2
 void func_005D86A0(Thing *t) {
     if (t->act[0] == 1) {
         switch (t->act[1]) {
@@ -2303,6 +2343,28 @@ void func_005D86A0(Thing *t) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005D86A0(Thing *t) {
+    s32 var_v1;
+
+    u8 temp_a1;
+
+    temp_a1 = t->act[0];
+    if (temp_a1 == 1) {
+        if (t->act[1] == 0) {
+            var_v1 = func_001ADEF0(1) & 0xFFFF & 1;
+            goto block_7;
+        }
+        goto block_4;
+    }
+block_4:
+    if ((temp_a1 == 3) && (t->act[1] == 0)) {
+        var_v1 = (s32)(func_001ADEF0(1) & 0xFFFF) % 3;
+block_7:
+        t->act[3] = (u8)var_v1;
+    }
+}
+#endif
 
 /* ... and how long it takes. */
 #ifndef VERSION_F2
@@ -2570,6 +2632,7 @@ block_41:
 /* Moves it by its motion, turned as it is (sliding only by its heading) and stretched (jumping in: as far as that
    is). */
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_005D8BD0(Thing *t) {
     f32 m[16];
     f32 s[16];
@@ -2594,9 +2657,44 @@ void func_005D8BD0(Thing *t) {
     t->unkC0[2] *= t->unkF0;
     vec_add(t->pos, &t->unkC0[0]);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005D8BD0(Thing *t) {
+    u8 frame[0xA0];
+
+
+    func_0018F7C0((f32 *)(frame + 0x60));
+    if ((t->act[0] == 2) && (t->act[2] != 0) && ((t->act[1] == 0) || (t->unk520 == 0x26))) {
+        func_00340310(0, t->rot[1], t->rot[2], (f32 *)(frame + 0x60));
+        if ((t->rot[0] != 0) && (t->unk174 != 0xFF)) {
+            if (t->unkC40 != t->unk170) {
+                t->pos[1] += t->unk170 - t->unkC40;
+                t->unkC40 = t->unk170;
+            }
+        }
+    } else {
+        func_00340310(t->rot[0], t->rot[1], t->rot[2], (f32 *)(frame + 0x60));
+    }
+    if ((t->act[0] == 5) && (t->act[1] == 3)) {
+        func_0018F830(t->unkC40, 1.0f, t->unkC40, (f32 *)(frame + 0x20));
+        func_00190DB0((f32 *)(frame + 0x60), (const f32 *)(frame + 0x20));
+    } else if (!(t->unk54A & 8)) {
+        func_0018F830(t->scale[0], 1.0f, t->scale[2], (f32 *)(frame + 0x20));
+        func_00190DB0((f32 *)(frame + 0x60), (const f32 *)(frame + 0x20));
+    }
+    t->unk54A &= 0xFFF7;
+    func_001913A0(t->unkC0, (f32 *) &t->pad264[0x280], (const f32 *)(frame + 0x60));
+    t->unkC0[0] *= t->unkF0;
+    t->unkC0[1] *= t->unkF0;
+    t->unkC0[2] *= t->unkF0;
+    t->pos[0] += t->unkC0[0];
+    t->pos[1] += t->unkC0[1];
+    t->pos[2] += t->unkC0[2];
+}
+#endif
 #endif
 
 /* Starts motion at frame start, blended from the ones it can be. */
+#ifndef VERSION_F2
 void func_005D8D50(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
 
@@ -2613,6 +2711,43 @@ void func_005D8D50(Thing *t, s32 motion, f32 start) {
         func_0055C030(t, 1.0f);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0055C520(DrawObjFull *o);
+
+void func_005D8D50(Thing *t, s32 motion, f32 start) {
+    f32 var_f13;
+
+    s16 temp_a1;
+
+    var_f13 = 0.0f;
+    temp_a1 = t->unk520;
+    if (temp_a1 != motion) {
+        if (t->act[0] == 1) {
+            if ((temp_a1 != 0x1A) && (temp_a1 != 0xD) && (temp_a1 != 0xC)) {
+                var_f13 = 10.0f;
+            } else {
+                goto block_7;
+            }
+        } else {
+block_7:
+            if ((temp_a1 == 0x10) && (motion == 0x11)) {
+                var_f13 = 0.0f;
+            } else if (motion == 0x25) {
+                var_f13 = 10.0f;
+            } else if (motion == 0x14) {
+                func_0055C520((DrawObjFull *)t);
+                var_f13 = 10.0f;
+            } else if ((temp_a1 == 0x25) || (motion == 0x26)) {
+                func_0055C520((DrawObjFull *)t);
+                var_f13 = 10.0f;
+            }
+        }
+        func_00578150(t, (s16)((s16)(motion)), start, var_f13);
+        return;
+    }
+    func_0055C030(t, 1.0f);
+}
+#endif
 
 /* Its first motion. */
 void func_005D8E20(Thing *t) {

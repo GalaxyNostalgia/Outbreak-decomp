@@ -469,6 +469,9 @@ void func_005CDA50(void) {
 void func_00341B20(void);
 
 /* State 5. */
+#ifdef VERSION_F2
+void F2_func_00344C40(void);
+#endif
 void func_005CE740(void) {
     GameState *g = &D_0048BF60;
 
@@ -477,7 +480,11 @@ void func_005CE740(void) {
         if (D_0048BF60.unk29 != 0) {
             D_0048BF60.unk29 = 0;
         }
+#ifdef VERSION_F2
+        F2_func_00344C40();
+#else
         func_00341B20();
+#endif
         g->step++;
     case 1:
         g->step++;

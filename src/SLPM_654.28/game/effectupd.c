@@ -1226,6 +1226,7 @@ void func_001B7310(DrawObjFull *o, s32 se);
    6 fades once the item is gone. */
 void func_00622F00(Obj250L *p);
 #ifdef NON_MATCHING   /* registers */
+#ifndef VERSION_F2
 void func_00622F00(Obj250L *p) {
     ItemObj *it = p->target;
     u8 n = it->index;
@@ -1392,6 +1393,365 @@ void func_00622F00(Obj250L *p) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_0068E100(u8 *arg0, u8 *arg1);
+
+void func_00622F00(Obj250L *p) {
+    DrawObjFull *var_s2;
+    f32 *temp_a0_3;
+    f32 temp_f1;
+    s16 *temp_s2;
+    s32 temp_a1_3;
+    s32 temp_v1_2;
+    s32 temp_v1_4;
+    s32 temp_a0_5;
+    s32 temp_s1;
+    s32 var_s1;
+    s32 var_v1;
+    s32 temp_v1_3;
+    s32 temp_a0;
+    s32 temp_a1;
+    s32 temp_a0_2;
+    s32 temp_a0_4;
+    s32 temp_a1_2;
+    s32 temp_v1;
+    u8 *temp_s3;
+
+    temp_s3 = p->target;
+    temp_v1 = FIELD(temp_s3, u8, 0x240);
+    temp_a0 = FIELD(p, u16, 0x234);
+    temp_a1 = FIELD(D_003967F8[temp_v1], u16, 0);
+    var_s2 = NULL;
+    if ((s32) temp_a1 <= 0) {
+        goto block_3;
+    }
+    if ((s32) temp_a1 >= 5) {
+        goto block_3;
+    }
+    var_s2 = &D_00476DD0[temp_a1 - 1];
+block_3:
+    temp_a1_2 = p->unk8[0];
+    if (temp_a1_2 >= 7U) {
+        goto block_90;
+    }
+    switch (temp_a1_2) {
+    case 0: goto sw1_0;
+    case 1: goto sw1_1;
+    case 2: goto sw1_2;
+    case 4: goto sw1_4;
+    case 5: goto sw1_5;
+    case 6: goto sw1_6;
+    }
+sw1_0:;
+    p->pos.x = p->ofs[0];
+    p->pos.y = p->ofs[1];
+    p->pos.z = p->ofs[2];
+    p->unk5 = FIELD(temp_s3, u8, 0x240);
+    p->unk8[1] = 0;
+    p->unk8[2] = 0;
+    p->unk8[3] = 0;
+    if (!(p->unk23C & 8)) {
+        goto block_8;
+    }
+    p->unk1 = 0;
+    p->unk8[0] = 4;
+    return;
+block_8:
+    p->unk8[0] = 1;
+    p->unk23E = (p->unk23C & 0x20) | 6;
+    if (p->unk23C & 4) {
+        goto block_10;
+    }
+    if ((u16) p->id != 0x27) {
+        goto block_11;
+    }
+block_10:
+    p->owner = var_s2;
+sw1_1:;
+block_11:
+    if (FIELD(temp_s3, s8, 0) == 0) {
+        goto block_62;
+    }
+    temp_s1 = temp_a0 & 0xFFFF;
+    if (FIELD(temp_s3, u16, 0x36) != temp_s1) {
+        goto block_62;
+    }
+    if (p->unk5 != FIELD(temp_s3, u8, 0x240)) {
+        goto block_63;
+    }
+    p->unk1 = FIELD(temp_s3, s8, 1);
+    p->unkB4[0] = FIELD(temp_s3, f32, 0x22C);
+    p->unkB4[1] = FIELD(temp_s3, f32, 0x230);
+    p->unkB4[2] = FIELD(temp_s3, f32, 0x234);
+    temp_a1_3 = p->unk23C;
+    if (!(temp_a1_3 & 4)) {
+        goto block_28;
+    }
+    if (var_s2 != NULL) {
+        goto block_18;
+    }
+    p->unk8[0] = 2;
+    return;
+block_18:
+    var_v1 = temp_a1_3 & 8;
+    if (!(temp_a1_3 & 0x10)) {
+        goto block_23;
+    }
+    if (var_s2->act[0] != 2) {
+        goto block_22;
+    }
+    if (var_s2->act[1] != 0xB) {
+        goto block_22;
+    }
+    p->unk1 = 0;
+    p->unk8[0] = 4;
+    return;
+block_22:
+    var_v1 = temp_a1_3 & 8;
+block_23:
+    if (var_v1 == 0) {
+        goto block_28;
+    }
+    if (var_s2->act[0] != 2) {
+        goto block_27;
+    }
+    temp_a0_2 = var_s2->act[1];
+    if (temp_a0_2 == 0xB) {
+        goto block_28;
+    }
+    if (temp_a0_2 == 0x12) {
+        goto block_28;
+    }
+block_27:
+    p->unkE = 0;
+    p->unk12 = 1;
+block_28:
+    if (p->unk8[2] != 0) {
+        goto block_35;
+    }
+    if (p->unk23C & 0x100) {
+        goto block_31;
+    }
+    func_0018F7C0(p->unk50.m[0]);
+block_31:
+    if (p->unk23C & 1) {
+        goto block_33;
+    }
+    func_00190F00(&p->unk50, (const f32 *)((Mat44 *)((u8 *)temp_s3 + 0x1C0)));
+block_33:
+    func_001913A0(p->ofs, &p->pos.x, (const f32 *)((u8 *)temp_s3 + 0x1C0));
+    temp_a0_3 = p->ofs;
+    func_003404F0((f32 *)temp_a0_3, (const f32 *)temp_a0_3, (const f32 *)((u8 *)temp_s3 + 0x200));
+    if (!(p->unk23C & 2)) {
+        goto block_35;
+    }
+    p->unk8[2] = 1;
+block_35:
+    if ((p->unk23C & 0x44) != 0x44) {
+        goto block_40;
+    }
+    if (p->unk8[3] != 0) {
+        goto block_40;
+    }
+    p->unk8[3] = 1;
+    if (temp_s1 != 0x1E) {
+        goto block_39;
+    }
+    F2_func_0068E100((u8 *) var_s2, (u8 *) p->ofs);
+    goto block_40;
+block_39:
+    func_00680330(var_s2, p->ofs);
+block_40:
+    temp_v1_2 = p->unkE - 2;
+    p->unkE = temp_v1_2;
+    if (((s16)(temp_v1_2)) >= 0) {
+        goto block_54;
+    }
+    p->unkE = p->unk240;
+    p->unk10 = 0;
+    temp_v1_3 = p->unk1FF;
+    if ((u32) temp_v1_3 >= 8U) {
+        goto block_43;
+    }
+    switch (temp_v1_3) {
+    case 1: goto sw2_1;
+    case 2: goto sw2_2;
+    case 7: goto sw2_7;
+    case 3: goto sw2_3;
+    case 4: goto sw2_4;
+    case 5: goto sw2_5;
+    case 6: goto sw2_6;
+    case 0: goto sw2_0;
+    }
+sw2_1:;
+block_43:
+    p->unk1 = 0;
+    p->unk8[0] = 2;
+    return;
+sw2_2:;
+    p->unk8[0] = 3;
+    return;
+sw2_7:;
+    if (var_s2->act[0] != 2) {
+        goto block_49;
+    }
+    if (var_s2->act[1] != 0x12) {
+        goto block_49;
+    }
+    p->rot[2] = func_001ADEF0(1);
+    if (var_s2->unk1E2 != D_00306590.unk1C) {
+        goto block_54;
+    }
+    func_001B7310(var_s2, !(func_001ADEF0(1) & 0xFFFF & 1) ? 0x15 : 0x14);
+    goto block_54;
+sw2_3:;
+block_49:
+    p->unk1 = 0;
+    p->unk8[0] = 4;
+    p->unk8[1] = 1;
+    return;
+sw2_4:;
+    p->unk8[1] = 1;
+    goto block_54;
+sw2_5:;
+    p->unk1 = 0;
+    p->unk8[0] = 5;
+    p->unkC = func_001ADEF0(1) & 0xFFFF & 0x3F;
+    if (!(p->unk23C & 0x80)) {
+        goto block_90;
+    }
+    p->rot[2] = func_001ADEF0(1);
+    return;
+sw2_6:;
+    p->unk8[0] = 6;
+    p->unk8[1] = 0;
+    p->unk8[2] = 0;
+    return;
+sw2_0:;
+block_54:
+    if (!(FIELD(temp_s3, s32, 0x23C) & 0x2000)) {
+        goto block_56;
+    }
+    p->unk23E |= 0x100;
+    p->unkA8 = (f32) FIELD(temp_s3, s16, 0x238) / 255.0f;
+    goto block_57;
+block_56:
+    p->unk23E &= ~0x100;
+block_57:
+    temp_s2 = p->partIds;
+    var_s1 = 0;
+    goto loop_60;
+block_59:
+    p->unkF4[var_s1] = func_00621060(p, FIELD(((u8 *)temp_s2 + (var_s1 * 4)), EffectPart *, 0x20), (s32) temp_s2[var_s1], (s32) p->unk23E);
+    var_s1 += 1;
+loop_60:
+    if (var_s1 < (s32) p->nparts) {
+        goto block_59;
+    }
+    p->unk10 += 2;
+    return;
+sw1_2:;
+block_62:
+block_63:
+    func_00621540(p);
+    func_00620530(p);
+    return;
+sw1_4:;
+    if (var_s2 != NULL) {
+        goto block_66;
+    }
+    p->unk8[0] = 2;
+    return;
+block_66:
+    if (var_s2->act[0] != 2) {
+        goto block_72;
+    }
+    temp_a0_4 = var_s2->act[1];
+    if (temp_a0_4 == 0xB) {
+        goto block_69;
+    }
+    if (temp_a0_4 != 0x12) {
+        goto block_72;
+    }
+block_69:
+    if (p->unk8[1] != 0) {
+        goto block_90;
+    }
+    if (!(p->unk23C & 8)) {
+        goto block_90;
+    }
+    p->unk8[0] = 5;
+    p->unkC = 8;
+    return;
+block_72:
+    p->unk8[1] = 0;
+    if (!(p->unk23C & 0x10)) {
+        goto block_90;
+    }
+    p->unk8[0] = 1;
+    return;
+sw1_5:;
+    temp_v1_4 = p->unkC - 1;
+    p->unkC = temp_v1_4;
+    if (((s16)(temp_v1_4)) >= 0) {
+        goto block_90;
+    }
+    p->unk8[0] = 1;
+    p->unk8[2] = 0;
+    p->unk8[3] = 0;
+    p->unkC = 0;
+    if (var_s2 == NULL) {
+        goto block_90;
+    }
+    temp_a0_5 = temp_a0 & 0xFFFF;
+    if (temp_a0_5 == 0x75) {
+        goto block_78;
+    }
+    if (temp_a0_5 != 0x1E) {
+        goto block_90;
+    }
+block_78:
+    if (var_s2->unk1E2 != D_00306590.unk1C) {
+        goto block_90;
+    }
+    func_001B7310(var_s2, !(func_001ADEF0(1) & 0xFFFF & 1) ? 0x15 : 0x14);
+    return;
+sw1_6:;
+    if (p->unk8[1] != 0) {
+        goto block_87;
+    }
+    if (FIELD(temp_s3, s8, 0) == 0) {
+        goto block_85;
+    }
+    if (FIELD(temp_s3, u16, 0x36) != (temp_a0 & 0xFFFF)) {
+        goto block_85;
+    }
+    if (p->unk5 != (temp_v1 & 0xFF)) {
+        goto block_86;
+    }
+    if (p->unk1 != 0) {
+        goto block_90;
+    }
+block_85:
+block_86:
+    p->unk8[1] = 1;
+    p->unkF0 = p->colour[3] / 30.0f;
+    return;
+block_87:
+    temp_f1 = p->colour[3] - p->unkF0;
+    p->colour[3] = temp_f1;
+    if (!(temp_f1 < 0.0f)) {
+        goto block_89;
+    }
+    func_00621540(p);
+    func_00620530(p);
+    return;
+block_89:
+    func_00622960(p, -p->unkF0);
+block_90:
+    return;
+}
+#endif
 #endif
 
 void func_0018FAB0(f32 *v, const f32 *m);

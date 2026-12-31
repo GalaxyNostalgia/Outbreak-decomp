@@ -24,6 +24,7 @@ void func_00346DE0(void *from, void *to, s16 *ang);
 
 /* Puts items a and b together: loads or mixes them at once (kinds 7, 8, 0x16, 0x17), else action
    0x40 with func_005C2940's way. */
+#ifndef VERSION_F2
 s32 func_006375B0(DrawObjFull *o, u8 a, u8 b) {
     s16 kind;
     u8 how;
@@ -61,6 +62,49 @@ s32 func_006375B0(DrawObjFull *o, u8 a, u8 b) {
     o->act[3] = how;
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_006375B0(DrawObjFull *o, u8 a, u8 b) {
+    u8 frame[0x40];
+    s32 temp_v1;
+
+    u8 temp_s0;
+
+    FIELD(frame, u8, 0x3E) = a;
+    FIELD(frame, u8, 0x3F) = b;
+    if (D_003967D0[FIELD(frame, u8, 0x3E)].active == 0) {
+        return 1;
+    }
+    if (D_003967D0[FIELD(frame, u8, 0x3F)].active == 0) {
+        return 1;
+    }
+    temp_v1 = ((s16)(func_00583880(FIELD(frame, u8, 0x3E), FIELD(frame, u8, 0x3F)))) & 0xFF;
+    if ((temp_v1 != 0x19) && (temp_v1 != 0x18) && (temp_v1 != 0x17) && (temp_v1 != 0x16) && (temp_v1 != 8) && (temp_v1 != 7)) {
+        temp_s0 = func_005C2940(o, (frame + 0x3E), (frame + 0x3F)) & 0xFF;
+        switch (temp_s0) {
+        case 0xFF:
+        case 0:
+            return 1;
+        default:
+            o->unk54F = 0x1C;
+            o->act[0] = 1;
+            o->act[1] = 0x40;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            o->unkCAA[0] = FIELD(frame, u8, 0x3E);
+            o->unkCAA[1] = FIELD(frame, u8, 0x3F);
+            o->act[3] = temp_s0;
+            return 0;
+        }
+    } else {
+        if (((s8)(func_005823A0(FIELD(frame, u8, 0x3E), FIELD(frame, u8, 0x3F)))) == 3) {
+            func_005C1430(o, FIELD(frame, u8, 0x3F));
+        }
+        o->unkCA8 = func_005C1240(o);
+        return 1;
+    }
+}
+#endif
 
 /* Holds item out for someone to take. */
 s32 func_00637740(DrawObjFull *o, u8 item) {

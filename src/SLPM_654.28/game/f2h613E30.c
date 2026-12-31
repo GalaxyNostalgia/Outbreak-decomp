@@ -123,7 +123,7 @@ extern u8 F2_D_00760631[];
 extern u8 F2_D_00760669[];
 extern u8 F2_D_00760670[];
 f32 func_00340100(s16 a);
-f32 func_0062BAA0(Thing *arg0, s32 arg1);
+void func_0062BAA0(Thing *arg0, s32 arg1);
 s16 func_00579590(Thing *t, s8 who);
 s16 func_00605540(s16 a, f32 d, f32 k);
 

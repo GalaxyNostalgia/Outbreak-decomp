@@ -124,6 +124,7 @@ s32 func_006B49A0(void) {
 /* Item id (its type's flags) has a count to show. */
 s32 func_006B4A00(u32 flags, s32 id);
 #ifdef NON_MATCHING   /* the pairs of ids are tested into at (sltiu) */
+#ifndef VERSION_F2
 s32 func_006B4A00(u32 flags, s32 id) {
     if (!(D_0048BF60.unkC6 & 1)) {
         if ((flags & 1) && (id < 0x64 || id == 0x190 || id == 0x191)) {
@@ -150,6 +151,75 @@ s32 func_006B4A00(u32 flags, s32 id) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_006B4A00(u32 flags, s32 id) {
+    s32 var_at;
+    s32 var_v0;
+    s32 var_v0_2;
+
+    u32 temp_v0;
+
+    var_v0_2 = id < 0x199;
+    if (!(D_0048BF60.unkC6 & 1)) {
+        if (id == 0x13) {
+            return 0;
+        }
+        if (flags & 1) {
+            if (id >= 0x64) {
+                if ((u32)(id - 0x190) >= 2) {
+                    goto block_6;
+                }
+                goto block_7;
+            }
+            return 1;
+        }
+block_6:
+        if (flags & 0xC02) {
+block_7:
+            return 1;
+        }
+        if (id >= 0x9B) {
+            if (id < 0xA0) {
+                goto block_25;
+            }
+            if (id == 0x72) {
+                goto block_25;
+            }
+            if (id == 0x198) {
+                goto block_25;
+            }
+            var_v0_2 = id < 0x199;
+            goto block_18;
+        }
+        if (id == 0x72) {
+            goto block_25;
+        }
+        if (id == 0x198) {
+            goto block_25;
+        }
+        var_v0_2 = id < 0x199;
+        goto block_18;
+
+        return var_v0;
+    }
+block_18:
+    temp_v0 = id - 0x136;
+    if (var_v0_2 == 0) {
+        var_at = temp_v0 < 2;
+        if (id < 0x19B) {
+            goto block_25;
+        }
+        goto block_22;
+    }
+    var_at = temp_v0 < 2;
+block_22:
+    if ((var_at != 0) || ((var_v0 = 0, ((id < 0x13A) == 0)) && (id < 0x13E))) {
+block_25:
+        var_v0 = 1;
+    }
+    return var_v0;
+}
+#endif
 #endif
 
 /* Its count is of uses ("... left") rather than of rounds. */

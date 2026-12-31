@@ -288,7 +288,7 @@ s32 func_0019CD60(s32 n, s32 *handles);
 s32 func_001AAB10(void *s);
 s32 func_001AD190(s32 n);
 s32 func_001AD1E0(s32 n);
-s32 func_001AECB0(void);
+void func_001AECB0(void *);
 s32 func_001AF4D0(void);
 s32 func_001AF500(void);
 s32 func_001BF5B0(void);

@@ -323,6 +323,7 @@ void func_005C5E20(DrawObjFull *o, u8 from, u8 slot) {
    handed over), the message; the notes; then (not mode 1) unkD92 records it. -1 not for o. */
 s8 func_005C4900(DrawObjFull *o, u8 mode, u8 from, u8 slot);
 #ifdef NON_MATCHING   /* first draft (follows the asm) */
+#ifndef VERSION_F2
 s8 func_005C4900(DrawObjFull *o, u8 mode, u8 from, u8 slot) {
     DrawObjFull *p;
 
@@ -369,6 +370,67 @@ s8 func_005C4900(DrawObjFull *o, u8 mode, u8 from, u8 slot) {
     }
     return 1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s8 func_005C4900(DrawObjFull *o, u8 mode, u8 from, u8 slot) {
+    DrawObjFull *temp_s4_2;
+    s32 temp_a0;
+    s32 temp_s0;
+    s32 var_a0;
+
+    s64 temp_s4;
+
+    if (o->type != 0) {
+        return -1;
+    }
+    temp_s0 = mode & 0xFF;
+    switch (temp_s0) {
+    case 0:
+        if (o->kind != D_0048BF60.unk1D) {
+            return -1;
+        }
+    default:
+block_9:
+        switch (((s8)(func_00581230(slot, (u16)o->kind)))) {
+        case 0:
+            return 0;
+        case 1:
+            var_a0 = slot & 0xFF;
+            if (from != 0) {
+                temp_a0 = from & 0xFF;
+                if (FIELD((D_00476890 + (temp_a0 * 0x1100)), s32, 0) & 0x3F0) {
+                    temp_s4 = temp_a0 - 1;
+                    func_00585C20((s8)((s8)(temp_s4)), slot);
+                    func_00585DA0((s8)((s8)(temp_s4)));
+                } else {
+                    o->unk54F = 0x3E;
+                    temp_s4_2 = &D_00476DD0[temp_a0 - 1];
+                    func_005C1430(temp_s4_2, slot);
+                    func_005C15E0(temp_s4_2);
+                }
+                var_a0 = slot & 0xFF;
+            }
+            func_006ACD70(*D_003967D6[var_a0], o->kind);
+        default:
+            func_005C5E20(o, from, slot);
+            if (temp_s0 == 1) {
+                return 1;
+            }
+            o->unkD92 |= 1;
+            o->unkDA2 = slot;
+            o->unkDA3 = from;
+            return 1;
+        case 2:
+            return 0;
+        }
+        break;
+    case 1:
+        if (o->kind == D_0048BF60.unk1D) {
+            return -1;
+        }
+        goto block_9;
+    }
+}
+#endif
 #endif
 
 /* o takes the item it picks up (unkC7A), giving up drop (one of its slots' items, 0 none):
