@@ -159,7 +159,7 @@ s32 func_008277E0(DrawObjFull *obj, s32 from, s32 to, u8 *skip) {
 extern s32 D_0084E2A4;
 
 s32 func_008277E0(DrawObjFull *obj, s32 from, s32 to, u8 *skip) {
-    u8 frame[0xD0];
+    u8 frame[0xF0];         /* (room for more than the original's 16) */
     s32 temp_v0;
     s32 var_a0;
     s32 var_a1;
@@ -176,7 +176,7 @@ s32 func_008277E0(DrawObjFull *obj, s32 from, s32 to, u8 *skip) {
     temp_a3 = (u8 *)(D_0084E2A4 + (from * 0xC));
     temp_a1 = FIELD(temp_a3, s8, 0);
     var_s2 = -1;
-    temp_v0 = func_008279A0(obj, (s32)temp_a1, (s32)D_0048AEB0[temp_a1], (s32)FIELD(temp_a3, s8, 2), (u16 *)(frame + 0xB0), NULL, NULL, NULL, (F3 *)0, 0, (s32)(s64)skip, 0);
+    temp_v0 = func_008279A0(obj, (s32)temp_a1, (s32)D_0048AEB0[temp_a1], (s32)FIELD(temp_a3, s8, 2), (u16 *)(frame + 0xB0), NULL, NULL, NULL, NULL, skip, 0, 1);
     if (temp_v0 != 0) {
         var_a1 = 0;
 loop_7:

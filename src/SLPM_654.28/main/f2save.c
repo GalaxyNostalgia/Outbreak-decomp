@@ -1057,7 +1057,7 @@ void F2_func_001C6C80(u8 *options) {
 
 /* The network's part isn't copied to where it is kept but beside the room's data. */
 void F2_func_001C6D20(NetPart *p) {
-    u8 *b = D_00306590.roomBuf;
+    u8 *b = D_00306590.unk90_;
 
     memset(b, 0, 0x10040);
     F2_D_00313890[0] = b;

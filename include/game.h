@@ -78,10 +78,18 @@ typedef struct {
     u8 unkC4;           /* 0xC4: the offline overlay's per-frame work is paused */
     u8 unkC5;
     u8 unkC6;           /* 0xC6: (game start byte 1) */
+#ifdef VERSION_F2
+    u8 unkC7[0xCC - 0xC7];
+    u8 unkCC[4];
+    s8 unkCA;           /* (File 2: 0xD0) */
+    u8 unkCB;           /* (0xD1) */
+    u8 unkD2[2];
+#else
     u8 unkC7[0xCA - 0xC7];
     s8 unkCA;           /* 0xCA */
     u8 unkCB;           /* 0xCB: (online) a bit per player */
-    u8 unkCC[GAME(0xD0, 0xD4) - 0xCC];
+    u8 unkCC[0xD0 - 0xCC];
+#endif
 } GameState;
 
 extern GameState D_0048BF60;

@@ -1005,7 +1005,7 @@ block_19:
             func_005BF6E0(D_0023BD7C);
         }
         D_0048BF60.unk28 = 0;
-        D_0048BF60.unkCC[4] = 0;
+        D_0048BF60.unkCA = 0;
         D_0048BF60.step += 3;
         D_0048BF60.unkC = 5;
         return;
@@ -1027,7 +1027,7 @@ block_19:
             D_0048BF60.step += 1;
             D_0048BF60.unkC = 0xA;
             D_0048BF60.unk28 = 0;
-            D_0048BF60.unkCC[4] = 0;
+            D_0048BF60.unkCA = 0;
             func_00349E20();
             func_001AD470();
             func_001B3960();
@@ -1072,7 +1072,7 @@ block_50:
             D_0048BF60.step += 1;
             D_0048BF60.unkC = 0xA;
             D_0048BF60.unk28 = 0;
-            D_0048BF60.unkCC[4] = 0;
+            D_0048BF60.unkCA = 0;
             func_00349E20();
             func_001AD470();
             func_001B3960();

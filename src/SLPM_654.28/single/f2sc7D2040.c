@@ -91,7 +91,7 @@ s32 func_00832FE0(DrawObjFull *obj) {
     u8 *temp_s1_2;
 
     temp_s1 = (s8)(func_00827180(obj->unk38, (s32)obj->unk1E2, 0));
-    if (func_00832C20(obj, (s32)obj->unk1E2, (s32)D_0048AEB0[obj->unk1E2], (s32)((s8)(temp_s1)), (frame + 0x50), NULL, NULL, NULL, (Vec3 *) 0, 0, (s32)func_00829480((s32)obj->kind), 0) == 0) {
+    if (func_00832C20(obj, (s32)obj->unk1E2, (s32)D_0048AEB0[obj->unk1E2], (s32)((s8)(temp_s1)), (frame + 0x50), NULL, NULL, NULL, NULL, (u8 *)func_00829480((s32)obj->kind), 0, 1) == 0) {
         return 1;
     }
     temp_s1_2 = (u8 *)(D_0084E2A4 + (FIELD(frame, u8, 0x50) * 0xC));
