@@ -170,8 +170,8 @@ extern u8 F2_D_00760669[];
 extern void *D_0023AC6C[];
 extern void *D_00360AE0[16][7];
 extern void *F2_D_00249CB0[];
-f32 F2_func_005B0640(u8 *arg0, s32 arg1, f32 fparg0);
-f32 F2_func_005B3640(u8 *arg0);
+void F2_func_005B0640(u8 *arg0, s32 arg1, f32 fparg0);
+void F2_func_005B3640(u8 *arg0);
 f32 F2_func_005DA470(Thing *arg0, f32 *arg1, s32 arg2);
 f32 func_00191950(u32 a);
 f32 func_00191B50(f32 y, f32 x);
@@ -3508,7 +3508,7 @@ block_38:
 }
 
 
-void func_005AFD60(s32 id, f32 *m, f32 *ofs, s16 ang) {
+static Obj250L *wound(s32 id, f32 *m, f32 *ofs, s16 ang) {
     u8 frame[0x30];
     Obj250L *temp_v0;
     f32 *var_a2;
@@ -3538,6 +3538,32 @@ void func_005AFD60(s32 id, f32 *m, f32 *ofs, s16 ang) {
     temp_v0 = func_00620DB0(m, var_a2, (s32)D_006DE480[id], (s16)id, 0, 0x1A193, var_a6);
     if (temp_v0 != NULL) {
         temp_v0->unkC = ang;
+    }
+    return temp_v0;
+}
+
+void func_005AFD60(s32 id, f32 *m, f32 *ofs, s16 ang) {
+    wound(id, m, ofs, ang);
+}
+
+/* The same in a size and a colour (rgb and how much of it). */
+void F2_func_005B2850(s32 id, f32 *m, f32 *ofs, s16 ang, u8 *colour, f32 size) {
+    Obj250L *p = wound(id, m, ofs, ang);
+    f32 *c = (f32 *)colour;
+
+    if (p == NULL) {
+        return;
+    }
+    if (size != 1.0f) {
+        p->unkB4[0] = p->unkB4[1] = p->unkB4[2] = size;
+        p->unk23E = 4;
+    }
+    if (c != NULL) {
+        func_00621770(p, c[0], c[1], c[2]);
+        if (c[3] != 1.0f) {
+            p->unk23E |= 0x100;
+            p->unkA8 = c[3];
+        }
     }
 }
 

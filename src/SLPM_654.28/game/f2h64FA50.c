@@ -189,7 +189,7 @@ extern u8 F2_D_00753760[];
 extern u8 F2_D_00753770[];
 extern u8 F2_D_00760633[];
 extern void *D_003967EC[][15];
-f32 F2_func_0065A050(u8 *arg0, f32 fparg0, f32 fparg1);
+void F2_func_0065A050(u8 *arg0, f32 fparg0, f32 fparg1);
 f32 func_00191B50(f32 y, f32 x);
 s16 func_00579590(Thing *t, s8 who);
 s16 func_00583880(u8 a, u8 b);

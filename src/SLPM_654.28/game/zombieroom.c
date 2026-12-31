@@ -1679,6 +1679,9 @@ void func_00672500(Thing *t) {
     }
 }
 
+#ifdef VERSION_F2
+s32 F2_func_00615C30(u8 *a, u8 *b, f32 near);
+#endif
 void func_006726A0(Thing *t);
 #ifdef NON_MATCHING   /* registers */
 void func_006726A0(Thing *t) {
@@ -1707,7 +1710,7 @@ void func_006726A0(Thing *t) {
     case 1:
         func_00679ED0(t, t->unkC44, t->unkBDA);
         func_0055C030(t, 1.0f);
-        if (away(t, t->unkC44) <= 50.0f) {
+        if (GAME(away(t, t->unkC44) <= 50.0f, F2_func_00615C30((u8 *)t->unkC44, (u8 *)t->pos, 50.0f) != 0)) {
             t->act[2]++;
         }
         break;

@@ -82,7 +82,7 @@ extern u8 F2_D_0071CFA0[];
 extern u8 F2_D_0071CFB0[];
 extern u8 F2_D_0071D948[];
 extern void *D_006DB890[];
-f32 F2_func_005B0640(s32 a0, s32 a1, f32 f0);
+void F2_func_005B0640(s32 a0, s32 a1, f32 f0);
 f32 func_00191950(u32 a);
 s16 func_005E7280(void *s, f32 *push);
 s16 func_005F2050(Thing *t, f32 *normal, f32 *at);

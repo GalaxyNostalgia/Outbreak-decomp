@@ -2295,7 +2295,7 @@ s32 func_00832370(DrawObjFull *obj) {
     if (obj->aim == 6 && how == 0 && !(WEAPON(obj) & 0x10)) {
         reach += 100.0f;
     }
-    if (((void **)t->model->unk820)[0] != NULL) {
+    if (F2_ONLY(t->model != NULL &&) ((void **)t->model->unk820)[0] != NULL) {
         at = (f32 *)(((u8 **)t->model->unk820)[t->unk551] + 0x30);
     } else {
         at = t->pos;

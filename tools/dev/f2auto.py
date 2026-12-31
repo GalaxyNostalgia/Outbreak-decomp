@@ -31,6 +31,7 @@ if not reuse:
     print("\n".join(l[:300] for l in (r.stdout + r.stderr).splitlines() if "drafts;" not in l)[:3000])
     if not draft.exists(): sys.exit("no drafts")
 text = draft.read_text()
+text = re.sub(r"void \(\*\*\)\([^()\n]*?, (0x\w+)\)", r"void *, \1)", text)       # (FIELD of a function pointer: its type can't stand there)
 head = text[:text.index("#if DRAFT_")]
 PART = re.compile(r"(?ms)^#if DRAFT_(\w+) == 0\n(.*?)^#else\n(.*?)^#endif\n")
 versions = {m[1]: (m[2], m[3]) for m in PART.finditer(text)}

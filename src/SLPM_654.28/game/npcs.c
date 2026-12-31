@@ -12,7 +12,7 @@
 void *memset(void *p, s32 c, u32 n);
 
 
-typedef struct { u8 unk0[0x1170]; } Obj1170;
+typedef struct { u8 unk0[GAME(0x1170, 0x1180)]; } Obj1170;
 extern Obj1170 D_003E8230[10];
 extern Npc *D_00386BA0[10];         /* the free ones */
 extern s16 D_0023BDFC;              /* free */

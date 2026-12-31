@@ -18,9 +18,9 @@ typedef struct {
     s32 unkCC;
     s32 unkD0;
     s32 unkD4;
+    F2_ONLY(s32 more[4];)   /* (eight of them in File 2) */
     u8 unkD8[8];        /* 0xD8 */
     u8 unkE0;
-    F2_ONLY(u8 cur_[0x10];)
     s8 cur;             /* 0xE1: the thread running */
     u8 unkE2[0xE];
 } ScriptVM;             /* 0xF0 */

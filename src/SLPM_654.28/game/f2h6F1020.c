@@ -90,7 +90,7 @@ extern u8 F2_D_0074EF30[];
 extern u8 F2_D_0074EF40[];
 extern u8 F2_D_0074EF60[];
 extern u8 F2_D_00753180[];
-f32 F2_func_006F76F0(u8 *arg0);
+void F2_func_006F76F0(u8 *arg0);
 f32 func_003400C0(s16 a);
 f32 func_00340100(s16 a);
 f32 func_00634380(DrawObjFull *o, f32 *pos);

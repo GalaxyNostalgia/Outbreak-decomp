@@ -1,4 +1,5 @@
 #include "common.h"
+void func_00191410(f32 *v, const f32 *m);
 #include "thing.h"
 #include "object.h"
 #include "options.h"
@@ -1629,7 +1630,6 @@ s32 func_005DDD80(Thing *t) {
     return r;
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
-extern u8 F2_D_0071CA50[];
 s8 func_00579C60(Thing *t);
 
 s32 func_005DDD80(Thing *t) {
@@ -1682,7 +1682,7 @@ s32 func_005DDD80(Thing *t) {
     }
     while (var_s6 >= var_s1) {
         if (!(var_s3 & 0xFF & (1 << var_s1))) {
-            temp_s3 = F2_D_0071CA50 + (var_s1 * 0x10);
+            temp_s3 = (u8 *)D_006DAC10 + (var_s1 * 0x10);
             FIELD((frame + 0xA0), f32, 0) = FIELD(temp_s3, f32, 4);
             FIELD((frame + 0xA0), f32, 4) = (f32)FIELD(temp_s3, f32, 8);
             FIELD((frame + 0xA0), f32, 8) = (f32)FIELD(temp_s3, f32, 0xC);
@@ -1724,11 +1724,26 @@ void func_005DDFB0(Thing *t) {
     if (o == NULL || WORK(t)->who == 0) {
         return;
     }
+    F2_ONLY(t->rot[0] = 0;)
     h = &D_006DAC10[WORK(t)->where];
     if (WORK(t)->where < 6) {
         func_003405D0(FIELD(o, f32, 0xBC), v, h->at);
+#ifdef VERSION_F2
+        func_00191410(v, BONE(o, h->bone));
+        func_003404F0(t->pos, v, BONE_POS(o, h->bone));
+        if (WORK(t)->where == 3 || WORK(t)->where == 4) {       /* (on an arm: along it) */
+            func_00340410(&d.x, BONE_POS(o, h->bone), BONE_POS(o, 10));
+            func_00191590(&d.x, D_00239E18 * (-o->unk92 & 0xFFFF) / 65536.0f);
+            if (d.y != 0.0f && d.z != 0.0f) {
+                d.x = 0.0f;
+                func_00191750(&d.x);
+                t->rot[0] = 0x4000 - ((s16)(0.5f + 65536.0f * func_00191B50(d.y, d.z) / D_00239E18) & 0xFFFF);
+            }
+        }
+#else
         func_00191590(v, D_00239E18 * (o->unk92 & 0xFFFF) / 65536.0f);
         func_003404F0(t->pos, v, BONE_POS(o, h->bone));
+#endif
     } else {
         func_001913A0(v, h->at, BONE(o, h->bone));
         func_003404F0(mid, BONE_POS(o, other.v[WORK(t)->where - 6]), BONE_POS(o, h->bone));

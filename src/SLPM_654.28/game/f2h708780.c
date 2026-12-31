@@ -130,7 +130,7 @@ extern u8 F2_D_00750F30[];
 extern u8 F2_D_00750F50[];
 extern u8 F2_D_00760669[];
 extern u8 F2_D_00760670[];
-f32 F2_func_0070E4B0(DrawObjFull *arg0, s16 arg1, u16 arg2, f32 fparg0);
+void F2_func_0070E4B0(DrawObjFull *arg0, s16 arg1, u16 arg2, f32 fparg0);
 f32 F2_func_0070F800(u8 *arg0);
 f32 F2_func_0070FAC0(u8 *arg0, s32 arg1);
 f32 func_00191950(u32 a);
@@ -197,7 +197,7 @@ void F2_func_00709870(DrawObjFull *arg0);
 void F2_func_00709BF0(u8 *arg0);
 void F2_func_00709C00(u8 *arg0);
 void F2_func_00709C60(DrawObjFull *arg0, s16 arg1, f32 fparg0);
-void F2_func_00709D40(u8 *arg0, s32 arg1, s32 arg2);
+s32 F2_func_00709D40(u8 *arg0, s32 arg1, s32 arg2);
 void F2_func_00709FE0(u8 *arg0);
 void F2_func_0070A0A0(u8 *arg0);
 void F2_func_0070A140(u8 *arg0);
@@ -1016,27 +1016,27 @@ void F2_func_00709C00(u8 *arg0) {
 }
 
 
-void F2_func_00709D40(u8 *arg0, s32 arg1, s32 arg2) {
+/* The motion of a layer, by how it is. */
+extern s32 F2_D_00750300[];
+extern s32 F2_D_00750310[];
+s32 F2_func_00709D40(u8 *arg0, s32 arg1, s32 arg2) {
     switch (arg1) {
-    case 0:
-        break;
     case 1:
-        break;
+        return 0x6B;
     case 2:
         switch (FIELD(arg0, u8, 3)) {
         case 0xF:
-            func_001ADEF0(1);
-            break;
+            return F2_D_00750300[arg2] + (func_001ADEF0(1) & 0xFFFF) % 3;
         case 0x2A:
-            func_001ADEF0(1);
-            break;
+            return F2_D_00750310[arg2] + (func_001ADEF0(1) & 0xFFFF) % 3;
         }
-        break;
+        return 1;               /* (the original leaves what was there: 1) */
     case 3:
-        break;
+        return 0x6C;
     case 4:
-        break;
+        return 0x6D;
     }
+    return 0x6A;
 }
 
 
@@ -3289,7 +3289,7 @@ f32 F2_func_0070F800(u8 *arg0) {
         }
         FIELD(arg0, f32, 0xD2C) = var_f0_2;
         FIELD(arg0, s16, 0xD26) = (s16)(((s16)((s32)(temp_f2 / FIELD(arg0, f32, 0xD2C)))) + 1);
-        var_f0 = F2_func_0070E4B0((DrawObjFull *) arg0, 0x22, 3, 0.0f);
+        F2_func_0070E4B0((DrawObjFull *) arg0, 0x22, 3, 0.0f);
     }
     return var_f0;
 }

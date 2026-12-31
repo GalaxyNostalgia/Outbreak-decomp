@@ -1,2 +1,3 @@
 # Changed by hand for File 2 (GAME(), F2_ONLY()) and run beside its original (tools/dev/difftest.py single --f2 --all --file x.c)
 func_00835300
+func_00832370

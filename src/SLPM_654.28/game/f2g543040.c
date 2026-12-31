@@ -150,7 +150,7 @@ extern void *D_006FD720[];
 extern void *D_006FD7C0[];
 extern void *D_00707F30[];
 f32 F2_func_0054C600(u8 *arg0, u8 *arg1, u8 *arg2, f32 fparg0);
-f32 F2_func_005B3640(void *arg0);
+void F2_func_005B3640(void *arg0);
 f32 F2_func_0063C390(DrawObjFull *arg0, void *arg1, f32 fparg0);
 f32 func_00191950(u32 a);
 f32 func_00192740(s32 motion);

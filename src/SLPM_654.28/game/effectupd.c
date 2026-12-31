@@ -339,6 +339,7 @@ GAME_T(void, void *) func_00542290(Obj250L *p) {
 #endif
 
 /* The flame thrown while o fires (unk5 0): every 5 frames another puff (unk5 1), until o stops. */
+#ifndef VERSION_F2
 void func_00542030(Obj250L *p) {
     DrawObjFull *o = p->target;
     PartList *l;
@@ -402,6 +403,105 @@ void func_00542030(Obj250L *p) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_00544E90(u8 *arg0, f32 *arg1, u8 *arg2, u8 arg3, s32 arg4);
+
+void func_00542030(Obj250L *p) {
+    s32 var_s0;
+    u8 temp_a1;
+    u8 *temp_s0;
+
+    temp_s0 = p->target;
+    switch (p->unk8[0]) {
+    case 0:
+        p->unk8[0]++;
+        p->unk1 = 1;
+        p->unk1F8 = FIELD(p->unk1F4, s32, 0x18);
+        p->unk12 = 5;
+        p->unk174[0x6C] = 0;
+    case 1:
+        if (p->unk174[0x6C] == 0) {
+            if (FIELD(temp_s0, u8, 8) == 2) {
+                temp_a1 = FIELD(temp_s0, u8, 9);
+                if (((temp_a1 != 0x32) && (temp_a1 != 2)) || ((temp_a1 == 0x32) && ((s32)FIELD(temp_s0, u8, 0xA) < 0x14))) {
+                    goto block_12;
+                }
+            } else {
+block_12:
+                p->unk174[0x6C] = 1;
+            }
+        }
+        switch (p->unk8[1]) {
+        case 0:
+            p->unk1 = 1;
+            p->unk8[1] += 1;
+            p->pos.x = p->ofs[0];
+            p->pos.y = p->ofs[1];
+            p->pos.z = p->ofs[2];
+        case 1:
+            if (p->unk5 == 0) {
+                if (p->unk1 != 0) {
+                    p->unkE--;
+                    if (((s16)(p->unkE)) < 0) {
+                        p->unk1 = 0;
+                    }
+                }
+                if (p->unk174[0x6C] != 0) {
+                    func_00621540(p);
+                    func_00620530(p);
+                    return;
+                }
+                p->unk12--;
+                if (((s16)(p->unk12)) <= 0) {
+                    p->unk12 = 5;
+                    p->unkC += 1;
+                    if (p->unkC >= 4) {
+                        p->unkC = 0;
+                    }
+                    if (func_00542290(p) == NULL) {
+                        func_00621540(p);
+                        func_00620530(p);
+                        return;
+                    }
+                    F2_func_00544E90((u8 *) temp_s0, p->mtx->m[0], (u8 *) p->ofs, p->unk4, p->unkC | 0x80000000);
+                    goto block_31;
+                }
+                var_s0 = 0;
+                
+                if (var_s0 < (s32)p->nparts) {
+                    p->unkF4[var_s0] = func_00620ED0(p, FIELD((p->partIds + (var_s0 * 4)), EffectPart *, 0x20), (s32)FIELD((p->partIds + (var_s0 * 2)), s16, 0));
+                    var_s0 += 1;
+                    goto loop_34;
+                }
+                p->unk10 += 2;
+                return;
+            }
+            p->unkE--;
+            if (((s16)(p->unkE)) < 0) {
+                p->unk8[0] += 1;
+                p->unk8[1] = 0;
+                p->unk1 = 0;
+                return;
+            }
+block_31:
+            var_s0 = 0;
+loop_34:
+            if (var_s0 < (s32)p->nparts) {
+                p->unkF4[var_s0] = func_00620ED0(p, FIELD((p->partIds + (var_s0 * 4)), EffectPart *, 0x20), (s32)FIELD((p->partIds + (var_s0 * 2)), s16, 0));
+                var_s0 += 1;
+                goto loop_34;
+            }
+            p->unk10 += 2;
+            break;
+        }
+        break;
+    case 2:
+        func_00621540(p);
+        func_00620530(p);
+        break;
+    }
+}
+#endif
 
 /* What comes off an empty weapon: starts from its place (0xD8), up and to a side at random. */
 void func_0055F890(Obj250L *p);

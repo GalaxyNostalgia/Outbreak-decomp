@@ -159,7 +159,7 @@ void func_00634260(DrawObjFull *o, u8 a) {
         n = (u16)func_005C1240(o);
         if (D_006E5940[n].vibe != 0) {
             extern u8 D_006DEC68[];
-            func_001B9060(D_006DEC68[D_006E5940[n].vibe]);
+            func_001B9060(GAME(D_006DEC68[D_006E5940[n].vibe], D_006E5940[n].vibe));
         }
         break;
     case 6:

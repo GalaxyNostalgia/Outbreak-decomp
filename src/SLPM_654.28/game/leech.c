@@ -1,4 +1,5 @@
 #include "common.h"
+void func_00191410(f32 *v, const f32 *m);
 #include "thing.h"
 #include "object.h"
 #include "options.h"
@@ -1921,12 +1922,27 @@ s8 func_005B8940(Thing *t) {
     if (who == NULL || ON(t) == 0) {
         return 0;
     }
+    F2_ONLY(t->rot[0] = 0;)
     p = &D_006D8040[SPOT(t)];
     m = BONES(who);
     if (SPOT(t) < 6) {
         func_003405D0(FIELD(who, f32, 0xBC), at, &p->ofs.x);
+#ifdef VERSION_F2
+        func_00191410(at, m[p->part]);
+        func_003404F0(t->pos, at, m[p->part] + 12);
+        if (SPOT(t) == 3 || SPOT(t) == 4) {         /* (on an arm: along it) */
+            func_00340410(v, m[p->part] + 12, m[10] + 12);
+            func_00191590(v, D_00239E18 * (f32)(-who->unk92 & 0xFFFF) / 65536.0f);
+            if (v[1] != 0.0f && v[2] != 0.0f) {
+                v[0] = 0.0f;
+                func_00191750(v);
+                t->rot[0] = 0x4000 - ((s16)(s32)(0.5f + 65536.0f * func_00191B50(v[1], v[2]) / D_00239E18) & 0xFFFF);
+            }
+        }
+#else
         func_00191590(at, D_00239E18 * (f32)(u16)who->unk92 / 65536.0f);
         func_003404F0(t->pos, at, m[p->part] + 12);
+#endif
     } else {
         func_001913A0(at, &p->ofs.x, m[p->part]);
         func_003404F0(mid, m[end.v[SPOT(t) - 6]] + 12, m[p->part] + 12);

@@ -5307,6 +5307,11 @@ s32 func_006057B0(Thing *t, u8 n) {
     if (o->unkBA0 & 8) {
         return 0;
     }
+#ifdef VERSION_F2
+    if (!(o->unkCE8 & 0xFF000000)) {
+        return 0;
+    }
+#endif
     t->target = o;
     t->unkC94 |= 0x20;
     D_0071A030[t->set].unk45 |= 0x20;

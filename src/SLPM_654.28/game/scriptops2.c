@@ -1010,6 +1010,7 @@ void func_005A8B10(Task *t) {
     switch (FIELD(t, u8, 8)) {
     case 0:
         FIELD(t, u8, 8)++;
+        F2_ONLY(FIELD(s, u8, 0x1E) = D_00306590.sound;)
         s->se = FIELD(t, s16, 0xC);
         func_001B7B50(pos, D_00217084[0], &s->newVol, &s->newPan);
         s->vol = s->newVol;
@@ -1019,7 +1020,22 @@ void func_005A8B10(Task *t) {
         FIELD(t, s16, 0xC) = 4;
         /* fallthrough */
     case 1:
+#ifdef VERSION_F2
+        changed = 0;
+        if (FIELD(s, u8, 0x1E) != D_00306590.sound) {       /* (stereo or mono chosen: at once) */
+            FIELD(s, u8, 0x1E) = D_00306590.sound;
+            changed = 1;
+        }
+#endif
         func_001B7B50(pos, D_00217084[0], &vol, &pan);
+#ifdef VERSION_F2
+        if (changed != 0) {
+            s->vol = s->newVol = vol;
+            s->pan = s->newPan = pan;
+            func_001ABE10(2, s->se, 0, s->vol, s->pan, 0x2000);
+            break;
+        }
+#endif
         if (s->newVol != vol) {
             s->vol = s->newVol;
             s->newVol = vol;
@@ -1146,6 +1162,7 @@ extern OpNpc D_003614F0[0x40];
 extern OpNpcModel D_0048A010[0x80][4];      /* per room */
 extern OpEnemySet D_0071A030[0x100];
 extern u8 D_0048BE80[];         /* (from 200) the characters who aren't played: D_0048BE70.unkD8 */
+#define UNPLAYED(n) GAME(D_0048BE80[n], D_0048BE70.unkD8[(n) - 200])
 
 void func_00652370(s32 model, s32 a, s32 b, s32 c);
 void func_006527B0(u16 model);
@@ -1156,7 +1173,7 @@ s32 func_0065D940(u32 *args) {
     u32 n = args[0];
 
     if (n >= 200) {
-        n = D_0048BE80[n] + 200;
+        n = UNPLAYED(n) + 200;
     }
     func_00652370(n, 0, 0, 0);
     return 0;
@@ -1170,7 +1187,7 @@ s32 func_0065D9E0(u32 *args) {
     s32 i;
 
     if (n >= 200) {
-        n = D_0048BE80[n] + 200;
+        n = UNPLAYED(n) + 200;
     }
     func_006527B0(n);
     for (i = 0; i < 0x40; i++) {
@@ -1207,13 +1224,13 @@ s32 func_0065DC70(u32 *args) {
     }
     for (i = 0; i < 0x40; i++) {
         if (D_003614F0[i].used != 0 && D_003614F0[i].model >= 200) {
-            D_003614F0[i].model = D_0048BE80[D_003614F0[i].model] + 200;
+            D_003614F0[i].model = UNPLAYED(D_003614F0[i].model) + 200;
         }
     }
     for (i = 0; i < 0x80; i++) {
         for (j = 0; j < 4; j++) {
             if (D_0048A010[i][j].model >= 200 && D_0048A010[i][j].model != 0xFFFF) {
-                D_0048A010[i][j].model = D_0048BE80[D_0048A010[i][j].model] + 200;
+                D_0048A010[i][j].model = UNPLAYED(D_0048A010[i][j].model) + 200;
             }
         }
     }

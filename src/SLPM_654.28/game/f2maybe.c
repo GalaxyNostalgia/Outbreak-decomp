@@ -188,7 +188,7 @@ extern u8 F2_D_0076AEE8[];
 extern void (*F2_D_00720248[])(s32 a0, s32 a1);
 extern void *D_0023BFB8;
 extern void *D_003967EC[][15];
-f32 F2_func_0070E4B0(DrawObjFull *arg0, s16 arg1, u16 arg2, f32 fparg0);
+void F2_func_0070E4B0(DrawObjFull *arg0, s16 arg1, u16 arg2, f32 fparg0);
 f32 F2_func_0070F800(u8 *arg0);
 f32 F2_func_0070FAC0(u8 *arg0, s32 arg1);
 f32 func_00192740(s32 motion);
