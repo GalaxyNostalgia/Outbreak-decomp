@@ -2430,8 +2430,8 @@ void *func_00590BF0(s32 a) {
 
 
 void func_00591160(void *z) {
-    f32 sp40;
-    f32 sp30;
+    f32 sp40[0x10];         /* (what is known: its address is handed on) */
+    f32 sp30[0x10];         /* (what is known: its address is handed on) */
     DrawObjFull *temp_s0;
     s32 temp_a0_2;
     s32 temp_a0_3;
@@ -2647,12 +2647,12 @@ block_85:
                             D_00306590.unk22 = (u16) FIELD(z, s32, 0x44);
                         }
 block_88:
-                        func_0018FAB0(&sp40, &D_00470090.partMtx[(s32) FIELD(z, s32, 0x4C)]);
+                        func_0018FAB0(sp40, &D_00470090.partMtx[(s32) FIELD(z, s32, 0x4C)]);
                         temp_v1_11 = temp_s0->unkAB9;
                         if ((temp_v1_11 == 0x1A) || (temp_v1_11 == 0x29)) {
-                            func_001913A0(&sp30, D_006D7630[FIELD(z, s32, 0x54)], D_00470090.partMtx[(s32) FIELD(z, s32, 0x4C)].m[0]);
+                            func_001913A0(sp30, D_006D7630[FIELD(z, s32, 0x54)], D_00470090.partMtx[(s32) FIELD(z, s32, 0x4C)].m[0]);
                         } else {
-                            func_001913A0(&sp30, D_006D7600[FIELD(z, s32, 0x54)], D_00470090.partMtx[(s32) FIELD(z, s32, 0x4C)].m[0]);
+                            func_001913A0(sp30, D_006D7600[FIELD(z, s32, 0x54)], D_00470090.partMtx[(s32) FIELD(z, s32, 0x4C)].m[0]);
                         }
                         if ((FIELD(z, s8, 0x73) == 1) && (temp_s0->unkABA == 1)) {
                             FIELD(z, s8, 0x73) = -1;
@@ -2698,12 +2698,12 @@ block_88:
                 FIELD(temp_s0, s8, 0x1171) = (s8) FIELD(z, s32, 0x44);
                 temp_s0->unkABA = 1;
 block_108:
-                func_0018FAB0(&sp40, &D_00470090.partMtx[(s32) FIELD(z, s32, 0x4C)]);
+                func_0018FAB0(sp40, &D_00470090.partMtx[(s32) FIELD(z, s32, 0x4C)]);
                 temp_v1_13 = temp_s0->unkAB9;
                 if ((temp_v1_13 == 0x1A) || (temp_v1_13 == 0x29)) {
-                    func_001913A0(&sp30, D_006D7630[FIELD(z, s32, 0x54)], D_00470090.partMtx[(s32) FIELD(z, s32, 0x4C)].m[0]);
+                    func_001913A0(sp30, D_006D7630[FIELD(z, s32, 0x54)], D_00470090.partMtx[(s32) FIELD(z, s32, 0x4C)].m[0]);
                 } else {
-                    func_001913A0(&sp30, D_006D7600[FIELD(z, s32, 0x54)], D_00470090.partMtx[(s32) FIELD(z, s32, 0x4C)].m[0]);
+                    func_001913A0(sp30, D_006D7600[FIELD(z, s32, 0x54)], D_00470090.partMtx[(s32) FIELD(z, s32, 0x4C)].m[0]);
                 }
                 temp_s0->unkAB8 = 1;
                 goto block_148;
@@ -2747,12 +2747,12 @@ block_108:
                 temp_s0->unkACC = 168.0f;
                 temp_s0->unkAB9 = 0x29;
 block_135:
-                func_0018FAB0(&sp40, &D_00470090.partMtx[(s32) FIELD(z, s32, 0x4C)]);
+                func_0018FAB0(sp40, &D_00470090.partMtx[(s32) FIELD(z, s32, 0x4C)]);
                 temp_v1_15 = temp_s0->kind;
                 if ((temp_v1_15 != 0x2D) && (temp_v1_15 != 0x29) && (temp_v1_15 != 0x16) && (temp_v1_15 != 1)) {
 
                 } else {
-                    func_001913A0(&sp30, (const f32 *)(F2_D_00719550 + (FIELD(z, s32, 0x48) * 0xC)), D_00470090.partMtx[FIELD(z, s32, 0x44)].m[0]);
+                    func_001913A0(sp30, (const f32 *)(F2_D_00719550 + (FIELD(z, s32, 0x48) * 0xC)), D_00470090.partMtx[FIELD(z, s32, 0x44)].m[0]);
                 }
                 temp_s0->unkAB8 = 1;
                 goto block_148;
@@ -2760,15 +2760,15 @@ block_135:
         } else {
             temp_s0->unkAB9 = 7;
             temp_s0->unkAB8 = 1;
-            func_0018FAB0(&sp40, &D_00470090.partMtx[(s32) FIELD(z, s32, 0x4C)]);
+            func_0018FAB0(sp40, &D_00470090.partMtx[(s32) FIELD(z, s32, 0x4C)]);
             temp_v1_16 = temp_s0->kind;
             if ((temp_v1_16 != 0x2D) && (temp_v1_16 != 0x29) && (temp_v1_16 != 0x16) && (temp_v1_16 != 1)) {
 
             } else {
-                func_001913A0(&sp30, (const f32 *)(F2_D_00719550 + (FIELD(z, s32, 0x54) * 0xC)), D_00470090.partMtx[(s32) FIELD(z, s32, 0x4C)].m[0]);
+                func_001913A0(sp30, (const f32 *)(F2_D_00719550 + (FIELD(z, s32, 0x54) * 0xC)), D_00470090.partMtx[(s32) FIELD(z, s32, 0x4C)].m[0]);
             }
 block_148:
-            func_003404F0((f32 *)((Vec3 *) temp_s0->unkABC), (const f32 *)&sp40, (const f32 *)&sp30);
+            func_003404F0((f32 *)((Vec3 *) temp_s0->unkABC), (const f32 *)sp40, (const f32 *)sp30);
             temp_s0->unkAC8 = (FIELD(z, s32, 0x58) - 0x8000) & 0xFFFF;
             temp_s0->unkABB = (s8) (s32) FIELD(z, s32, 0x4C);
         }

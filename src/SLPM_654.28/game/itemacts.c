@@ -562,7 +562,6 @@ s8 func_00582210(ItemSlot *e, DrawObjFull *o) {
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
 void F2_func_0058A4D0(u8 *arg1, u8 *arg2, s32 a2);
-void F2_func_0058A5D0(u8 *arg0, s32 arg1, u8 *arg2);
 u8 func_00585920(u8 room, u16 id);
 u8 func_005C14C0(DrawObjFull *o, u16 id);
 
@@ -579,14 +578,14 @@ s8 func_00582210(ItemSlot *e, DrawObjFull *o) {
                 return 0;
             }
             F2_func_0058A4D0((u8 *)e, (u8 *)o, (s32) (frame + 0x30));
-            F2_func_0058A5D0((u8 *)o, (s32)e->index, (frame + 0x30));
+            func_00585750(o, e->index, (f32 *)(frame + 0x30));
             return 4;
         case 0x2B02:
             if ((s8)func_00585920(FIELD(o, u8, 0x1E2), 0x2B01) >= 0xA) {
                 return 0;
             }
             F2_func_0058A4D0((u8 *)e, (u8 *)o, (s32) (frame + 0x30));
-            F2_func_0058A5D0((u8 *)o, (s32)e->index, (frame + 0x30));
+            func_00585750(o, e->index, (f32 *)(frame + 0x30));
             return 4;
         case 0xA0:
             if ((s8)func_00585920(FIELD(o, u8, 0x1E2), 0xA1) >= 0xA) {
@@ -596,7 +595,7 @@ s8 func_00582210(ItemSlot *e, DrawObjFull *o) {
                 return 0;
             }
             F2_func_0058A4D0((u8 *)e, (u8 *)o, (s32) (frame + 0x30));
-            F2_func_0058A5D0((u8 *)o, (s32)e->index, (frame + 0x30));
+            func_00585750(o, e->index, (f32 *)(frame + 0x30));
             return 4;
         default:
             return 0;
@@ -606,7 +605,7 @@ s8 func_00582210(ItemSlot *e, DrawObjFull *o) {
             return 0;
         }
         F2_func_0058A4D0((u8 *)e, (u8 *)o, (s32) (frame + 0x30));
-        F2_func_0058A5D0((u8 *)o, (s32)e->index, (frame + 0x30));
+        func_00585750(o, e->index, (f32 *)(frame + 0x30));
         return 4;
     }
 }

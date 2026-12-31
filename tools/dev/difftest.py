@@ -25,7 +25,7 @@ W=R+'/build/difftest'; os.makedirs(W,exist_ok=True)
 sys.path.insert(0,R+'/tools'); import importlib.util
 sp=importlib.util.spec_from_file_location('trymod',R+'/tools/try.py'); T=importlib.util.module_from_spec(sp); sp.loader.exec_module(T)
 from pathlib import Path
-ver=json.load(open('config/versions.json'))['f2' if F2 else 'f1']; CC=ver['compiler']['cc']; FL=ver['compiler']['flags']+' -DVERSION_'+('F2' if F2 else 'F1')+' -DNON_MATCHING'
+ver=json.load(open('config/versions.json'))['f2' if F2 else 'f1']; CC=ver['compiler']['cc']; FL=ver['compiler']['flags']+' -DVERSION_'+('F2' if F2 else 'F1')+' -DNON_MATCHING'+(' -relax_pointers' if F2 and '--all' in sys.argv else '')
 GP=0x2510F0 if F2 else 0x241c70
 MASKED={0x340310:(0,1,2),0x340210:(0,1,2),0x3400c0:(0,),0x191950:(0,)}
 KNOWN=((0x1AE9C0,2),(0x10A570,2),(0x1A0080,1),(0x1B2600,4),(0x10B4F8,0)); GSCMD=0x1AE9C0

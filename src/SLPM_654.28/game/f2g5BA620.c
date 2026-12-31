@@ -1018,7 +1018,7 @@ s32 F2_func_005CDD50(u8 *arg0) {
 
 
 s64 F2_func_005CDEB0(s64 arg0, s64 arg1, s8 *arg2, s8 *arg3) {
-    s32 sp8C;
+    s32 sp8C[0x10];         /* (what is known: its address is handed on) */
     s64 temp_s0;
     s64 temp_s0_2;
     s64 temp_s1;
@@ -1032,7 +1032,7 @@ s64 F2_func_005CDEB0(s64 arg0, s64 arg1, s8 *arg2, s8 *arg3) {
     temp_s0_2 = (s8)(arg1);
     temp_s1 = (s8)(arg0);
     temp_s2 = D_006D8EB0[D_00306590.unk1A];
-    sp8C = 0;
+    sp8C[0] = 0;
     if (temp_s1 == temp_s0_2) {
         return -1;
     }
@@ -1052,8 +1052,8 @@ loop_7:
         goto loop_7;
     }
 block_9:
-    temp_s0 = (s8)(func_005CCF30((s8)arg0, (s8)arg1, temp_s2, 0, &sp8C));
-    *arg2 = sp8C - 1;
+    temp_s0 = (s8)(func_005CCF30((s8)arg0, (s8)arg1, temp_s2, 0, sp8C));
+    *arg2 = sp8C[0] - 1;
     var_v0_2 = func_005CD060((s8)temp_s0, D_006D8EB0[D_00306590.unk1A]);
     if (var_v0_2 != NULL) {
 loop_15:

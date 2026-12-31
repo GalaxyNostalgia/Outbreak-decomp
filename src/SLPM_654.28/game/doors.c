@@ -527,6 +527,7 @@ s32 func_0067E490(s32 *xy, f32 *pos);
 s8 func_0067D8B0(s8 x, s8 y);
 
 /* The object (area) under pos, when pos is on top of one. */
+#ifndef VERSION_F2
 s32 func_0067DA50(s8 *out, f32 *pos) {
     s32 xy[2];
     s32 r = 0;
@@ -547,6 +548,49 @@ s32 func_0067DA50(s8 *out, f32 *pos) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern f32 D_00395EA4;
+f32 func_0067DAF0(u8 i);
+
+s32 func_0067DA50(s8 *item, f32 *p) {
+    u8 frame[0x70];
+    f32 temp_f2;
+    f32 temp_f3;
+    s32 var_s0;
+    s64 temp_s4;
+
+    u8 temp_s3;
+
+    var_s0 = 0;
+    if (p == NULL) {
+        return 0;
+    }
+    if (D_0023BF50 == 0) {
+        return 0;
+    }
+    if ((FIELD(p, f32, 4) - D_00395EA4) < 50.0f) {
+        return 0;
+    }
+    if (func_0067E490((s32 *)(frame + 0x68), p) != 0) {
+        temp_s4 = (s8)(func_0067D8B0((s8)FIELD(frame, s8, 0x68), FIELD(frame, s8, 0x6C)));
+        temp_s3 = temp_s4 & 0xFF;
+        temp_f3 = FIELD(p, f32, 4);
+        temp_f2 = D_00395EA4 + func_0067DAF0(temp_s3);
+        if (!(temp_f3 < (temp_f2 - 10.0f))) {
+            if (!(temp_f3 <= (10.0f + temp_f2))) {
+                return 0;
+            }
+            *item = (s8)temp_s3;
+            if (((s8)(temp_s4)) >= 0) {
+                var_s0 = 1;
+            }
+            return var_s0;
+        }
+        return 0;
+    }
+    return var_s0;
+}
+#endif
 
 /* How high the object (area) i lifts who stands on it. */
 #ifndef VERSION_F2

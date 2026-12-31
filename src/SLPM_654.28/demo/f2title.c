@@ -3243,7 +3243,7 @@ void F2_func_00548C30(u8 *arg0) {
 
 
 void F2_func_00548CE0(void) {
-    f32 sp30;
+    f32 sp30[0x10];         /* (what is known: its address is handed on) */
     s32 var_s0;
 
     u8 *var_s1;
@@ -3265,7 +3265,7 @@ void F2_func_00548CE0(void) {
     var_s1 = FIELD(F2_D_0024B074, u8 *, 0x20B8);
     var_s0 = 0;
     while (var_s0 < (s32)FIELD(F2_D_0024B074, u8, 0x3E)) {
-        func_0018FAB0(&sp30, FIELD(FIELD(var_s1, u8 *, 0x34), Mat44 *, 0x82C));
+        func_0018FAB0(sp30, FIELD(FIELD(var_s1, u8 *, 0x34), Mat44 *, 0x82C));
         F2_func_00548E00(var_s1, (u8 *)var_s1 + 0xF4);
         var_s0 += 1;
         var_s1 = (u8 *)((u8 *)var_s1 + 0x1100);
@@ -3274,7 +3274,7 @@ void F2_func_00548CE0(void) {
 
 
 void F2_func_00548E00(u8 *arg0, u8 *arg1) {
-    f32 sp70;
+    f32 sp70[0x10];         /* (what is known: its address is handed on) */
     s32 temp_s3;
     s32 temp_v1;
     s32 var_s0;
@@ -3287,9 +3287,9 @@ void F2_func_00548E00(u8 *arg0, u8 *arg1) {
 
     var_s5 = arg1;
     temp_s2 = FIELD(arg0, u8 *, 0x34);
-    func_0018F8E0(0.0f, 0.0f, 0.0f, &sp70);
-    func_0018FCA0(0.0f, 0.0f, 0.0f, (Mat44 *) &sp70);
-    func_001AE9C0(0x19, (u32) &sp70);
+    func_0018F8E0(0.0f, 0.0f, 0.0f, sp70);
+    func_0018FCA0(0.0f, 0.0f, 0.0f, (Mat44 *) sp70);
+    func_001AE9C0(0x19, (u32) sp70);
     func_001AE9C0(0x5E, 0x32);
     temp_s3 = F2_func_00548FF0(0xFF);
     if (FIELD(temp_s2, s32, 0x818) != 0) {

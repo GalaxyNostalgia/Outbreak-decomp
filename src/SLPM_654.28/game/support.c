@@ -55,6 +55,7 @@ void func_00601530(DrawObjFull *o);
    the sides); CIRCLE (0x20) 0xB5. */
 s32 func_005F61C0(DrawObjFull *o);
 #ifdef NON_MATCHING   /* jump table indexed with addi; masks computed in delay slots */
+#ifndef VERSION_F2
 s32 func_005F61C0(DrawObjFull *o) {
     DrawObjFull *p = func_006350A0(o);
 
@@ -304,6 +305,764 @@ s32 func_005F61C0(DrawObjFull *o) {
         return 0;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0061D1F0(DrawObjFull *o);
+
+s32 func_005F61C0(DrawObjFull *o) {
+    DrawObjFull *temp_v0;
+    s32 var_v0;
+    u32 temp_a0;
+    u32 temp_v1_10;
+    u32 temp_v1_11;
+    u32 temp_v1_12;
+    u32 temp_v1_4;
+    u32 temp_v1_5;
+    u32 temp_v1_6;
+    u32 temp_v1_7;
+    u32 temp_v1_8;
+    u32 temp_v1_9;
+    s32 temp_v0_2;
+    s32 temp_v1;
+    s32 temp_v1_2;
+    s32 temp_v1_3;
+
+    temp_v0 = func_006350A0(o);
+    if (temp_v0 != NULL) {
+        goto block_7;
+    }
+    if (o->act[0] == 1) {
+        goto block_3;
+    }
+    goto block_6;
+block_3:
+    temp_v1 = o->act[1];
+    if (temp_v1 == 0xDD) {
+        goto block_7;
+    }
+    if (temp_v1 == 0xB5) {
+        goto block_7;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0xA2;
+    o->act[2] = 0xFF;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_6:
+    o->act[0] = 1;
+    o->act[1] = 0xA2;
+    o->act[2] = 0xFF;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_7:
+    if (temp_v0->act[0] == 1) {
+        goto block_9;
+    }
+    goto block_10;
+block_9:
+    if (temp_v0->act[1] != 0xAD) {
+        goto block_14;
+    }
+block_10:
+    temp_v1_2 = o->act[1];
+    if (temp_v1_2 == 0xDD) {
+        goto block_13;
+    }
+    if (temp_v1_2 == 0xB5) {
+        goto block_13;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0xA2;
+    o->act[2] = 0xFF;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_13:
+block_14:
+    if (func_006350A0(temp_v0) == o) {
+        goto block_16;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0xA2;
+    o->act[2] = 0xFF;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_16:
+    if (o->type != 0) {
+        goto block_19;
+    }
+    if (func_0061D1F0(o) == 0) {
+        goto block_19;
+    }
+    return 1;
+block_19:
+    if (o->act[1] == 0xDD) {
+        goto block_23;
+    }
+    if (o->type != 0) {
+        goto block_23;
+    }
+    if (func_0061D9A0(o) == 0) {
+        goto block_23;
+    }
+    return 1;
+block_23:
+    temp_v1_3 = o->act[1];
+    if (temp_v1_3 == 0xDD) {
+        goto block_177;
+    }
+    if (temp_v1_3 == 0xB5) {
+        goto block_172;
+    }
+    if (temp_v1_3 == 0xA0) {
+        goto block_159;
+    }
+    if (temp_v1_3 == 0x9F) {
+        goto block_146;
+    }
+    if (temp_v1_3 == 0x9E) {
+        goto block_133;
+    }
+    if (temp_v1_3 == 0x9D) {
+        goto block_120;
+    }
+    if (temp_v1_3 == 0x9C) {
+        goto block_107;
+    }
+    if (temp_v1_3 == 0x9B) {
+        goto block_94;
+    }
+    if (temp_v1_3 == 0x9A) {
+        goto block_81;
+    }
+    if (temp_v1_3 == 0x99) {
+        goto block_68;
+    }
+    if (temp_v1_3 == 0x98) {
+        goto block_42;
+    }
+    if (temp_v1_3 == 0xA1) {
+        goto block_36;
+    }
+    goto block_182;
+block_36:
+    if ((s32) o->act[2] < 2) {
+        goto block_182;
+    }
+    if (temp_v0->act[0] == 1) {
+        goto block_39;
+    }
+    o->unkBA0 &= 0xF7FFFFFF;
+    o->act[0] = 1;
+    o->act[1] = 0xA2;
+    o->act[2] = 0xFF;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_39:
+    temp_v0_2 = temp_v0->act[1];
+    if ((u32) (temp_v0_2 - 0xA3) >= 0xBU) {
+        goto block_41;
+    }
+    switch (temp_v0_2) {
+    case 0xA3: goto swNone_0xA3;
+    case 0xA4: goto swNone_0xA4;
+    case 0xA5: goto swNone_0xA5;
+    case 0xA6: goto swNone_0xA6;
+    case 0xA7: goto swNone_0xA7;
+    case 0xA8: goto swNone_0xA8;
+    case 0xA9: goto swNone_0xA9;
+    case 0xAA: goto swNone_0xAA;
+    case 0xAB: goto swNone_0xAB;
+    case 0xAC: goto swNone_0xAC;
+    case 0xAD: goto swNone_0xAD;
+    }
+block_41:
+    o->unkBA0 &= 0xF7FFFFFF;
+    o->act[0] = 1;
+    o->act[1] = 0xA2;
+    o->act[2] = 0xFF;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_42:
+    if (o->unkB9B != 2) {
+        goto block_44;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0xA2;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_44:
+    if (o->type != 0) {
+        goto block_49;
+    }
+    if (func_001AF4D0() != 1) {
+        goto block_49;
+    }
+    if (o->isNpc == 0) {
+        goto block_49;
+    }
+    if (FIELD(o, u16, 0x10D6) != 0) {
+        goto block_49;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0xA2;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_49:
+    temp_a0 = o->ctrl.pressed;
+    if (!(temp_a0 & 0x20)) {
+        goto block_51;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0xB5;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_51:
+    var_v0 = temp_a0 & 0x10;
+    if (o->unkB98 != 7) {
+        goto block_55;
+    }
+    if (!(temp_a0 & 0x400)) {
+        goto block_54;
+    }
+    o->act[0] = 2;
+    o->act[1] = 0x25;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_54:
+    var_v0 = temp_a0 & 0x10;
+block_55:
+    if (var_v0 == 0) {
+        goto block_57;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0xA2;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_57:
+    temp_v1_4 = o->ctrl.cur;
+    if (!(temp_v1_4 & 1)) {
+        goto block_60;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x9B;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_60:
+    if (!(temp_v1_4 & 2)) {
+        goto block_63;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x9E;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_63:
+    if (!(temp_v1_4 & 8)) {
+        goto block_66;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x99;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_66:
+    if (!(temp_v1_4 & 4)) {
+        goto block_182;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x9A;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_68:
+    if (o->unkB98 != 7) {
+        goto block_71;
+    }
+    if (!(o->ctrl.pressed & 0x400)) {
+        goto block_71;
+    }
+    o->act[0] = 2;
+    o->act[1] = 0x25;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_71:
+    if (!(o->ctrl.pressed & 0x10)) {
+        goto block_73;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0xA2;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_73:
+    temp_v1_5 = o->ctrl.cur;
+    if (!(temp_v1_5 & 1)) {
+        goto block_76;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x9B;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_76:
+    if (!(temp_v1_5 & 2)) {
+        goto block_79;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x9E;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_79:
+    if (temp_v1_5 & 8) {
+        goto block_182;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x98;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_81:
+    if (o->unkB98 != 7) {
+        goto block_84;
+    }
+    if (!(o->ctrl.pressed & 0x400)) {
+        goto block_84;
+    }
+    o->act[0] = 2;
+    o->act[1] = 0x25;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_84:
+    if (!(o->ctrl.pressed & 0x10)) {
+        goto block_86;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0xA2;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_86:
+    temp_v1_6 = o->ctrl.cur;
+    if (!(temp_v1_6 & 1)) {
+        goto block_89;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x9B;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_89:
+    if (!(temp_v1_6 & 2)) {
+        goto block_92;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x9E;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_92:
+    if (temp_v1_6 & 4) {
+        goto block_182;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x98;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_94:
+    if (o->unkB98 != 7) {
+        goto block_97;
+    }
+    if (!(o->ctrl.pressed & 0x400)) {
+        goto block_97;
+    }
+    o->act[0] = 2;
+    o->act[1] = 0x25;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_97:
+    if (!(o->ctrl.pressed & 0x10)) {
+        goto block_99;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0xA2;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_99:
+    temp_v1_7 = o->ctrl.cur;
+    if (temp_v1_7 & 1) {
+        goto block_102;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x98;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_102:
+    if (!(temp_v1_7 & 8)) {
+        goto block_105;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x9C;
+    o->act[2] = 2;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_105:
+    if (!(temp_v1_7 & 4)) {
+        goto block_182;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x9D;
+    o->act[2] = 2;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_107:
+    if (o->unkB98 != 7) {
+        goto block_110;
+    }
+    if (!(o->ctrl.pressed & 0x400)) {
+        goto block_110;
+    }
+    o->act[0] = 2;
+    o->act[1] = 0x25;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_110:
+    if (!(o->ctrl.pressed & 0x10)) {
+        goto block_112;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0xA2;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_112:
+    temp_v1_8 = o->ctrl.cur;
+    if (temp_v1_8 & 1) {
+        goto block_115;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x98;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_115:
+    if (!(temp_v1_8 & 2)) {
+        goto block_118;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x9E;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_118:
+    if (temp_v1_8 & 8) {
+        goto block_182;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x9B;
+    o->act[2] = 2;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_120:
+    if (o->unkB98 != 7) {
+        goto block_123;
+    }
+    if (!(o->ctrl.pressed & 0x400)) {
+        goto block_123;
+    }
+    o->act[0] = 2;
+    o->act[1] = 0x25;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_123:
+    if (!(o->ctrl.pressed & 0x10)) {
+        goto block_125;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0xA2;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_125:
+    temp_v1_9 = o->ctrl.cur;
+    if (temp_v1_9 & 1) {
+        goto block_128;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x98;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_128:
+    if (!(temp_v1_9 & 2)) {
+        goto block_131;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x9E;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_131:
+    if (temp_v1_9 & 4) {
+        goto block_182;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x9B;
+    o->act[2] = 2;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_133:
+    if (o->unkB98 != 7) {
+        goto block_136;
+    }
+    if (!(o->ctrl.pressed & 0x400)) {
+        goto block_136;
+    }
+    o->act[0] = 2;
+    o->act[1] = 0x25;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_136:
+    if (!(o->ctrl.pressed & 0x10)) {
+        goto block_138;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0xA2;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_138:
+    temp_v1_10 = o->ctrl.cur;
+    if (temp_v1_10 & 2) {
+        goto block_141;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x98;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_141:
+    if (!(temp_v1_10 & 8)) {
+        goto block_144;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x9F;
+    o->act[2] = 2;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_144:
+    if (!(temp_v1_10 & 4)) {
+        goto block_182;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0xA0;
+    o->act[2] = 2;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_146:
+    if (o->unkB98 != 7) {
+        goto block_149;
+    }
+    if (!(o->ctrl.pressed & 0x400)) {
+        goto block_149;
+    }
+    o->act[0] = 2;
+    o->act[1] = 0x25;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_149:
+    if (!(o->ctrl.pressed & 0x10)) {
+        goto block_151;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0xA2;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_151:
+    temp_v1_11 = o->ctrl.cur;
+    if (temp_v1_11 & 2) {
+        goto block_154;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x98;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_154:
+    if (!(temp_v1_11 & 1)) {
+        goto block_157;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x9B;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_157:
+    if (temp_v1_11 & 8) {
+        goto block_182;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x9E;
+    o->act[2] = 2;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_159:
+    if (o->unkB98 != 7) {
+        goto block_162;
+    }
+    if (!(o->ctrl.pressed & 0x400)) {
+        goto block_162;
+    }
+    o->act[0] = 2;
+    o->act[1] = 0x25;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_162:
+    if (!(o->ctrl.pressed & 0x10)) {
+        goto block_164;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0xA2;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_164:
+    temp_v1_12 = o->ctrl.cur;
+    if (temp_v1_12 & 2) {
+        goto block_167;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x98;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_167:
+    if (!(temp_v1_12 & 1)) {
+        goto block_170;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x9B;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_170:
+    if (temp_v1_12 & 4) {
+        goto block_182;
+    }
+    o->act[0] = 1;
+    o->act[1] = 0x9E;
+    o->act[2] = 2;
+    o->act[3] = 0;
+    func_00635920(o);
+    return 1;
+block_172:
+    if (o->act[2] == 3) {
+        goto block_175;
+    }
+    goto block_182;
+block_175:
+    if (func_0061DB40(o) == 0) {
+        goto block_182;
+    }
+    return 1;
+block_177:
+    if (o->act[2] == 3) {
+        goto block_180;
+    }
+    goto block_182;
+block_180:
+    o->unkAB8 = 1;
+    if (func_0061D7A0(o, 0U) == 0) {
+        goto block_182;
+    }
+    func_0064C620(o, 3U);
+    return 1;
+swNone_0xA3:;
+swNone_0xA4:;
+swNone_0xA5:;
+swNone_0xA6:;
+swNone_0xA7:;
+swNone_0xA8:;
+swNone_0xA9:;
+swNone_0xAA:;
+swNone_0xAB:;
+swNone_0xAC:;
+swNone_0xAD:;
+block_182:
+    return 0;
+}
+#endif
 #endif
 
 /* After 0xA3-0xAD (being supported): any button lets go (online by a message to the other). */

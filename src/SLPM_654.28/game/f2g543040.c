@@ -360,7 +360,7 @@ void func_005412D0(void *o);
 void func_005419D0(f32 *pos, f32 *dir);
 void func_00541DD0(Obj250L *p);
 void func_00542030(Obj250L *p);
-void func_00542290(Obj250L *p);
+void *func_00542290(Obj250L *p);
 void func_00547E10(Obj250L *p, f32 *at);
 void func_00548D80(u8 *t, void *h);
 void func_00548DF0(u8 *t);
@@ -616,7 +616,7 @@ void F2_func_00548A30(Thing *arg0) {
 
 
 void F2_func_00548B10(Thing *arg0) {
-    f32 sp20;
+    f32 sp20[0x10];         /* (what is known: its address is handed on) */
     s32 temp_a0;
     s32 temp_a0_2;
     s32 temp_a1;
@@ -644,13 +644,13 @@ block_6:
         if (D_00306590.unk1A == 0x1A) {
             if (D_00306590.unk1C == 4) {
 block_8:
-                FIELD(&sp20, s64, 0) = (s64) FIELD(F2_D_00715C80, s64, 0);
-                FIELD(&sp20, f32, 8) = (f32) FIELD(F2_D_00715C80, f32, 8);
+                FIELD(sp20, s64, 0) = (s64) FIELD(F2_D_00715C80, s64, 0);
+                FIELD(sp20, f32, 8) = (f32) FIELD(F2_D_00715C80, f32, 8);
                 arg0->unkC37 = 1;
                 temp_a0_2 = arg0->unkC38;
                 if ((s32) temp_a0_2 >= 0) {
-                    sp20 = F2_D_00715C70[(s32) temp_a0_2 % 3];
-                    F2_func_005B27F0(0x31, NULL, &sp20, 0, 2.0f);
+                    sp20[0] = F2_D_00715C70[(s32) temp_a0_2 % 3];
+                    F2_func_005B27F0(0x31, NULL, sp20, 0, 2.0f);
                 }
             } else {
                 goto block_11;

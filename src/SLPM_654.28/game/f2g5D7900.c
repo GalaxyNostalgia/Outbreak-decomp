@@ -455,7 +455,7 @@ void F2_func_005D7F70(Thing *arg0) {
 
 
 void F2_func_005D80E0(Thing *arg0) {
-    f32 sp3C;
+    f32 sp3C[0x10];         /* (what is known: its address is handed on) */
     s16 temp_v1;
     s64 temp_v0;
 
@@ -484,9 +484,9 @@ void F2_func_005D80E0(Thing *arg0) {
                     arg0->act[3] = func_001ADEF0(1) & 0xFFFF & 3;
                     return;
                 }
-                temp_v0 = F2_func_005DA060((u8 *)arg0, &sp3C);
+                temp_v0 = F2_func_005DA060((u8 *)arg0, sp3C);
                 if (temp_v0 >= 0) {
-                    if (sp3C < 500.0f) {
+                    if (sp3C[0] < 500.0f) {
                         if (func_001ADEF0(1) & 0xFFFF & 1) {
                             arg0->unkC2B = 5;
                             FIELD((D_0071A05A + (arg0->set * 0x60)), s8, 0) = 5;
@@ -1197,8 +1197,8 @@ void F2_func_005D9E40(Thing *arg0) {
 
 s32 F2_func_005D9EA0(u8 *arg0, f32 fparg0) {
     Vec3 v;
-    s32 sp3C;
-    f32 sp20;
+    s32 sp3C[0x10];         /* (what is known: its address is handed on) */
+    f32 sp20[0x10];         /* (what is known: its address is handed on) */
 
     s64 temp_v0;
 
@@ -1207,9 +1207,9 @@ s32 F2_func_005D9EA0(u8 *arg0, f32 fparg0) {
     v.z = fparg0;
     func_00191590(&v.x, (D_00239E18 * (f32)FIELD(arg0, u16, 0x92)) / 65536.0f);
     func_003404F0((f32 *)((Vec3 *) &v.x), (const f32 *)((Vec3 *) &v.x), (const f32 *)((u8 *)(u8 *)arg0 + 0x38));
-    if (func_00549860((const f32 *)((u8 *)(u8 *)arg0 + 0x38), &v.x, 0x20FFFF, 0, &sp3C) != 0) {
+    if (func_00549860((const f32 *)((u8 *)(u8 *)arg0 + 0x38), &v.x, 0x20FFFF, 0, sp3C) != 0) {
         if (FIELD(arg0, u8, 4) == 4) {
-            if (sp3C & 0xF0000000) {
+            if (sp3C[0] & 0xF0000000) {
                 return 3;
             }
             return 1;
@@ -1220,11 +1220,11 @@ s32 F2_func_005D9EA0(u8 *arg0, f32 fparg0) {
         return 0;
     }
     if (FIELD(arg0, u8, 0x16C) & 1) {
-        FIELD(&sp20, s64, 0) = (s64)FIELD(F2_D_0071C4D8, s64, 0);
-        FIELD(&sp20, f32, 8) = (f32)FIELD(F2_D_0071C4D8, f32, 8);
-        func_00191590(&sp20, (D_00239E18 * (f32)FIELD(arg0, u16, 0x92)) / 65536.0f);
-        func_003404F0((f32 *)&sp20, (const f32 *)&sp20, (const f32 *)((u8 *)(u8 *)arg0 + 0x38));
-        temp_v0 = (s16)(((s16)func_00346C50(&sp20, (const f32 *)((u8 *)(u8 *)arg0 + 0x154)) - (s16)FIELD(arg0, u16, 0x92)));
+        FIELD(sp20, s64, 0) = (s64)FIELD(F2_D_0071C4D8, s64, 0);
+        FIELD(sp20, f32, 8) = (f32)FIELD(F2_D_0071C4D8, f32, 8);
+        func_00191590(sp20, (D_00239E18 * (f32)FIELD(arg0, u16, 0x92)) / 65536.0f);
+        func_003404F0((f32 *)sp20, (const f32 *)sp20, (const f32 *)((u8 *)(u8 *)arg0 + 0x38));
+        temp_v0 = (s16)(((s16)func_00346C50(sp20, (const f32 *)((u8 *)(u8 *)arg0 + 0x154)) - (s16)FIELD(arg0, u16, 0x92)));
         if ((temp_v0 >= -0x1FFF) && (temp_v0 < 0x2000)) {
             return 2;
         }
@@ -2130,8 +2130,8 @@ block_27:
 
 
 s32 F2_func_005DEE60(s32 arg0, f32 fparg0) {
-    s32 sp3C;
-    f32 sp30;
+    s32 sp3C[0x10];         /* (what is known: its address is handed on) */
+    f32 sp30[0x10];         /* (what is known: its address is handed on) */
 
     f32 temp_f0;
 
@@ -2142,9 +2142,9 @@ s32 F2_func_005DEE60(s32 arg0, f32 fparg0) {
     if (temp_f0 <= 0.0f) {
         return 0;
     }
-    func_003405D0(fparg0 / temp_f0, &sp30, (const f32 *)(arg0 + 0xC0));
-    func_003404F0((f32 *)&sp30, (const f32 *)&sp30, (const f32 *)(arg0 + 0x38));
-    return func_00549860((const f32 *)(arg0 + 0x38), &sp30, 0x2FFFF, 0, &sp3C) != 0;
+    func_003405D0(fparg0 / temp_f0, sp30, (const f32 *)(arg0 + 0xC0));
+    func_003404F0((f32 *)sp30, (const f32 *)sp30, (const f32 *)(arg0 + 0x38));
+    return func_00549860((const f32 *)(arg0 + 0x38), sp30, 0x2FFFF, 0, sp3C) != 0;
 }
 
 

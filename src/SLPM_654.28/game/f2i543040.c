@@ -518,7 +518,7 @@ void func_00540270(DrawObjFull *o, u8 model, u8 how);
 void func_00540700(s32 row, s32 bit, s32 col);
 void func_005408C0(DrawObjFull *o);
 void func_00542030(Obj250L *p);
-void func_00542290(Obj250L *p);
+void *func_00542290(Obj250L *p);
 void func_00547F30(Obj250L *p);
 void func_00550220(u8 how, u8 id, DrawObjFull *o);
 void func_0055BC70(Thing *t, f32 start, s32 m, f32 blend);
@@ -1817,7 +1817,7 @@ block_15:
 
 
 void F2_func_00612E00(Thing *arg0, u32 arg1, s32 arg2, f32 fparg0, f32 fparg1) {
-    s32 sp7C;
+    s32 sp7C[0x10];         /* (what is known: its address is handed on) */
     DrawObjFull *temp_s2;
     f32 temp_f0;
     s32 var_a1;
@@ -1828,7 +1828,7 @@ void F2_func_00612E00(Thing *arg0, u32 arg1, s32 arg2, f32 fparg0, f32 fparg1) {
     s8 var_s1;
 
     var_s1 = 0;
-    sp7C = arg2;
+    sp7C[0] = arg2;
     var_s0 = (s64)0 << 0x38;
     do {
         temp_s0 = var_s0 >> 0x38;
@@ -1852,7 +1852,7 @@ void F2_func_00612E00(Thing *arg0, u32 arg1, s32 arg2, f32 fparg0, f32 fparg1) {
                     arg0->unkBF8[temp_s0] = 0;
                 }
             } else {
-                func_00604D40(arg0, temp_s2, arg1, (f32 *) &sp7C, 0, var_s1 & 0xFF, fparg0, fparg1);
+                func_00604D40(arg0, temp_s2, arg1, (f32 *) sp7C, 0, var_s1 & 0xFF, fparg0, fparg1);
             }
         } else {
 block_10:
@@ -1865,7 +1865,7 @@ block_10:
 
 
 void F2_func_00612FE0(Thing *arg0, u32 arg1, s32 arg2, f32 fparg0, f32 fparg1) {
-    s32 sp6C;
+    s32 sp6C[0x10];         /* (what is known: its address is handed on) */
     DrawObjFull *temp_s1;
     f32 temp_f0;
     s32 var_a1;
@@ -1875,7 +1875,7 @@ void F2_func_00612FE0(Thing *arg0, u32 arg1, s32 arg2, f32 fparg0, f32 fparg1) {
     s64 var_s0;
 
     var_s0 = 0;
-    sp6C = arg2;
+    sp6C[0] = arg2;
 loop_16:
     temp_a2 = (s8)(var_s0);
     if (temp_a2 < 0xA) {
@@ -1902,7 +1902,7 @@ loop_16:
                 goto loop_16;
             }
             if (func_00634640(temp_s1, 0) == 0) {
-                func_00604D40(arg0, temp_s1, arg1, (f32 *) &sp6C, 1, var_s0 & 0xFF, fparg0, fparg1);
+                func_00604D40(arg0, temp_s1, arg1, (f32 *) sp6C, 1, var_s0 & 0xFF, fparg0, fparg1);
                 var_s0 = (s8)((var_s0 + 1));
                 goto loop_16;
             }

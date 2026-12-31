@@ -1222,7 +1222,7 @@ void func_005955B0(Zone *z) {
 s32 F2_func_0068ACB0(s32 arg0, s32 arg1);
 
 void func_005955B0(Zone *z) {
-    f32 sp40;
+    f32 sp40[0x10];         /* (what is known: its address is handed on) */
     s32 temp_a0;
     s32 temp_s2;
     s32 var_v1;
@@ -1230,7 +1230,7 @@ void func_005955B0(Zone *z) {
     u8 *temp_s1;
 
     temp_s1 = (u8 *)z->who;
-    if (((FIELD(temp_s1, s32, 0xBB8) & 0x01000000) || (FIELD(temp_s1, u8, 0xCC0) != FIELD(z, u8, 0x44))) && (temp_s2 = func_0054D5A0((f32 *)((u8 *)temp_s1 + 0x38), FIELD(temp_s1, s16, 0x92), z, &sp40) & 0xFF, ((s8)F2_func_0068ACB0((s32)((u8 *)temp_s1 + 0x38), temp_s2) != 0))) {
+    if (((FIELD(temp_s1, s32, 0xBB8) & 0x01000000) || (FIELD(temp_s1, u8, 0xCC0) != FIELD(z, u8, 0x44))) && (temp_s2 = func_0054D5A0((f32 *)((u8 *)temp_s1 + 0x38), FIELD(temp_s1, s16, 0x92), z, sp40) & 0xFF, ((s8)F2_func_0068ACB0((s32)((u8 *)temp_s1 + 0x38), temp_s2) != 0))) {
         FIELD(temp_s1, s8, 0xC84) = 1;
         temp_a0 = temp_s2 & 0xFF;
         FIELD(temp_s1, s8, 0xC85) = 2;

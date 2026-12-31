@@ -506,7 +506,7 @@ loop_6:
 
 
 void func_00345B80(u8 *arg0, s32 arg1) {
-    s32 sp3C;
+    s32 sp3C[0x10];         /* (what is known: its address is handed on) */
     s32 temp_v0;
 
     u8 temp_a0;
@@ -532,18 +532,18 @@ void func_00345B80(u8 *arg0, s32 arg1) {
         func_00194CC0((u8 *)(u8 *)arg0 + 8);
         break;
     case 2:
-        sp3C = func_001D04D0(arg1);
-        if (sp3C != 0) {
-            func_0019CD60(1, &sp3C);
-            func_001AE9C0(4, (u32)sp3C);
+        sp3C[0] = func_001D04D0(arg1);
+        if (sp3C[0] != 0) {
+            func_0019CD60(1, sp3C);
+            func_001AE9C0(4, (u32)sp3C[0]);
             func_00194610((u8 *)(u8 *)arg0 + 8);
         }
         break;
     case 3:
-        sp3C = func_001D04D0(arg1);
-        if (sp3C != 0) {
-            func_0019CD60(1, &sp3C);
-            func_001AE9C0(4, (u32)sp3C);
+        sp3C[0] = func_001D04D0(arg1);
+        if (sp3C[0] != 0) {
+            func_0019CD60(1, sp3C);
+            func_001AE9C0(4, (u32)sp3C[0]);
             if (FIELD(arg0, u8, 0) & 0x10) {
                 func_001952C0((u8 *)(u8 *)arg0 + 8);
                 return;
@@ -1915,7 +1915,7 @@ void F2_func_00351EF0(void) {
 
 
 void func_00341EB0(void *obj) {
-    f32 sp30;
+    f32 sp30[0x10];         /* (what is known: its address is handed on) */
     s32 *var_v0;
     s32 temp_v1;
     u8 temp_a1;
@@ -1927,8 +1927,8 @@ void func_00341EB0(void *obj) {
     var_s0 = NULL;
     switch (temp_a1) {
     case 0:
-        func_0018FAB0(&sp30, FIELD(FIELD(obj, u8 *, 0x34), Mat44 *, 0x82C));
-        func_00680EF0(&sp30, (s32)FIELD(obj, u8, 0x175));
+        func_0018FAB0(sp30, FIELD(FIELD(obj, u8 *, 0x34), Mat44 *, 0x82C));
+        func_00680EF0(sp30, (s32)FIELD(obj, u8, 0x175));
         if (FIELD(obj, u8, 0x549) == 1) {
             var_s0 = D_003559A0 + (FIELD(obj, u8, 0xBB0) * 0x14);
         }
@@ -1937,13 +1937,13 @@ void func_00341EB0(void *obj) {
         func_00681440();
         break;
     case 1:
-        func_0018FAB0(&sp30, FIELD(FIELD(obj, u8 *, 0x34), Mat44 *, 0x82C));
-        func_00680EF0(&sp30, (s32)FIELD(obj, u8, 0x175));
+        func_0018FAB0(sp30, FIELD(FIELD(obj, u8 *, 0x34), Mat44 *, 0x82C));
+        func_00680EF0(sp30, (s32)FIELD(obj, u8, 0x175));
         func_003435F0(obj, (s32)((u8 *)(u8 *)obj + 0xF4), ((FIELD(obj, u8, 0x549) == 1) ? D_00355A40[FIELD(obj, u16, 0xBC8)] : NULL), NULL, -1);
         break;
     case 2:
-        func_0018FAB0(&sp30, FIELD(FIELD(obj, u8 *, 0x34), Mat44 *, 0x828));
-        func_00680EF0(&sp30, (s32)FIELD(obj, u8, 0x175));
+        func_0018FAB0(sp30, FIELD(FIELD(obj, u8 *, 0x34), Mat44 *, 0x828));
+        func_00680EF0(sp30, (s32)FIELD(obj, u8, 0x175));
         if (func_001B6980(0x38) != 0) {
             func_001B2590(obj);
         }
@@ -2755,8 +2755,8 @@ void F2_func_0034CFD0(s32 arg0, s32 arg1) {
 void func_00345960(u8 *arg0, u8 *arg1, s32 arg2, u8 *arg3, s32 arg4) {
     Vec3 v2;
     Vec3 v;
-    f32 spD0;
-    f32 sp90;
+    f32 spD0[0x10];         /* (what is known: its address is handed on) */
+    f32 sp90[0x10];         /* (what is known: its address is handed on) */
     f32 temp_f1;
     f32 temp_f1_2;
     f32 temp_f1_3;
@@ -2769,11 +2769,11 @@ void func_00345960(u8 *arg0, u8 *arg1, s32 arg2, u8 *arg3, s32 arg4) {
 
     var_s2 = arg0;
     if (arg4 != 0) {
-        func_00190E00(&sp90, D_003062E0.m[0]);
+        func_00190E00(sp90, D_003062E0.m[0]);
     } else {
-        func_0018F7C0(&sp90);
+        func_0018F7C0(sp90);
     }
-    func_0018F7C0(&spD0);
+    func_0018F7C0(spD0);
     temp_f1 = FIELD(arg3, f32, 0);
     if (!(temp_f1 >= 2.1474836e9f)) {
         var_v1 = (s32)temp_f1;
@@ -2792,14 +2792,14 @@ void func_00345960(u8 *arg0, u8 *arg1, s32 arg2, u8 *arg3, s32 arg4) {
     } else {
         var_v1_3 = (s32)(temp_f1_3 - 2.1474836e9f) | 0x80000000;
     }
-    func_00340390(var_v1 & 0xFFFF, var_v1_2 & 0xFFFF, var_v1_3 & 0xFFFF, &spD0);
-    func_00190CD0(&spD0, &sp90);
+    func_00340390(var_v1 & 0xFFFF, var_v1_2 & 0xFFFF, var_v1_3 & 0xFFFF, spD0);
+    func_00190CD0(spD0, sp90);
     var_s6 = 0;
     while (var_s6 < arg2) {
         v.x = FIELD(var_s2, f32, 0) - FIELD(arg1, f32, 0);
         v.y = FIELD(var_s2, f32, 4) - FIELD(arg1, f32, 4);
         v.z = FIELD(var_s2, f32, 8) - FIELD(arg1, f32, 8);
-        func_001913A0(&v2.x, &v.x, &spD0);
+        func_001913A0(&v2.x, &v.x, spD0);
         var_s6 += 1;
         FIELD(var_s2, f32, 0) = (f32)(v2.x + FIELD(arg1, f32, 0));
         FIELD(var_s2, f32, 4) = (f32)(v2.y + FIELD(arg1, f32, 4));

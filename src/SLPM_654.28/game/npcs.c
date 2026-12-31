@@ -1485,7 +1485,7 @@ void func_005F4BE0(Npc *n) {
 void func_00689F40(Npc *n);
 void func_00689FE0(Npc *n);
 void func_0068A0A0(Npc *n);
-void func_0068A0B0(Npc *n);
+GAME_T(void, s32) func_0068A0B0(Npc *n);
 void func_0068A0C0(Npc *n);
 void func_0068A0D0(Npc *n);
 void func_0068A0E0(Npc *n);
@@ -1670,7 +1670,7 @@ void func_0068A0A0(Npc *n) {
     func_005F4380(n);
 }
 
-void func_0068A0B0(Npc *n) {
+GAME_T(void, s32) func_0068A0B0(Npc *n) {
     func_005F46A0(n);
 }
 

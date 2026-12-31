@@ -1960,7 +1960,7 @@ block_8:
 void F2_func_006555E0(Thing *arg0) {
     Vec3 v2;
     Vec3 v;
-    s32 sp3C;
+    s32 sp3C[0x10];         /* (what is known: its address is handed on) */
     f32 *temp_a0;
     f32 *var_v1;
     f32 *var_v1_2;
@@ -1996,7 +1996,7 @@ void F2_func_006555E0(Thing *arg0) {
                 arg0->act[2] += 1;
                 F2_func_00659EA0(arg0, arg0->act[3] + 6, 0.0f);
                 func_0055C4E0(arg0);
-                if (func_00549860(arg0->pos, (f32 *) &arg0->padD2D[0xF], 0x20FFFF, 0, &sp3C) != 0) {
+                if (func_00549860(arg0->pos, (f32 *) &arg0->padD2D[0xF], 0x20FFFF, 0, sp3C) != 0) {
                     func_00602A20(arg0->unkC44, (f32 *) &arg0->padD2D[0xF], arg0->pos);
                 } else {
                     arg0->unkC44[0] = FIELD(arg0, f32, 0xD54);

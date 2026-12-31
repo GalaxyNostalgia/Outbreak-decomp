@@ -97,7 +97,7 @@ void func_00546B70(s32 i) {
     *(f32 *)(q + 0x19C) = l->unk20[1];
     p->target = l;
     if (!(p->unk23A & 0x10)) {
-        p->mtx = (Mat44 *)(*(u8 **)((u8 *)&D_00306590 + 0x68) + (p->unk30 << 6));
+        p->mtx = (Mat44 *)(*(u8 **)((u8 *)&D_00306590 + GAME(0x68, 0x78)) + (p->unk30 << 6));
     } else {
         func_0018F7C0((f32 *)(q + 0x50));
         p->mtx = (Mat44 *)(q + 0x50);

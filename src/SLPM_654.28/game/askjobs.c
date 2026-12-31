@@ -612,9 +612,9 @@ void func_00589770(Job *j) {
 extern u8 D_0070E2A0[];
 
 void func_00589770(Job *j) {
-    f32 sp90;
-    f32 sp80;
-    f32 sp40;
+    f32 sp90[0x10];         /* (what is known: its address is handed on) */
+    f32 sp80[0x10];         /* (what is known: its address is handed on) */
+    f32 sp40[0x10];         /* (what is known: its address is handed on) */
     DrawObjFull *temp_s1;
 
     s32 temp_s0;
@@ -677,12 +677,12 @@ void func_00589770(Job *j) {
             func_00540CC0(temp_s1, 0);
             return;
         }
-        func_00340310(0, (s16)FIELD(temp_s0, s32, 0x48), 0, &sp40);
-        func_0018FAB0(&sp80, (const f32 *)&D_00470090.partMtx[FIELD(temp_s0, s32, 0x78)]);
+        func_00340310(0, (s16)FIELD(temp_s0, s32, 0x48), 0, sp40);
+        func_0018FAB0(sp80, (const f32 *)&D_00470090.partMtx[FIELD(temp_s0, s32, 0x78)]);
         temp_s1->unkAC8 = FIELD(temp_s0, s32, 0x48);
         temp_s1->unkABB = (s8)FIELD(temp_s0, s32, 0x78);
-        func_001913A0(&sp90, &D_006D7828.x, &sp40);
-        func_003404F0((f32 *)((Vec3 *) temp_s1->unkABC), (const f32 *)&sp80, (const f32 *)&sp90);
+        func_001913A0(sp90, &D_006D7828.x, sp40);
+        func_003404F0((f32 *)((Vec3 *) temp_s1->unkABC), (const f32 *)sp80, (const f32 *)sp90);
         func_00540CC0(temp_s1, 3);
         j->step = 4;
         break;
@@ -711,6 +711,7 @@ void func_00574C00(s32 id, s32 timer);
 
 /* (kind 5) Message args[3] for a while (a button passes it), then asked (args[4]) with camera set args[2]:
    yes: routine args[1], and args[0] ends; no: args[0] goes on. */
+#ifndef VERSION_F2
 void func_00589CF0(Job *j) {
     extern u32 D_003064D0[];
 
@@ -755,3 +756,54 @@ void func_00589CF0(Job *j) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00589CF0(Job *j) {
+    func_00589B70(j, 4, 1);
+    switch (j->step) {
+    case 0:
+        if (j->args[2] != 0xFF) {
+            func_0058EB70(j->args[2] & 0xFF, 0xFFFF);
+        }
+        j->unkB = 0x3C;
+        j->step += 1;
+        break;
+    case 1:
+        if (D_0048BF60.unkC0 & 0x20) {
+            func_00574ED0(j, 1);
+            func_00574C10(j->args[4], 1);
+            j->step += 1;
+            return;
+        }
+        j->unkB--;
+        if (((s8)(j->unkB)) == 0) {
+            func_00574ED0(j, 1);
+            func_00574C10(j->args[4], 1);
+            j->step += 1;
+            return;
+        }
+        func_00574C00(j->args[3], 1);
+        break;
+    case 2:
+        func_00574F30(j, 3, 4);
+        func_00574C10(j->args[4], 1);
+        break;
+    case 3:
+        func_005405F0((u32)j->args[1], 1, j->player);
+        if (*D_003AEF55 == j->args[2]) {
+            *D_003AEF56 = 0;
+            D_003AEF84[*D_003AEF55].on = 0;
+        }
+        func_005405F0((u32)j->args[0], 0, j->player);
+        func_00588E30(j);
+        break;
+    case 4:
+        if (*D_003AEF55 == j->args[2]) {
+            *D_003AEF56 = 0;
+            D_003AEF84[*D_003AEF55].on = 0;
+        }
+        func_005405F0((u32)j->args[0], 1, j->player);
+        func_00588E30(j);
+        break;
+    }
+}
+#endif

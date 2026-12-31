@@ -1095,7 +1095,7 @@ void F2_func_00677000(Thing *arg0) {
     Vec3 v2;
     Vec3 v;
 
-    s32 sp3C;
+    s32 sp3C[0x10];         /* (what is known: its address is handed on) */
 
     arg0->act[2] += 1;
     FIELD(&v2.x, f32, 0) = arg0->pos[0];
@@ -1106,7 +1106,7 @@ void F2_func_00677000(Thing *arg0) {
     FIELD(&v.x, f32, 8) = (f32)arg0->unkD6C[2];
     v2.y += 20.0f;
     v.y += 20.0f;
-    if (func_00549860(&v2.x, &v.x, 0x20FFFF, 0, &sp3C) == 1) {
+    if (func_00549860(&v2.x, &v.x, 0x20FFFF, 0, sp3C) == 1) {
         arg0->unkC9B = func_00602A20(arg0->unkC44, arg0->unkD6C, arg0->pos);
     } else {
         arg0->unkC44[0] = arg0->unkD6C[0];

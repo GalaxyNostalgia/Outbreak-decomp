@@ -2034,7 +2034,7 @@ void F2_func_005D6060(Thing *arg0) {
 
 
 void F2_func_005D6450(Thing *arg0) {
-    s32 sp3C;
+    s32 sp3C[0x10];         /* (what is known: its address is handed on) */
     f32 temp_f20_2;
     s32 var_a1;
     s64 temp_v1;
@@ -2110,7 +2110,7 @@ void F2_func_005D6450(Thing *arg0) {
             temp_v1 = (s16)(((s16)func_00346C50(arg0->pos, (f32 *) &arg0->pushA.unk2[6]) - arg0->rot[1]));
             if (temp_f20_2 < FIELD(arg0, f32, 0xBD8)) {
                 temp_v1_2 = (s16)(temp_v1);
-                if ((temp_v1_2 < 0x2000) && (temp_v1_2 >= -0x1FFF) && (func_00549860(arg0->pos, (f32 *) &arg0->pushA.unk2[6], 0x20FFFF, 0, &sp3C) == 0)) {
+                if ((temp_v1_2 < 0x2000) && (temp_v1_2 >= -0x1FFF) && (func_00549860(arg0->pos, (f32 *) &arg0->pushA.unk2[6], 0x20FFFF, 0, sp3C) == 0)) {
                     F2_func_005D9860((u8 *) arg0, 2, 5);
                     arg0->act[3] = arg0->unkC37 & 1;
                 }
@@ -2121,7 +2121,7 @@ void F2_func_005D6450(Thing *arg0) {
         temp_v1 = (s16)(((s16)func_00346C50(arg0->pos, (f32 *) &arg0->pushA.unk2[6]) - arg0->rot[1]));
         if (temp_f20_2 < FIELD(arg0, f32, 0xBD8)) {
             temp_v1_2 = (s16)(temp_v1);
-            if ((temp_v1_2 < 0x2000) && (temp_v1_2 >= -0x1FFF) && (func_00549860(arg0->pos, (f32 *) &arg0->pushA.unk2[6], 0x20FFFF, 0, &sp3C) == 0)) {
+            if ((temp_v1_2 < 0x2000) && (temp_v1_2 >= -0x1FFF) && (func_00549860(arg0->pos, (f32 *) &arg0->pushA.unk2[6], 0x20FFFF, 0, sp3C) == 0)) {
                 F2_func_005D9860((u8 *) arg0, 2, 5);
                 arg0->act[3] = arg0->unkC37 & 1;
             }
@@ -2544,7 +2544,7 @@ block_27:
 void F2_func_005DA220(Thing *arg0, s32 arg1) {
     Vec3 v2;
     Vec3 v;
-    s32 sp5C;
+    s32 sp5C[0x10];         /* (what is known: its address is handed on) */
     f32 temp_f0;
     f32 temp_f2;
     s32 var_s2;
@@ -2572,7 +2572,7 @@ void F2_func_005DA220(Thing *arg0, s32 arg1) {
             FIELD(&v.x, f32, 8) = (f32)FIELD(temp_s0, f32, 0x40);
             v2.y += 20.0f;
             v.y += 20.0f;
-            if ((func_00549860(&v2.x, &v.x, 0x20FFFF, 0, &sp5C) == 1) && (func_005E6370((u32)sp5C) != 2)) {
+            if ((func_00549860(&v2.x, &v.x, 0x20FFFF, 0, sp5C) == 1) && (func_005E6370((u32)sp5C[0]) != 2)) {
                 var_s2 = 1;
             }
             if (var_s2 != 0) {

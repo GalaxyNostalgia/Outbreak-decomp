@@ -433,7 +433,7 @@ void func_00688640(void);
 void func_006897A0(void);
 void func_00689980(Thing *t, EnemySet *e);
 void func_00689DF0(void *s);
-void func_0068A0B0(Npc *n);
+s32 func_0068A0B0(Npc *n);
 
 void F2_func_00689F20(u8 *arg0) {
     s32 temp_a0;

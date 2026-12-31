@@ -668,6 +668,7 @@ void func_00679960(Thing *t, s32 n, s32 a2) {
 }
 #endif
 
+#ifndef VERSION_F2
 void func_00679D70(Thing *t, u8 room, u8 door) {
     s8 *route;
     f32 pos[3];
@@ -683,6 +684,21 @@ void func_00679D70(Thing *t, u8 room, u8 door) {
     func_00576820(t, door, 0x23, rnd() & 7);
     func_00678180(t, 7, 2);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00679D70(Thing *t, u8 room, u8 door) {
+    u8 frame[0x50];
+
+    s8 *temp_v0;
+
+    temp_v0 = func_006A1ED0(&D_0071A030[t->set]);
+    if (temp_v0 != NULL) {
+        func_006A1FE0(&D_0071A030[t->set], temp_v0);
+    }
+    func_005CD370((f32 *)(frame + 0x40), (s8)((s8)(room)), FIELD(t, s8, 0x1E2));
+    func_00576820(t, door, 0x23, (s16)((s16)((func_001ADEF0(1) & 0xFFFF & 7))));
+    func_00678180(t, 7, 2);
+}
+#endif
 
 void func_0067A880(Thing *t) {
     t->color[2] = 0xFF;

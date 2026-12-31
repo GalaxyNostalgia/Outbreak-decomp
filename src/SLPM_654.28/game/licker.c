@@ -3470,9 +3470,9 @@ s32 func_005F1D90(Thing *t) {
     Vec3 v3;
     Vec3 v2;
     Vec3 v;
-    s32 sp8C;
-    f32 sp70;
-    f32 sp60;
+    s32 sp8C[0x10];         /* (what is known: its address is handed on) */
+    f32 sp70[0x10];         /* (what is known: its address is handed on) */
+    f32 sp60[0x10];         /* (what is known: its address is handed on) */
     f32 temp_f0;
     f32 temp_f20;
     f32 temp_f2;
@@ -3512,17 +3512,17 @@ s32 func_005F1D90(Thing *t) {
         FIELD(&v3.x, f32, 8) = (f32)t->pos[2];
         v3.y += temp_f20;
     } else {
-        if (func_005494C0(t->pos, &v3.x, &sp70, &sp60, -1, 0, &sp8C) != 0) {
-            if ((sp8C & 1) && (sp8C & 0x100000)) {
-                func_003405D0(-temp_f20, &v3.x, &sp60);
+        if (func_005494C0(t->pos, &v3.x, sp70, sp60, -1, 0, sp8C) != 0) {
+            if ((sp8C[0] & 1) && (sp8C[0] & 0x100000)) {
+                func_003405D0(-temp_f20, &v3.x, sp60);
                 func_003404F0((f32 *)((Vec3 *) &v3.x), (const f32 *)((Vec3 *) &v3.x), (const f32 *)((Vec3 *) t->pos));
                 goto block_19;
             }
             goto block_15;
         }
 block_15:
-        if ((func_005494C0(&v.x, &v2.x, &sp70, &sp60, -1, 0, &sp8C) != 0) && (sp8C & 1) && (sp8C & 0x100000)) {
-            func_003405D0(temp_f20, &v3.x, &sp60);
+        if ((func_005494C0(&v.x, &v2.x, sp70, sp60, -1, 0, sp8C) != 0) && (sp8C[0] & 1) && (sp8C[0] & 0x100000)) {
+            func_003405D0(temp_f20, &v3.x, sp60);
             func_003404F0((f32 *)((Vec3 *) &v3.x), (const f32 *)((Vec3 *) &v3.x), (const f32 *)((Vec3 *) t->pos));
 block_19:
             var_s0 = 1;

@@ -993,6 +993,8 @@ void func_0034A7E0(void) {
 void func_0034A970(void);
 #ifdef NON_MATCHING   /* first draft (like func_0034A7E0) */
 /* The menu background: part 2 of the title movie, looping. */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 void func_0034A970(void) {
     s32 fid;
 
@@ -1020,6 +1022,32 @@ void func_0034A970(void) {
         mwPlyStartSeamless(D_0023BC70->ply);
     }
 }
+#endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_0035F8C8[];
+extern u8 F2_D_0035F8E0[];
+s32 func_001ACDD0(s32 n, const char *name);
+void func_001AD190(s32 n);
+
+void func_0034A970(void) {
+    s32 temp_v0;
+
+    if ((func_001B6980(0xE) == 0) && ((D_0023BC70 = (Movie *)&D_003209B0, D_00306590.unk3C = 2, (FIELD(D_0023BC70, s32, 0) != 0)) || (func_003498B0(0x200, 0x1C0), (FIELD(D_0023BC70, s32, 0) != 0)))) {
+        temp_v0 = func_001AA5C0((const char *)F2_D_0035F8C8);
+        if (temp_v0 == -1) {
+            func_00349E20();
+        } else {
+            mwPlyEntryAfs((MwPly *)FIELD(D_0023BC70, s32, 0), 3, temp_v0);
+            mwPlySetLpFlg((MwPly *)FIELD(D_0023BC70, s32, 0), 0);
+            mwPlyStartSeamless((MwPly *)FIELD(D_0023BC70, s32, 0));
+            mwPlyReleaseSeamless((MwPly *)FIELD(D_0023BC70, s32, 0));
+        }
+        func_001ACDD0(0, (const char *)F2_D_0035F8E0);
+        func_001AD190(0);
+        func_001AE8E0(0);
+    }
+}
+#endif
 #endif
 
 extern char D_0035BB48[];        /* "PS2select.sfd" */

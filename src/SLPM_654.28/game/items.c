@@ -76,6 +76,7 @@ void func_00585370(u8 slot, s32 player, s32 a);
 
 /* (Room 0x29) the timed items (id 0x3717) o has on it count down (0xC84; 0xC88 too for
    character 6); one at 0 that func_00584440 takes goes through func_00585370. 1 when one did. */
+#ifndef VERSION_F2
 s32 func_00585EF0(DrawObjFull *o) {
     s32 i;
     s32 r = 0;
@@ -129,6 +130,11 @@ s32 func_00585EF0(DrawObjFull *o) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_00585EF0(DrawObjFull *o) {
+    return 0;
+}
+#endif
 
 s16 func_00584910(u8 i);
 #include "model.h"

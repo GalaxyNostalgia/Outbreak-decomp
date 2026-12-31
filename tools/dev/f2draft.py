@@ -261,10 +261,12 @@ def byte_sums(c):
 
 def common(c):
     c = byte_sums(c)
+    c = re.sub(r"(?<=[\w)\]] \+ )&(D_\w+)\b(?! *[.\[]| *->)", r"(u8 *)&\1", c)
+    c = re.sub(r"(?<!\(u8 \*\))(?<![\w)\]] )(?<!&)&(\w+(?:(?:->|\.)\w+)*\[[^\[\]]*\]) ([-+]) (?=[(\w])", r"(u8 *)&\1 \2 ", c)
     # (m2c counts bytes on a pointer to a row)
     for t, v, n in re.findall(r"(?m)^    (\w+) \(\*(\w+)\)\[(\w+)\];$", c):
         z = {"u8": 1, "s8": 1, "u16": 2, "s16": 2, "s32": 4, "u32": 4, "f32": 4}.get(t, 0) * int(n, 0)
-        if z: c = re.sub(rf"\b{v} ([-+])= (\w+);", lambda m: f"{v} {m[1]}= {int(m[2], 0) // z};" if re.match(r"(0x)?[0-9A-F]+$", m[2]) and int(m[2], 0) % z == 0 else m[0], c)
+        if z: c = re.sub(rf"\b{v} ([-+])= (\w+);", lambda m: f"{v} {m[1]}= {int(m[2], 0) // z};" if re.match(r"(0x)?[0-9A-F]+$", m[2]) and int(m[2], 0) % z == 0 else f"{v} = ({t} (*)[{n}])((u8 *){v} {m[1]} {m[2]});", c)
     c = re.sub(r"\bD_7000([0-3][0-9A-F]{3})\b", r"(*(s64 *)PS2_SPR(0x7000\1))", c)       # (the scratchpad)
     c = re.sub(r"\((\w+ \**)\) ?0x7000([0-3][0-9A-F]{3})\b", r"(\1)PS2_SPR(0x7000\2)", c)
     c = re.sub(r"M2C_BITWISE\((s64|u64), (?:\(f32\) ?)?FIELD\(((?:[^(),]|\([^()]*\))+), f32, (\w+)\)\)", r"FIELD(\2, \1, \3)", c)
@@ -356,11 +358,13 @@ def bytes_(c):
         c = re.sub(rf"(?m)^( *){v} ([-+])= ([^;]+);", lambda q: f"{q[1]}{v} = ({T})((u8 *){v} {q[2]} {q[3]});", c)
         c = re.sub(rf"(?<!\(u8 \*\))\b{v}([-+])\2;", lambda q: q[0], c) if False else c
         c = re.sub(rf"(?<!\(u8 \*\))(?<![\w>.*&]){v} ([-+]) (?!=)", rf"(u8 *){v} \1 ", c)
+        c = re.sub(rf"(?<=[\w)\]] \+ ){v}\b(?! *(?:->|\[|\.|\())", rf"(u8 *){v}", c)          # (on the other side of the plus)
     return c
 
 
 def frame(c, body):
     """Buffers on the stack: m2c gives the first byte only. The whole frame as one, unless what is passed on are single numbers."""
+    c = re.sub(r"\bunksp([0-9A-F]+)\b", r"sp\1", c)
     c = re.sub(r"(?<![.>])\bframe\b", "frame_", c)                             # (a name of its own)
     decl = dict((m[2], (m[1].strip(), m[3])) for m in re.finditer(r"(?m)^    (?!return)([\w ]+?[ \*]+)(sp[0-9A-F]+)((?:\[\w+\])*);", c))
     taken = set(re.findall(r"&(sp[0-9A-F]+)\b", c))
@@ -392,7 +396,8 @@ def frame(c, body):
     c = re.sub(r"\(frame \+ 0x([0-9A-F]+)\)\.([xyzw])\b", lambda m: f"(f32 *)(frame + 0x{int(m[1], 16) + 'xyzw'.index(m[2]) * 4:X})", c)      # (it was &spX.x)
 
     acc = {}                                          # (how the code itself reads and writes it)
-    for o in re.findall(r"(?m)^\s*[ls]wc1\s+\$\w+, 0x([0-9A-F]+)\(\$sp\)", body): acc.setdefault(int(o, 16), set()).add("f32")
+    whole = {o for f, o in re.findall(r"(?m)^\s*lwc1\s+(\$f\d+), 0x([0-9A-F]+)\(\$sp\)(?=(?:\n.*){1,3}?\n\s*cvt\.s\.w\s+\$f\d+, \1\b)", body)}     # (an int on its way to a float)
+    for o in re.findall(r"(?m)^\s*[ls]wc1\s+\$\w+, 0x([0-9A-F]+)\(\$sp\)", body): acc.setdefault(int(o, 16), set()).add("s32" if o in whole else "f32")
     for op, o in re.findall(r"(?m)^\s*(l[bhwd]u?|s[bhwd])\s+\$\w+, 0x([0-9A-F]+)\(\$sp\)", body): acc.setdefault(int(o, 16), set()).add({"b": "s8", "h": "s16", "w": "s32", "d": "s64"}[op[1]].replace("s", "u" if op[-1] == "u" else "s"))
 
     def use(m):
@@ -405,6 +410,18 @@ def frame(c, body):
         return f"FIELD(frame, {t}, 0x{m[0][2:]})"
     c = re.sub(r"\bsp[0-9A-F]+\b", use, c)
     return c.replace(") {\n", f") {{\n    u8 frame[0x{n[1]}];\n", 1)
+
+
+
+def roomy(b):
+    """single numbers on the stack whose address goes to a callee: it may write a whole vector there"""
+    for m in list(re.finditer(r"(?m)^    ([fsu]\d+) (sp[0-9A-F]+);$", b)):
+        t, v = m[1], m[2]
+        if f"&{v}" not in b: continue
+        b = b.replace(m[0], f"    {t} {v}[0x{64 // (int(t[1:]) // 8):X}];         /* (what is known: its address is handed on) */", 1)
+        b = re.sub(rf"&{v}\b", f"@{v}@", b)
+        b = re.sub(rf"(?<![@\w]){v}\b(?!\[0x)", f"{v}[0]", b).replace(f"@{v}@", v)
+    return b
 
 
 def w_leech(wants):
@@ -456,7 +473,10 @@ def main():
     counts = f2args.args(t)
     elf = next((ROOT / "orig" / E2).glob("SLPM*")).read_bytes()
     segs = [struct.unpack_from("<8I", elf, struct.unpack_from("<I", elf, 28)[0] + k * 32) for k in range(struct.unpack_from("<H", elf, 44)[0])]
-    words = {m[1]: f"func_{m[2]}" for m in re.finditer(r"(?m)^dlabel (D_\w+)\n[^\n]*?\.word (?:0x|func_)([0-9A-F]{8})", "".join(q.read_text() for q in sorted(asm.glob("data/*.s"))))}
+    words = {}
+    for m in re.finditer(r"(?ms)^dlabel (D_\w+)\n(.*?)^enddlabel", "".join(q.read_text() for q in sorted(asm.glob("data/*.s")))):
+        w = re.findall(r"\.word (?:0x|func_)([0-9A-F]{8})", m[2])
+        words[m[1]] = f"func_{w[0]}" if w and all(f"func_{x}" in parts or not int(x, 16) for x in w) else ""       # (nothing else in it)
 
     def first(d):
         """the function that the table of functions d begins with"""
@@ -512,6 +532,8 @@ def main():
         for m in re.finditer(r"(?m)^\s*extern ([A-Za-z_][\w \*]*?[ \*])(D_[0-9A-F]{8})((?:\[[^\]]*\])*);", s):
             if m[2] in data and (m[2] in back or f"F2_{m[2]}" in raw) and all(w in A.KNOWN for w in re.findall(r"[A-Za-z_]\w*", m[1])) and not re.search(r"[A-Za-z_]", re.sub(r"0x\w+", "", m[3])):
                 vars_.setdefault(m[2], []).append(f"{m[1].strip()} {m[2]}{m[3]}".replace("* ", "*"))
+    if "D_00396E10" in vars_: vars_["D_00396E10"] = ["u8 D_00396E10[][0x40]"]                # (the rows are longer than File 1's)
+    for k in [k for k, v in vars_.items() if first(k) and "(*" not in max(set(v), key=v.count)]: vars_.pop(k)      # (a draft's guess at a table of functions)
     sigs = {n: max(set(v), key=v.count) for n, v in decls.items()} | defs
     for f in bodies:
         if f not in sure:
@@ -539,7 +561,11 @@ def main():
     base += "\n".join(f"extern {max(set(v), key=v.count)};" for k, v in vars_.items() if k not in have) + "\n"
     known = have | set(vars_)
     guessed = {k: v for k, v in infer([b for b, _ in bodies.values()], known).items() if not any(int(sn[2:], 16) <= int(k[2:], 16) < int(sn[2:], 16) + z for sn, z in A.STRUCTS.items())}
-    guessed.update({k: f"s32 {k}[]" for k in data if k not in known and first(k)})
+    gives_ = json.loads((ROOT / f"build/f2auto/ret_{t}.json").read_text())
+    for k in data:                                                    # (a table of functions: like the first in it)
+        if k not in known and (f := first(k)):
+            n = counts.get(f) or (0, 0)
+            guessed[k] = f"{'s32' if f in gives_ else 'void'} (*{k}[])({', '.join([f's32 a{i}' for i in range(n[0])] + [f'f32 f{i}' for i in range(n[1])]) or 'void'})"
     base += "\n".join(f"extern {v};" for v in guessed.values()) + "\n"
     ARRAYS.update({k: True for k, v in guessed.items() if v.endswith("]")})
     ARRAYS.update({k: True for k, v in vars_.items() if max(set(v), key=v.count).endswith("]")})
@@ -658,7 +684,7 @@ def main():
         # (soft doubles: x / 0.95)
         c, q = (re.sub(r"(?:dptofp|func_00112118)\(func_00111CE0\((?:\(s64\) ?)?func_00111560\((\w+)\), D_00249108\), \1\)", r"(f32)((double)\1 / 0.95)", x) for x in (c, q))
         c, q = trimmed(c, ARGS.get(f)), trimmed(q, ARGS.get(f))
-        both[f] = (to_f1(c), to_f1(q))
+        both[f] = (to_f1(roomy(c)), to_f1(roomy(q)))
         # (how it reads and writes each offset: for f2cast.py, when a struct has no field there)
         wide = {"lb": "s8", "lbu": "u8", "sb": "u8", "lh": "s16", "lhu": "u16", "sh": "s16", "lw": "s32", "sw": "s32", "lwc1": "f32", "swc1": "f32", "ld": "s64", "sd": "s64"}
         for op, o in re.findall(r"(?m)^\s*(l[bhw]u?|s[bhw]|[ls]wc1|[ls]d)\s+\$\w+, 0x([0-9A-F]+)\(\$(?!sp)", bodies[f][0]): ACC.setdefault(re.match(r"\w+", to_f1(f))[0], {}).setdefault(o, wide[op])

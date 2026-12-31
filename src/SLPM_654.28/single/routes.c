@@ -121,6 +121,7 @@ found:
 /* Whether link `from` leads on to link `to` through any rooms, but the links of skip (each link seen
    is added to it): -1 or not. */
 #ifdef NON_MATCHING   /* registers */
+#ifndef VERSION_F2
 s32 func_008277E0(DrawObjFull *obj, s32 from, s32 to, u8 *skip) {
 #ifdef NON_MATCHING
     u16 found[32];              /* (room for more than the original's 8) */
@@ -154,6 +155,60 @@ s32 func_008277E0(DrawObjFull *obj, s32 from, s32 to, u8 *skip) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_0084E2A4;
+
+s32 func_008277E0(DrawObjFull *obj, s32 from, s32 to, u8 *skip) {
+    u8 frame[0xD0];
+    s32 temp_v0;
+    s32 var_a0;
+    s32 var_a1;
+    s32 var_s0;
+    s32 var_s2;
+    s8 temp_a1;
+    u16 temp_a0;
+    u16 temp_v1;
+    u8 *temp_a3;
+    u8 *temp_v0_2;
+
+    u8 *temp_v0_3;
+
+    temp_a3 = (u8 *)(D_0084E2A4 + (from * 0xC));
+    temp_a1 = FIELD(temp_a3, s8, 0);
+    var_s2 = -1;
+    temp_v0 = func_008279A0(obj, (s32)temp_a1, (s32)D_0048AEB0[temp_a1], (s32)FIELD(temp_a3, s8, 2), (u16 *)(frame + 0xB0), NULL, NULL, NULL, (F3 *)0, 0, (s32)(s64)skip, 0);
+    if (temp_v0 != 0) {
+        var_a1 = 0;
+loop_7:
+        if (var_a1 >= temp_v0) {
+            var_a0 = 0;
+            while (var_a0 < temp_v0) {
+                temp_v0_2 = (u8 *)((var_a0 * 2) + (s32)frame);
+                var_a0 += 1;
+                skip[FIELD(temp_v0_2, u16, 0xB0)] = 1;
+            }
+            var_s0 = 0;
+            while (var_s0 < temp_v0) {
+                temp_v0_3 = (u8 *)((var_s0 * 2) + (s32)frame);
+                temp_a0 = FIELD(temp_v0_3, u16, 0xB0);
+                if ((from != temp_a0) && ((func_00829320((s32)temp_a0, to) & 0xFF) == 1)) {
+                    var_s2 = func_008277E0(obj, (s32)FIELD((D_0084E2A4 + (FIELD(temp_v0_3, u16, 0xB0) * 0xC)), s16, 0xA), to, skip);
+                }
+                var_s0 += 1;
+            }
+        } else {
+            temp_v1 = FIELD(((var_a1 * 2) + (s32)frame), u16, 0xB0);
+            if ((from != temp_v1) && (FIELD((D_0084E2A4 + (temp_v1 * 0xC)), s16, 0xA) == to)) {
+                var_s2 = var_a1;
+            } else {
+                var_a1 += 1;
+                goto loop_7;
+            }
+        }
+    }
+    return var_s2;
+}
+#endif
 #endif
 
 /* The links of a room (and variant) that can be reached from place (or, with back, from which it can

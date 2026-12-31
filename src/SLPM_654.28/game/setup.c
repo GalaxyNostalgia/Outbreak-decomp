@@ -998,6 +998,7 @@ s32 func_001A96E0(const char *name, void *buf);
 
 void func_006AB120(void);
 #ifdef NON_MATCHING   /* the d->buf load is scheduled before the branch join */
+#ifndef VERSION_F2
 void func_006AB120(void) {
     char name[0x100];
     DoorData *d;
@@ -1025,6 +1026,117 @@ void func_006AB120(void) {
     d->end = d->buf + d->size;
     memset(d->end, 0, 0x80);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_0023BFB4;
+extern void *D_0023BFB8;
+extern u8 *D_0023BFC0;
+extern u8 *D_0023BFC4;
+extern s32 D_0030664C[];
+extern s32 F2_D_0024B240;
+extern char F2_D_00755000[];
+extern u8 F2_D_00755030[];
+extern u8 F2_D_0076A6A0[];
+extern s32 F2_D_0076A6B0;
+extern s32 F2_D_0076A6B4;
+extern s32 F2_D_0076A6B8;
+extern u8 F2_D_0076A6E0[];
+extern s32 F2_D_0076A6F0;
+extern s32 F2_D_0076A6F4;
+extern s32 F2_D_0076A6F8;
+extern s32 F2_D_0076A708;
+extern s32 F2_D_0076A70C;
+extern s32 F2_D_0076A710;
+extern s32 F2_D_0076A714;
+extern s32 F2_D_0076A718;
+s32 F2_func_006B53D0(void);
+s32 F2_func_006B5440(void);
+s32 F2_func_006B5E40(u8 *arg0);
+
+void func_006AB120(void) {
+    u8 frame[0x140];
+    s32 temp_s0_2;
+    s32 temp_v0;
+    s32 temp_v0_2;
+    s32 temp_v0_3;
+    s32 temp_v0_4;
+    s32 var_a0;
+    s32 var_a0_2;
+    s32 var_v1;
+    u8 *var_s1;
+    u8 *var_s2;
+    u8 *temp_s0;
+    u8 *var_a2;
+
+    u8 *var_a2_2;
+
+    D_0048BF60.unkAC = 2;
+    D_0048BF60.unkAD = 1;
+    D_0048BF60.unkAE = 1;
+    memset(F2_D_0076A6E0, 0, 0x3C);
+    temp_s0 = (u8 *)(D_00306590.unk4C + 0xA0000);
+    temp_v0 = func_001CFBB0((const char *)F2_D_00755000, temp_s0, 1, 0);
+    if (temp_v0 != 0) {
+        var_s2 = F2_D_0076A6E0;
+        var_s1 = F2_D_0076A6A0;
+        var_a2 = temp_s0;
+        var_a0 = 0;
+        while (var_a0 < FIELD(D_00306590.unk4C, s32, 0xA0004)) {
+            var_a0 += 1;
+            FIELD(var_s2, u8 *, 0) = (u8 *) ((u8 *)temp_s0 + FIELD(var_a2, s32, 0));
+            var_s2 += 4;
+            FIELD(var_s1, s32, 0) = (s32)FIELD(var_a2, s32, 4);
+            var_a2 = (u8 *)((u8 *)var_a2 + 8);
+            var_s1 += 4;
+        }
+    }
+    temp_s0_2 = (s32)((u8 *)temp_s0 + temp_v0) & ~0x3F;
+    sprintf((char *)(frame + 0x40), (const char *)F2_D_00755030, D_00306590.unk1A);
+    temp_v0_2 = func_001CFBB0((const char *)(frame + 0x40), (u8 *) temp_s0_2, 0x10001, 0);
+    var_v1 = temp_s0_2 + temp_v0_2;
+    if (temp_v0_2 != 0) {
+        var_a2_2 = (u8 *)(temp_s0_2 + 8);
+        var_a0_2 = 0;
+        while (var_a0_2 < FIELD(temp_s0_2, s32, 4)) {
+            var_a0_2 += 1;
+            FIELD(var_s2, s32, 0) = (s32)(temp_s0_2 + FIELD(var_a2_2, s32, 0));
+            var_s2 += 4;
+            FIELD(var_s1, s32, 0) = (s32)FIELD(var_a2_2, s32, 4);
+            var_a2_2 = (u8 *)((u8 *)var_a2_2 + 8);
+            var_s1 += 4;
+        }
+        var_v1 = temp_s0_2 + temp_v0_2;
+    }
+    temp_v0_3 = (var_v1 + 0x3F) & ~0x3F;
+    F2_D_0076A708 = temp_v0_3;
+    F2_D_0076A718 = temp_v0_3;
+    F2_D_0076A70C = F2_D_0076A718;
+    F2_D_0076A718 = F2_func_006B53D0();
+    F2_D_0076A710 = F2_D_0076A718;
+    F2_D_0076A718 = F2_func_006B5440();
+    F2_D_0076A714 = F2_D_0076A718;
+    temp_v0_4 = F2_func_006B5E40((u8 *) D_0023BFB8);
+    D_0023BFC0 = NULL;
+    F2_D_0076A718 = temp_v0_4;
+    D_0023BFC4 = NULL;
+    F2_D_0024B240 = 0;
+    D_0023BFB4 = 0;
+    if (F2_D_0076A6B0 != 0) {
+        D_0023BFC0 = (u8 *) F2_D_0076A6F0;
+    }
+    if (F2_D_0076A6B4 != 0) {
+        D_0023BFC4 = (u8 *) F2_D_0076A6F4;
+    }
+    if (FIELD(F2_D_0076A6A0, s32, 0) != 0) {
+        F2_D_0024B240 = FIELD(F2_D_0076A6E0, s32, 0);
+    }
+    if (F2_D_0076A6B8 != 0) {
+        D_0023BFB4 = F2_D_0076A6F8;
+    }
+    D_0048BF60.unkAC = 0;
+    D_0048BF60.unkAD = 0;
+    *D_0030664C = F2_D_0024B240;
+}
+#endif
 #endif
 
 extern u32 D_0048BBC0[];

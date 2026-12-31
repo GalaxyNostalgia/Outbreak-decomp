@@ -276,6 +276,7 @@ void func_005CEBF0(void) {
 /* State 12, online: how it ended (gametask.c's func_005CECA0); if the line is down, a picture says so. */
 void func_005CF250(void);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_005CF250(void) {
     GameState *g = &D_0048BF60;
 
@@ -478,6 +479,285 @@ void func_005CF250(void) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_002F88B6[];
+extern u8 F2_D_001B3FA0[];
+void F2_func_001C2920(void);
+void F2_func_001C2930(void);
+s32 F2_func_001CE640(void);
+void F2_func_0034DBC0(s32 arg0);
+s32 F2_func_0034E530(s32 arg0);
+void func_001AEC40(s32 arg0);
+s32 func_001AECB0(void);
+void func_001AEE30(void);
+void func_001B3960(void);
+void func_0034A970(void);
+s32 func_0034B080(s32 x);
+
+void func_005CF250(void) {
+    s16 temp_v0;
+    s16 temp_v1;
+    s16 temp_v1_2;
+
+    s8 var_v1;
+
+    switch (D_0048BF60.step) {
+    case 0:
+        if (((s8)D_0048BF60.unkCC[1] < 0) || (F2_func_001CE640() == 0)) {
+            func_001AEE30();
+            *D_002F88B3 = (u8)D_00306590.unk1A;
+            *D_002F88B6 = func_0034B080((s32)D_00306590.unk1A);
+            if ((s8)D_0048BF60.unkCC[1] < 0) {
+                if ((s8)D_0048BF60.unkCC[1] == -2) {
+                    func_001AEC00();
+                    var_v1 = 3;
+                    goto block_77;
+                }
+                goto block_8;
+            }
+            func_008244F0(2);
+block_8:
+            if ((D_0048BF60.unkA6 != 0) && (D_0048BF60.unkA7 != 0)) {
+                func_001AEC00();
+                var_v1 = 3;
+block_77:
+                D_0048BF60.step = var_v1;
+            } else {
+                func_001AEC00();
+                if (D_00306590.unk1A != 6) {
+                    D_0048BF60.step = 6;
+                    func_001AD470();
+                    return;
+                }
+                D_0048BF60.step = 0xD;
+                func_001AD470();
+                return;
+            }
+        } else {
+        default:;
+        }
+        break;
+    case 1:
+        if (func_001B9EB0() != 0) {
+            func_001AE8E0(0);
+            var_v1 = D_0048BF60.step + 1;
+            goto block_77;
+        }
+        break;
+    case 2:
+        func_001AC210();
+        func_001AD470();
+        func_003419C0();
+        func_005CE710(0xD);
+        break;
+    case 3:
+        if ((s8)D_0048BF60.unkCC[1] < 0) {
+            func_005CEB60();
+            D_0048BF60.timer = 0x96;
+            D_0048BF60.step = 9;
+            func_001BA7A0(0xA);
+            return;
+        }
+        D_0048BF60.unk3B = 1;
+        func_0034A600();
+        D_0048BF60.timer = 0x96;
+        var_v1 = D_0048BF60.step + 1;
+        goto block_77;
+    case 4:
+        D_0048BF60.timer -= 1;
+        if ((func_0034A290() == 2) || (D_0048BF60.timer <= 0)) {
+            func_001AD1E0(0);
+            func_001BA870();
+            D_0048BF60.timer = 0;
+            var_v1 = D_0048BF60.step + 1;
+            goto block_77;
+        }
+        break;
+    case 5:
+        if (func_0034A2F0() == 0) {
+            func_00349E20();
+            var_v1 = 0xB;
+            D_0048BF60.timer = 0x1E;
+            goto block_77;
+        }
+        if (*D_003064D0 & 0x8000) {
+            func_001AD470();
+            D_00306590.unk3C = 0;
+            func_00349E20();
+            var_v1 = 0xB;
+            D_0048BF60.timer = 0x1E;
+            goto block_77;
+        }
+        break;
+    case 6:
+        if (F2_func_0034E530((s32)D_00306590.unk1A) != 0) {
+            func_0034A970();
+        } else {
+            func_0034A6F0();
+        }
+        D_0048BF60.timer = 0x96;
+        func_001BA870();
+        var_v1 = D_0048BF60.step + 1;
+        goto block_77;
+    case 7:
+        D_0048BF60.timer -= 1;
+        if ((func_0034A290() == 2) || (D_0048BF60.timer <= 0)) {
+            func_001AD1E0(0);
+            D_0048BF60.timer = 0;
+            var_v1 = D_0048BF60.step + 1;
+            goto block_77;
+        }
+        break;
+    case 8:
+        if (func_0034A2F0() == 0) {
+            func_00349E20();
+            var_v1 = 0xB;
+            D_0048BF60.timer = 0x1E;
+            goto block_77;
+        }
+        if (*D_003064D0 & 0x8000) {
+            func_001AD470();
+            D_00306590.unk3C = 0;
+            func_00349E20();
+            var_v1 = 0xB;
+            D_0048BF60.timer = 0x1E;
+            goto block_77;
+        }
+        break;
+    case 9:
+        if (D_0048BF60.timer != 0) {
+            D_0048BF60.timer -= 1;
+        }
+        if ((D_0048BF60.timer < 0x1F) && ((*D_003064D0 & 0xFFF0) || (D_0048BF60.timer == 0))) {
+            D_0048BF60.step += 1;
+            func_001BA7A0(9);
+            D_0048BF60.timer = 0xA;
+        }
+        func_005CEBF0();
+        break;
+    case 0xA:
+        temp_v0 = D_0048BF60.timer - 1;
+        D_0048BF60.timer = temp_v0;
+        if (((s16)(temp_v0)) == 0) {
+            func_005CEBC0();
+            var_v1 = D_0048BF60.step + 1;
+            goto block_77;
+        }
+        func_005CEBF0();
+        break;
+    case 0xB:
+        temp_v1 = D_0048BF60.timer - 1;
+        D_0048BF60.timer = temp_v1;
+        if (((s16)(temp_v1)) <= 0) {
+            func_001AC210();
+            func_001AD470();
+            func_003419C0();
+            D_0048BF60.timer = 0;
+            var_v1 = D_0048BF60.step + 1;
+            goto block_77;
+        }
+        break;
+    case 0xC:
+        if ((s8)D_0048BF60.unkCC[1] == -2) {
+            func_001B9E90();
+            func_001BA870();
+            func_001BA0F0(0);
+            func_001BA0B0(1, 1);
+            func_001CFC50();
+            func_005CE710(0xF);
+            return;
+        }
+        func_005CE710(0xD);
+        break;
+    case 0xD:
+        func_001ADA60(0, 0, (char *)D_0070A7D0, 0);
+        D_0048BF60.timer = 0x96;
+        D_0048BF60.step += 1;
+    case 0xE:
+        D_0048BF60.timer -= 1;
+        if ((func_001ADBA0(0) != 0) || (D_0048BF60.timer == 0)) {
+            func_0034A480(0);
+            D_0048BF60.timer = 0x96;
+            var_v1 = D_0048BF60.step + 1;
+            goto block_77;
+        }
+        break;
+    case 0xF:
+        D_0048BF60.timer -= 1;
+        if ((func_0034A290() == 2) || (D_0048BF60.timer == 0)) {
+            func_001ADC30(0);
+            var_v1 = D_0048BF60.step + 1;
+            goto block_77;
+        }
+        break;
+    case 0x10:
+        if (func_0034A2F0() == 0) {
+            D_00306590.unk3C = 0;
+            func_00349E20();
+            D_0048BF60.timer = 0xA;
+            var_v1 = D_0048BF60.step + 1;
+            goto block_77;
+        }
+        if (*D_003064D0 & 0x8000) {
+            func_001AD470();
+            D_00306590.unk3C = 0;
+            func_00349E20();
+            D_0048BF60.timer = 0xA;
+            var_v1 = D_0048BF60.step + 1;
+            goto block_77;
+        }
+        break;
+    case 0x11:
+        temp_v1_2 = D_0048BF60.timer - 1;
+        D_0048BF60.timer = temp_v1_2;
+        if (((s16)(temp_v1_2)) == 0) {
+            func_001AEC40((s32)F2_D_001B3FA0);
+            F2_func_0034DBC0((s32)FIELD(((u8 *)&D_00476DD0->unkB98 + (D_0048BF60.unk1D * 0x1100)), u8, 0));
+            D_0048BF60.timer = 0x96;
+            var_v1 = D_0048BF60.step + 1;
+            goto block_77;
+        }
+        break;
+    case 0x12:
+        D_0048BF60.timer -= 1;
+        if ((func_001ADBA0(0) == 1) || (D_0048BF60.timer == 0)) {
+            func_0034A480(FIELD(((u8 *)&D_00476DD0->unkB98 + (D_0048BF60.unk1D * 0x1100)), u8, 0) + 1);
+            D_0048BF60.timer = 0x96;
+            var_v1 = D_0048BF60.step + 1;
+            goto block_77;
+        }
+        break;
+    case 0x13:
+        D_0048BF60.timer -= 1;
+        if ((func_0034A290() == 2) || (D_0048BF60.timer == 0)) {
+            F2_func_001C2920();
+            func_001ADC30(0);
+            var_v1 = D_0048BF60.step + 1;
+            goto block_77;
+        }
+        break;
+    case 0x14:
+        if (func_0034A2F0() == 0) {
+            D_00306590.unk3C = 0;
+            func_00349E20();
+            var_v1 = 0xB;
+            D_0048BF60.timer = 0x1E;
+            goto block_77;
+        }
+        F2_func_001C2930();
+        if (*D_003064D0 & 0x8000) {
+            func_001AECB0();
+            func_001B3960();
+            D_00306590.unk3C = 0;
+            func_00349E20();
+            var_v1 = 0xB;
+            D_0048BF60.timer = 0x1E;
+            goto block_77;
+        }
+        break;
+    }
+}
+#endif
 #endif
 
 /* Reads the screen's textures. */

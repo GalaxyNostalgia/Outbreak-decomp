@@ -591,6 +591,7 @@ extern char D_0070DFF0[];
 extern char D_0070DFF8[];
 
 /* Whether to leave the game: asks (no is marked first), then waits for the fade. */
+#ifndef VERSION_F2
 void func_006BA610(void) {
     MapScreen *m;
     Ctrl *c;
@@ -679,3 +680,102 @@ void func_006BA610(void) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_00306646[];
+s32 F2_func_001C2E20(void);
+void F2_func_001C6870(void);
+void F2_func_001C6940(void);
+void F2_func_00351EF0(void);
+void F2_func_0058FD10(s32 arg0);
+void F2_func_006CA1C0(void);
+s32 func_001AD190(s32 n);
+s32 func_001AD1E0(s32 n);
+void func_001AEC40(s32 arg0);
+s32 func_001AECB0(void);
+
+void func_006BA610(void) {
+    s32 temp_a0;
+    s32 var_v1;
+    s32 var_v1_2;
+
+    u16 temp_s0;
+
+    temp_s0 = FIELD(&D_0048BF60, u16, 0xC0);
+    switch (D_00720BE0.unk0[0]) {
+    case 0:
+        func_001AD190(0);
+        func_001AD190(0);
+        func_006AC8A0();
+        func_006B95C0();
+        func_0034E1C0();
+        F2_func_001C6870();
+        D_00720BE0.unk0[1] = 1;
+        D_00720BE0.unk0[0] += 1;
+        func_001AEC40((s32)F2_func_006CA1C0);
+    case 1:
+        temp_a0 = D_003063E0.pressed | D_003063E0.repeat;
+        var_v1 = temp_a0 & 4;
+        if (temp_a0 & 8) {
+            if (D_00720BE0.unk0[1] == 0) {
+                func_001B6EC0();
+                D_00720BE0.unk0[1] = 1;
+                return;
+            }
+            var_v1 = temp_a0 & 4;
+            goto block_10;
+        }
+block_10:
+        var_v1_2 = temp_s0 & 0xFFFF;
+        if (var_v1 != 0) {
+            if (D_00720BE0.unk0[1] == 1) {
+                func_001B6EC0();
+                D_00720BE0.unk0[1] = 0;
+                return;
+            }
+            var_v1_2 = temp_s0 & 0xFFFF;
+            goto block_14;
+        }
+block_14:
+        if (var_v1_2 & 0x20) {
+            if (D_00720BE0.unk0[1] == 1) {
+                F2_func_00351EF0();
+                F2_func_001C6940();
+                F2_func_0058FD10(1);
+                func_001AD1E0(0);
+                func_001AD1E0(0);
+                func_001B6EB0();
+                func_001AECB0();
+                D_0048BF60.unkC7[0] = 0;
+                D_0048BF60.unkC4 = 0;
+                func_006AE930();
+                func_006AB4E0(0);
+                return;
+            }
+            func_001B6EA0();
+            D_00720BE0.unk33C1 = *D_00306646;
+            func_001C0940(3, 1);
+            func_001AECB0();
+            D_00720BE0.unk0[0] += 1;
+            return;
+        }
+    case 3:
+        break;
+    case 2:
+        if (F2_func_001C2E20() == 0) {
+            if (func_001BF5B0() >= 0) {
+                F2_func_00351EF0();
+                F2_func_001C6940();
+                func_001AD1E0(0);
+                func_001AD1E0(0);
+                D_0048BF60.unkC7[0] = 0;
+                D_0048BF60.unkC4 = 0;
+                func_006AE930();
+                func_006AB4E0(0);
+                return;
+            }
+            D_00720BE0.unk0[0] = 0;
+        }
+        break;
+    }
+}
+#endif

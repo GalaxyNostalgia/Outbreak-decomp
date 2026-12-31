@@ -1453,16 +1453,11 @@ void func_0057BFF0(Thing *t) {
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
 void func_0057BFF0(Thing *t) {
-    u8 *temp_a1;
-    s32 temp_a2;
-
     if (t->hp <= 0) {
         t->unk32 = 0xFF;
     }
-    temp_a2 = t->set;
-    temp_a1 = D_0071A075 + (temp_a2 * 0x60);
-    *temp_a1 |= 0x10;
-    ((s16 (*)(Thing *, u8 *, u8)) D_006D62A0[t->act[1]])(t, temp_a1, temp_a2);
+    *(D_0071A075 + (t->set * 0x60)) |= 0x10;
+    D_006D62A0[t->act[1]]((Thing *)t);
 }
 #endif
 
@@ -2602,9 +2597,9 @@ s32 func_0057E3E0(Thing *t) {
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
 s32 func_0057E3E0(Thing *t) {
-    s32 sp3C;
+    s32 sp3C[0x10];         /* (what is known: its address is handed on) */
     f32 sp34;
-    f32 sp30;
+    f32 sp30[0x10];         /* (what is known: its address is handed on) */
     f32 temp_f1;
     s32 temp_a2;
     s32 temp_v0;
@@ -2662,12 +2657,12 @@ s32 func_0057E3E0(Thing *t) {
     }
     if ((temp_a0 == 0) && (((s8)(var_a4)) == 1)) {
         if ((temp_a2 < 0x2000) && (temp_a2 >= -0x1FFF)) {
-            FIELD(&sp30, f32, 0) = FIELD(temp_a3, f32, 0x38);
-            FIELD(&sp30, f32, 4) = (f32) FIELD(temp_a3, f32, 0x3C);
-            FIELD(&sp30, f32, 8) = (f32) FIELD(temp_a3, f32, 0x40);
+            FIELD(sp30, f32, 0) = FIELD(temp_a3, f32, 0x38);
+            FIELD(sp30, f32, 4) = (f32) FIELD(temp_a3, f32, 0x3C);
+            FIELD(sp30, f32, 8) = (f32) FIELD(temp_a3, f32, 0x40);
             sp34 = t->pos[1];
-            func_00549860(t->pos, &sp30, 0x20FFFF, 0, &sp3C);
-            if (sp3C & 0x48) {
+            func_00549860(t->pos, sp30, 0x20FFFF, 0, sp3C);
+            if (sp3C[0] & 0x48) {
                 func_0057D650(t, 1U, 6U);
                 goto block_40;
             }

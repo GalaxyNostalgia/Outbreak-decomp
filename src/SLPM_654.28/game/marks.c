@@ -325,6 +325,7 @@ void func_0064E9F0(void);
 /* Things whose holder is gone (dead offline, out of the session online) are let go. */
 #ifndef VERSION_F2
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_0064E9F0(void) {
     s32 i;
 
@@ -353,6 +354,45 @@ void func_0064E9F0(void) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0064E9F0(void) {
+    s8 var_s0;
+    s8 var_s1;
+    u8 *temp_a0;
+    u8 *temp_a0_3;
+    u8 temp_a0_2;
+
+    u8 temp_a0_4;
+
+    if ((func_001AF510() != 0) && (func_001AF0A0() != 0)) {
+        var_s0 = 0;
+        if (func_001AF4D0() == 1) {
+            var_s1 = 0;
+            do {
+                temp_a0 = &D_0048AC10.unk0[var_s1];
+                temp_a0_2 = FIELD(temp_a0, u8, 0x210);
+                if ((temp_a0_2 != 0xFF) && (func_00634640(&D_00476DD0[temp_a0_2], 0) != 0)) {
+                    FIELD(temp_a0, u8, 0x210) = 0xFF;
+                    FIELD(((u8 *)(u8 *)&D_0048AC10 + (var_s1 * 2)), s16, 0x240) = -1;
+                    func_0064E940(var_s1, -1, 0, -1);
+                }
+                var_s1 += 1;
+            } while (var_s1 < 0x10);
+            return;
+        }
+        do {
+            temp_a0_3 = &D_0048AC10.unk0[var_s0];
+            temp_a0_4 = FIELD(temp_a0_3, u8, 0x210);
+            if ((temp_a0_4 != 0xFF) && (func_001AF110((s32)temp_a0_4) == 0)) {
+                FIELD(temp_a0_3, u8, 0x210) = 0xFF;
+                FIELD(((u8 *)(u8 *)&D_0048AC10 + (var_s0 * 2)), s16, 0x240) = -1;
+                func_0064E940(var_s0, -1, 0, -1);
+            }
+            var_s0 += 1;
+        } while (var_s0 < 0x10);
+    }
+}
+#endif
 #endif
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
 void func_0064E9F0(void) {
@@ -1838,6 +1878,7 @@ s32 func_005433A0(EnemySetRoom *e, Mark *m) {
 }
 
 #ifdef NON_MATCHING   /* ours saves the arguments across the empty callees */
+#ifndef VERSION_F2
 s32 func_005433B0(EnemySetRoom *e, Mark *m, s32 a, s32 b) {
     u8 when = b;
     s32 r = 0;
@@ -1858,6 +1899,31 @@ s32 func_005433B0(EnemySetRoom *e, Mark *m, s32 a, s32 b) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_005433B0(EnemySetRoom *e, Mark *m, s32 a, s32 b) {
+    s32 temp_s0;
+
+    s32 var_v0;
+
+    var_v0 = 0;
+    temp_s0 = b & 0xFF;
+    if (temp_s0 == 0) {
+        if (a & 0xFF) {
+        } else {
+            var_v0 = func_006A2330(e, m);
+        }
+    }
+    if (temp_s0 == 1) {
+        if (a & 0xFF) {
+            return var_v0;
+        }
+        var_v0 = func_006A23D0(e, m);
+
+        return var_v0;
+    }
+    return var_v0;
+}
+#endif
 #endif
 
 void func_0055D1B0(Mark *m);

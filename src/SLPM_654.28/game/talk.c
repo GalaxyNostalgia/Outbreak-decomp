@@ -513,6 +513,7 @@ void func_00686F10(void) {
 void func_00686DF0(s32 a);
 
 /* Runs our character's kind-3 talk entries. */
+#ifndef VERSION_F2
 void func_00686CF0(void) {
     TalkEntry *e;
     s32 i;
@@ -528,6 +529,30 @@ void func_00686CF0(void) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 D_007195A4;
+
+void func_00686CF0(void) {
+    s32 temp_a0;
+    s32 var_s0;
+
+    u8 *temp_v0;
+
+    D_007195A4 = -1;
+    var_s0 = 0;
+    do {
+        temp_v0 = (u8 *)(func_00685190((s32)D_00476DD0[D_0048BF60.unk1D].kind, var_s0, 0));
+        if ((temp_v0 != NULL) && (FIELD(temp_v0, s16, 0) >= 0) && (FIELD(temp_v0, s8, 2) == 3)) {
+            func_00686F80(&D_00476DD0[D_0048BF60.unk1D], (TalkEntry *)temp_v0);
+            temp_a0 = FIELD(((u8 *)&D_007194C0 + (FIELD(temp_v0, s8, 2) * 4)), s32, 0xC4);
+            if (temp_a0 != 0) {
+                func_00686DF0(temp_a0);
+            }
+        }
+        var_s0 += 1;
+    } while (var_s0 < 0xBB8);
+}
+#endif
 
 /* Each frame, character p's talking: its timers, and when it asks to talk (func_006859A0),
    picks what to say: a reply, a call, or one of its entries. */
@@ -1639,6 +1664,7 @@ extern char D_0070BF10[];
    only within 200 in height), its text from the room's speech data (players' or NPCs' part),
    its colour and name; 1 unless the text starts with D_0070BF08's mark. */
 #ifdef NON_MATCHING   /* first draft: the speech data's address arithmetic, registers */
+#ifndef VERSION_F2
 s32 func_00685590(DrawObjFull *p) {
     TalkEntry *e;
     Speech *s;
@@ -1739,6 +1765,143 @@ s32 func_00685590(DrawObjFull *p) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_00730710[];
+s8 F2_func_00692D90(u8 *arg0, s32 arg1, s32 arg2);
+
+s32 func_00685590(DrawObjFull *p) {
+    u8 frame[0x90];
+    s32 temp_a0;
+    s32 temp_a0_3;
+    s32 var_s2;
+    s32 var_s3;
+    s8 *temp_s0;
+    s8 *var_v0_2;
+    s8 var_v0_3;
+    u16 *var_s0;
+    u16 temp_v1_2;
+    u8 *var_s1;
+    u8 *var_s4;
+    u8 *var_v0;
+    u8 *temp_a0_2;
+
+    u8 *temp_v0;
+
+    if (D_0048BF60.unk28 != 0) {
+        return 0;
+    }
+    if (D_0048BF60.unkBD != 0) {
+        return 0;
+    }
+    if (D_0048BF60.unkB9 & 4) {
+        return 0;
+    }
+    if (p->active == 0) {
+        return 0;
+    }
+    if ((f32)0x5DC < func_00634380(p, D_00476DD0[D_0048BF60.unk1D].unk38)) {
+        return 0;
+    }
+    temp_a0 = D_0048BF60.unk1D * 0x1100;
+    if ((p->unk1E2 != FIELD(((u8 *)&D_00476DD0->unk1E2 + temp_a0), u16, 0)) && !(func_00191A70(p->unk38[1] - FIELD(((u8 *)&D_00476DD0->unk38[1] + temp_a0), f32, 0)) <= 100.0f)) {
+        return 0;
+    }
+    if (FIELD(p, s32, 0xDE4) != 0) {
+        var_s4 = F2_D_00730710;
+    } else {
+        if (p->type == 0) {
+            var_v0 = (u8 *)(func_00685190((s32)p->kind, FIELD(p, s32, 0xDC4) - 1, 1));
+        } else {
+            var_v0 = (u8 *)(func_00685190(8, FIELD(p, s32, 0xDC4) - 1, 1));
+        }
+        var_s4 = var_v0;
+    }
+    if (var_s4 == NULL) {
+        return 0;
+    }
+    temp_v0 = (u8 *)func_006854F0();
+    if (temp_v0 == NULL) {
+        return 0;
+    }
+    p->unkDBC = FIELD(var_s4, s16, 4);
+    FIELD(temp_v0, s16, 4) = (s16)FIELD(var_s4, s16, 4);
+    FIELD(temp_v0, s16, 6) = (s16)FIELD(var_s4, s16, 4);
+    if (FIELD(p, s32, 0xDE4) != 0) {
+        FIELD(temp_v0, s16, 8) = 0x270F;
+        FIELD(temp_v0, s8, 0x92) = (s8)((p->talkCmd & 0x7F) + 9);
+        var_v0_2 = (s8 *)(F2_func_001C18D0((s32)(s8)p->unkDB8[8], (s32)(u8)p->unkDC1));
+    } else {
+        if (p->type == 0) {
+            var_s1 = D_00306590.speech + 0x5C000 + (p->kind << 0xF);
+        } else {
+            var_s1 = D_00306590.speech + 0x7C000;
+        }
+        if (p->talkCmd != 0) {
+            FIELD(temp_v0, s16, 8) = 0x270F;
+            if (p->talkCmd & 0x80) {
+                var_v0_3 = (p->talkCmd & 0x7F) + 9;
+            } else {
+                var_v0_3 = (p->talkCmd & 0x7F) + 1;
+            }
+        } else {
+            var_v0_3 = 1;
+        }
+        FIELD(temp_v0, s8, 0x92) = var_v0_3;
+        var_v0_2 = (s8 *) (&var_s1[FIELD(&var_s1[FIELD((var_s1 + 4 + (FIELD(var_s4, u16, 2) * 8)), s32, 0)], s32, 0)] + 8);
+    }
+    FIELD(temp_v0, s8 *, 0x14) = var_v0_2;
+    FIELD(temp_v0, s16, 0x60) = (s16)FIELD(p, s32, 0xDC4);
+    FIELD(temp_v0, s8, 0xD) = 0;
+    if (p->type == 0) {
+        if (p->kind == D_0048BF60.unk1D) {
+            FIELD(temp_v0, s8, 0xD) = 1;
+        }
+    }
+    FIELD(temp_v0, s16, 0x58) = -1;
+    FIELD(temp_v0, DrawObjFull *, 0x5C) = p;
+    var_s2 = 1;
+    FIELD(temp_v0, s16, 0x58) = (s16)FIELD(var_s4, s16, 6);
+    FIELD(temp_v0, s8, 0x67) = 0;
+    temp_s0 = FIELD(temp_v0, s8 *, 0x14);
+    FIELD(frame, s8, 0x8F) = 0;
+    FIELD(frame, s8, 0x8E) = 0;
+    FIELD(frame, s8, 0x8D) = 0;
+    FIELD(frame, s8, 0x8C) = 0;
+    sprintf((char *)(frame + 0x8C), D_0070BF08);
+    if ((FIELD(temp_s0, s8, 0) == FIELD(frame, s8, 0x8C)) && (FIELD(temp_s0, s8, 1) == FIELD(frame, s8, 0x8D))) {
+        var_s2 = 0;
+        FIELD(temp_v0, s8, 0x67) = 1;
+    }
+    sprintf((char *)((u8 *)temp_v0 + 0x6A), D_0070BF10);
+    temp_a0_2 = (u8 *)temp_v0 + 0x6A;
+    if (temp_a0_2 != NULL) {
+        FIELD(temp_a0_2, s8, 2) = ((u8)p->unkB99 == 0) ? 0x3B : 0x3C;
+        if ((p->type == 0) && (p->kind == D_0048BF60.unk1D)) {
+            FIELD(temp_a0_2, s8, 2) = ((u8)p->unkB99 == 0) ? 0x39 : 0x3A;
+        }
+    }
+    if (FIELD(p, s32, 0xDE4) == 0) {
+        var_s3 = 0;
+        var_s0 = (u16 *)((u8 *)&var_s1[FIELD(var_s1, s32, 0)] + (FIELD(var_s4, u16, 2) * 0x10));
+        do {
+            temp_v1_2 = *var_s0;
+            if (temp_v1_2 != 0xFFFF) {
+                temp_a0_3 = temp_v1_2 & 0x7FFF;
+                if (temp_v1_2 & 0x8000) {
+                    func_00687E60(temp_a0_3, 1);
+                } else {
+                    func_00687E60(temp_a0_3, 0);
+                }
+            }
+            var_s3 += 1;
+            var_s0 = (u16 *)((u8 *)var_s0 + 2);
+        } while (var_s3 < 8);
+    } else {
+        FIELD(temp_v0, s16, 0x58) = F2_func_00692D90((u8 *) p, (s32)p->unkDB8[8], (s32)(u8)p->unkDC1);
+    }
+    return var_s2;
+}
+#endif
 #endif
 
 extern f32 D_00239CF0;          /* 0.3 */

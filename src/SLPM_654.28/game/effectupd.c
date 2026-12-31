@@ -287,7 +287,7 @@ void func_006217F0(Obj250L *p) {
 
 /* A flame at the muzzle keeps to it: the item's place and the way it points. */
 #ifndef VERSION_F2
-void func_00542290(Obj250L *p) {
+GAME_T(void, void *) func_00542290(Obj250L *p) {
     extern f32 D_00239E94;
     extern f32 D_00239CDC;          /* pi / 2 */
     DrawObjFull *o = p->target;
@@ -311,9 +311,9 @@ extern f32 D_00239CDC;
 extern f32 D_00239DD8;
 extern void *D_003967EC[][15];
 
-void func_00542290(Obj250L *p) {
+GAME_T(void, void *) func_00542290(Obj250L *p) {
     Vec3 v;
-    f32 sp30;
+    f32 sp30[0x10];         /* (what is known: its address is handed on) */
     u8 *temp_a1;
 
     u8 *temp_s0;
@@ -325,15 +325,16 @@ void func_00542290(Obj250L *p) {
         v.x += FIELD(temp_s0, f32, 0x200);
         v.y += FIELD(temp_s0, f32, 0x204);
         v.z += FIELD(temp_s0, f32, 0x208);
-        func_0018F7C0(&sp30);
-        func_0018FB70(D_00239DD8, &sp30);
-        func_0018FAD0(D_00239CDC, &sp30);
-        func_00190DB0(&sp30, (const f32 *)((u8 *)temp_s0 + 0x1C0));
-        func_00190ED0(p->unk50.m[0], &sp30);
+        func_0018F7C0(sp30);
+        func_0018FB70(D_00239DD8, sp30);
+        func_0018FAD0(D_00239CDC, sp30);
+        func_00190DB0(sp30, (const f32 *)((u8 *)temp_s0 + 0x1C0));
+        func_00190ED0(p->unk50.m[0], sp30);
         p->ofs[0] = FIELD(&v.x, f32, 0);
         p->ofs[1] = FIELD(&v.x, f32, 4);
         p->ofs[2] = FIELD(&v.x, f32, 8);
     }
+    return temp_s0;
 }
 #endif
 

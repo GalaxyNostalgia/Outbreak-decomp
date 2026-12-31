@@ -202,6 +202,7 @@ typedef struct {
    the last, -1 when there isn't one. */
 s8 func_005CD130(f32 *out, s8 a, s8 b, s8 c, s8 d);
 #ifdef NON_MATCHING   /* registers */
+#ifndef VERSION_F2
 s8 func_005CD130(f32 *out, s8 a, s8 b, s8 c, s8 d) {
     extern s32 *D_00306634[];
     s32 *w = D_00306634[0];
@@ -252,6 +253,91 @@ s8 func_005CD130(f32 *out, s8 a, s8 b, s8 c, s8 d) {
     out[2] += r * func_00340100(ang);
     return d + 1 == p[2];
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s8 func_005CD130(f32 *out, s8 a, s8 b, s8 c, s8 d) {
+    f32 temp_f20;
+    s32 *var_t4;
+    s32 temp_a5;
+    s32 temp_a6;
+    s32 temp_a6_2;
+    s32 var_a0;
+    s32 var_a1;
+    s64 temp_a1;
+    s64 temp_a3;
+    s64 temp_a7;
+    s64 temp_s0;
+    s64 temp_s3_2;
+    s64 var_a5;
+    s64 var_v0;
+    s8 temp_a0;
+    s8 temp_a2;
+    u8 *temp_v1;
+    u8 *temp_v0;
+    u8 *temp_v0_2;
+
+    u8 *var_s1;
+
+    var_v0 = -1;
+    temp_a6 = FIELD(D_00306590.rtp, s32, 0);
+    temp_v1 = D_00306590.rtp + 4;
+    if (temp_a6 == 0) {
+        return (s8) -1;
+    }
+    temp_a1 = (s8)(a);
+    var_a5 = 0;
+    var_a0 = 0 * 2;
+loop_3:
+    if (((((temp_a1 & 0xFFFF) << 8) | D_0048AEB0[temp_a1]) & 0xFFFF) == FIELD(&temp_v1[var_a0], u16, 0)) {
+        var_v0 = var_a5;
+    } else {
+        var_a5 += 1;
+        var_a0 = var_a5 * 2;
+        if (var_a5 != temp_a6) {
+            goto loop_3;
+        }
+    }
+    if (var_a5 == temp_a6) {
+        return (s8)((s8)(var_v0));
+    }
+    temp_v0 = temp_v1 + (temp_a6 * 4) + FIELD((temp_v1 + ((temp_a6 + var_v0) * 2)), u16, 0);
+    temp_a6_2 = FIELD(temp_v0, s32, 4);
+    temp_a5 = FIELD(temp_v0, s32, 0);
+    if ((temp_a5 * temp_a6_2) == 0) {
+        return -1;
+    }
+    temp_a7 = (s8)(c);
+    temp_a3 = (s8)(b);
+    var_a1 = 0;
+    var_t4 = (s32 *)((u8 *)temp_v0 + ((temp_a5 + 2) * 4));
+loop_16:
+    if (var_a1 < temp_a6_2) {
+        var_s1 = (u8 *)temp_v0 + *var_t4;
+        temp_a2 = FIELD(var_s1, s8, 0);
+        var_t4 = (s32 *)((u8 *)var_t4 + 4);
+        if (((temp_a2 != temp_a7) || (FIELD(var_s1, s8, 1) != temp_a3)) && ((temp_a2 != temp_a7) || (temp_a3 != -1))) {
+            var_a1 += 1;
+            goto loop_16;
+        }
+    }
+    if ((var_a1 == temp_a6_2) || (FIELD(var_s1, s8, 2) == 0)) {
+        return -1;
+    }
+    temp_s0 = (s8)(d);
+    temp_a0 = FIELD((temp_s0 + (u8 *)var_s1), s8, 3);
+    if (temp_a0 >= temp_a5) {
+        return -1;
+    }
+    temp_v0_2 = (u8 *)temp_v0 + FIELD(((temp_a0 * 4) + (u8 *)temp_v0), s32, 8);
+    FIELD(out, f32, 0) = FIELD(temp_v0_2, f32, 0);
+    FIELD(out, f32, 4) = (f32)FIELD(temp_v0_2, f32, 4);
+    FIELD(out, f32, 8) = (f32)FIELD(temp_v0_2, f32, 8);
+    temp_s3_2 = (s16)((func_001ADEF0(1) & 0xFFFF));
+    temp_f20 = (f32)((s32)(func_001ADEF0(1) & 0xFFFF) % 71);
+    FIELD(out, f32, 0) += temp_f20 * func_003400C0((s16)temp_s3_2);
+    FIELD(out, f32, 8) = (f32)(FIELD(out, f32, 8) + (temp_f20 * func_00340100((s16)temp_s3_2)));
+    return (temp_s0 + 1) == FIELD(var_s1, s8, 2);
+}
+#endif
 #endif
 
 /* The point nearest to pos of the way in room a from c (or a itself) to b. */
@@ -1318,9 +1404,35 @@ s32 func_0069C9C0(EnemySetRoom *e, Mark *m, s32 a, s32 b) {
 }
 #endif
 
+#ifndef VERSION_F2
 s32 func_006A1E40(EnemySetRoom *e, Mark *m, s32 a, s32 b) {
     HANDLER(func_005A0720, func_005A07C0);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_006A1E40(EnemySetRoom *e, Mark *m, s32 a, s32 b) {
+    s32 temp_s0;
+
+    s32 var_v0;
+
+    var_v0 = 0;
+    temp_s0 = b & 0xFF;
+    if (temp_s0 == 0) {
+        if (a & 0xFF) {
+        } else {
+            var_v0 = func_006A2330(e, m);
+        }
+    }
+    if (temp_s0 == 1) {
+        if (a & 0xFF) {
+            return var_v0;
+        }
+        var_v0 = func_006A23D0(e, m);
+
+        return var_v0;
+    }
+    return var_v0;
+}
+#endif
 
 /* The man of leeches (type 0x1B, scenario 3) goes through the ducts: from any of some rooms to any other. */
 typedef struct {

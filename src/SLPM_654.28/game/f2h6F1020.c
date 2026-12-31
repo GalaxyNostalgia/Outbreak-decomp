@@ -3543,7 +3543,7 @@ void F2_func_006F8DE0(u8 *arg0) {
 
 
 void F2_func_006F8DF0(DrawObjFull *arg0) {
-    s32 sp5C;
+    s32 sp5C[0x10];         /* (what is known: its address is handed on) */
     f32 temp_f0;
     f32 temp_f0_2;
     f32 var_f20;
@@ -3594,7 +3594,7 @@ void F2_func_006F8DF0(DrawObjFull *arg0) {
         arg0->unkFDC[0] = FIELD(temp_v0_2, f32, 0);
         arg0->unkFDC[1] = FIELD(temp_v0_2, f32, 4);
         arg0->unkFDC[2] = FIELD(temp_v0_2, f32, 8);
-        if ((func_00549860(arg0->unk38, arg0->unkFDC, 0x4FFFF, 0, &sp5C) == 1) || (arg0->unkF4[0x78] & 1)) {
+        if ((func_00549860(arg0->unk38, arg0->unkFDC, 0x4FFFF, 0, sp5C) == 1) || (arg0->unkF4[0x78] & 1)) {
             if ((s32)FIELD(arg0, u8, 0x103E) >= 2) {
                 var_s0 = 0;
                 var_s1 = 0;
@@ -3754,19 +3754,19 @@ void F2_func_006F93C0(DrawObjFull *arg0) {
 
 
 void F2_func_006F9420(DrawObjFull *arg0, u8 *arg1) {
-    s32 sp3C;
+    s32 sp3C[0x10];         /* (what is known: its address is handed on) */
 
     switch (arg0->unkFCD[6]) {
     case 0:
         arg0->unkFDC[0] = FIELD(arg1, f32, 0x38);
         arg0->unkFDC[1] = FIELD(arg1, f32, 0x3C);
         arg0->unkFDC[2] = FIELD(arg1, f32, 0x40);
-        if ((func_00549860(arg0->unk38, arg0->unkFDC, 0x4FFFF, 0, &sp3C) == 1) || (arg0->unkF4[0x78] & 1)) {
+        if ((func_00549860(arg0->unk38, arg0->unkFDC, 0x4FFFF, 0, sp3C) == 1) || (arg0->unkF4[0x78] & 1)) {
             arg0->unkFCD[6] = 1;
             func_00602250(arg0->unkFDC, (u8)((s8)(F2_func_00610390(arg0->unk38, -1, (s16)((s16)(func_00340140(arg0->unk38, (const f32 *)((u8 *)(u8 *)arg1 + 0x38))))))));
-            if (func_00549860(arg0->unk38, arg0->unkFDC, 0x4FFFF, 0, &sp3C) == 1) {
+            if (func_00549860(arg0->unk38, arg0->unkFDC, 0x4FFFF, 0, sp3C) == 1) {
                 func_00602250(arg0->unkFDC, (u8)((s8)(F2_func_00610380(arg0->unk38, -1))));
-                if (func_00549860(arg0->unk38, arg0->unkFDC, 0x4FFFF, 0, &sp3C) == 1) {
+                if (func_00549860(arg0->unk38, arg0->unkFDC, 0x4FFFF, 0, sp3C) == 1) {
                     arg0->unkFCD[6] = 0;
                     if (!(arg0->unkBA0 & 0x08000000)) {
                         if (arg0->way != 0) {
@@ -3806,7 +3806,7 @@ block_12:
         }
         break;
     case 1:
-        if ((func_00549860(arg0->unk38, arg0->unkFDC, 0x4FFFF, 0, &sp3C) == 1) || (arg0->unkF4[0x78] & 1)) {
+        if ((func_00549860(arg0->unk38, arg0->unkFDC, 0x4FFFF, 0, sp3C) == 1) || (arg0->unkF4[0x78] & 1)) {
             arg0->unkFCD[6] = 0;
         }
         if (func_00634380(arg0, arg0->unkFDC) < 20.0f) {

@@ -800,6 +800,7 @@ void func_00669960(Thing *t) {
 #endif
 #endif
 
+#ifndef VERSION_F2
 void func_006699E0(Thing *t) {
     DrawObjFull *o = t->target;
 
@@ -818,6 +819,27 @@ void func_006699E0(Thing *t) {
         func_00678E60(t, 0x57, 0);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006699E0(Thing *t) {
+    u8 *temp_s1;
+
+    temp_s1 = t->target;
+    func_0055C030(t, 1.0f);
+    if (temp_s1 == NULL) {
+        func_00677260(t);
+        return;
+    }
+    if (!(FIELD(temp_s1, s32, 0xBB8) & 0x800)) {
+        func_00677260(t);
+        return;
+    }
+    F2_func_00615DB0((u8 *)t, t->unkC44, F2_D_007267C8, 10.0f);
+    if (func_00679E60(t, (s16)((s16)((t->unk9A - t->rot[1]))), 0x400) != 0) {
+        t->act[2] += 1;
+        func_00678E60(t, 0x32, 0);
+    }
+}
+#endif
 
 #ifndef VERSION_F2
 void func_00669AB0(Thing *t) {
@@ -844,7 +866,7 @@ void func_00669AB0(Thing *t) {
     u8 *temp_s0;
 
     temp_s0 = t->target;
-    if ((s8)func_0055C030(t, 1.0f) > 0) {
+    if (((s8)(func_0055C030(t, 1.0f))) > 0) {
         t->act[2] += 1;
         t->parts[0x21] &= 1;
         func_00678E60(t, 0x33, 0);
@@ -858,7 +880,7 @@ void func_00669AB0(Thing *t) {
         func_00677260(t);
         return;
     }
-    F2_func_00615DB0((u8 *) t, t->unkC44, F2_D_007267C8, 10.0f);
+    F2_func_00615DB0((u8 *)t, t->unkC44, F2_D_007267C8, 10.0f);
 }
 #endif
 
@@ -916,7 +938,7 @@ void func_00669B80(Thing *t) {
         func_00678E60(t, 0x34, 0);
         return;
     }
-    F2_func_00615DB0((u8 *) t, t->unkC44, F2_D_007267C8, 10.0f);
+    F2_func_00615DB0((u8 *)t, t->unkC44, F2_D_007267C8, 10.0f);
 }
 #endif
 

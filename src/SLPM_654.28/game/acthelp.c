@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef VERSION_F2
+#include "room.h"
+#endif
 #include "options.h"
 #include "game.h"
 #include "object.h"
@@ -261,6 +264,7 @@ void func_00683D90(ActTask *t) {
 
 /* A door sliding: moved along its own z by a curve, with its sounds. */
 #ifdef NON_MATCHING   /* registers */
+#ifndef VERSION_F2
 void func_006841A0(ActTask *t) {
     DrawObjFull *o = t->who;
     CurveSound **snds;
@@ -317,6 +321,132 @@ void func_006841A0(ActTask *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s32 F2_D_00249F60[];
+extern u8 F2_D_00476DD0[];
+
+void func_006841A0(ActTask *t) {
+    u8 frame[0xC0];
+    Vec3 v;
+    CurveKey *temp_s3;
+    Mat44 *var_a1_3;
+    f32 temp_f2;
+    f32 temp_v0_2;
+    s16 temp_a0_2;
+    s16 var_v1;
+    s32 temp_a1;
+    s32 temp_a3;
+    s32 temp_s5;
+    s32 temp_s7;
+    s32 temp_v0;
+    s32 temp_v1;
+    s32 var_a0;
+    s32 var_a0_2;
+    s32 var_a1;
+    s32 var_s0;
+    u8 temp_a0;
+    u8 *temp_s2;
+    u8 *temp_s6;
+    u8 *var_a1_2;
+    u8 *var_a2;
+    u8 *var_a2_2;
+    u8 *var_a2_3;
+
+    u8 *var_a3;
+
+    temp_s6 = FIELD(t, u8 *, 0x28);
+    temp_a0 = FIELD(t, u8, 8);
+    switch (temp_a0) {
+    case 0:
+        FIELD(t, s16, 0xC) = 0;
+        var_a2 = (u8 *)(u8 *)t + 0x30;
+        FIELD(t, s16, 0xE) = 0;
+        var_a1 = 8;
+        FIELD(t, s16, 0x10) = 0;
+        FIELD(t, u8, 8) = (u8)(FIELD(t, u8, 8) + 1);
+        var_a3 = (u8 *)((FIELD(t, u8, 6) << 6) + (s32)&D_00470090 + 0x5540);
+        do {
+            var_a1 -= 1;
+            temp_v1 = FIELD(var_a3, s32, 4);
+            FIELD(var_a2, s32, 0) = (s32)FIELD(var_a3, s32, 0);
+            var_a3 = (u8 *)((u8 *)var_a3 + 8);
+            FIELD(var_a2, s32, 4) = temp_v1;
+            var_a2 = (u8 *)((u8 *)var_a2 + 8);
+        } while (var_a1 > 0);
+    case 1:
+        var_s0 = 0;
+        temp_s7 = F2_D_00249F60[(F2_D_00476DD0 + 0x890)[FIELD(t, u8, 6)]];
+        temp_s5 = (D_00306590.unkC == 0) ? 1 : 2;
+loop_20:
+        if (var_s0 >= temp_s5) {
+            return;
+        }
+        var_a1_2 = (u8 *)(u8 *)t + 0x30;
+        var_a0 = 8;
+        temp_s3 = &D_0023AF80[FIELD(temp_s6, u8, 0xBB1) + (FIELD(t, u8, 4) * 2)][FIELD(t, s16, 0xE)];
+        var_a2_2 = (u8 *)&D_00470090 + (FIELD(t, u8, 6) << 6) + 0x5540;
+        temp_a3 = temp_s3->frame;
+        temp_f2 = temp_s3->v;
+        do {
+            var_a0 -= 1;
+            temp_v0 = FIELD(var_a2_2, s32, 4);
+            FIELD(var_a1_2, s32, 0) = (s32)FIELD(var_a2_2, s32, 0);
+            var_a2_2 = (u8 *)((u8 *)var_a2_2 + 8);
+            FIELD(var_a1_2, s32, 4) = temp_v0;
+            var_a1_2 = (u8 *)((u8 *)var_a1_2 + 8);
+        } while (var_a0 > 0);
+        FIELD(frame, s32, 0xA4) = 0;
+        FIELD(frame, f32, 0xA0) = 0.0f;
+        FIELD(frame, f32, 0xA8) = (((FIELD(temp_s3, f32, 8) - temp_f2) * (f32)(FIELD(t, s16, 0xC) - temp_a3)) / (f32)(FIELD(temp_s3, s32, 0xC) - temp_a3)) + temp_f2;
+        func_001913A0(&v.x, (const f32 *)(frame + 0xA0), (const f32 *)((u8 *)(u8 *)t + 0x30));
+        FIELD(t, f32, 0x60) += v.x;
+        FIELD(t, f32, 0x68) += v.z;
+        temp_a1 = FIELD((temp_s7 + ((FIELD(temp_s6, u8, 0xBB1) + (FIELD(t, u8, 4) * 2)) * 4)), s32, 0);
+        if (temp_a1 != 0) {
+            temp_a0_2 = FIELD(t, s16, 0x10);
+            if (temp_a0_2 != -1) {
+                temp_s2 = (u8 *)(temp_a1 + (temp_a0_2 * 8));
+                if (FIELD(temp_s2, s32, 4) < FIELD(t, s16, 0xC)) {
+                    func_001B6FD0((f32 *)((u8 *)(u8 *)t + 0x60), FIELD(temp_s2, s32, 0));
+                    var_v1 = -1;
+                    if (FIELD(temp_s2, s32, 0xC) == -1) {
+                    } else {
+                        var_v1 = FIELD(t, s16, 0x10) + 1;
+                    }
+                    FIELD(t, s16, 0x10) = var_v1;
+                }
+            }
+        }
+        FIELD(t, s16, 0xC) += 1;
+        if (FIELD(temp_s3, s32, 0xC) < FIELD(t, s16, 0xC)) {
+            FIELD(t, s16, 0xE) += 1;
+            if (FIELD(temp_s3, s32, 0x14) == -1) {
+                FIELD(t, u8, 8) = (u8)(FIELD(t, u8, 8) + 1);
+                return;
+            }
+        }
+        var_s0 += 1;
+        goto loop_20;
+    case 2:
+        if (FIELD(t, u8, 4) == 0) {
+            var_a2_3 = (u8 *)(u8 *)t + 0x30;
+            var_a0_2 = 8;
+            var_a1_3 = &D_00470090.partMtx[FIELD(t, u8, 6)];
+            do {
+                var_a0_2 -= 1;
+                temp_v0_2 = FIELD(var_a2_3, f32, 4);
+                var_a1_3->m[0][0] = FIELD(var_a2_3, f32, 0);
+                var_a2_3 = (u8 *)((u8 *)var_a2_3 + 8);
+                var_a1_3->m[0][1] = temp_v0_2;
+                var_a1_3 = (Mat44 *)((u8 *)var_a1_3 + 8);
+            } while (var_a0_2 > 0);
+        }
+        func_005A7A60(FIELD(t, u8, 6));
+        func_005436F0(t);
+        break;
+    }
+}
+#endif
 #endif
 
 extern Vec3 D_006D79C0;         /* where it shines, from the hand */
@@ -455,9 +585,9 @@ u8 func_00558260(DrawObjFull *o, s16 turn) {
 u8 func_00558260(DrawObjFull *o, s16 turn) {
     Vec3 v2;
     Vec3 v;
-    s32 sp5C;
-    f32 sp50;
-    f32 sp40;
+    s32 sp5C[0x10];         /* (what is known: its address is handed on) */
+    f32 sp50[0x10];         /* (what is known: its address is handed on) */
+    f32 sp40[0x10];         /* (what is known: its address is handed on) */
     f32 var_f0;
 
     s64 temp_v1;
@@ -484,11 +614,11 @@ u8 func_00558260(DrawObjFull *o, s16 turn) {
     v.x += o->unk38[0];
     v.y += o->unk38[1];
     v.z += o->unk38[2];
-    if (func_005494C0(&v2.x, &v.x, &sp50, &sp40, -0x7000, 0, (u32 *)&sp5C) != 0) {
-        if (!(sp5C & 0x9000)) {
+    if (func_005494C0(&v2.x, &v.x, sp50, sp40, -0x7000, 0, (u32 *)sp5C) != 0) {
+        if (!(sp5C[0] & 0x9000)) {
             return 0;
         }
-        switch ((((u32)(sp5C & 0xFFFF0000) >> 0x10) & 0xF00)) {
+        switch ((((u32)(sp5C[0] & 0xFFFF0000) >> 0x10) & 0xF00)) {
         case 0x200:
             return 1;
         case 0x400:
@@ -497,7 +627,7 @@ u8 func_00558260(DrawObjFull *o, s16 turn) {
             return 3;
         }
     } else {
-        return (!(sp5C & 0x8000) ? 0 : 4) & 0xFF;
+        return (!(sp5C[0] & 0x8000) ? 0 : 4) & 0xFF;
     }
 }
 #endif
@@ -542,8 +672,8 @@ void func_00558440(DrawObjFull *o) {
     Vec3 v3;
     Vec3 v2;
     Vec3 v;
-    s32 sp8C;
-    f32 sp70;
+    s32 sp8C[0x10];         /* (what is known: its address is handed on) */
+    f32 sp70[0x10];         /* (what is known: its address is handed on) */
 
     f32 var_f0;
 
@@ -561,10 +691,10 @@ void func_00558440(DrawObjFull *o) {
     v2.x += o->unk38[0];
     v2.y += o->unk38[1];
     v2.z += o->unk38[2];
-    if (func_005494C0(&v3.x, &v2.x, &v4.x, &sp70, -1, 0, (u32 *)&sp8C) != 0) {
+    if (func_005494C0(&v3.x, &v2.x, &v4.x, sp70, -1, 0, (u32 *)sp8C) != 0) {
         v.x = 0.0f;
         v.y = 0.0f;
-        if (sp8C & 0x8000) {
+        if (sp8C[0] & 0x8000) {
             var_f0 = 141.0f;
         } else {
             var_f0 = 41.0f;

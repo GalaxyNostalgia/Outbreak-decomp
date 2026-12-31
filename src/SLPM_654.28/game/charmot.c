@@ -4,6 +4,9 @@
 #include "object.h"
 #include "motion.h"
 #include "model.h"
+#ifdef VERSION_F2
+#include "effect.h"
+#endif
 
 /* GAME.BIN: starting characters' motions by id (0x2000s: the common ones), with the variants
    for their condition and for carrying a heavy weapon. */
@@ -429,6 +432,7 @@ typedef struct {
 f32 func_00192740(s32 motion);
 
 /* The last frame of motion id's layer-0 (which 0) or layer-1 (1) motion. */
+#ifndef VERSION_F2
 f32 func_005A40D0(DrawObjFull *o, s32 id, u16 which) {
     MotInfo info;
     MotRef m;
@@ -453,6 +457,37 @@ f32 func_005A40D0(DrawObjFull *o, s32 id, u16 which) {
     row = (u16 *)set + (f & 0x7FFF);
     return func_00192740(set->anims[row[0x7D2] + which]);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+f32 func_005A40D0(DrawObjFull *o, s32 id, u16 which) {
+    u8 frame[0x60];
+    s32 temp_s0;
+    u16 var_s1;
+    u8 *temp_v0;
+
+    u8 *temp_v0_2;
+
+    temp_v0_2 = (u8 *)func_005A3E60(o, id);
+    FIELD((frame + 0x48), s16, 0) = (s16)FIELD(temp_v0_2, s16, 0);
+    FIELD((frame + 0x48), s16, 2) = (s16)FIELD(temp_v0_2, s16, 2);
+    FIELD((frame + 0x48), s16, 4) = (s16)FIELD(temp_v0_2, s16, 4);
+    FIELD((frame + 0x48), s16, 6) = (s16)FIELD(temp_v0_2, s16, 6);
+    func_005A3D10(o, (MotInfo *)(frame + 0x50), (MotRef *)(frame + 0x48));
+    temp_s0 = which & 0xFFFF;
+    switch (temp_s0) {
+    case 0:
+        var_s1 = FIELD(frame, u16, 0x5A);
+        break;
+    case 1:
+        var_s1 = FIELD(frame, u16, 0x58);
+        break;
+    }
+    temp_v0 = func_005A3FB0(o, FIELD(frame, s8, 0x50));
+    if (temp_v0 == NULL) {
+        return 0.0f;
+    }
+    return func_00192740((s32)FIELD(((((FIELD(((u8 *)temp_v0 + ((var_s1 & 0xFFFF & 0x7FFF) * 2)), u16, 0xFA4) & 0x7FFF) + temp_s0) * 2) + (u8 *)temp_v0), u16, 4));
+}
+#endif
 
 /* Where layer `which` is in motion id, mapped from its own frames (begin..end) onto id's
    (func_005A41B0..func_005A40D0). */
@@ -709,6 +744,7 @@ void *func_00620DB0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags
 void func_00622590(void *e);
 
 #ifdef NON_MATCHING   /* registers */
+#ifndef VERSION_F2
 void func_00565DA0(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed) {
     Mat44 **bones = (Mat44 **)((u8 *)o->model + 0x820);
     u8 *obj;
@@ -769,6 +805,147 @@ void func_00565DA0(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern void *D_003967EC[][15];
+extern u8 D_006D5C44[];
+extern u8 D_006D5C48[];
+extern u8 D_006D5C4C[];
+extern u8 D_006D5C50[];
+extern u8 D_006D5C54[];
+void F2_func_005B3D10(u8 *arg0, u8 *arg1);
+void func_005AEF10(DrawObjFull *o, f32 *pos);
+
+void func_00565DA0(s32 frame_, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed) {
+    u8 frame[0xB0];
+    Obj250L *temp_v0;
+    s32 temp_s1;
+    s32 var_s3;
+    u32 temp_v1;
+    u8 *temp_s2;
+    u8 *temp_s1_2;
+
+    u8 *temp_v1_2;
+
+    var_s3 = b;
+    temp_s2 = &o->model->unk0[0x820];
+    temp_v1 = a & 0xFFFF;
+    if (func_00543460(o, 1, (f32)frame_, speed) == 0) {
+        return;
+    }
+    if (temp_v1 >= 9) {
+        return;
+    }
+    switch (temp_v1) {
+    case 0: goto swNone_0;
+    case 1: goto swNone_1;
+    case 6: goto swNone_6;
+    case 3: goto swNone_3;
+    case 4: goto swNone_4;
+    case 5: goto swNone_5;
+    case 8: goto swNone_8;
+    case 7: goto swNone_7;
+    }
+swNone_0:;
+    if ((u8)D_0048BF60.unk60 == 0) {
+        func_0018F7C0((Mat44 *)(FIELD(frame, Mat44, 0x60).m[0]));
+        temp_s1 = (c & 0xFFFF) * 0x18;
+        func_0018FCA0(FIELD((D_006D5C44 + temp_s1), f32, 0), FIELD((D_006D5C40 + temp_s1), f32, 0), 0.0f, (Mat44 *)(frame + 0x60));
+        FIELD(frame, Mat44, 0x60).m[3][0] = FIELD((D_006D5C4C + temp_s1), f32, 0);
+        FIELD(frame, Mat44, 0x60).m[3][1] = FIELD((D_006D5C50 + temp_s1), f32, 0);
+        FIELD(frame, Mat44, 0x60).m[3][2] = FIELD((D_006D5C54 + temp_s1), f32, 0) + FIELD((D_006D5C48 + temp_s1), f32, 0);
+        func_00190CD0((Mat44 *)(FIELD(frame, Mat44, 0x60).m[0]), (const Mat44 *)(FIELD((temp_s2 + ((var_s3 & 0xFFFF) * 4)), f32 *, 0)));
+        func_0018FAB0((f32 *)(frame + 0xA0), (const Mat44 *)(frame + 0x60));
+        func_0018F830(1.0f, 1.0f, 1.0f, (Mat44 *)(FIELD(frame, Mat44, 0x60).m[0]));
+        func_005AC3D0(NULL, (Mat44 *)(FIELD(frame, Mat44, 0x60).m[0]), (f32 *)(frame + 0xA0), 1);
+        func_005AC6E0(o);
+        return;
+    }
+    if (o->type != 2) {
+        func_0018F7C0((Mat44 *)(FIELD(frame, Mat44, 0x60).m[0]));
+        temp_s1 = (c & 0xFFFF) * 0x18;
+        func_0018FCA0(FIELD((D_006D5C44 + temp_s1), f32, 0), FIELD((D_006D5C40 + temp_s1), f32, 0), 0.0f, (Mat44 *)(frame + 0x60));
+        FIELD(frame, Mat44, 0x60).m[3][0] = FIELD((D_006D5C4C + temp_s1), f32, 0);
+        FIELD(frame, Mat44, 0x60).m[3][1] = FIELD((D_006D5C50 + temp_s1), f32, 0);
+        FIELD(frame, Mat44, 0x60).m[3][2] = FIELD((D_006D5C54 + temp_s1), f32, 0) + FIELD((D_006D5C48 + temp_s1), f32, 0);
+        func_00190CD0((Mat44 *)(FIELD(frame, Mat44, 0x60).m[0]), (const Mat44 *)(FIELD((temp_s2 + ((var_s3 & 0xFFFF) * 4)), f32 *, 0)));
+        func_0018FAB0((f32 *)(frame + 0xA0), (const Mat44 *)(frame + 0x60));
+        func_0018F830(1.0f, 1.0f, 1.0f, (Mat44 *)(FIELD(frame, Mat44, 0x60).m[0]));
+        func_005AC3D0(NULL, (Mat44 *)(FIELD(frame, Mat44, 0x60).m[0]), (f32 *)(frame + 0xA0), 1);
+        func_005AC6E0(o);
+        return;
+    }
+    if (o->kind != 1) {
+        func_0018F7C0((Mat44 *)(FIELD(frame, Mat44, 0x60).m[0]));
+        temp_s1 = (c & 0xFFFF) * 0x18;
+        func_0018FCA0(FIELD((D_006D5C44 + temp_s1), f32, 0), FIELD((D_006D5C40 + temp_s1), f32, 0), 0.0f, (Mat44 *)(frame + 0x60));
+        FIELD(frame, Mat44, 0x60).m[3][0] = FIELD((D_006D5C4C + temp_s1), f32, 0);
+        FIELD(frame, Mat44, 0x60).m[3][1] = FIELD((D_006D5C50 + temp_s1), f32, 0);
+        FIELD(frame, Mat44, 0x60).m[3][2] = FIELD((D_006D5C54 + temp_s1), f32, 0) + FIELD((D_006D5C48 + temp_s1), f32, 0);
+        func_00190CD0((Mat44 *)(FIELD(frame, Mat44, 0x60).m[0]), (const Mat44 *)(FIELD((temp_s2 + ((var_s3 & 0xFFFF) * 4)), f32 *, 0)));
+        func_0018FAB0((f32 *)(frame + 0xA0), (const Mat44 *)(frame + 0x60));
+        func_0018F830(1.0f, 1.0f, 1.0f, (Mat44 *)(FIELD(frame, Mat44, 0x60).m[0]));
+        func_005AC3D0(NULL, (Mat44 *)(FIELD(frame, Mat44, 0x60).m[0]), (f32 *)(frame + 0xA0), 1);
+        func_005AC6E0(o);
+        return;
+    }
+    var_s3 = 0x12;
+    func_0018F7C0((Mat44 *)(FIELD(frame, Mat44, 0x60).m[0]));
+    temp_s1 = (c & 0xFFFF) * 0x18;
+    func_0018FCA0(FIELD((D_006D5C44 + temp_s1), f32, 0), FIELD((D_006D5C40 + temp_s1), f32, 0), 0.0f, (Mat44 *)(frame + 0x60));
+    FIELD(frame, Mat44, 0x60).m[3][0] = FIELD((D_006D5C4C + temp_s1), f32, 0);
+    FIELD(frame, Mat44, 0x60).m[3][1] = FIELD((D_006D5C50 + temp_s1), f32, 0);
+    FIELD(frame, Mat44, 0x60).m[3][2] = FIELD((D_006D5C54 + temp_s1), f32, 0) + FIELD((D_006D5C48 + temp_s1), f32, 0);
+    func_00190CD0((Mat44 *)(FIELD(frame, Mat44, 0x60).m[0]), (const Mat44 *)(FIELD((temp_s2 + ((var_s3 & 0xFFFF) * 4)), f32 *, 0)));
+    func_0018FAB0((f32 *)(frame + 0xA0), (const Mat44 *)(frame + 0x60));
+    func_0018F830(1.0f, 1.0f, 1.0f, (Mat44 *)(FIELD(frame, Mat44, 0x60).m[0]));
+    func_005AC3D0(NULL, (Mat44 *)(FIELD(frame, Mat44, 0x60).m[0]), (f32 *)(frame + 0xA0), 1);
+    func_005AC6E0(o);
+    return;
+swNone_1:;
+    o->unkBA0 |= 0x80000000;
+    func_0062CDA0(o);
+    return;
+swNone_6:;
+    if (D_00306590.unk1A != 0x1B) {
+        return;
+    }
+    if (D_00306590.unk1C != 0xF) {
+        return;
+    }
+    func_005B8FB0(o, var_s3 & 0xFFFF);
+    return;
+swNone_3:;
+    func_005B93D0(o, var_s3 & 0xFFFF);
+    return;
+swNone_4:;
+    temp_v1_2 = *D_003967EC[o->unkC7C];
+    if (temp_v1_2 == NULL) {
+        return;
+    }
+    func_0055E400(o, (f32 *)((u8 *)temp_v1_2 + 0x1C0), (u16)o->unkCA8 - 1);
+    return;
+swNone_5:;
+    temp_s1_2 = *D_003967EC[o->unkC7C];
+    if (temp_s1_2 == NULL) {
+        return;
+    }
+    func_0018F7C0((Mat44 *)(FIELD(frame, Mat44, 0x60).m[0]));
+    func_00190F00((Mat44 *)(frame + 0x60), (Mat44 *) o->unk50);
+    temp_v0 = func_00620DB0((Mat44 *)(frame + 0x60), (f32 *)(frame + 0xA0), 0xFF, var_s3 & 0xFFFF, 0, 0x1A193, func_00622590);
+    if (temp_v0 == NULL) {
+        return;
+    }
+    temp_v0->target = o;
+    temp_v0->from = temp_s1_2;
+    return;
+swNone_8:;
+    F2_func_005B3D10((u8 *) o, (u8 *) *D_003967EC[o->unkC7C]);
+    return;
+swNone_7:;
+    func_005AEF10(o, o->unk38);
+    return;
+}
+#endif
 #endif
 
 void func_00566090(s32 frame, DrawObjFull *o, s32 what, f32 speed) {
@@ -4675,6 +4852,7 @@ L0056A420:;
 
 /* The rest of the players' motion events, by layer 1's motion. */
 #ifdef NON_MATCHING   /* a transliteration of the original's compare chain */
+#ifndef VERSION_F2
 void func_0056E7D0(DrawObjFull *o, f32 speed) {
     s32 v1, a0, a2, a3, t0, c;
     f32 f12 = speed;
@@ -5292,6 +5470,262 @@ L0056F210:;
 L0056F214:;
     return;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0056E7D0(DrawObjFull *o, f32 speed) {
+    switch (o->unk212) {
+    case 0xA9:
+        func_00565790(8, o, 0, speed);
+        func_00565790(0x18, o, 0, speed);
+        func_00565790(0x62, o, 0, speed);
+        func_00565790(0x7E, o, 0, speed);
+        break;
+    case 0xAC:
+        func_00565790(0x1D, o, 0, speed);
+        func_00565790(0x32, o, 0, speed);
+        break;
+    case 0xAD:
+        func_00565790(0x27, o, 0, speed);
+        func_00565790(0x48, o, 0, speed);
+        func_00565790(0x71, o, 0, speed);
+        func_00565790(0x96, o, 0, speed);
+        break;
+    case 0xAE:
+        func_00565790(0xC, o, 0, speed);
+        func_00565790(0x46, o, 0, speed);
+        func_00565790(0x68, o, 0, speed);
+        func_00565790(0x8D, o, 0, speed);
+        break;
+    case 0xB9:
+        func_00565790(0xA, o, 0, speed);
+        func_00565790(0x2A, o, 0, speed);
+        break;
+    case 0xBC:
+        func_00565790(0x2C, o, 0, speed);
+        break;
+    case 0xBD:
+        func_00565790(6, o, 0, speed);
+        func_00565790(0x33, o, 0, speed);
+        func_00565790(0x54, o, 0, speed);
+        func_00565790(0x86, o, 0, speed);
+        break;
+    case 0xBE:
+        func_00565790(0x37, o, 0, speed);
+        func_00565790(0x52, o, 0, speed);
+        func_00565790(0x86, o, 0, speed);
+        func_00565790(0xA3, o, 0, speed);
+        break;
+    case 0xF2:
+        func_00565DA0(0x1A, o, 0, 0xC, 1, speed);
+        break;
+    case 0xF3:
+        func_005658B0(0, o, 2, 3, speed);
+        func_00565C80(0xA, o, 0, 0x7A, speed);
+        break;
+    case 0xD8:
+        func_00565790(0xA, o, 0, speed);
+        break;
+    case 0xD9:
+        func_00565790(0x17, o, 0, speed);
+        break;
+    case 0xF5:
+        func_00565790(0x22, o, 0, speed);
+        func_00565790(0x42, o, 0, speed);
+        break;
+    case 0xF6:
+        func_00565790(0x24, o, 0, speed);
+        func_00565790(0x4A, o, 0, speed);
+        func_00565790(0x6E, o, 0, speed);
+        func_00565790(0xA2, o, 0, speed);
+        func_005658B0(0x14, o, 0, 0x15, speed);
+        func_00565C80(0x14, o, 0, 0xC9, speed);
+        func_005658B0(0x2A, o, 0, 0x15, speed);
+        func_00565C80(0x2A, o, 0, 0xCA, speed);
+        break;
+    case 0x160:
+        func_00565790(0x16, o, 0, speed);
+        func_00565790(0x36, o, 0, speed);
+        break;
+    case 0x161:
+        func_00565790(0x18, o, 0, speed);
+        func_00565790(0x2E, o, 0, speed);
+        func_00565790(0x8C, o, 0, speed);
+        break;
+    case 0x162:
+        func_00565790(0x14, o, 0, speed);
+        break;
+    case 0x164:
+        func_00565790(8, o, 0, speed);
+        func_00565790(0x12, o, 0, speed);
+        func_00565790(0x21, o, 0, speed);
+        break;
+    case 0x169:
+        func_00565790(0x16, o, 0, speed);
+        func_00565790(0x22, o, 0, speed);
+        func_00565790(0x36, o, 0, speed);
+        func_00565790(0x52, o, 0, speed);
+        break;
+    case 0x16D:
+        func_00565790(0x23, o, 0, speed);
+        func_00565790(0x120, o, 0, speed);
+        break;
+    case 0x16E:
+        func_00565790(0x22, o, 0, speed);
+        func_00565790(0xE6, o, 0, speed);
+        break;
+    case 0x185:
+        func_00565790(0x10, o, 0, speed);
+        func_00565790(0x24, o, 0, speed);
+        break;
+    case 0x186:
+        func_00565790(0x18, o, 0, speed);
+        func_00565790(0x28, o, 0, speed);
+        break;
+    case 0x18D:
+        func_00565DA0(0x14, o, 8, 0, 0, speed);
+        break;
+    case 0x1B5:
+        func_00565790(8, o, 0, speed);
+        func_00565790(0x17, o, 0, speed);
+        break;
+    case 0x1B8:
+        func_00565790(0xC, o, 0, speed);
+        func_00565790(0x20, o, 0, speed);
+        break;
+    case 0x1BD:
+        func_00565790(0x20, o, 0, speed);
+        func_00565790(0x2E, o, 0, speed);
+        break;
+    case 0x1BE:
+        func_00565790(0x10, o, 0, speed);
+        func_00565790(0x24, o, 0, speed);
+        break;
+    case 0x1F4:
+        func_00565790(2, o, 2, speed);
+        func_00565790(0x22, o, 0, speed);
+        func_00565790(0x25, o, 0, speed);
+        break;
+    case 0x34B:
+        func_00565790(0, o, 2, speed);
+        break;
+    case 0x2E6:
+        func_00565790(0x16, o, 0, speed);
+        func_00565790(0x22, o, 0, speed);
+        func_00565790(0x58, o, 2, speed);
+        break;
+    case 0x2E7:
+        func_00565790(0x1C, o, 0, speed);
+        func_00565790(0x30, o, 0, speed);
+        break;
+    case 0x2E8:
+        func_00565790(0x15, o, 0, speed);
+        break;
+    case 0x2E9:
+        func_00565790(0xDA, o, 0, speed);
+        func_005658B0(0x60, o, 0, 6, speed);
+        break;
+    case 0x2EA:
+        func_00565790(0x3E, o, 0, speed);
+        func_00565790(0x9B, o, 0, speed);
+        break;
+    case 0x2EB:
+        func_00565790(0x46, o, 0, speed);
+        func_00565790(0xA6, o, 0, speed);
+        break;
+    case 0x2EC:
+        func_00565790(0x56, o, 0, speed);
+        func_00565790(0xAC, o, 0, speed);
+        break;
+    case 0x2ED:
+        func_00565790(0x46, o, 0, speed);
+        func_00565790(0x96, o, 0, speed);
+        break;
+    case 0x2EE:
+        func_00565790(0, o, 0, speed);
+        func_00565790(0x41, o, 0, speed);
+        func_00565790(0x8C, o, 0, speed);
+        break;
+    case 0x2EF:
+        func_00565790(0x5A, o, 0, speed);
+        break;
+    case 0x2F0:
+        func_00565790(0x20, o, 0, speed);
+        break;
+    case 0x2F1:
+        func_00565790(0xA, o, 0, speed);
+        break;
+    case 0x2F2:
+        func_00565790(0x1A, o, 0, speed);
+        break;
+    case 0x2F3:
+        func_00565790(0x14, o, 0, speed);
+        break;
+    case 0x2F5:
+        func_00565790(0x4E, o, 0, speed);
+        func_00565790(0x88, o, 0, speed);
+        break;
+    case 0x2F6:
+        func_00565790(0x12, o, 0, speed);
+        break;
+    case 0x2F7:
+        func_00565790(0x10, o, 0, speed);
+        break;
+    case 0x2F9:
+        func_00565790(0xA, o, 0, speed);
+        break;
+    case 0x2FA:
+        func_00565790(0xA, o, 0, speed);
+        break;
+    case 0x2F8:
+        func_00565790(0xE, o, 0, speed);
+        func_00565790(0x14, o, 0, speed);
+        func_00565790(0x1E, o, 0, speed);
+        break;
+    case 0x2FE:
+        func_00565790(0x36, o, 0, speed);
+        func_00565790(0x3C, o, 0, speed);
+        break;
+    case 0x2FF:
+        func_005658B0(0x82, o, 0, 6, speed);
+        break;
+    case 0x318:
+        func_00565790(0x48, o, 0, speed);
+        func_00565790(0x60, o, 0, speed);
+        func_00565790(0x7D, o, 0, speed);
+        break;
+    case 0x319:
+        func_00565790(0x3C, o, 0, speed);
+        func_00565790(0x3F, o, 0, speed);
+        break;
+    case 0x352:
+        func_00565C20(0x20, o, 0x32, speed);
+        break;
+    case 0x355:
+        func_00565790(0x19, o, 0, speed);
+        break;
+    case 0x357:
+        func_00565790(0x19, o, 0, speed);
+        break;
+    case 0x358:
+        func_00565790(0x14, o, 0, speed);
+        break;
+    case 0x35B:
+        func_00565790(0x1C, o, 0, speed);
+        break;
+    case 0x35F:
+        func_00565790(0xA, o, 0, speed);
+        break;
+    case 0x394:
+        func_00565C20(0x44, o, 0x3F, speed);
+        break;
+    case 0x395:
+        func_00565C20(0, o, 0x3F, speed);
+        break;
+    case 0x39E:
+        func_00565790(6, o, 0, speed);
+        break;
+    }
+}
+#endif
 #endif
 
 /* Motion events of one character's own motions (layer 1's, then layer 0's). */

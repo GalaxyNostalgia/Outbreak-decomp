@@ -4,6 +4,15 @@
 #include "game.h"
 #include "item.h"
 
+/* File 2 says how many slots there is room for. */
+#ifdef VERSION_F2
+#define SLOTS8 , 8
+#define F2_SLOTS , s32 room
+#else
+#define SLOTS8
+#define F2_SLOTS
+#endif
+
 /* SINGLE.BIN: what a partner thinks of an item lying about: leave it, take it, or take it for one
    of its own. */
 
@@ -52,7 +61,7 @@ s32 func_005C1CD0(DrawObjFull *obj, s32 item);
 f32 func_00636540();            /* (our own player's virus gauge) */
 u8 func_008360C0(DrawObjFull *obj, u16 id);
 u8 func_00836150(DrawObjFull *obj, u8 slot);
-s32 func_00836BD0(DrawObjFull *obj, u8 *slots);
+s32 func_00836BD0(DrawObjFull *obj, u8 *slots F2_SLOTS);
 
 /* How many slots an item takes. */
 #define SIZE(i) (func_00583EA0(i, 0x20000) ? 2 : 1)
@@ -165,7 +174,7 @@ s8 func_00833740(DrawObjFull *obj, u8 item, u8 *out) {
     if (obj->unkB98 == 6) {
         room = 8;
     }
-    n = func_00836BD0(obj, slots);
+    n = func_00836BD0(obj, slots SLOTS8);
     for (i = 0; i < n; i++) {
         u8 *p = &slots[i];
         if (*p == 0) {
@@ -298,7 +307,7 @@ s8 func_00833C90(DrawObjFull *obj, u8 item, u8 *out) {
     if (func_00583EA0(item, 2)) {
         u8 gun = 0;
         s16 most = -1;
-        s32 n = func_00836BD0(obj, slots);
+        s32 n = func_00836BD0(obj, slots SLOTS8);
 
         for (i = 0; i < n; i++) {
             u8 *p = &slots[i];

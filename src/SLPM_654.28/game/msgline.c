@@ -228,6 +228,7 @@ loop_9:
 
 /* Takes a text's lines off the screen. */
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_00687BD0(s32 kind, s32 id) {
     u8 *file;
     LineEntry *e;
@@ -255,6 +256,53 @@ void func_00687BD0(s32 kind, s32 id) {
         func_001B38B0((char *)(file + lines[i]));
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00687BD0(s32 kind, s32 id) {
+    s32 *var_s1;
+    s32 temp_s2;
+    s32 var_a0;
+    s32 var_s0;
+    u8 *temp_a0;
+
+    u8 *temp_s3;
+
+    var_a0 = kind;
+    switch (var_a0) {
+    case 0:
+        var_s1 = D_00306590.message;
+        var_a0 = (s32)((u8 *)var_s1 + 4);
+    default:
+        var_s0 = 0;
+        temp_a0 = (u8 *)(var_a0 + (id * 8));
+        temp_s2 = FIELD(temp_a0, s32, 4);
+        temp_s3 = (u8 *)var_s1 + FIELD(temp_a0, s32, 0);
+loop_9:
+        if (var_s0 < temp_s2) {
+            func_001B38B0((char *)((u8 *)var_s1 + FIELD(((u8 *)temp_s3 + (var_s0 * 4)), s32, 0)));
+            var_s0 += 1;
+            goto loop_9;
+        }
+        break;
+    case 1:
+        var_s1 = (s32 *) D_00306590.speech;
+        var_a0 = (s32)((u8 *)var_s1 + 4);
+        var_s0 = 0;
+        temp_a0 = (u8 *)(var_a0 + (id * 8));
+        temp_s2 = FIELD(temp_a0, s32, 4);
+        temp_s3 = (u8 *)var_s1 + FIELD(temp_a0, s32, 0);
+        
+        if (var_s0 < temp_s2) {
+            func_001B38B0((char *)((u8 *)var_s1 + FIELD(((u8 *)temp_s3 + (var_s0 * 4)), s32, 0)));
+            var_s0 += 1;
+            goto loop_9;
+        }
+        break;
+    case 2:
+        func_001B38B0((char *)F2_func_001C1610(id));
+        break;
+    }
+}
+#endif
 #endif
 #endif
 

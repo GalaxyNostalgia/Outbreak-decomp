@@ -11,6 +11,7 @@ void *memset(void *p, int v, __SIZE_TYPE__ n);
 
 void func_005A7450(void);
 void func_0065A520(u32 *script);
+F2_ONLY(void F2_func_0066B860(u8 *script);)
 
 void func_0065A370(void) {
     s32 i;
@@ -27,6 +28,13 @@ void func_0065A370(void) {
         D_0048BE70.unk90[i][0] = 0;
         D_0048BE70.unk90[i][1] = 0;
     }
+#ifdef VERSION_F2
+    for (i = 0; i < 8; i++) {                       /* (a word for each sound, not four) */
+        FIELD(&D_0048BE70, s32, 0xC8 + i * 4) = 0;
+        D_0048BE70.unkA8[i] = -1;
+        FIELD(&D_0048BE70, u8, 0xE8 + i) = i;
+    }
+#else
     D_0048BE70.unkC8 = 0;
     D_0048BE70.unkCC = 0;
     D_0048BE70.unkD0 = 0;
@@ -35,12 +43,14 @@ void func_0065A370(void) {
         D_0048BE70.unkA8[i] = -1;
         D_0048BE70.unkD8[i] = i;
     }
+#endif
     buf = (u32 *)D_00306590.script;
     for (i = 0; i < 0x20; i++) {
         if (buf[i] != 0) {
             buf[i] += (u32)buf;
         }
     }
+#ifndef VERSION_F2                                  /* (File 2 has no such tables) */
     buf = (u32 *)D_00306590.script;
     for (i = 0x10; i < 0x18; i++) {
         t = (u32 *)buf[i];
@@ -50,12 +60,13 @@ void func_0065A370(void) {
             }
         }
     }
+#endif
     D_0048BE70.pc[0] = (u32 *)buf[D_0048BE70.entry[0]];
     D_0048BE70.pc[4] = (u32 *)buf[D_0048BE70.entry[4]];
     D_0048BE70.base[0] = (u32 **)buf;
     D_0048BE70.base[4] = (u32 **)buf;
     func_005A7450();
-    func_0065A520(buf);
+    GAME(func_0065A520, F2_func_0066B860)((void *)buf);
 }
 
 /* Without a script: the interpreter runs an empty one. */

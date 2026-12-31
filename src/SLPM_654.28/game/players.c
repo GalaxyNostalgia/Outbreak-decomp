@@ -482,6 +482,7 @@ void func_00639650(DrawObjFull *p) {
 /* The players when a room starts, then what goes with them. */
 void func_00639800(void);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_00639800(void) {
     DrawObjFull *p;
     Thing *t;
@@ -515,6 +516,53 @@ void func_00639800(void) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00639800(void) {
+    DrawObjFull *temp_a0;
+    DrawObjFull *var_a3;
+    s32 var_s0;
+    s32 var_s0_2;
+    s32 var_v1;
+    u8 temp_v1_2;
+
+    u8 *temp_v1;
+
+    var_s0 = 0;
+    if (func_001AF4D0() == 1) {
+        func_00825E30(2);
+        var_s0 = 0;
+    }
+    while ((u32)(var_s0 & 0xFF) < (u32)D_0023BE14) {
+        func_00639650(&D_00476DD0[var_s0 & 0xFF]);
+        var_s0 = (var_s0 + 1) & 0xFF;
+    }
+    var_s0_2 = 0;
+    if (func_001AF4D0() == 1) {
+        func_00825E30(0);
+        var_s0_2 = 0;
+    }
+    while ((u32)(var_s0_2 & 0xFF) < (u32)D_0023BE14) {
+        temp_a0 = &D_00476DD0[var_s0_2 & 0xFF];
+        var_v1 = var_s0_2 + 1;
+        if (temp_a0->unkBA0 & 2) {
+            func_005AEDB0(temp_a0);
+            var_v1 = var_s0_2 + 1;
+        }
+        var_s0_2 = var_v1 & 0xFF;
+    }
+    var_a3 = (DrawObjFull *)D_0023BDF4;
+    while (var_a3 != NULL) {
+        if ((var_a3->active != 0) && (var_a3->visible != 0)) {
+            temp_v1 = (u8 *)&D_00476DD0[D_0048BF60.unk1D] + var_a3->kind;
+            temp_v1_2 = FIELD(temp_v1, u8, 0xFCC);
+            if (temp_v1_2 != 0xFF) {
+                FIELD(temp_v1, u8, 0xFCC) = (u8)(temp_v1_2 + 1);
+            }
+        }
+        var_a3 = var_a3->next;
+    }
+}
+#endif
 #endif
 
 extern s16 D_0023BF0C;

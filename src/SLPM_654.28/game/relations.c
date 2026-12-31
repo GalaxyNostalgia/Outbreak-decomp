@@ -100,7 +100,7 @@ void func_006A3B60(void) {
             r->dist = d;
             cols[count[i]][nrows] = d;
             rows[nrows][count[i]] = d;
-            if (*(s32 *)t->model->unk820 != 0) {
+            if (F2_ONLY(t->model != NULL &&) *(s32 *)t->model->unk820 != 0) {
                 pos = BONE_POS(t->model, t->unk551);
             } else {
                 pos = t->pos;
@@ -160,7 +160,7 @@ void func_006A3B60(void) {
             r->dist = d;
             cols[count[i]][nrows] = d;
             rows[nrows][count[i]] = d;
-            if (*(s32 *)t->model->unk820 != 0) {
+            if (F2_ONLY(t->model != NULL &&) *(s32 *)t->model->unk820 != 0) {
                 pos = BONE_POS(t->model, t->unk551);
             } else {
                 pos = t->pos;

@@ -824,14 +824,11 @@ void func_0069E3E0(Thing *t) {
 extern u8 D_0071A075[];
 
 void func_0069E3E0(Thing *t) {
-    u8 *temp_a1;
-
     if (t->hp <= 0) {
         t->unk32 = 0xFF;
     }
-    temp_a1 = D_0071A075 + (t->set * 0x60);
-    *temp_a1 |= 0x10;
-    ((s16 (*)(Thing *, u8 *, u8)) D_006FD120[t->act[1]])(t, temp_a1, t->set);
+    *(D_0071A075 + (t->set * 0x60)) |= 0x10;
+    D_006FD120[t->act[1]]((Thing *)t);
 }
 #endif
 
@@ -976,7 +973,7 @@ void func_0069EA50(Thing *t) {
     if (t->act[2] == 0) {
         t->unkBA3 = 0;
     }
-    ((s16 (*)(Thing *)) D_006FD130[t->act[1]])(t);
+    D_006FD130[t->act[1]]((Thing *)t);
 }
 #endif
 

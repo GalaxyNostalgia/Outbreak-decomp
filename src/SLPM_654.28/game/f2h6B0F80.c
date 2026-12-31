@@ -369,7 +369,7 @@ void F2_func_006B3030(u8 *arg0);
 void F2_func_006B4F30(u8 *arg0);
 void F2_func_006B4FE0(u8 *arg0);
 void F2_func_006B50A0(u8 *arg0);
-void F2_func_006B53D0(void);
+s32 F2_func_006B53D0(void);
 void F2_func_006BACD0(u8 *arg0);
 void F2_func_006BAD50(void);
 void F2_func_006BB200(s32 arg0);
@@ -458,8 +458,8 @@ void func_006A5170(Thing *t);
 void func_006A51B0(Thing *t);
 void func_006A5680(Thing *t);
 void func_006A5A10(s32 a);
-void func_006A6140(s32 a, u8 *img, s32 count, s32 tbp);
-void func_006A69F0(s32 a, u8 *p, u16 tbp, void *m);
+u8 *func_006A6140(s32 a, u8 *img, s32 count, s32 tbp);
+u8 *func_006A69F0(s32 a, u8 *p, u16 tbp, void *m);
 void func_006A6D60(void *v);
 void func_006A7170(s32 x, s32 y);
 void func_006A7190(s32 clut);
@@ -778,7 +778,7 @@ void F2_func_006B50A0(u8 *arg0) {
 }
 
 
-void F2_func_006B53D0(void) {
+s32 F2_func_006B53D0(void) {
     s32 temp_s0;
 
     s32 temp_v1;
@@ -787,7 +787,7 @@ void F2_func_006B53D0(void) {
     D_0023BFD4 = temp_s0;
     memset((u8 *) D_0023BFD4, 0, 0x594);
     temp_v1 = temp_s0 + 0x5D3;
-    func_006A6140(0, (u8 *) (((temp_v1 < 0) ? (s32)(temp_v1 + 0x3F) >> 6 : temp_v1 >> 6) << 6), 0x20, D_00306590.mapTbp + 0x400);
+    return (s32)func_006A6140(0, (u8 *) (((temp_v1 < 0) ? (s32)(temp_v1 + 0x3F) >> 6 : temp_v1 >> 6) << 6), 0x20, D_00306590.mapTbp + 0x400);
 }
 
 

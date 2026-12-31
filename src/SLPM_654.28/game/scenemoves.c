@@ -707,7 +707,7 @@ void func_00541150(SceneThing *t) {
 extern u16 D_0048C074[];
 
 void func_00541150(SceneThing *t) {
-    f32 sp30;
+    f32 sp30[0x10];         /* (what is known: its address is handed on) */
     s32 temp_v1;
     s32 temp_v1_2;
 
@@ -720,9 +720,9 @@ void func_00541150(SceneThing *t) {
     }
     FIELD(t, s32, 0x118C) = (s32)(FIELD(t, s32, 0x118C) ^ 2);
     func_005412D0(t);
-    func_00190ED0(&sp30, (f32 *)((const f32 *)((u8 *)(u8 *)t + 0x30)));
-    func_00340210((s32)FIELD(t, s16, 0x18), (s32)FIELD(t, s16, 0x1A), (s32)FIELD(t, s16, 0x1C), (f32 *)&sp30);
-    func_0018FA40((f32 *)&sp30, FIELD(t, f32, 0x20), FIELD(t, f32, 0x24), FIELD(t, f32, 0x28));
+    func_00190ED0(sp30, (f32 *)((const f32 *)((u8 *)(u8 *)t + 0x30)));
+    func_00340210((s32)FIELD(t, s16, 0x18), (s32)FIELD(t, s16, 0x1A), (s32)FIELD(t, s16, 0x1C), (f32 *)sp30);
+    func_0018FA40((f32 *)sp30, FIELD(t, f32, 0x20), FIELD(t, f32, 0x24), FIELD(t, f32, 0x28));
     temp_v1 = FIELD(t, s32, 0x118C);
     if (temp_v1 & 4) {
         FIELD(t, s32, 0x118C) = (s32)(temp_v1 ^ 4);
@@ -741,7 +741,7 @@ void func_00541150(SceneThing *t) {
         }
         break;
     }
-    func_00192BE0(*FIELD(t, FlBone **, 0x70), &sp30);
+    func_00192BE0(*FIELD(t, FlBone **, 0x70), sp30);
 }
 #endif
 

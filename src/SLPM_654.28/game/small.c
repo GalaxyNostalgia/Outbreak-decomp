@@ -345,6 +345,7 @@ void func_00668E30(Thing *t) {
 }
 
 /* (out of a hiding place: its set no longer waits) */
+#ifndef VERSION_F2
 void func_0066F170(Thing *t) {
     t->unk54A = 4;
     t->unkC94 |= 0x201;
@@ -353,6 +354,18 @@ void func_0066F170(Thing *t) {
     D_0071A030[t->set].unk45 &= ~8;
     D_006E5600[t->act[2]](t);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_0071A075[];
+
+void func_0066F170(Thing *t) {
+    t->unk54A = 4;
+    t->unkC94 |= 0x201;
+    t->unk32 = 0xFF;
+    t->unkC94 |= 8;
+    *(D_0071A075 + (t->set * 0x60)) &= 0xF7;
+    D_006E5600[t->act[2]]((Thing *)t);
+}
+#endif
 
 void func_00673C30(Thing *t) {
     D_006E5690[t->act[2]](t);

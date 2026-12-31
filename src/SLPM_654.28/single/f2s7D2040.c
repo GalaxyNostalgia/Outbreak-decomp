@@ -165,7 +165,7 @@ s32 F2_func_007E0BC0(DrawObjFull *arg0);
 s32 F2_func_007E3A20(u8 *arg0);
 s32 F2_func_007E4960(DrawObjFull *arg0, u8 arg1, u8 *arg2, u8 *arg3);
 s32 F2_func_007E4B20(u8 *arg1, s32 a1);
-s32 F2_func_007E8870(u8 *arg0, u8 *arg1, s32 arg2);
+s32 F2_func_007E8870(DrawObjFull *arg0, u8 *arg1, s32 arg2);
 s32 F2_func_007E8930(s32 arg1, s32 a1);
 s32 F2_func_007E8AD0(DrawObjFull *arg0, s32 arg1);
 s32 F2_func_007E8BA0(u8 *arg0, s32 arg1, u8 *arg2);
@@ -1100,82 +1100,6 @@ void F2_func_007DA860(DrawObjFull *arg0) {
 }
 
 
-void func_0082AE00(DrawObjFull *arg0) {
-    s32 var_s0;
-
-    var_s0 = -1;
-    switch (arg0->unk1008[0]) {
-    case 0:
-        arg0->unk1008[0]++;
-        arg0->unk103A = 1;
-    case 1:
-        if (arg0->unk54F == 0x27) {
-            arg0->unk1008[0] += 1;
-        case 2:
-            if (arg0->unk54F == 0x27) {
-                if ((((u16)arg0->unk92 - (func_00340140(arg0->unk38, arg0->unk101C) & 0xFFFF)) & 0xFFFF) >= 0x8001) {
-                    arg0->unk1038 = 0;
-                } else {
-                    arg0->unk1038 = 1;
-                }
-                arg0->unkFF2[0] = 0;
-                var_s0 = 3;
-            } else if (arg0->unk105A == 1) {
-                func_0082A690(arg0, 0);
-            } else {
-                arg0->unk103A = 0;
-                arg0->unk1038 = func_00340140(arg0->unk38, arg0->unk101C);
-                var_s0 = 0;
-            }
-        } else {
-            var_s0 = func_0082B870(arg0, ((s32)arg0->unk1054 >> 8) & 0xFF);
-            if (var_s0 == -1) {
-                arg0->unkFF2[1] = 1;
-            }
-        }
-        break;
-    }
-    func_0082BB30(arg0, var_s0);
-}
-
-
-void func_0082B070(DrawObjFull *arg0) {
-    s32 var_s0;
-
-    var_s0 = -1;
-    switch (arg0->unk1008[0]) {
-    case 0:
-        arg0->unk1008[0]++;
-        arg0->unk103A = 1;
-    case 1:
-        if (arg0->unk54F == 0x31) {
-            arg0->unk1008[0] += 1;
-        case 2:
-            if (arg0->unk54F == 0x31) {
-                if ((((u16)arg0->unk92 - (func_00340140(arg0->unk38, arg0->unk101C) & 0xFFFF)) & 0xFFFF) >= 0x8001) {
-                    arg0->unk1038 = 0;
-                } else {
-                    arg0->unk1038 = 1;
-                }
-                arg0->unkFF2[0] = 0;
-                var_s0 = 3;
-            } else if (arg0->unk105A == 1) {
-                func_0082A690(arg0, 0);
-            } else {
-                arg0->unk103A = 0;
-                arg0->unk1038 = func_00340140(arg0->unk38, arg0->unk101C);
-                var_s0 = 0;
-            }
-        } else {
-            var_s0 = func_0082B870(arg0, ((s32)arg0->unk1054 >> 8) & 0xFF);
-            if (var_s0 == -1) {
-                arg0->unkFF2[1] = 1;
-            }
-        }
-        break;
-    }
-    func_0082BB30(arg0, var_s0);
-}
 
 
 void F2_func_007DB970(DrawObjFull *arg0) {
@@ -1198,834 +1122,27 @@ void F2_func_007DB970(DrawObjFull *arg0) {
 }
 
 
-void func_0082CD50(DrawObjFull *arg0) {
-    u8 temp_a1;
-
-    u8 var_v1;
-
-    temp_a1 = arg0->unkFFC[1];
-    switch (temp_a1) {
-    default:
-        var_v1 = 0xFF;
-        arg0->unkFFC[1] = var_v1;
-        break;
-    case 0:
-        arg0->unkFFC[1] = temp_a1 + 1;
-        arg0->unkFFC[2] = 0;
-        arg0->unkFFC[3] = 0;
-    case 1:
-        if ((func_00832A30(arg0) == 0) && (func_00832A70(arg0) == 0) && (func_00832130(arg0) == 0) && (func_00831F70(arg0, 0) == 0) && (arg0->unkC7C == 0)) {
-            var_v1 = 0xC8;
-            arg0->aim = 2;
-            arg0->unkFFC[1] = var_v1;
-            break;
-        }
-        break;
-    case 0x32:
-        var_v1 = 0xFF;
-        if (func_0082E420(arg0) != 0) {
-            arg0->unkFFC[1] = var_v1;
-            break;
-        }
-        break;
-    case 0x3C:
-        var_v1 = 0xFF;
-        if (func_0082E630(arg0) != 0) {
-            arg0->unkFFC[1] = var_v1;
-            break;
-        }
-        break;
-    case 0x64:
-        var_v1 = 0xFF;
-        if (func_0082E530(arg0) != 0) {
-            arg0->unkFFC[1] = var_v1;
-            break;
-        }
-        break;
-    case 0xA0:
-    case 0x96:
-    case 0xD2:
-    case 0xC8:
-        var_v1 = 0xFF;
-        if (func_0082FAB0(arg0) != 0) {
-            arg0->unkFFC[1] = var_v1;
-            break;
-        }
-        break;
-    }
-    if (arg0->unkFFC[1] == 0xFF) {
-        arg0->unkFFC[0] = 0xFF;
-        arg0->unkFFC[1] = 0;
-    }
-}
 
 
-void func_0082CEC0(DrawObjFull *arg0) {
-    u8 temp_a1;
-
-    u8 var_v1;
-
-    temp_a1 = arg0->unkFFC[1];
-    switch (temp_a1) {
-    default:
-        var_v1 = 0xFF;
-        arg0->unkFFC[1] = var_v1;
-        break;
-    case 0:
-        arg0->unkFFC[1] = temp_a1 + 1;
-        arg0->unkFFC[2] = 0;
-        arg0->unkFFC[3] = 0;
-    case 1:
-        if ((func_00832A30(arg0) == 0) && (func_00832A70(arg0) == 0) && (func_00832130(arg0) == 0) && (func_00831F70(arg0, 0) == 0) && (arg0->unkC7C == 0)) {
-            var_v1 = 0xC8;
-            arg0->aim = 2;
-            arg0->unkFFC[1] = var_v1;
-            break;
-        }
-        break;
-    case 0x32:
-        var_v1 = 0xFF;
-        if (func_0082E420(arg0) != 0) {
-            arg0->unkFFC[1] = var_v1;
-            break;
-        }
-        break;
-    case 0x3C:
-        var_v1 = 0xFF;
-        if (func_0082E630(arg0) != 0) {
-            arg0->unkFFC[1] = var_v1;
-            break;
-        }
-        break;
-    case 0x64:
-        var_v1 = 0xFF;
-        if (func_0082E530(arg0) != 0) {
-            arg0->unkFFC[1] = var_v1;
-            break;
-        }
-        break;
-    case 0xA0:
-    case 0x96:
-    case 0xD2:
-    case 0xC8:
-        var_v1 = 0xFF;
-        if (func_0082FAB0(arg0) != 0) {
-            arg0->unkFFC[1] = var_v1;
-            break;
-        }
-        break;
-    }
-    if (arg0->unkFFC[1] == 0xFF) {
-        arg0->unkFFC[0] = 0xFF;
-        arg0->unkFFC[1] = 0;
-    }
-}
 
 
-void func_0082DA40(DrawObjFull *arg0) {
-    switch (arg0->unkFFC[1]) {
-    case 0:
-        arg0->unkFFC[1]++;
-        arg0->unkFFC[2] = 0;
-        arg0->unkFFC[3] = 0;
-    case 1:
-        if ((func_00832A30(arg0) == 0) && (func_00832A70(arg0) == 0) && (func_00832130(arg0) == 0)) {
-            func_00831F70(arg0, 0);
-        }
-        break;
-    case 0x32:
-    case 0x96:
-    case 0xA0:
-        if (func_0082EEB0(arg0) != 0) {
-        default:
-block_24:
-            arg0->unkFFC[1] = 0xFF;
-        }
-        break;
-    case 0x3C:
-        if (func_0082E630(arg0) != 0) {
-            goto block_24;
-        }
-        break;
-    case 0x64:
-        if (func_0082E530(arg0) != 0) {
-            goto block_24;
-        }
-        break;
-    case 0xC8:
-    case 0xD2:
-        if (func_0082FBC0(arg0) != 0) {
-            goto block_24;
-        }
-        break;
-    }
-    if (arg0->unkFFC[1] == 0xFF) {
-        arg0->unkFFC[0] = 0xFF;
-        arg0->unkFFC[1] = 0;
-    }
-}
 
 
-void func_0082DBA0(DrawObjFull *arg0) {
-    switch (arg0->unkFFC[1]) {
-    case 0:
-        arg0->unkFFC[1]++;
-        arg0->unkFFC[2] = 0;
-        arg0->unkFFC[3] = 0;
-    case 1:
-        if ((func_00832A30(arg0) == 0) && (func_00832A70(arg0) == 0) && (func_00832130(arg0) == 0)) {
-            func_00831F70(arg0, 0);
-        }
-        break;
-    case 0x32:
-    case 0x96:
-    case 0xA0:
-        if (func_0082EEB0(arg0) != 0) {
-        default:
-block_24:
-            arg0->unkFFC[1] = 0xFF;
-        }
-        break;
-    case 0x3C:
-        if (func_0082E630(arg0) != 0) {
-            goto block_24;
-        }
-        break;
-    case 0x64:
-        if (func_0082E530(arg0) != 0) {
-            goto block_24;
-        }
-        break;
-    case 0xC8:
-    case 0xD2:
-        if (func_0082FBC0(arg0) != 0) {
-            goto block_24;
-        }
-        break;
-    }
-    if (arg0->unkFFC[1] == 0xFF) {
-        arg0->unkFFC[0] = 0xFF;
-        arg0->unkFFC[1] = 0;
-    }
-}
 
 
-void func_0082DFB0(DrawObjFull *arg0) {
-    switch (arg0->unkFFC[1]) {
-    case 0:
-        arg0->unkFFC[1]++;
-        arg0->unkFFC[2] = 0;
-        arg0->unkFFC[3] = 0;
-    case 1:
-        if ((func_00832A30(arg0) == 0) && (func_00832A70(arg0) == 0) && (func_00832130(arg0) == 0) && (func_00831F70(arg0, 0) == 0)) {
-            func_00833190(arg0);
-        }
-        break;
-    case 0x32:
-    case 0x96:
-    case 0xA0:
-        if (func_0082F510(arg0) != 0) {
-        default:
-block_25:
-            arg0->unkFFC[1] = 0xFF;
-        }
-        break;
-    case 0x3C:
-        if (func_0082E630(arg0) != 0) {
-            goto block_25;
-        }
-        break;
-    case 0x64:
-        if (func_0082E530(arg0) != 0) {
-            goto block_25;
-        }
-        break;
-    case 0xC8:
-    case 0xD2:
-        if (func_0082FBC0(arg0) != 0) {
-            goto block_25;
-        }
-        break;
-    }
-    if (arg0->unkFFC[1] == 0xFF) {
-        arg0->unkFFC[0] = 0xFF;
-        arg0->unkFFC[1] = 0;
-    }
-}
 
 
-void func_0082E120(DrawObjFull *arg0) {
-    switch (arg0->unkFFC[1]) {
-    case 0:
-        arg0->unkFFC[1]++;
-        arg0->unkFFC[2] = 0;
-        arg0->unkFFC[3] = 0;
-    case 1:
-        if ((func_00832A30(arg0) == 0) && (func_00832A70(arg0) == 0) && (func_00832130(arg0) == 0) && (func_00831F70(arg0, 0) == 0)) {
-            func_00833190(arg0);
-        }
-        break;
-    case 0x32:
-    case 0x96:
-    case 0xA0:
-        if (func_0082F7E0(arg0) != 0) {
-        default:
-block_25:
-            arg0->unkFFC[1] = 0xFF;
-        }
-        break;
-    case 0x3C:
-        if (func_0082E630(arg0) != 0) {
-            goto block_25;
-        }
-        break;
-    case 0x64:
-        if (func_0082E530(arg0) != 0) {
-            goto block_25;
-        }
-        break;
-    case 0xC8:
-    case 0xD2:
-        if (func_0082FBC0(arg0) != 0) {
-            goto block_25;
-        }
-        break;
-    }
-    if (arg0->unkFFC[1] == 0xFF) {
-        arg0->unkFFC[0] = 0xFF;
-        arg0->unkFFC[1] = 0;
-    }
-}
 
 
-void func_0082E290(DrawObjFull *arg0) {
-    switch (arg0->unkFFC[1]) {
-    case 0:
-        arg0->unkFFC[1]++;
-        arg0->unkFFC[2] = 0;
-        arg0->unkFFC[3] = 0;
-        arg0->unk1070 = (D_00306590.unkC == 0) ? 0xB4 : 0x5A;
-        arg0->unk1040 = (D_00306590.unkC == 0) ? 0xFFFF : 0x7FFF;
-    case 1:
-        if ((func_00832A30(arg0) == 0) && (func_00832A70(arg0) == 0) && (func_00831F70(arg0, 0) == 0)) {
-            func_00833190(arg0);
-        }
-        break;
-    case 0x32:
-    case 0x96:
-    case 0xA0:
-        if (func_0082F510(arg0) != 0) {
-        default:
-block_24:
-            arg0->unkFFC[1] = 0xFF;
-        }
-        break;
-    case 0x3C:
-        if (func_0082E630(arg0) != 0) {
-            goto block_24;
-        }
-        break;
-    case 0x64:
-        if (func_0082E530(arg0) != 0) {
-            goto block_24;
-        }
-        break;
-    case 0xC8:
-    case 0xD2:
-        if (func_0082FBC0(arg0) != 0) {
-            goto block_24;
-        }
-        break;
-    }
-    if (arg0->unkFFC[1] == 0xFF) {
-        arg0->unkFFC[0] = 0xFF;
-        arg0->unkFFC[1] = 0;
-    }
-}
 
 
-s32 func_0082E420(DrawObjFull *obj) {
-    switch (obj->unkFFC[2]) {
-    case 0:
-        if (func_00832370(obj) == 0) {
-            obj->aim = 2;
-            obj->unkFFC[1] = 0xC8;
-            return 0;
-        }
-        obj->unkFFC[2] += 1;
-        obj->unkFFC[3] = 0;
-        obj->unk1070 = (D_00306590.unkC == 0) ? 0x78 : 0x3C;
-        obj->unk1040 = (D_00306590.unkC == 0) ? 0x258 : 0x12C;
-        obj->unk1044 = 0;
-    case 1:
-        if (func_00831C80(obj, 1) != 0) {
-            return 1;
-        }
-        if ((func_00832B20(obj, 0) != 0) && (func_00831C70(obj, 2) == 0) && (func_00831760(obj, 0x0EF01004) != 0)) {
-            return 1;
-        }
-        return 0;
-    default:
-        return 1;
-    }
-}
 
 
-s32 func_0082E530(DrawObjFull *obj) {
-    switch (obj->unkFFC[2]) {
-    case 0:
-        obj->unkFFC[2]++;
-        obj->unkFFC[3] = 0;
-        obj->unk1070 = 0;
-        obj->unk1040 = (D_00306590.unkC == 0) ? 0x258 : 0x12C;
-        obj->unk1044 = 0;
-    case 1:
-        if (func_00831C80(obj, 0xD) != 0) {
-            return 1;
-        }
-        if ((func_00832B20(obj, 0) != 0) && (func_00831760(obj, 0x0FEEE004) != 0)) {
-            obj->unkFFC[2] += 1;
-            obj->unkFFC[3] = 0x64;
-        }
-        return 0;
-    case 2:
-        if (func_00831C80(obj, 0xD) != 0) {
-            return 1;
-        }
-        return 0;
-    default:
-        return 1;
-    }
-}
 
 
-s32 func_0082E630(DrawObjFull *obj) {
-    switch (obj->unkFFC[2]) {
-    case 0:
-        obj->unkFFC[2]++;
-        obj->unkFFC[3] = 0;
-        obj->unk1070 = (D_00306590.unkC == 0) ? 0x78 : 0x3C;
-        obj->unk1040 = (D_00306590.unkC == 0) ? 0x384 : 0x1C2;
-        obj->unk1044 = 0;
-    case 1:
-        if (func_00831C80(obj, 0x16) != 0) {
-            return 1;
-        }
-        if ((func_00832B20(obj, 0) != 0) && (func_00831C70(obj, 2) == 0) && (func_00831760(obj, 0x0EFBD004) != 0)) {
-            return 1;
-        }
-        return 0;
-    default:
-        return 1;
-    }
-}
 
 
-s32 func_0082E720(DrawObjFull *obj) {
-    switch (obj->unkFFC[2]) {
-    case 0:
-        if (func_00832370(obj) == 0) {
-            obj->aim = 2;
-            obj->unkFFC[1] = 0xC8;
-            return 0;
-        }
-        obj->unkFFC[2] += 1;
-        obj->unkFFC[3] = 0;
-        obj->unk1070 = (D_00306590.unkC == 0) ? 0xB4 : 0x5A;
-        obj->unk1040 = (D_00306590.unkC == 0) ? 0x708 : 0x384;
-        obj->unk1044 = 0;
-    case 1:
-        if (func_00831C80(obj, 6) != 0) {
-            return 1;
-        }
-        if ((func_00832B20(obj, 0) != 0) && (func_00831760(obj, 0x0EFBD004) != 0)) {
-            obj->unkFFC[2] += 1;
-            obj->unkFFC[3] = 0x64;
-        }
-        return 0;
-    case 2:
-        if (func_00831C80(obj, 6) != 0) {
-            return 1;
-        }
-        return 0;
-    default:
-        return 1;
-    }
-}
 
-
-s32 func_0082E850(DrawObjFull *obj) {
-    switch (obj->unkFFC[2]) {
-    case 0:
-        if (func_00832370(obj) == 0) {
-            obj->aim = 2;
-            obj->unkFFC[1] = 0xC8;
-            return 0;
-        }
-        obj->unkFFC[2] += 1;
-        obj->unkFFC[3] = 0;
-        obj->unk1070 = (D_00306590.unkC == 0) ? 0xB4 : 0x5A;
-        obj->unk1040 = (D_00306590.unkC == 0) ? 0x708 : 0x384;
-        obj->unk1044 = 0;
-    case 1:
-        if (func_00831C80(obj, 6) != 0) {
-            return 1;
-        }
-        if ((func_00832B20(obj, 0) != 0) && (func_00831760(obj, 0x0EF3D004) != 0)) {
-            obj->unkFFC[2] += 1;
-            obj->unkFFC[3] = 0x64;
-        }
-        return 0;
-    case 2:
-        if (func_00831C80(obj, 6) != 0) {
-            return 1;
-        }
-        return 0;
-    default:
-        return 1;
-    }
-}
-
-
-s32 func_0082E980(DrawObjFull *obj) {
-    switch (obj->unkFFC[2]) {
-    case 0:
-        if (func_00832370(obj) == 0) {
-            obj->aim = 2;
-            obj->unkFFC[1] = 0xC8;
-            return 0;
-        }
-        obj->unkFFC[2] += 1;
-        obj->unkFFC[3] = 0;
-        obj->unk1070 = (D_00306590.unkC == 0) ? 0xB4 : 0x5A;
-        obj->unk1040 = (D_00306590.unkC == 0) ? 0x708 : 0x384;
-        obj->unk1044 = 0;
-    case 1:
-        if (func_00831C80(obj, 2) != 0) {
-            return 1;
-        }
-        if ((func_00832B20(obj, 0) != 0) && (func_00831C70(obj, 2) == 0) && (func_00831760(obj, 0x0EF3D004) != 0)) {
-            return 1;
-        }
-        return 0;
-    default:
-        return 1;
-    }
-}
-
-
-s32 func_0082EA90(DrawObjFull *obj) {
-    switch (obj->unkFFC[2]) {
-    case 0:
-        if (func_00832370(obj) == 0) {
-            obj->aim = 2;
-            obj->unkFFC[1] = 0xC8;
-            return 0;
-        }
-        obj->unkFFC[2] += 1;
-        obj->unkFFC[3] = 0;
-        obj->unk1070 = (D_00306590.unkC == 0) ? 0xB4 : 0x5A;
-        obj->unk1040 = (D_00306590.unkC == 0) ? 0x708 : 0x384;
-        obj->unk1044 = 0;
-    case 1:
-        if (func_00831C80(obj, 6) != 0) {
-            return 1;
-        }
-        if ((func_00832B20(obj, 0) != 0) && (func_00831760(obj, 0x0EFFF004) != 0)) {
-            obj->unkFFC[2] += 1;
-            obj->unkFFC[3] = 0x64;
-        }
-        return 0;
-    case 2:
-        if (func_00831C80(obj, 6) != 0) {
-            return 1;
-        }
-        return 0;
-    default:
-        return 1;
-    }
-}
-
-
-s32 func_0082EBC0(DrawObjFull *obj) {
-    switch (obj->unkFFC[2]) {
-    case 0:
-        obj->unkFFC[2]++;
-        obj->unkFFC[3] = 0;
-        obj->unk1070 = (D_00306590.unkC == 0) ? 0xB4 : 0x5A;
-        obj->unk1040 = (D_00306590.unkC == 0) ? 0x708 : 0x384;
-        obj->unk1044 = 0;
-    case 1:
-        if (func_00831C80(obj, 0xA) != 0) {
-            return 1;
-        }
-        if ((func_00832B20(obj, 0) != 0) && (func_00831C70(obj, 2) == 0) && (func_00831760(obj, 0x0EF31004) != 0)) {
-            return 1;
-        }
-        return 0;
-    default:
-        return 1;
-    }
-}
-
-
-s32 func_0082F210(DrawObjFull *obj) {
-    switch (obj->unkFFC[2]) {
-    case 0:
-        obj->unkFFC[2]++;
-        obj->unkFFC[3] = 0;
-        obj->unk1070 = (D_00306590.unkC == 0) ? 0xB4 : 0x5A;
-        obj->unk1040 = (D_00306590.unkC == 0) ? 0x708 : 0x384;
-        obj->unk1044 = 0;
-block_7:
-        if ((s32)obj->unkFFC[2] > 0) {
-            if (func_00832B20(obj, 0) != 0) {
-                if (func_00831C70(obj, 2) != 0) {
-                    
-                                return 0;
-                }
-                if (func_00831760(obj, 0x0EF31004) != 0) {
-                    return 1;
-                }
-                
-                            return 0;
-            }
-
-            return 0;
-        }
-        return 0;
-    case 1:
-        if (func_00831C80(obj, 0xA) != 0) {
-            return 1;
-        }
-        goto block_7;
-    default:
-        return 1;
-    }
-}
-
-
-s32 func_0082F310(DrawObjFull *obj) {
-    switch (obj->unkFFC[2]) {
-    case 0:
-        obj->unkFFC[2]++;
-        obj->unkFFC[3] = 0;
-        obj->unk1070 = (D_00306590.unkC == 0) ? 0xB4 : 0x5A;
-        obj->unk1040 = (D_00306590.unkC == 0) ? 0x708 : 0x384;
-        obj->unk1044 = 0;
-block_7:
-        if ((s32)obj->unkFFC[2] > 0) {
-            if (func_00832B20(obj, 0) != 0) {
-                if (func_00831C70(obj, 2) != 0) {
-                    
-                                return 0;
-                }
-                if (func_00831760(obj, 0x0EF0D004) != 0) {
-                    return 1;
-                }
-                
-                            return 0;
-            }
-
-            return 0;
-        }
-        return 0;
-    case 1:
-        if (func_00831C80(obj, 0x15) != 0) {
-            return 1;
-        }
-        goto block_7;
-    default:
-        return 1;
-    }
-}
-
-
-s32 func_0082F410(DrawObjFull *obj) {
-    switch (obj->unkFFC[2]) {
-    case 0:
-        obj->unkFFC[2]++;
-        obj->unkFFC[3] = 0;
-        obj->unk1070 = (D_00306590.unkC == 0) ? 0xB4 : 0x5A;
-        obj->unk1040 = (D_00306590.unkC == 0) ? 0x708 : 0x384;
-        obj->unk1044 = 0;
-block_7:
-        if ((s32)obj->unkFFC[2] > 0) {
-            if (func_00832B20(obj, 0) != 0) {
-                if (func_00831C70(obj, 2) != 0) {
-                    
-                                return 0;
-                }
-                if (func_00831760(obj, 0x0EF31004) != 0) {
-                    return 1;
-                }
-                
-                            return 0;
-            }
-
-            return 0;
-        }
-        return 0;
-    case 1:
-        if (func_00831C80(obj, 0xA) != 0) {
-            return 1;
-        }
-        goto block_7;
-    default:
-        return 1;
-    }
-}
-
-
-s32 func_0082FAB0(DrawObjFull *obj) {
-    switch (obj->unkFFC[2]) {
-    case 0:
-        obj->unkFFC[2]++;
-        obj->unkFFC[3] = 0;
-        obj->unk1070 = (D_00306590.unkC == 0) ? 0xB4 : 0x5A;
-        obj->unk1040 = (D_00306590.unkC == 0) ? 0x258 : 0x12C;
-        obj->unk1044 = 0;
-        obj->fight |= (((s32)(func_001ADEF0(1) & 0xFFFF) % 100) < 0x46) ? 0x10 : 0;
-    case 1:
-        if (func_00831CA0(obj, 2) != 0) {
-            return 1;
-        }
-        if ((func_00832B20(obj, 0) != 0) && (func_00831760(obj, 0x0EF01004) != 0)) {
-            return 1;
-        }
-        return 0;
-    default:
-        return 1;
-    }
-}
-
-
-s32 func_0082FBC0(DrawObjFull *obj) {
-    switch (obj->unkFFC[2]) {
-    case 0:
-        obj->unkFFC[2]++;
-        obj->unkFFC[3] = 0;
-        obj->unk1070 = (D_00306590.unkC == 0) ? 0xB4 : 0x5A;
-        obj->unk1040 = (D_00306590.unkC == 0) ? 0x258 : 0x12C;
-        obj->unk1044 = 0;
-        obj->fight |= (((s32)(func_001ADEF0(1) & 0xFFFF) % 100) < 0x46) ? 0x10 : 0;
-    case 1:
-        if (func_00831CA0(obj, 1) != 0) {
-            return 1;
-        }
-        if ((func_00832B20(obj, 0) != 0) && (func_00831760(obj, 0x0EF01004) != 0)) {
-            return 1;
-        }
-        return 0;
-    default:
-        return 1;
-    }
-}
-
-
-s32 func_00830030(DrawObjFull *arg0) {
-    s32 var_v0;
-
-    switch (arg0->unkFFC[3]) {
-    case 0:
-        arg0->unkFFC[3]++;
-        arg0->aim = 3;
-        if (func_008327C0(arg0, 2) != 0) {
-            arg0->aim = 2;
-            arg0->unkFFC[1] = 0xC8;
-            arg0->unkFFC[2] = 0;
-            arg0->unkFFC[3] = 0;
-            return 0;
-        }
-        var_v0 = 0;
-        if (arg0->unkFFC[3] == 0xFF) {
-            arg0->unkFFC[3] = 0;
-            var_v0 = 1;
-        }
-        return var_v0;
-    case 1:
-        if (func_00832280(arg0, 0) != 0) {
-        default:
-            arg0->unkFFC[3] = 0xFF;
-        }
-        var_v0 = 0;
-        if (arg0->unkFFC[3] == 0xFF) {
-            arg0->unkFFC[3] = 0;
-            var_v0 = 1;
-        }
-        return var_v0;
-    }
-}
-
-
-s32 func_008300F0(DrawObjFull *arg0, s32 arg1) {
-    s32 var_v0;
-
-    switch (arg0->unkFFC[3]) {
-    case 0:
-        arg0->unkFFC[3]++;
-        arg0->aim = 3;
-        if (func_008327C0(arg0, arg1) != 0) {
-            arg0->aim = 2;
-            arg0->unkFFC[1] = 0xC8;
-            arg0->unkFFC[2] = 0;
-            arg0->unkFFC[3] = 0;
-            return 0;
-        }
-        var_v0 = 0;
-        if (arg0->unkFFC[3] == 0xFF) {
-            arg0->unkFFC[3] = 0;
-            var_v0 = 1;
-        }
-        return var_v0;
-    case 1:
-        if (func_00832280(arg0, 0) != 0) {
-        default:
-            arg0->unkFFC[3] = 0xFF;
-        }
-        var_v0 = 0;
-        if (arg0->unkFFC[3] == 0xFF) {
-            arg0->unkFFC[3] = 0;
-            var_v0 = 1;
-        }
-        return var_v0;
-    }
-}
-
-
-s32 func_008305B0(DrawObjFull *arg0) {
-    s32 var_v0;
-
-    switch (arg0->unkFFC[3]) {
-    case 0:
-        arg0->unkFFC[3]++;
-        arg0->aim = 3;
-        if (func_008327C0(arg0, 3) != 0) {
-            arg0->aim = 2;
-            arg0->unkFFC[1] = 0xC8;
-            arg0->unkFFC[2] = 0;
-            arg0->unkFFC[3] = 0;
-            return 0;
-        }
-        var_v0 = 0;
-        if (arg0->unkFFC[3] == 0xFF) {
-            arg0->unkFFC[3] = 0;
-            var_v0 = 1;
-        }
-        return var_v0;
-    case 1:
-        if (func_00832280(arg0, 0) != 0) {
-        default:
-            arg0->unkFFC[3] = 0xFF;
-        }
-        var_v0 = 0;
-        if (arg0->unkFFC[3] == 0xFF) {
-            arg0->unkFFC[3] = 0;
-            var_v0 = 1;
-        }
-        return var_v0;
-    }
-}
 
 
 s32 F2_func_007E0BC0(DrawObjFull *arg0) {
@@ -2137,67 +1254,7 @@ block_5:
 }
 
 
-s32 func_00830980(DrawObjFull *arg0) {
-    switch (arg0->unkFFC[3]) {
-    case 0:
-        arg0->unkFFC[3]++;
-        func_0082A690(arg0, 2);
-        break;
-    case 1:
-        if (func_00832280(arg0, 0) != 0) {
-        default:
-            arg0->unkFFC[3] = 0xFF;
-        }
-        break;
-    }
-    if (arg0->unkFFC[3] == 0xFF) {
-        arg0->unkFFC[3] = 0;
-        return 1;
-    }
-    return 0;
-}
 
-
-s32 func_00830A10(DrawObjFull *arg0) {
-    switch (arg0->unkFFC[3]) {
-    case 0:
-        arg0->unkFFC[3]++;
-        func_0082A690(arg0, 2);
-        break;
-    case 1:
-        if (func_00832280(arg0, 0) != 0) {
-        default:
-            arg0->unkFFC[3] = 0xFF;
-        }
-        break;
-    }
-    if (arg0->unkFFC[3] == 0xFF) {
-        arg0->unkFFC[3] = 0;
-        return 1;
-    }
-    return 0;
-}
-
-
-s32 func_00830AA0(DrawObjFull *arg0) {
-    switch (arg0->unkFFC[3]) {
-    case 0:
-        arg0->unkFFC[3]++;
-        func_0082A690(arg0, 2);
-        break;
-    case 1:
-        if (func_00832280(arg0, 0) != 0) {
-        default:
-            arg0->unkFFC[3] = 0xFF;
-        }
-        break;
-    }
-    if (arg0->unkFFC[3] == 0xFF) {
-        arg0->unkFFC[3] = 0;
-        return 1;
-    }
-    return 0;
-}
 
 
 Zone *F2_func_007E37F0(f32 *arg0) {
@@ -2555,7 +1612,7 @@ u8 F2_func_007E6EF0(DrawObjFull *arg0) {
     if (FIELD(arg0, u16, 0x10BA) & 0x20) {
         return 0;
     }
-    temp_s3 = F2_func_007E8870((u8 *)arg0, (frame + 0x78), 8);
+    temp_s3 = F2_func_007E8870((void *)arg0, (frame + 0x78), 8);
     var_a1 = 0;
 loop_8:
     temp_v1 = (u8 *)(var_a1 + (s32)frame);
@@ -2705,7 +1762,7 @@ block_33:
         goto block_45;
     }
 block_45:
-    temp_s7 = F2_func_007E8870((u8 *)D_00476DD0, (frame + 0xA8), 8);
+    temp_s7 = F2_func_007E8870((void *)D_00476DD0, (frame + 0xA8), 8);
     var_s1_4 = 0;
 loop_52:
     temp_v0_3 = (u8 *)(var_s1_4 + (s32)frame);
@@ -2809,7 +1866,7 @@ s64 F2_func_007E8790(DrawObjFull *arg0, s32 arg1, s32 arg2) {
 }
 
 
-s32 F2_func_007E8870(u8 *arg0, u8 *arg1, s32 arg2) {
+s32 F2_func_007E8870(DrawObjFull *arg0, u8 *arg1, s32 arg2) {
     s32 var_a0;
     s32 var_a0_2;
     s32 var_s0;
@@ -2825,7 +1882,7 @@ s32 F2_func_007E8870(u8 *arg0, u8 *arg1, s32 arg2) {
         memset(arg1, 0, (u32)arg2);
     }
     var_a0 = 0;
-    var_v0_2 = arg0;
+    var_v0_2 = (u8 *)arg0;
     do {
         temp_v1 = FIELD(var_v0_2, u8, 0xC94);
         if (temp_v1 != 0) {
@@ -2838,7 +1895,7 @@ s32 F2_func_007E8870(u8 *arg0, u8 *arg1, s32 arg2) {
     var_v0 = var_s0;
     if (FIELD(arg0, u8, 0xBB0) == 6) {
         var_a0_2 = 0;
-        var_v0_3 = arg0;
+        var_v0_3 = (u8 *)arg0;
         do {
             temp_v1_2 = FIELD(var_v0_3, u8, 0xC99);
             if (temp_v1_2 != 0) {
@@ -3028,7 +2085,7 @@ block_32:
         }
         break;
     }
-    temp_v0_4 = F2_func_007E8870(arg0, (frame + 0x68), 8);
+    temp_v0_4 = F2_func_007E8870((void *)arg0, (frame + 0x68), 8);
     temp_a4 = var_s0 & 0xFFFF;
     var_a5 = 0;
 loop_46:
@@ -3133,7 +2190,7 @@ s32 F2_func_007E9040(DrawObjFull *arg0, u8 arg1, s64 arg2) {
     if ((temp_a0 + temp_v1) <= 0) {
         var_s0 = 0;
         var_s6 = 0;
-        var_v0_2 = arg0;
+        var_v0_2 = (DrawObjFull *)arg0;
         do {
             if ((var_v0_2->unkC84[0] != 0) && ((s32)func_00583E30(var_v0_2->unkC84[0])->unk15[0] <= 0) && ((func_00836150(arg0, var_v0_2->unkC84[0]) & 0xFF) > 0)) {
                 var_s0 = var_v0_2->unkC84[0];
@@ -4514,7 +3571,7 @@ s8 func_00833740(DrawObjFull *obj, s32 item, u8 *out) {
     if (obj->unkB98 == 6) {
         var_s7 = 8;
     }
-    FIELD(frame, s32, 0xDC) = F2_func_007E8870((u8 *)obj, (frame + 0xE8), 9);
+    FIELD(frame, s32, 0xDC) = F2_func_007E8870((void *)obj, (frame + 0xE8), 9);
     memset((frame + 0xF0), 0, 9U);
     var_s6 = 0;
 loop_13:

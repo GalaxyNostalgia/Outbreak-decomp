@@ -1419,7 +1419,7 @@ void func_006C0220(Thing *t) {
 extern s16 D_00707EAC;
 
 void func_006C0220(Thing *t) {
-    s32 sp3C;
+    s32 sp3C[0x10];         /* (what is known: its address is handed on) */
     f32 temp_f0;
     f32 temp_f0_2;
     f32 temp_f0_3;
@@ -1438,7 +1438,7 @@ void func_006C0220(Thing *t) {
         t->unkE = D_0023B2F8[func_001ADEF0(1) & 0xFFFF & 3];
         t->unkE = (s16)((s16)t->unkE / (s32)D_0023BF7C);
         t->unkE *= 2;
-        if (func_00549860(t->pos, (f32 *) &t->pushB.unk2[8], 0x20FFFF, 0, &sp3C) == 0) {
+        if (func_00549860(t->pos, (f32 *) &t->pushB.unk2[8], 0x20FFFF, 0, sp3C) == 0) {
             t->unkC44[0] = FIELD(t, f32, 0xD2C);
             t->unkC44[1] = FIELD(t, f32, 0xD30);
             t->unkC44[2] = FIELD(t, f32, 0xD34);
@@ -3248,6 +3248,7 @@ void func_006C31B0(Thing *t, s8 room, u8 door) {
 
 /* To a place and a heading, in so many frames; whether it is there. */
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_006C3270(Thing *t, const f32 *to, u16 heading, u16 frames) {
     Vec3 v;
     s16 way[4];
@@ -3305,6 +3306,71 @@ s32 func_006C3270(Thing *t, const f32 *to, u16 heading, u16 frames) {
     }
     return 1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_006C3270(Thing *t, const f32 *to, u16 heading, u16 frames) {
+    u8 frame[0x60];
+    Vec3 v;
+    f32 temp_f0;
+    f32 temp_f0_2;
+    s16 var_v0;
+    s32 temp_lo;
+    u32 var_a0;
+
+    u32 var_a2;
+
+    FIELD(&v.x, f32, 0) = FIELD(to, f32, 0);
+    FIELD(&v.x, f32, 4) = (f32)FIELD(to, f32, 4);
+    FIELD(&v.x, f32, 8) = (f32)FIELD(to, f32, 8);
+    switch (t->act[3]) {
+    case 0:
+        D_0023BFE0 = 1;
+        t->act[3] += 1;
+        D_0023BFEC = t->pos[0] - v.x;
+        temp_f0 = t->pos[2] - v.z;
+        D_0023BFE8 = temp_f0;
+        D_0023BFE4 = func_00341860((D_0023BFEC * D_0023BFEC) + (temp_f0 * temp_f0));
+        FIELD(t, s32, 0x4E4) = 0;
+        var_a2 = heading & 0xFFFF;
+        FIELD(t, s32, 0x4E8) = 0;
+        temp_lo = (s32)(frames & 0xFFFF) / (s32)D_0023BF7C;
+        temp_f0_2 = D_0023BFE4 / (f32)temp_lo;
+        FIELD(t, f32, 0x4EC) = temp_f0_2;
+        FIELD(t, f32, 0xD7C) = temp_f0_2;
+        t->unkC = (s16)temp_lo;
+        if ((((u16)t->rot[1] < var_a2) ? var_a2 - (u16)t->rot[1] : (u16)t->rot[1] - var_a2) >= 0x8001) {
+            var_a0 = 0x10000 - var_a0;
+        }
+        if (var_a2 < (u16)t->rot[1]) {
+            var_a2 += 0x10000;
+        }
+        if ((u32)(var_a2 - (u16)t->rot[1]) >= 0x8001) {
+            var_v0 = -(s16)(var_a0 / (u32)temp_lo);
+        } else {
+            var_v0 = (s16)(var_a0 / (u32)temp_lo);
+        }
+        t->unk9A = var_v0;
+        func_00346CD0((s16 *)(frame + 0x48), t->pos, &v.x);
+        t->unk96 = FIELD(frame, Rot4, 0x48).v[1];
+        return 0;
+    case 1:
+        D_0023BFE0 = 1;
+        t->unkC--;
+        if (((s16)(t->unkC)) <= 0) {
+            t->act[3] += 1;
+            t->pos[0] = t->unkC44[0];
+            t->pos[1] = t->unkC44[1];
+            t->pos[2] = t->unkC44[2];
+            t->rot[1] = (s16)heading;
+            return 1;
+        }
+        FIELD(t, f32, 0x4EC) = (f32)FIELD(t, f32, 0xD7C);
+        t->rot[1] += t->unk9A;
+        return 0;
+    default:
+        return 1;
+    }
+}
+#endif
 #endif
 
 /* ---- 9: comes in ---- */

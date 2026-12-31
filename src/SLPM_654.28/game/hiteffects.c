@@ -84,6 +84,7 @@ Obj250L *func_005AFC90(s32 kind) {
 /* What attack id shows on a wall or a thing at pos, turned by m. */
 void func_005ACD50(u8 *t, f32 *m, f32 *pos, s32 id);
 #ifdef NON_MATCHING   /* a nop in a delay slot; an argument set again */
+#ifndef VERSION_F2
 void func_005ACD50(u8 *t, f32 *m, f32 *pos, s32 id) {
     Vec3 up = D_006D7BB8;
     s16 k;
@@ -143,6 +144,86 @@ void func_005ACD50(u8 *t, f32 *m, f32 *pos, s32 id) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern f32 D_00239CF0;
+extern f32 D_00239D14;
+s32 func_001AF500(void);
+void func_00621770(Obj250L *p, f32 r, f32 g, f32 b);
+
+void func_005ACD50(u8 *t, f32 *m, f32 *pos, s32 id) {
+    u8 frame[0x60];
+    Obj250L *temp_v0;
+    Obj250L *temp_v0_2;
+    Obj250L *temp_v0_3;
+    s32 temp_s0;
+
+    FIELD((frame + 0x50), s64, 0) = (s64) FIELD(&D_006D7BB8, s64, 0);
+    FIELD((frame + 0x50), f32, 8) = (f32) D_006D7BB8.z;
+    if ((id < 0x48) && (temp_s0 = D_006D7B30[id], (temp_s0 != 0x49))) {
+        if (temp_s0 != 0x78) {
+            if (temp_s0 != 0x32) {
+                if (temp_s0 != 0x2A) {
+                    if (temp_s0 != 0x50) {
+                        if (temp_s0 != 0x79) {
+                            if ((temp_s0 != 0x4B) && (temp_s0 != 0x46)) {
+                                if (temp_s0 != -1) {
+                                    if ((id == 0xB) || (id == 0xF)) {
+                                        if (D_0048BF60.unkC6 & 1) {
+                                            if (func_001AF500() != 1) {
+                                                goto block_20;
+                                            }
+                                        } else {
+block_20:
+                                            FIELD(frame, f32, 0x50) = (f32) ((func_001ADEF0(1) & 0xFFFF & 0xF) - 8);
+                                            FIELD(frame, f32, 0x54) = (f32) ((func_001ADEF0(1) & 0xFFFF & 0xF) - 8);
+                                            goto block_21;
+                                        }
+                                    } else {
+block_21:
+                                        func_00191410((f32 *)(frame + 0x50), m);
+                                        func_003404F0((f32 *)pos, (const f32 *)pos, (const f32 *)((Vec3 *) (frame + 0x50)));
+                                        temp_v0 = func_00620DB0((f32 *)m, pos, -1, temp_s0, 0, 0x1A193, func_00622660);
+                                        if (temp_v0 != NULL) {
+                                            temp_v0->rot[2] = func_001ADEF0(1);
+                                            temp_v0->unk23E = 2;
+                                        }
+                                        func_00620DA0(m, pos, -1, temp_s0 + 1, 0, 0x1A193);
+                                        func_00620DA0(m, pos, 0, temp_s0 + 2, 0, 0x1A193);
+                                    }
+                                }
+                            } else {
+                                func_00620DA0(NULL, pos, 0, temp_s0, 0, 0x9A993);
+                            }
+                        } else {
+                            func_00620DA0(NULL, pos, 0, temp_s0, 0, 0x1A993);
+                            func_00620DA0(NULL, pos, 0, 0x2A, 0, 0x1A993);
+                        }
+                    } else {
+                        temp_v0_2 = func_00620DB0(NULL, pos, 0, temp_s0, 0, 0x1A993, func_00622660);
+                        if (temp_v0_2 != NULL) {
+                            temp_v0_2->unkB4[2] = 2.0f;
+                            temp_v0_2->unkB4[1] = 2.0f;
+                            temp_v0_2->unkB4[0] = 2.0f;
+                            temp_v0_2->unk23E = 4;
+                        }
+                    }
+                } else {
+                    func_00191410((f32 *)(frame + 0x50), m);
+                    func_003404F0((f32 *)pos, (const f32 *)pos, (const f32 *)((Vec3 *) (frame + 0x50)));
+                    func_00620DA0(m, pos, 0, temp_s0, 0, 0x1A193);
+                }
+            } else {
+                func_00620DB0((f32 *)m, pos, -1, temp_s0, 0, 0x1A193, func_006219B0);
+            }
+        } else {
+            temp_v0_3 = func_00620DB0(NULL, pos, 0, temp_s0, 0, 0x1A193, func_00622660);
+            if (temp_v0_3 != NULL) {
+                func_00621770(temp_v0_3, D_00239CF0, D_00239D14, D_00239CF0);
+            }
+        }
+    }
+}
+#endif
 #endif
 
 /* What attack id shows on water at pos (from m when given), and its splash heard. */

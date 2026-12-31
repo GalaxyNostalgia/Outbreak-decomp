@@ -2030,6 +2030,7 @@ s16 func_005C7210(u8 *c, DrawObjFull *p) {
 }
 #endif
 
+#ifndef VERSION_F2
 s16 func_005C7300(u8 *c, DrawObjFull *p) {
     s32 v;
 
@@ -2048,6 +2049,27 @@ s16 func_005C7300(u8 *c, DrawObjFull *p) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s16 func_005C7300(u8 *c, DrawObjFull *p) {
+    s16 temp_a1;
+
+    if (p->unkDC7 >= 0) {
+        return 0;
+    }
+    temp_a1 = p->unkDC2;
+    if (temp_a1 < 0) {
+        return 0;
+    }
+    switch (FIELD(c, u8, 1)) {
+    case 0:
+        return FIELD(c, s32, 4) == FIELD(((u8 *)&D_00476DD0->unkB98 + (temp_a1 * 0x1100)), u8, 0);
+    case 1:
+        return FIELD(c, s32, 4) != FIELD(((u8 *)&D_00476DD0->unkB98 + (temp_a1 * 0x1100)), u8, 0);
+    default:
+        return 0;
+    }
+}
+#endif
 
 /* Whether bit c[2] of 0x48BDE0 is c[4]. */
 s16 func_005C9270(u8 *c, DrawObjFull *p) {

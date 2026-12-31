@@ -1862,6 +1862,7 @@ void func_005FED60(DrawObjFull *o) {
    unkF4), and it turns on its back or its front by where the blow came from. */
 void func_005FF150(DrawObjFull *o);
 #ifdef NON_MATCHING   /* close */
+#ifndef VERSION_F2
 void func_005FF150(DrawObjFull *o) {
     Thing *t;
     f32 n;
@@ -1996,6 +1997,138 @@ void func_005FF150(DrawObjFull *o) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005FF150(DrawObjFull *o) {
+    f32 var_f1;
+
+    s16 temp_v1_2;
+
+    o->unk54A |= 0x18;
+    o->unk31[1] = 0xFF;
+    if (func_00635970(o) != 0) {
+        o->act[2] = 0xA;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        o->unk54F = 0x28;
+        o->unkD10[0] = 1;
+        func_00635920(o);
+        o->unkBA0 &= ~0x68;
+        o->unkBA0 |= 8;
+        NO_STEP(o);
+        func_0062E0F0(o);
+    case 1:
+        o->act[2]++;
+        switch (o->unk520) {
+        default:
+            switch (o->unkB9C) {
+            case 0:
+            case 1:
+                func_005A4490(o, 0x1024, 0.0f, 10.0f);
+                break;
+            case 2:
+                func_005A4490(o, 0x1025, 0.0f, 10.0f);
+                break;
+            case 3:
+                func_005A4490(o, 0x1026, 0.0f, 10.0f);
+                break;
+            }
+            break;
+        case 0x1043:
+            o->act[2] = 0xA;
+            break;
+        case 0x1044:
+            o->act[2] = 0xA;
+            break;
+        }
+        o->unk548 |= 1;
+        o->unkB90 = 0.0f;
+        if (D_00306590.unkC != 0) {
+            var_f1 = FIELD(o, f32, 0x1E8) / 2.0f;
+        } else {
+            var_f1 = FIELD(o, f32, 0x1E8);
+        }
+        o->unkB94 = 1.0f / var_f1;
+        break;
+    case 2:
+        if (func_0055C030((DrawObjFull *)o, 1.0f) != 0) {
+            o->act[2] = 0xA;
+            func_0055C520((DrawObjFull *)o);
+            func_005A4490(o, 0x1043, 0.0f, 10.0f);
+            func_0055C4E0((DrawObjFull *)o);
+            break;
+        }
+        break;
+    case 0xA:
+        o->act[2]++;
+        o->unk54F = 0x28;
+        o->unkBA0 &= ~0x68;
+        o->unkBA0 |= 8;
+        o->unkC = (D_00306590.unkC == 0) ? 0x3C : 0x1E;
+        switch (o->unk520) {
+        case 0x1043:
+            func_0055C030((DrawObjFull *)o, 1.0f);
+            break;
+        case 0x1044:
+            func_0055C030((DrawObjFull *)o, 1.0f);
+            break;
+        default:
+            func_0055C520((DrawObjFull *)o);
+            if ((((((s16)(func_00346C50(o->unk38, (const f32 *)(FIELD(o->model, s32, 0x874) + 0x30)))) - o->unk92) + 0x4000) & 0xFFFF) < 0x8000) {
+                func_005A4490(o, 0x1043, 0.0f, 10.0f);
+            } else {
+                func_005A4490(o, 0x1044, 0.0f, 10.0f);
+            }
+            break;
+        }
+        func_0055C4E0((DrawObjFull *)o);
+        break;
+    case 0xB:
+        if (o->unkC == 0) {
+            o->act[2]++;
+        } else {
+            o->unkC--;
+        }
+        func_0055C030((DrawObjFull *)o, 1.0f);
+        break;
+    case 0xC:
+        if (((s8)(func_0055C030((DrawObjFull *)o, 1.0f))) > 0) {
+            o->act[2]++;
+            break;
+        }
+        break;
+    case 0xD:
+        o->act[2]++;
+        func_0055C520((DrawObjFull *)o);
+        temp_v1_2 = o->unk92;
+        if ((((((s16)(func_00346C50(o->unk38, (const f32 *)(FIELD(o->model, s32, 0x874) + 0x30)))) - temp_v1_2) + 0x4000) & 0xFFFF) < 0x8000) {
+            func_005A4880(o, 0.0f, 10.0f, (MotRef *)D_006DC400);
+        } else {
+            o->unk92 = temp_v1_2 - 0x8000;
+            func_005A4880(o, 0.0f, 0.0f, (MotRef *)D_006DC408);
+        }
+        func_0062E0F0(o);
+        break;
+    case 0xE:
+        if (((s8)(func_0055C030((DrawObjFull *)o, 1.0f))) > 0) {
+            o->act[2] = 0xFF;
+        }
+        break;
+    case 0xFF:
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        func_00635920(o);
+        func_005A4490(o, 0x2050, 0.0f, 10.0f);
+        func_0055C4E0((DrawObjFull *)o);
+        break;
+    }
+}
+#endif
 #endif
 
 /* Action 0xB8. */

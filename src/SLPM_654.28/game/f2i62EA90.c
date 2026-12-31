@@ -15,6 +15,12 @@
 #include "thanatos.h"
 #include "thing.h"
 #include "weapon.h"
+#define NO_STEP(o) \
+    do { \
+        (o)->unk4E4[0] = 0; \
+        (o)->unk4E4[1] = 0; \
+        (o)->unk4E4[2] = 0; \
+    } while (0)
 
 DrawObjFull *func_00634C00(s32 id);
 DrawObjFull *func_00634C30(DrawObjFull *o, DrawObjFull *p, f32 *range, s32 test);

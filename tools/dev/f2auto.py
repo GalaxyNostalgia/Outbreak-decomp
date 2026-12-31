@@ -79,6 +79,9 @@ for w in (0, 1):
         f = owner(t, int(m[1]))
         if f is None: print("in the head:", l); continue
         bad.add(f); why[f][w] = why[f][w] or m[2].replace("cc1: warning: ", "")
+    if f2cast.inserted:                                                # (declarations that it put in for all)
+        at = head.index("\n", head.rindex("#include"))
+        head = head[:at] + "\n" + "\n".join(x for x in dict.fromkeys(f2cast.inserted) if x not in head) + head[at:]; f2cast.inserted.clear()
     parts = dict(re.findall(r"(?ms)^/\* @(\w+) \*/\n(.*?)(?=^/\* @|^#endif\n\Z)", t))
     versions = {f: tuple(parts.get(f, x) if k == w else x for k, x in enumerate(v)) for f, v in versions.items()}
     tmp = S / f"f2auto{w}.c"

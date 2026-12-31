@@ -1659,6 +1659,7 @@ void func_005861E0(s16 kind, s16 arg, s16 x, DrawObjFull *o);
    0 nothing, 2 ia used up, 3 ib used up (as the combining functions say it). */
 s8 func_005823A0(u8 ia, u8 ib);
 #ifdef NON_MATCHING   /* first draft: the switch's layout and registers */
+#ifndef VERSION_F2
 s8 func_005823A0(u8 ia, u8 ib) {
     ItemSlot *a = &D_003967D0[ia];
     s8 r = 0;
@@ -1777,6 +1778,145 @@ s8 func_005823A0(u8 ia, u8 ib) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 F2_func_00587F40(ItemSlot *arg0, u8 *arg1);
+
+s8 func_005823A0(u8 ia, u8 ib) {
+    u8 frame[0x70];
+    ItemSlot *temp_s0;
+    ItemSlot *temp_s1;
+    s16 var_s2;
+    s32 var_v1;
+    s64 temp_s3;
+    s64 var_s4;
+    s64 var_v0;
+
+    u32 temp_v0;
+
+    temp_s1 = &D_003967D0[ia & 0xFF];
+    var_s4 = 0;
+    var_s2 = 0;
+    temp_s0 = &D_003967D0[ib & 0xFF];
+    if ((temp_s1->active == 0) || (temp_s0->active == 0)) {
+        return 0;
+    }
+    var_v0 = 0;
+    if ((u16)temp_s1->owner != 0) {
+        if ((u16)temp_s0->owner != 0) {
+            temp_s3 = (s16)(func_005838F0(temp_s1, temp_s0, (s16 *)(frame + 0x6E)));
+            temp_v0 = temp_s3 & 0xFF;
+            switch (temp_v0) {
+            case 1:
+                var_s4 = (s8)(func_005827B0(temp_s1, temp_s0));
+                break;
+            case 2:
+                var_s4 = (s8)(func_005827B0(temp_s0, temp_s1));
+                if (var_s4 == 3) {
+block_37:
+                    var_s4 = 2;
+                }
+                break;
+            case 3:
+                var_s4 = (s8)(func_00582870(temp_s1, temp_s0));
+                break;
+            case 4:
+                var_s4 = (s8)(func_00582920(temp_s1, temp_s0, (s32)FIELD(frame, s16, 0x6E)));
+                break;
+            case 5:
+                var_s4 = (s8)(func_00582920(temp_s1, temp_s0, (s32)FIELD(frame, s16, 0x6E)));
+                break;
+            case 6:
+                var_s4 = (s8)(func_00582920(temp_s0, temp_s1, (s32)FIELD(frame, s16, 0x6E)));
+                if (var_s4 == 3) {
+                    goto block_37;
+                }
+                break;
+            case 7:
+                var_s4 = (s8)(func_005829B0(temp_s1, temp_s0, (s32)FIELD(frame, s16, 0x6E)));
+                break;
+            case 8:
+                var_s4 = (s8)(func_005829B0(temp_s0, temp_s1, (s32)FIELD(frame, s16, 0x6E)));
+                if (var_s4 == 3) {
+                    goto block_37;
+                }
+                break;
+            case 9:
+                var_s4 = (s8)(func_00582970(temp_s1, temp_s0, (s32)FIELD(frame, s16, 0x6E)));
+                break;
+            case 0xA:
+                var_s4 = (s8)(func_00582970(temp_s0, temp_s1, (s32)FIELD(frame, s16, 0x6E)));
+                break;
+            case 0xB:
+                var_s4 = (s8)(func_00582B30(temp_s1, temp_s0));
+                break;
+            case 0xC:
+                var_s4 = (s8)(func_00582B30(temp_s0, temp_s1));
+                break;
+            case 0xD:
+                var_s4 = (s8)(func_00582BA0(temp_s1, temp_s0));
+                break;
+            case 0xE:
+                var_s4 = (s8)(func_00582BA0(temp_s0, temp_s1));
+                if (var_s4 == 3) {
+                    goto block_37;
+                }
+                break;
+            case 0xF:
+                var_s2 = (s16)temp_s0->unk6;
+                var_s4 = (s8)(func_00582C60(temp_s1, temp_s0, (s32)FIELD(frame, s16, 0x6E)));
+                break;
+            case 0x10:
+                var_s2 = (s16)temp_s1->unk6;
+                var_s4 = (s8)(func_00582C60(temp_s0, temp_s1, (s32)FIELD(frame, s16, 0x6E)));
+                break;
+            case 0x11:
+                var_s4 = (s8)(func_00582CB0(temp_s1, temp_s0, (s32)FIELD(frame, s16, 0x6E)));
+                break;
+            case 0x12:
+                var_s4 = (s8)(func_00582E30(temp_s1, temp_s0, (s32)FIELD(frame, s16, 0x6E)));
+                break;
+            case 0x13:
+                var_s4 = (s8)(func_00582E30(temp_s0, temp_s1, (s32)FIELD(frame, s16, 0x6E)));
+                if (var_s4 == 2) {
+                    var_s4 = 3;
+                }
+                break;
+            case 0x14:
+                var_s4 = (s8)(func_00582EB0(temp_s1, temp_s0, (s32)FIELD(frame, s16, 0x6E)));
+                break;
+            case 0x16:
+                var_s4 = (s8)(func_005827B0(temp_s1, temp_s0));
+                break;
+            case 0x17:
+                var_s4 = (s8)(func_005827B0(temp_s0, temp_s1));
+                if (var_s4 == 3) {
+                    goto block_37;
+                }
+                break;
+            case 0x18:
+                var_s4 = (s8)(F2_func_00587F40(temp_s1, (u8 *) temp_s0));
+                break;
+            case 0x19:
+                var_s4 = (s8)(F2_func_00587F40(temp_s0, (u8 *) temp_s1));
+                if (var_s4 == 3) {
+                    goto block_37;
+                }
+                break;
+            }
+            if (((s8)(var_s4)) != 0) {
+                if (temp_s1->active != 0) {
+                    var_v1 = ((u16)temp_s1->owner - 1) * 0x1100;
+                } else {
+                    var_v1 = ((u16)temp_s0->owner - 1) * 0x1100;
+                }
+                func_005861E0((s16)temp_s3, FIELD(frame, s16, 0x6E), var_s2, (DrawObjFull *)((u8 *)D_00476DD0 + var_v1));
+            }
+        }
+        var_v0 = var_s4;
+    }
+    return (s8)var_v0;
+}
+#endif
 #endif
 
 /* Slot e's item type (the empty one, D_00716980[0x80], for none). */
@@ -1954,6 +2094,7 @@ s8 func_00582870(ItemSlot *a, ItemSlot *b) {
 /* Loads weapon a with rounds b of another kind: a becomes arg, and its old rounds (0x101-0x105)
    come out in b. */
 #ifdef NON_MATCHING   /* register allocation (r shares a's s4) */
+#ifndef VERSION_F2
 s8 func_005829B0(ItemSlot *a, ItemSlot *b, s32 arg) {
     s8 r;
     s32 n;
@@ -2011,6 +2152,98 @@ s8 func_005829B0(ItemSlot *a, ItemSlot *b, s32 arg) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s8 func_005829B0(ItemSlot *a, ItemSlot *b, s32 arg) {
+    s16 temp_s1;
+    s16 temp_s4;
+    s16 temp_s5;
+    s16 temp_v1_3;
+    s16 var_s3;
+    s64 temp_s2;
+    s64 temp_v1_4;
+    s64 var_s5;
+
+    s8 var_s6;
+
+    if (b->unk24 < 0) {
+        return 0;
+    }
+    switch (a->unk6) {
+    case 0x17:
+        var_s3 = 0x101;
+block_14:
+        temp_s4 = a->unk24;
+        a->unk24 = 0;
+        func_00584740(a, (s16)arg);
+        temp_s5 = b->unk24;
+        if ((s32)a->unk6 >= 0x17) {
+            if ((s32)a->unk6 < 0x1C) {
+                if ((u32)D_0023BE14 >= (u16)a->owner) {
+                    func_001D6C30(&D_00476DD0[(u16)a->owner - 1]);
+                }
+            }
+        }
+        temp_v1_3 = func_00583DD0(a)->max;
+        if (temp_v1_3 < ((s16)(temp_s5))) {
+            a->unk24 = temp_v1_3;
+            var_s5 = (s16)((temp_s5 - temp_v1_3));
+        } else {
+            a->unk24 = temp_s5;
+            var_s5 = 0;
+        }
+        var_s6 = 1;
+        temp_s2 = (s16)(temp_s4);
+        temp_s1 = func_00583DD0(b)->max;
+        if (temp_s2 > 0) {
+            func_00584740(b, var_s3);
+            if (((s16)(temp_s1)) < temp_s2) {
+                b->unk24 = temp_s1;
+            } else {
+                b->unk24 = temp_s4;
+            }
+        } else {
+            temp_v1_4 = (s16)(var_s5);
+            if (temp_v1_4 > 0) {
+                if (((s16)(temp_s1)) < temp_v1_4) {
+                    b->unk24 = temp_s1;
+                } else {
+                    b->unk24 = (s16)var_s5;
+                }
+            } else {
+                func_005815C0(b->index);
+                var_s6 = 3;
+            }
+        }
+        return var_s6;
+    case 0x18:
+        var_s3 = 0x102;
+        goto block_14;
+    case 0x19:
+        var_s3 = 0x103;
+        goto block_14;
+    case 0x1A:
+        var_s3 = 0x104;
+        goto block_14;
+    case 0x1B:
+        var_s3 = 0x105;
+        goto block_14;
+    case 0xF:
+        var_s3 = 0x136;
+        goto block_14;
+    case 0x10:
+        var_s3 = 0x137;
+        goto block_14;
+    case 0x11:
+        var_s3 = 0x13A;
+        goto block_14;
+    case 0x12:
+        var_s3 = 0x13C;
+        goto block_14;
+    default:
+        return 0;
+    }
+}
+#endif
 #endif
 
 /* The two trade counts (two of a weapon). */
@@ -2065,6 +2298,7 @@ s8 func_00582BA0(ItemSlot *a, ItemSlot *b) {
 }
 
 /* b becomes arg with an a of 0x195 (which stays). */
+#ifndef VERSION_F2
 s8 func_00582C60(ItemSlot *a, ItemSlot *b, s32 arg) {
     s8 r = 0;
 
@@ -2077,6 +2311,60 @@ s8 func_00582C60(ItemSlot *a, ItemSlot *b, s32 arg) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s8 func_00582C60(ItemSlot *a, ItemSlot *b, s32 arg) {
+    s16 var_v1;
+    s32 var_a2;
+    s64 temp_a0;
+
+    s8 var_v0;
+
+    var_a2 = arg;
+    var_v0 = 0;
+    if (a->unk6 != 0x195) {
+        return 0;
+    }
+    temp_a0 = (s16)(var_a2);
+    if (temp_a0 == 0x13B) {
+        var_v1 = 3;
+        var_a2 = 0x136;
+        b->unk24 = var_v1;
+        return;
+    }
+    if (temp_a0 == 0x13D) {
+        var_v1 = 3;
+        var_a2 = 0x13C;
+        b->unk24 = var_v1;
+        return;
+    }
+    switch (b->unk6) {
+    case 0x133:
+        var_v1 = 2;
+        b->unk24 = var_v1;
+        break;
+    case 0x12F:
+        var_v1 = 2;
+        var_a2 = 0x13A;
+        b->unk24 = var_v1;
+        break;
+    case 0x130:
+        var_v1 = 3;
+        var_a2 = 0x13A;
+        b->unk24 = var_v1;
+        break;
+    case 0x131:
+        var_v1 = 3;
+        var_a2 = 0x13A;
+        b->unk24 = var_v1;
+        break;
+    }
+    if (((s16)(var_a2)) >= 0) {
+        func_00584740(b, (s16)var_a2);
+        var_v0 = 1;
+    }
+    return var_v0;
+}
+#endif
 
 void func_005846A0(u8 slot, s32 id);
 
@@ -2186,6 +2474,7 @@ loop_14:
 #endif
 
 /* b becomes arg with one use of an a of 0x19A. */
+#ifndef VERSION_F2
 s8 func_00582E30(ItemSlot *a, ItemSlot *b, s32 arg) {
     s8 r = 0;
 
@@ -2203,6 +2492,37 @@ s8 func_00582E30(ItemSlot *a, ItemSlot *b, s32 arg) {
     }
     return r;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s8 func_00582E30(ItemSlot *a, ItemSlot *b, s32 arg) {
+    s64 temp_s2;
+
+    s8 var_v0;
+
+    var_v0 = 0;
+    if (a->unk6 != 0x19A) {
+        return 0;
+    }
+    temp_s2 = (s16)(arg);
+    if (temp_s2 >= 0) {
+        func_00584740(b, (s16)arg);
+        var_v0 = 1;
+        if (temp_s2 == 0x17) {
+            b->unk24 = 0;
+        } else if (temp_s2 == 0xA0) {
+            FIELD(b, s16, 0x26) = (s16)((D_00306590.unkC == 0) ? 0x258 : 0x12C);
+        }
+        if ((D_0048BF60.unkC6 & 1) && (b->unk24 <= 0)) {
+            b->unk24 = 1;
+        }
+        a->unk24 -= 1;
+        if (a->unk24 <= 0) {
+            func_005815C0(a->index);
+            var_v0 = 2;
+        }
+    }
+    return var_v0;
+}
+#endif
 
 /* a becomes arg, and b what it becomes with the new a. */
 s8 func_00582EB0(ItemSlot *a, ItemSlot *b, s32 arg) {

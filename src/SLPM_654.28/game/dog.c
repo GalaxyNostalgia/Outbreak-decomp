@@ -663,6 +663,7 @@ void func_005D4D90(Thing *t) {
 
 /* (1, 5): runs to them; when they are behind it turns while running (3), or stops and turns round (4); 5: along a
    wall. */
+#ifndef VERSION_F2
 void func_005D4F00(Thing *t) {
     DrawObjFull *who = t->target;
     s16 turn;
@@ -746,6 +747,94 @@ void func_005D4F00(Thing *t) {
     }
     func_005D98E0(t, 1);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern f32 D_006F4DC4[];
+
+void func_005D4F00(Thing *t) {
+    s32 sp3C[0x10];         /* (what is known: its address is handed on) */
+    f32 temp_f1;
+    s16 temp_v1_4;
+    s16 temp_v1_5;
+    s32 temp_v0;
+    s32 var_v1;
+
+    u8 *temp_s0;
+
+    temp_s0 = t->target;
+    if (temp_s0 != NULL) {
+        switch (t->act[2]) {
+        case 0:
+            t->act[2]++;
+            if ((t->unk520 == 0xD) || (t->unk520 == 0xC)) {
+                t->rot[1] -= 0x8000;
+            }
+            func_005D8D50(t, 7, 0.0f);
+            func_0055C4E0(t);
+            temp_f1 = FIELD(t, f32, 0x1EC);
+            if (!(temp_f1 >= 2.1474836e9f)) {
+                var_v1 = (s32)temp_f1;
+            } else {
+                var_v1 = (s32)(temp_f1 - 2.1474836e9f) | 0x80000000;
+            }
+            t->pushA.unk2[6] = (u8)var_v1;
+            if ((t->unkBE8[0] != 1) || (t->unkBE8[1] != 4)) {
+                func_0060E2D0(t, 0);
+            } else {
+                func_0060E2D0(t, 1);
+            }
+            break;
+        case 1:
+            func_0055C030(t, FIELD(((u8 *)D_006F4DC4 + (t->unkBA1 * 0xC)), f32, 0));
+            temp_v0 = func_00549860(t->pos, (const f32 *)((u8 *)temp_s0 + 0x38), 0x24FFFF, 0, sp3C);
+            t->unkE--;
+            if (((s16)(t->unkE)) < 0) {
+                func_005D8060(t);
+            } else if ((temp_v0 == 0) && (temp_v1_4 = t->unkBD8, ((temp_v1_4 < 0x2000) != 0)) && (temp_v1_4 >= -0x1FFF) && (t->unkBD4 < 300.0f)) {
+                func_005D8060(t);
+            } else if ((temp_v0 == 0) && (func_00191A70(t->pos[1] - FIELD(temp_s0, f32, 0x3C)) < 100.0f) && ((temp_v1_5 = t->unkBD8, ((temp_v1_5 < 0x4001) == 0)) || (temp_v1_5 < -0x4000)) && !(t->unkBD4 <= 300.0f)) {
+                if ((temp_v1_5 >= 0x6001) || (temp_v1_5 < -0x6000)) {
+                    t->act[2] = 4;
+                    func_005DA290(t);
+                } else {
+                    t->act[2] = 3;
+                    func_005DA220(t);
+                }
+            } else if (D_0023BED8 > 0) {
+                t->rot[1] += func_006034E0((s16)((s16)((((s16)(func_00346C50(t->pos, t->unkC44))) - t->rot[1]))), t->unkBDC);
+                func_0060E2D0(t, 1);
+            } else {
+                t->rot[1] += func_006034E0(t->unkBD8, t->unkBDC);
+            }
+            break;
+        case 3:
+            t->rot[1] += t->unk9A;
+            if (t->unkBD8 < 0x2000) {
+                if (t->unkBD8 >= -0x1FFF) {
+                    t->act[2] = 1;
+                    func_005D8D50(t, 7, (f32)(s8)t->pushA.unk2[6]);
+                    func_0055C4E0(t);
+                } else {
+                    goto block_39;
+                }
+            } else {
+block_39:
+                func_0055C030(t, 1.0f);
+            }
+            break;
+        case 4:
+            if (((s8)(func_0055C030(t, FIELD(((u8 *)D_006F4DC4 + (t->unkBA1 * 0xC)), f32, 0)))) > 0) {
+                t->act[2] = 1;
+                t->rot[1] -= 0x8000;
+                t->unkC82 = 1;
+                func_005D8D50(t, 7, (f32)(s8)t->pushA.unk2[6]);
+                func_0055C4E0(t);
+            }
+            break;
+        }
+        func_005D98E0(t, 1);
+    }
+}
+#endif
 
 /* (1, 6): slows down, then (1, act[3]). */
 void func_005D5390(Thing *t) {

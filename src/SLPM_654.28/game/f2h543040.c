@@ -363,7 +363,7 @@ void func_00540E10(u8 room, u8 id, s32 v);
 void func_005419D0(f32 *pos, f32 *dir);
 void func_00541DD0(Obj250L *p);
 void func_00542030(Obj250L *p);
-void func_00542290(Obj250L *p);
+void *func_00542290(Obj250L *p);
 void func_00550220(u8 how, u8 id, DrawObjFull *o);
 void func_0055BC70(Thing *t, f32 start, s32 m, f32 blend);
 void func_0055CB90(DrawObjFull *o, MotionSet *ms, u32 motion, u16 layer, f32 start, s32 which);

@@ -2470,6 +2470,7 @@ void func_00674410(Thing *t) {
 
 void func_00674490(Thing *t);
 #ifdef NON_MATCHING   /* registers */
+#ifndef VERSION_F2
 void func_00674490(Thing *t) {
     f32 v[3];
     f32 d[3];
@@ -2507,6 +2508,50 @@ void func_00674490(Thing *t) {
         slide(t, v);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_007267C8[];
+void F2_func_00615DB0(u8 *arg0, f32 *arg1, u8 *arg2, f32 f0);
+
+void func_00674490(Thing *t) {
+    u8 frame[0x50];
+
+    s32 temp_v0;
+
+    t->unk54A = 5;
+    t->unkC82 = 1;
+    func_0055C030(t, 1.0f);
+    temp_v0 = func_00551C20((s32)t->unkAD0);
+    if ((temp_v0 == 1) || (temp_v0 == 6) || (temp_v0 == 5)) {
+        t->act[2] += 1;
+        t->parts[0x21] |= 1;
+        func_00678E60(t, 0x34, 0);
+        return;
+    }
+    FIELD(frame, f32, 0x40) = 0.0f;
+    FIELD(frame, s32, 0x44) = 0;
+    FIELD(frame, f32, 0x48) = 25.0f;
+    func_006037B0(t, (f32 *)(frame + 0x40), (f32 *)(frame + 0x30));
+    func_003404F0((Vec3 *)((f32 *)((Vec3 *) (frame + 0x40))), (Vec3 *)((const f32 *)((Vec3 *) t->pos)), (Vec3 *)((const f32 *)((Vec3 *) (frame + 0x30))));
+    t->unkAB8 = 0;
+    t->unkAB9 = 0;
+    func_005ABBE0(50.0f, (f32 *)(frame + 0x40), t, 4);
+    if (t->unkAB8 != 0) {
+        if (t->unkAB9 == 7) {
+            t->act[2] += 1;
+            t->parts[0x21] |= 1;
+            func_00678E60(t, 0x34, 0);
+        }
+    } else {
+        func_00677260(t);
+    }
+    FIELD((frame + 0x40), f32, 0) = t->unkD48[0];
+    FIELD((frame + 0x40), f32, 4) = (f32)t->unkD48[1];
+    FIELD((frame + 0x40), f32, 8) = (f32)t->unkD48[2];
+    FIELD(frame, f32, 0x40) += t->unkCC;
+    FIELD(frame, f32, 0x48) += t->unkD4;
+    F2_func_00615DB0((u8 *) t, (f32 *)(frame + 0x40), F2_D_007267C8, 5.0f);
+}
+#endif
 #endif
 
 void func_006746D0(Thing *t) {
@@ -2597,6 +2642,7 @@ void func_00674920(Thing *t) {
     func_0055C030(t, 1.0f);
 }
 
+#ifndef VERSION_F2
 void func_006749A0(Thing *t) {
     f32 v[3];
     f32 d[3];
@@ -2630,6 +2676,35 @@ void func_006749A0(Thing *t) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_006749A0(Thing *t) {
+    Vec3 v2;
+
+    Vec3 v;
+
+    v2.x = 0.0f;
+    v2.y = 0.0f;
+    v2.z = 70.0f;
+    func_006037B0(t, &v2.x, &v.x);
+    v2.x = t->pos[0] + v.x;
+    v2.y = t->pos[1] + v.y;
+    v2.z = t->pos[2] + v.z;
+    func_005ABBE0(50.0f, &v2.x, t, 8);
+    if (t->unkAB8 != 0) {
+        if (t->unkAB9 != 7) {
+            func_00677260(t);
+        } else {
+            t->act[2] += 1;
+            t->act[3] = 0;
+            func_00678E60(t, 3, 0);
+            func_0055C4E0(t);
+            t->unkE = (s16)(0x78 / (s32)D_0023BF7C);
+            t->unkD7A = 1;
+            t->unk32 = 0xFF;
+        }
+    }
+}
+#endif
 
 void func_00674B20(Thing *t) {
     u8 on;
@@ -3402,6 +3477,7 @@ void func_00676A40(Thing *t) {
 extern void (*D_006E5620[])(Thing *t);
 
 /* Action 1, 0x..: the steps of D_006E5620. */
+#ifndef VERSION_F2
 void func_0066F430(Thing *t) {
     t->unk54A = 4;
     t->unkC94 |= 0x201;
@@ -3410,3 +3486,13 @@ void func_0066F430(Thing *t) {
     D_0071A030[t->set].unk45 &= 0xF7;
     D_006E5620[t->act[2]](t);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_0066F430(Thing *t) {
+    t->unk54A = 4;
+    t->unkC94 |= 0x201;
+    t->unk32 = 0xFF;
+    t->unkC94 |= 8;
+    *(D_0071A075 + (t->set * 0x60)) &= 0xF7;
+    D_006E5620[t->act[2]]((Thing *)t);
+}
+#endif

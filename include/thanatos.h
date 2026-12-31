@@ -71,7 +71,7 @@ void func_0055C480(Thing *t, s32 bone, s16 *ang);
 void func_0055C4B0(Thing *t);
 void func_0055C520(Thing *t);
 void func_00576A70(Thing *t, s32 mode);
-void func_00578E40(s32 frame, Thing *t, s32 sound, s32 range, f32 speed);
+GAME_T(void, s32) func_00578E40(s32 frame, Thing *t, s32 sound, s32 range, f32 speed);
 f32 func_00579440(Thing *t, s8 who);
 void func_0058EC30(f32 scale, s16 a, u8 b, s16 c);
 void func_005AFD60(s32 kind, f32 *m, f32 *ofs, s16 id);

@@ -1128,7 +1128,7 @@ void func_005E02B0(Thing *t) {
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
 s64 F2_func_005EB980(u8 *arg0, s32 arg1);
-s32 func_00679E60();
+s32 func_00679E60(Thing *t, s16 d, s16 step);
 
 void func_005E02B0(Thing *t) {
     u8 frame[0x30];
@@ -1710,6 +1710,7 @@ LIES(func_005E1670, 1, 0xE, 3)
 GETS_UP(func_005E17A0, 1, 0xE, 0x11)
 
 /* (4, 4): fades away, and is back later somewhere else. */
+#ifndef VERSION_F2
 void func_005E1870(Thing *t) {
     u8 *p;
 
@@ -1765,6 +1766,82 @@ void func_005E1870(Thing *t) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_0071A073[];
+extern u8 D_0071A075[];
+
+void func_005E1870(Thing *t) {
+    u8 *temp_v0_4;
+    u8 temp_v0_2;
+
+    u8 temp_v0_3;
+
+    t->unk54A = 4;
+    t->unkC94 |= 0x209;
+    t->unk32 = 0xFF;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->unkE = 0x14;
+        func_006050D0(t);
+        if (t->unkBA3 == 1) {
+            if (t->unkC == 0) {
+                func_005E3ED0(t, 0xE);
+                return;
+            }
+            func_005E3FB0(t, 0xE);
+            return;
+        }
+        if (t->unkC == 0) {
+            func_005E3ED0(t, 0xF);
+            return;
+        }
+        func_005E3FB0(t, 0xF);
+        break;
+    case 1:
+        t->unkE--;
+        if (((s16)(t->unkE)) <= 0) {
+            t->act[2] += 1;
+        }
+        func_0055C030(t, 0.0f);
+        break;
+    case 2:
+        temp_v0_2 = t->color[0];
+        if ((s32)temp_v0_2 < 8) {
+            t->color[0] = 0;
+            t->act[2] += 1;
+            t->visible = 0;
+            t->color[0] = 0xFF;
+        } else {
+            t->color[0] = temp_v0_2 - 8;
+        }
+        temp_v0_3 = t->color[0];
+        t->color[2] = temp_v0_3;
+        t->color[1] = temp_v0_3;
+        t->color[3] = temp_v0_3;
+        func_0055C030(t, 0.0f);
+        break;
+    case 3:
+        t->unk54A |= 1;
+        t->visible = 0;
+        if (D_00386310[t->set] == 0xFF) {
+            temp_v0_4 = func_00602EA0(t->scenario, (u16)D_0048AEB0[t->scenario], (u16)t->unkBAC[9]);
+            if (temp_v0_4 != NULL) {
+                FIELD((D_0071A075 + (t->set * 0x60)), s8, 0) = 0;
+                FIELD((D_0071A073 + (t->set * 0x60)), u8, 0) = FIELD(temp_v0_4, u8, 1);
+                t->pos[0] = (f32)FIELD(temp_v0_4, s32, 4);
+                t->pos[1] = (f32)FIELD(temp_v0_4, s32, 8);
+                t->pos[2] = (f32)FIELD(temp_v0_4, s32, 0xC);
+                t->rot[1] = (s16)FIELD(temp_v0_4, u16, 2);
+                t->hp = t->maxHp;
+                t->unkBA5 = 1;
+                func_005E41A0(t, 0xA, FIELD(temp_v0_4, u8, 0));
+            }
+        }
+        break;
+    }
+}
+#endif
 
 /* Action 5: not there yet. */
 void func_005E1AA0(Thing *t) {

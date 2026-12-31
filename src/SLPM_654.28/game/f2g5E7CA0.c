@@ -751,7 +751,7 @@ void F2_func_005E96C0(Thing *arg0) {
 
 
 void F2_func_005E9730(Thing *arg0, s64 arg1, u8 arg2) {
-    f32 sp40;
+    f32 sp40[0x10];         /* (what is known: its address is handed on) */
 
     s8 *temp_v0;
 
@@ -759,7 +759,7 @@ void F2_func_005E9730(Thing *arg0, s64 arg1, u8 arg2) {
     if (temp_v0 != NULL) {
         func_006A1FE0(&D_0071A030[arg0->set], temp_v0);
     }
-    func_005CD370(&sp40, (s8)(s8)arg1, FIELD(arg0, s8, 0x1E2));
+    func_005CD370(sp40, (s8)(s8)arg1, FIELD(arg0, s8, 0x1E2));
     func_00576820(arg0, arg2, 0x23, (s16)(s16)(func_001ADEF0(1) & 0xFFFF & 7));
     F2_func_005E90D0((u8 *)arg0, 5, 1);
 }
@@ -915,7 +915,7 @@ block_7:
 
 
 void F2_func_005E9D30(u8 *arg0, u8 *arg1) {
-    f32 sp20;
+    f32 sp20[0x10];         /* (what is known: its address is handed on) */
     u8 *temp_s0;
 
     u8 *temp_v0;
@@ -957,8 +957,8 @@ void F2_func_005E9D30(u8 *arg0, u8 *arg1) {
     FIELD(arg1, s16, 2) = (s16)(FIELD(arg1, s16, 2) + (s16)((s16)(((s64)(s32)(0.5f + ((65536.0f * FIELD(FIELD(temp_v0, u8 *, 0x874), f32, 0x114)) / F2_D_0024928C)) & 0xFFFF))));
     FIELD(arg1, s16, 4) = (s16)(FIELD(arg1, s16, 4) + (s16)((s16)(((s64)(s32)(0.5f + ((65536.0f * FIELD(FIELD(temp_v0, u8 *, 0x874), f32, 0x118)) / F2_D_0024928C)) & 0xFFFF))));
     func_00340310(FIELD(arg1, s16, 0), FIELD(arg1, s16, 2), FIELD(arg1, s16, 4), (f32 *)(FIELD(temp_v0, u8 *, 0x874) + 0x40));
-    func_00190E00(&sp20, (const f32 *)(FIELD(temp_s0, s32, 0x2C) + 0x40));
-    func_00190DB0((f32 *)(FIELD(temp_s0, s32, 0x54) + 0x40), &sp20);
+    func_00190E00(sp20, (const f32 *)(FIELD(temp_s0, s32, 0x2C) + 0x40));
+    func_00190DB0((f32 *)(FIELD(temp_s0, s32, 0x54) + 0x40), sp20);
 }
 
 
@@ -1924,7 +1924,7 @@ void F2_func_005EE9A0(Thing *arg0) {
 
 void F2_func_005EEB80(Thing *arg0) {
     Vec3 v;
-    f32 sp40;
+    f32 sp40[0x10];         /* (what is known: its address is handed on) */
     s32 temp_v0;
     s32 temp_v0_2;
     s32 temp_v0_3;
@@ -1947,10 +1947,10 @@ void F2_func_005EEB80(Thing *arg0) {
         temp_s0 = FIELD((D_0071A054 + (arg0->set * 0x60)), u8, 0);
         func_00551590(1, temp_s0, arg0);
         arg0->rot[1] = (s16)arg0->unkAC8;
-        FIELD(&sp40, s64, 0) = (s64)FIELD(F2_D_0071CFA0, s64, 0);
-        FIELD(&sp40, f32, 8) = (f32)FIELD(F2_D_0071CFA0, f32, 8);
-        func_00191590(&sp40, (D_00239E18 * (f32)(u16)arg0->rot[1]) / 65536.0f);
-        func_003404F0((f32 *)((Vec3 *) arg0->unkABC), (const f32 *)((Vec3 *) arg0->unkABC), (const f32 *)&sp40);
+        FIELD(sp40, s64, 0) = (s64)FIELD(F2_D_0071CFA0, s64, 0);
+        FIELD(sp40, f32, 8) = (f32)FIELD(F2_D_0071CFA0, f32, 8);
+        func_00191590(sp40, (D_00239E18 * (f32)(u16)arg0->rot[1]) / 65536.0f);
+        func_003404F0((f32 *)((Vec3 *) arg0->unkABC), (const f32 *)((Vec3 *) arg0->unkABC), (const f32 *)sp40);
         *(Vec3 *)arg0->pos = *(Vec3 *)arg0->unkABC;
         if (arg0->unkAB8 != 0) {
             if (arg0->unkAB9 != 0x28) {
@@ -2060,10 +2060,10 @@ void F2_func_005EEB80(Thing *arg0) {
         temp_s0_2 = FIELD((D_0071A054 + (arg0->set * 0x60)), u8, 0);
         func_00551590(1, temp_s0_2, arg0);
         arg0->rot[1] = (s16)arg0->unkAC8;
-        FIELD(&sp40, s64, 0) = (s64)FIELD(F2_D_0071CFA0, s64, 0);
-        FIELD(&sp40, f32, 8) = (f32)FIELD(F2_D_0071CFA0, f32, 8);
-        func_00191590(&sp40, (D_00239E18 * (f32)(u16)arg0->rot[1]) / 65536.0f);
-        func_003404F0((f32 *)((Vec3 *) arg0->unkABC), (const f32 *)((Vec3 *) arg0->unkABC), (const f32 *)&sp40);
+        FIELD(sp40, s64, 0) = (s64)FIELD(F2_D_0071CFA0, s64, 0);
+        FIELD(sp40, f32, 8) = (f32)FIELD(F2_D_0071CFA0, f32, 8);
+        func_00191590(sp40, (D_00239E18 * (f32)(u16)arg0->rot[1]) / 65536.0f);
+        func_003404F0((f32 *)((Vec3 *) arg0->unkABC), (const f32 *)((Vec3 *) arg0->unkABC), (const f32 *)sp40);
         *(Vec3 *)arg0->pos = *(Vec3 *)arg0->unkABC;
         temp_v0_3 = func_00551C20(temp_s0_2 & 0xFF);
         if ((temp_v0_3 == 1) || (temp_v0_3 == 6)) {

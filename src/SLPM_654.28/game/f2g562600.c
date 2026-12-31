@@ -1053,13 +1053,13 @@ s32 F2_func_0056A450(Thing *arg0) {
 
 
 void F2_func_0056B5B0(s32 arg0, DrawObjFull *arg1, s32 arg2, u8 *arg3, s32 arg4, f32 fparg0, f32 fparg1) {
-    f32 sp40;
+    f32 sp40[0x10];         /* (what is known: its address is handed on) */
 
-    FIELD(&sp40, f32, 0) = FIELD(arg3, f32, 0);
-    FIELD(&sp40, f32, 4) = (f32) FIELD(arg3, f32, 4);
-    FIELD(&sp40, f32, 8) = (f32) FIELD(arg3, f32, 8);
+    FIELD(sp40, f32, 0) = FIELD(arg3, f32, 0);
+    FIELD(sp40, f32, 4) = (f32) FIELD(arg3, f32, 4);
+    FIELD(sp40, f32, 8) = (f32) FIELD(arg3, f32, 8);
     if (func_00543460(arg1, 1U, (f32) arg0, fparg1) != 0) {
-        F2_func_005B27F0(arg2, NULL, &sp40, arg4, fparg0);
+        F2_func_005B27F0(arg2, NULL, sp40, arg4, fparg0);
     }
 }
 

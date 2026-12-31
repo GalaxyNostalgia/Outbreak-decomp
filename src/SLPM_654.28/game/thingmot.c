@@ -194,6 +194,7 @@ void func_00578150(Thing *t, s16 motion, f32 start, f32 blend) {
 }
 
 /* Starts motion on one of t's layers. */
+#ifndef VERSION_F2
 void func_00578250(Thing *t, s16 motion, s8 layer, f32 start, f32 blend) {
     ThingMotion *m = &D_006F4B70[t->kind][motion];
     MotionSet *ms = t->motions[m->set];
@@ -208,6 +209,29 @@ void func_00578250(Thing *t, s16 motion, s8 layer, f32 start, f32 blend) {
     func_0055B6D0(t, ms, f, layer, start, blend);
     t->layers[layer].frame = f;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00578250(Thing *t, s16 motion, s8 layer, f32 start, f32 blend) {
+    s16 var_s2;
+    s64 temp_s0;
+    u16 *temp_a0;
+
+    u8 *temp_v1;
+
+    temp_a0 = (u16 *)D_006F4B70[t->kind];
+    if (temp_a0 != NULL) {
+        temp_s0 = (s8)(layer);
+        temp_v1 = (u8 *)temp_a0 + (((s16)(motion)) * 0xC);
+        t->unk520 = motion;
+        if (temp_s0 == 0) {
+            var_s2 = FIELD(temp_v1, s16, 0xA);
+        } else {
+            var_s2 = FIELD(temp_v1, s16, 8);
+        }
+        func_0055B6D0((void *) t, (void *) t->motions[FIELD(temp_v1, s8, 0)], (s32)var_s2, (u16)((s8)(layer)), start, blend);
+        t->layers[temp_s0].frame = var_s2;
+    }
+}
+#endif
 
 /* Starts motion (mode 1: func_00578250's way); the same motion just runs on. */
 void func_00678E60(Thing *t, s32 motion, s8 mode);

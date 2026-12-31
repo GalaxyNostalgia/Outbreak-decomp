@@ -1,0 +1,5 @@
+# Changed by hand for File 2 (GAME(), F2_ONLY()) and run beside its original (tools/dev/difftest.py game --f2 --all --file x.c)
+func_00638BE0
+func_00588A80
+func_0065A370
+func_006A3B60

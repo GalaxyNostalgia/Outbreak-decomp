@@ -1058,9 +1058,9 @@ s32 F2_func_0069EFE0(u8 *arg0) {
 
 
 s32 F2_func_0069F0D0(s32 arg0) {
-    s32 sp1C;
+    s32 sp1C[0x10];         /* (what is known: its address is handed on) */
 
-    return func_00549860((const f32 *)(arg0 + 0x38), (const f32 *)(F2_D_0024B1F4 + 0x38), 0x20FFFF, 0, &sp1C) != 0;
+    return func_00549860((const f32 *)(arg0 + 0x38), (const f32 *)(F2_D_0024B1F4 + 0x38), 0x20FFFF, 0, sp1C) != 0;
 }
 
 

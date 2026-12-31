@@ -1658,6 +1658,7 @@ typedef struct {
    (args[3]) is told, and camera or cue args[0] comes */
 s32 func_0065E1B0(u32 *args);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_0065E1B0(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];
@@ -1688,6 +1689,53 @@ s32 func_0065E1B0(u32 *args) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 F2_D_00476DD0[];
+
+s32 func_0065E1B0(u32 *args) {
+    Job *temp_a0;
+    s16 *temp_a3;
+    s32 temp_a0_2;
+    s32 temp_s1;
+    s32 var_s2;
+    s32 var_v0;
+    u32 temp_s0;
+
+    u32 temp_s3;
+
+    temp_s3 = FIELD(args, u32, 0);
+    var_s2 = FIELD(args, s32, 4);
+    temp_s1 = FIELD(args, s32, 0xC);
+    temp_s0 = FIELD(args, u32, 0x10);
+    temp_a3 = (s16 *)((FIELD(args, s32, 8) * 2) + (F2_D_00476DD0 + 0x910 + (D_00306590.unk1C << 6)));
+    var_v0 = 0;
+    if (*temp_a3 <= 0) {
+        if (!(D_0048AD90[temp_s0 >> 5] & (1 << (temp_s0 & 0x1F)))) {
+            goto block_5;
+        }
+    } else if (D_0048AD90[temp_s0 >> 5] & (1 << (temp_s0 & 0x1F))) {
+        *temp_a3 = 0;
+block_5:
+        var_v0 = 1;
+    }
+    if (var_v0 != 0) {
+        temp_a0 = &D_00387670[(func_001AF4D0() == 1) ? D_0048BF60.unk1D : 0][temp_s1];
+        if ((temp_a0->active != 0) && (temp_a0->fn == (void *)*D_006D67AC)) {
+            temp_a0->args[3] = 1;
+            temp_a0_2 = temp_a0->args[1];
+            if (FIELD(temp_a0_2, s32, 0x58) == 2) {
+                func_005405F0(FIELD(temp_a0_2, u32, 0x5C), 0, 0);
+            }
+        }
+        if (var_s2 != 0) {
+            var_s2 = 6;
+        }
+        func_00540270(&D_00476DD0[D_0048BF60.unk1D], FIELD((FIELD(D_00306590.script, s32, 0x8004) + temp_s3), u8, 0) & 0xFF, var_s2 & 0xFF);
+        func_005403E0((s32)temp_s0, 1);
+    }
+    return 0;
+}
+#endif
 #endif
 
 /* ---- lights, bits ---- */
@@ -1923,6 +1971,7 @@ s32 func_0065EBE0(u32 *args) {
 /* 0xC4: thing args[0] goes to square (args[1], args[2]) */
 s32 func_0065ECA0(u32 *args);
 #ifdef NON_MATCHING   /* registers */
+#ifndef VERSION_F2
 s32 func_0065ECA0(u32 *args) {
     u8 id = U8(0);
     u8 x = U8(1);
@@ -1949,11 +1998,72 @@ s32 func_0065ECA0(u32 *args) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0065ECA0(u32 *args) {
+    s32 temp_v1;
+    s32 temp_v1_2;
+    s64 var_a3;
+    s64 var_v0;
+
+    u8 (*var_v1)[0x40];
+    u8 temp_a0;
+    u8 temp_a1;
+    u8 temp_a2;
+
+    temp_a2 = FIELD(args, u8, 4);
+    temp_a1 = FIELD(args, u8, 8);
+    temp_a0 = FIELD(args, u8, 0);
+    if ((s32)temp_a0 >= 0) {
+        temp_v1 = temp_a2 & 0xFF;
+        if ((s32)temp_a0 >= 0x10) {
+            return 0;
+        }
+        if (temp_v1 >= 0) {
+            if (temp_v1 >= *D_00395EAC) {
+                return 0;
+            }
+            temp_v1_2 = temp_a1 & 0xFF;
+            if (temp_v1_2 >= 0) {
+                if (temp_v1_2 >= *D_00395EAE) {
+                    return 0;
+                }
+                var_a3 = 0;
+                var_v1 = (void *)D_00395720;
+loop_18:
+                if (((s16)(var_a3)) < 0x10) {
+                    var_v0 = var_a3 + 1;
+                    if ((s8)var_v1[0][0] != 0) {
+                        if (var_v1[0][2] == temp_a0) {
+                            var_v1[0][0x16] = temp_a2;
+                            var_v1[0][0x17] = temp_a1;
+                            func_0067E460(var_v1[0][3]);
+                        } else {
+                            var_v0 = var_a3 + 1;
+                            var_v1 += 1;
+                            var_a3 = (s16)(var_v0);
+                            goto loop_18;
+                        }
+                    } else {
+                        var_v1 += 1;
+                        var_a3 = (s16)(var_v0);
+                        goto loop_18;
+                    }
+                }
+                return 0;
+            }
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
+#endif
 #endif
 
 /* 0xC6 */
 s32 func_0065EE30(u32 *args);
 #ifdef NON_MATCHING   /* registers */
+#ifndef VERSION_F2
 s32 func_0065EE30(u32 *args) {
     u8 id = U8(0);
     s16 i;
@@ -1970,11 +2080,50 @@ s32 func_0065EE30(u32 *args) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0065EE30(u32 *args) {
+    s64 var_a1;
+    s64 var_v0;
+
+    u8 (*var_a0)[0x40];
+    u8 temp_v1;
+
+    temp_v1 = FIELD(args, u8, 0);
+    if ((s32)temp_v1 >= 0) {
+        if ((s32)temp_v1 >= 0x10) {
+            return 0;
+        }
+        var_a1 = 0;
+        var_a0 = (void *)D_00395720;
+loop_10:
+        if (((s16)(var_a1)) < 0x10) {
+            var_v0 = var_a1 + 1;
+            if ((s8)var_a0[0][0] != 0) {
+                if (var_a0[0][2] == temp_v1) {
+                    FIELD(var_a0, s32, 0x20) = (s32)(FIELD(var_a0, s32, 0x20) & ~0x10);
+                } else {
+                    var_v0 = var_a1 + 1;
+                    var_a0 += 1;
+                    var_a1 = (s16)(var_v0);
+                    goto loop_10;
+                }
+            } else {
+                var_a0 += 1;
+                var_a1 = (s16)(var_v0);
+                goto loop_10;
+            }
+        }
+        return 0;
+    }
+    return 0;
+}
+#endif
 #endif
 
 /* 0xC7 */
 s32 func_0065EEC0(u32 *args);
 #ifdef NON_MATCHING   /* registers */
+#ifndef VERSION_F2
 s32 func_0065EEC0(u32 *args) {
     u8 id = U8(0);
     s16 i;
@@ -1991,6 +2140,44 @@ s32 func_0065EEC0(u32 *args) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0065EEC0(u32 *args) {
+    s64 var_a1;
+    s64 var_v0;
+
+    u8 (*var_a0)[0x40];
+    u8 temp_v1;
+
+    temp_v1 = FIELD(args, u8, 0);
+    if ((s32)temp_v1 >= 0) {
+        if ((s32)temp_v1 >= 0x10) {
+            return 0;
+        }
+        var_a1 = 0;
+        var_a0 = (void *)D_00395720;
+loop_10:
+        if (((s16)(var_a1)) < 0x10) {
+            var_v0 = var_a1 + 1;
+            if ((s8)var_a0[0][0] != 0) {
+                if (var_a0[0][2] == temp_v1) {
+                    FIELD(var_a0, s32, 0x20) = (s32)(FIELD(var_a0, s32, 0x20) | 0x20);
+                } else {
+                    var_v0 = var_a1 + 1;
+                    var_a0 += 1;
+                    var_a1 = (s16)(var_v0);
+                    goto loop_10;
+                }
+            } else {
+                var_a0 += 1;
+                var_a1 = (s16)(var_v0);
+                goto loop_10;
+            }
+        }
+        return 0;
+    }
+    return 0;
+}
+#endif
 #endif
 
 /* ---- ifs ---- */
@@ -3096,6 +3283,7 @@ void func_00825E30(s32 mode);
 /* 0x95 */
 s32 func_006CD740(u32 *args);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 s32 func_006CD740(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];
@@ -3120,6 +3308,41 @@ s32 func_006CD740(u32 *args) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_006CD740(u32 *args) {
+    Job *temp_s0;
+    s32 temp_a0;
+    s32 var_s2;
+    u32 temp_s1;
+
+    u32 temp_s3;
+
+    temp_s3 = FIELD(args, u32, 0);
+    var_s2 = FIELD(args, s32, 4);
+    temp_s1 = FIELD(args, u32, 0x10);
+    if ((((FIELD(((FIELD(args, s32, 8) * 2) + (F2_D_00476DD0 + 0x910 + (D_00306590.unk1C << 6))), s16, 0) <= 0) ? 1 : 0) != 0) && !(D_0048AD90[temp_s1 >> 5] & (1 << (temp_s1 & 0x1F)))) {
+        temp_s0 = &D_00387670[D_0048BF60.unk1D][FIELD(args, s32, 0xC)];
+        if ((temp_s0->active != 0) && (temp_s0->fn == (void *)*D_006D67AC) && (temp_s0->step == 6)) {
+            func_005C4260();
+            func_00540CC0(&D_00476DD0[D_0048BF60.unk1D], 0x1C);
+            temp_a0 = temp_s0->args[1];
+            if (FIELD(temp_a0, s32, 0x58) == 2) {
+                func_005405F0(FIELD(temp_a0, u32, 0x5C), 0, D_0048BF60.unk1D);
+            }
+            if (temp_s0->shown != 0) {
+                func_0064E7A0(temp_s0->args[0], 0, 0, (s32)D_0048BF60.unk1D);
+            }
+            func_00588E30(temp_s0);
+        }
+        if (var_s2 != 0) {
+            var_s2 = 6;
+        }
+        func_00540270(&D_00476DD0[D_0048BF60.unk1D], FIELD((FIELD(D_00306590.script, s32, 0x8004) + temp_s3), u8, 0) & 0xFF, var_s2 & 0xFF);
+        func_005403E0((s32)temp_s1, 1);
+    }
+    return 0;
+}
+#endif
 #endif
 
 /* Every switch of the partners' copy of the room. */

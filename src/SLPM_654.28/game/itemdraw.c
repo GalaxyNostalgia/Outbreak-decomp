@@ -290,6 +290,7 @@ static void textAt(s32 y, u32 color) {
 }
 
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_006B4C70(void) {
     char buf[0x100];
     char num[0x100];
@@ -401,6 +402,221 @@ void func_006B4C70(void) {
     }
     textAt(y, 0x80808080);
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern u8 D_0070DD60[];
+extern u8 D_0070DD70[];
+extern u8 D_0070DDA0[];
+extern s32 D_00720B84;
+extern s32 D_00720B88;
+extern u8 D_00720BA1;
+extern u8 D_00720BA3;
+extern u8 D_00720BE1;
+extern u8 D_00720BE2;
+extern s32 D_00723EE0;
+extern u8 D_00723F96;
+extern u8 D_00723F97;
+
+void func_006B4C70(void) {
+    u8 frame[0x250];
+    s32 temp_a2_2;
+    s32 temp_a2_3;
+    s32 temp_a2_4;
+    s32 temp_s1;
+    s32 temp_s2;
+    s32 var_a1;
+    s32 var_s3;
+    u8 *temp_a2;
+    u8 *temp_s0;
+
+    u8 temp_v1;
+
+    temp_v1 = FIELD(D_0023BFBC, u8, 0x3073);
+    if (temp_v1 != 0) {
+        FIELD(D_0023BFBC, u8, 0x3073) = (u8)(temp_v1 - 1);
+        return;
+    }
+    var_s3 = 0x14A;
+    func_001B4300(0x14);
+    temp_s0 = D_0023BFBC + 0x1CA0;
+    temp_s2 = FIELD(D_0023BFBC, u8, 0x1CA0) & 1;
+    if (func_006B49A0() != 1) {
+        if (temp_s2 != 0) {
+            if (FIELD(D_0023BFBC, u8, 0x306A) != 0) {
+                func_001B4320(0x9A, 0x14A);
+                func_001B4380(0x80508080);
+                temp_a2 = temp_s0 + 8;
+                if (temp_a2 == NULL) {
+                    if (FIELD(temp_s0, u8, 0x4D) == 0) {
+                        sprintf((char *)(frame + 0x150), (const char *)D_0070DD60, FIELD(temp_s0, u16, 2));
+                    } else {
+                        sprintf((char *)(frame + 0x150), (const char *)D_0070DD70, FIELD(temp_s0, u16, 2));
+                    }
+                } else {
+                    sprintf((char *)(frame + 0x150), D_0070DD80, temp_a2);
+                }
+                func_001B43C0((const char *)((u8 *) (frame + 0x150)));
+                var_s3 = 0x15E;
+                goto block_11;
+            }
+        } else {
+block_11:
+            temp_s1 = D_00720B84;
+            if (temp_s1 != 0) {
+                if (FIELD(temp_s1, u8, 0) & 1) {
+                    if (*D_00389740 != FIELD(&D_0023BFBC[FIELD(D_0023BFBC, u8, 5)], u8, 0x3109)) {
+                        temp_a2_2 = temp_s1 + 8;
+                        if (temp_a2_2 != 0) {
+                            if (temp_a2_2 == 0) {
+                                if (FIELD(temp_s1, u8, 0x4D) == 0) {
+                                    sprintf((char *)(frame + 0x150), (const char *)D_0070DD60, FIELD(temp_s1, u16, 2));
+                                } else {
+                                    sprintf((char *)(frame + 0x150), (const char *)D_0070DD70, FIELD(temp_s1, u16, 2));
+                                }
+                            } else {
+                                sprintf((char *)(frame + 0x150), D_0070DD80, temp_a2_2);
+                            }
+                            if ((temp_s2 == 0) && (func_006B4A00(FIELD(temp_s1, u32, 0x48), (s32)FIELD(temp_s1, u16, 2)) == 1)) {
+                                func_001B4380(0x80808080);
+                                func_001B4320(0x9A, var_s3);
+                                if (func_006B4AE0((s32)FIELD(temp_s1, u16, 2)) == 1) {
+                                    sprintf((char *)(frame + 0x50), D_0070DD88, F2_func_001C1710(0x12), FIELD(temp_s1, s16, 4));
+                                } else {
+                                    sprintf((char *)(frame + 0x50), D_0070DD90, F2_func_001C1710(0xD), FIELD(temp_s1, s16, 4));
+                                }
+                                func_001B43C0((const char *)((u8 *) (frame + 0x50)));
+                            }
+                        } else {
+                            strcpy((char *)(frame + 0x150), (const char *)D_0070DDA0);
+                        }
+                        if (D_00720BA3 != 0) {
+                            func_001B4320(0x9A, var_s3);
+                            func_001B4380(0x80508080);
+                            func_001B43C0((const char *)((u8 *) (frame + 0x150)));
+                            if (D_00720B88 != 0) {
+                                temp_a2_3 = D_00720B88 + 8;
+                                if (temp_a2_3 != 0) {
+                                    sprintf((char *)(frame + 0x150), D_0070DDA8, temp_a2_3);
+                                    func_001B4320(0x9A, var_s3 + 0x14);
+                                    func_001B4380(0x80508080);
+                                    func_001B43C0((const char *)((u8 *) (frame + 0x150)));
+                                    func_001B4320(0x9A, var_s3 + 0x14);
+                                    func_001B4380(0x80808080);
+                                    if (D_00720BA1 == 9) {
+                                        func_001B43C0((const char *)F2_func_001C1710(0x14));
+                                    } else {
+                                        func_001B43C0((const char *)F2_func_001C1710(0x10));
+                                    }
+                                } else {
+                                    goto block_34;
+                                }
+                            } else {
+block_34:
+                                func_001B4320(0x9A, var_s3);
+                                func_001B4380(0x80808080);
+                                if (D_00720BA1 == 9) {
+                                    func_001B43C0((const char *)F2_func_001C1710(0x15));
+                                } else {
+                                    func_001B43C0((const char *)F2_func_001C1710(0x11));
+                                }
+                            }
+                            return;
+                        }
+                        if (temp_s2 != 0) {
+                            func_001B4320(0x9A, var_s3);
+                            func_001B4380(0x80808080);
+                            if (D_00723F96 != 0) {
+                                func_001B43C0((const char *)F2_func_001C1710(9));
+                                var_a1 = var_s3 + 0x14;
+                                if ((s32)D_0048BF60.unkB4[0] >= 2) {
+                                    if (D_00723F97 == 0) {
+                                        func_001B43C0((const char *)F2_func_001C1770(0));
+                                        func_001B43C0((const char *)D_0070DDB0);
+                                        func_001B4380(0x80000080);
+                                        func_001B43C0((const char *)F2_func_001C1770(1));
+                                        func_001B4380(0x80808080);
+                                    } else {
+                                        func_001B4380(0x80000080);
+                                        func_001B43C0((const char *)F2_func_001C1770(0));
+                                        func_001B4380(0x80808080);
+                                        func_001B43C0((const char *)D_0070DDB0);
+                                        func_001B43C0((const char *)F2_func_001C1770(1));
+                                    }
+                                    goto block_47;
+                                }
+                            } else {
+                                if (func_006B4B80((MenuItem *) temp_s1, (MenuItem *) temp_s0) != 0) {
+                                    func_001B43C0((const char *)F2_func_001C1710(9));
+                                } else {
+                                    func_001B43C0((const char *)F2_func_001C1710(0xA));
+                                }
+block_47:
+                                var_a1 = var_s3 + 0x14;
+                            }
+                            func_001B4320(0x9A, var_a1);
+                            func_001B4380(0x80508080);
+                            func_001B43C0((const char *)((u8 *) (frame + 0x150)));
+                        } else {
+                            func_001B4320(0x9A, var_s3);
+                            func_001B4380(0x80508080);
+                            func_001B43C0((const char *)((u8 *) (frame + 0x150)));
+                        }
+                        goto block_54;
+                    }
+                    goto block_51;
+                }
+block_51:
+                func_001B4320(0x9A, var_s3);
+                if (temp_s2 != 0) {
+                    func_001B4380(0x80808080);
+                    func_001B43C0((const char *)F2_func_001C1710(0xB));
+                } else {
+                    func_001B4380(0x80508080);
+                    func_001B43C0((const char *)D_0070DDB8);
+                }
+block_54:
+                if ((D_00720BE1 != 1) || (D_00720BE2 != 0)) {
+                    if (D_00720BE1 == 2) {
+                        if ((D_00720BE2 == 0) || (D_00720BE2 == 2)) {
+                            goto block_59;
+                        }
+                    }
+                } else {
+block_59:
+                    if ((FIELD(temp_s1, u8, 0) != 0) && ((temp_s1 + 0x54) != 0)) {
+                        func_001B4320(0x9A, var_s3 + 0x28);
+                        func_001B4380(0x80808080);
+                        if (D_00723EE0 == 0) {
+                            func_001B43C0((const char *)((u8 *)(temp_s1 + 0x54)));
+                        }
+                    }
+                }
+                func_001B4320(0x9A, var_s3);
+                func_001B4380(0x80808080);
+            }
+        }
+    } else if (D_00720B84 != 0) {
+        if (FIELD(D_00720B84, u8, 0) & 1) {
+            temp_a2_4 = D_00720B84 + 8;
+            if (temp_a2_4 != 0) {
+                if (temp_a2_4 == 0) {
+                    if (FIELD(D_00720B84, u8, 0x4D) == 0) {
+                        sprintf((char *)(frame + 0x150), (const char *)D_0070DD60, FIELD(D_00720B84, u16, 2));
+                    } else {
+                        sprintf((char *)(frame + 0x150), (const char *)D_0070DD70, FIELD(D_00720B84, u16, 2));
+                    }
+                } else {
+                    sprintf((char *)(frame + 0x150), D_0070DD80, temp_a2_4);
+                }
+            } else {
+                strcpy((char *)(frame + 0x150), (const char *)D_0070DDA0);
+            }
+        }
+        func_001B4320(0x9A, 0x14A);
+        func_001B4380(0x80508080);
+        func_001B43C0((const char *)((u8 *) (frame + 0x150)));
+    }
+}
+#endif
 #endif
 #endif
 

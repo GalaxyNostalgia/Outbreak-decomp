@@ -200,6 +200,8 @@ void func_005AE8E0(ItemObj *o) {
    has that; 1 if so. */
 s32 func_00584580(u8 item, DrawObjFull *o);
 #ifdef NON_MATCHING   /* matches with func_00583DD0 static (a1 kept across it), once all its callers are in C */
+#ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft */
 s32 func_00584580(u8 item, DrawObjFull *o) {
     ItemSlot *e = &D_003967D0[item];
     s32 r = 0;
@@ -229,6 +231,57 @@ s32 func_00584580(u8 item, DrawObjFull *o) {
     }
     return r;
 }
+#endif
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_00581320(u8 i);
+
+s32 func_00584580(u8 item, DrawObjFull *o) {
+    ItemSlot *temp_s1;
+    s16 temp_s2;
+    s32 var_a1;
+    s32 var_v0;
+    s64 temp_s0;
+    s64 temp_s0_2;
+
+    u32 temp_v1;
+
+    temp_s1 = &D_003967D0[item & 0xFF];
+    var_a1 = 0;
+    if (temp_s1->active == 0) {
+        return 0;
+    }
+    var_v0 = 0;
+    if ((u16)temp_s1->owner != 0) {
+        temp_v1 = func_00583DD0(temp_s1)->flags;
+        if ((temp_v1 & 1) && (temp_v1 & 0x80000)) {
+            temp_s2 = FIELD(func_00583DD0(temp_s1), s16, 0xA);
+            temp_s0 = (s64)(s64)temp_s2 << 0x30;
+            if (temp_s1->unk24 <= 0) {
+                temp_s0_2 = temp_s0 >> 0x30;
+                if (temp_s0_2 >= 0) {
+                    if (temp_s1->obj != NULL) {
+                        if ((FIELD(temp_s1->obj, s8, 1) == 1) && (func_00583DD0(temp_s1)->flags & 0x02000000)) {
+                            func_005AE8E0((ItemObj *) temp_s1->obj);
+                            func_001B7310(o, 5);
+                        }
+                    }
+                    func_00584740(temp_s1, temp_s2);
+                    if (temp_s0_2 == 0x1C2) {
+                        if (temp_s1->obj != NULL) {
+                            func_00581320(item);
+                        }
+                    }
+                    temp_s1->unk24 = func_00584910(item);
+                    func_001D6C30(o);
+                    var_a1 = 1;
+                }
+            }
+        }
+        var_v0 = var_a1;
+    }
+    return var_v0;
+}
+#endif
 #endif
 
 /* What a shot (or swing) of weapon e does to it: 1 a round off, 2 nothing, 3 it turned into its

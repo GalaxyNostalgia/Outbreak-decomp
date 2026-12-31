@@ -73,6 +73,7 @@ void func_005CE890(void) {
 
 void func_005CE900(void);
 #ifdef NON_MATCHING   /* first draft */
+#ifndef VERSION_F2
 void func_005CE900(void) {
     s32 i;
     s32 k;
@@ -149,4 +150,95 @@ void func_005CE900(void) {
         func_005CE710(12);
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void func_005CE900(void) {
+    s32 var_a3;
+    s32 var_a4;
+    s32 var_v1;
+    s8 temp_a0;
+    s8 temp_a1;
+
+    u8 *temp_v1;
+
+    *D_0023BEA0 = &D_0048BF60;
+    temp_a1 = (*D_0023BEA0)->step;
+    switch (temp_a1) {
+    case 0:
+        func_00822300();
+        (*D_0023BEA0)->step += 1;
+        (*D_0023BEA0)->step2 = 0;
+        break;
+    case 1:
+        if (func_00822330() != 0) {
+            *D_0023BE9C = 0;
+            var_a4 = 0;
+            (*D_0023BEA0)->step += 1;
+            (*D_0023BEA0)->unkB6 = 0;
+            (*D_0023BEA0)->unk62 = -1;
+            var_v1 = 0 * 2;
+            do {
+                var_a3 = 2;
+loop_6:
+                temp_v1 = &(&(*D_00825400)[var_v1 + var_a4])[var_a3];
+                var_a3 -= 1;
+                *temp_v1 = 0xFF;
+                if (var_a3 >= 0) {
+                    goto loop_6;
+                }
+                var_a4 += 1;
+                var_v1 = var_a4 * 2;
+            } while (var_a4 < 4);
+        }
+        break;
+    case 2:
+        (*D_0023BEA0)->unk62 = func_00822940();
+        if ((u8)(*D_0023BEA0)->unk62 != 0) {
+            (*D_0023BEA0)->step += 1;
+        }
+        break;
+    case 3:
+        (*D_0023BEA0)->step = temp_a1 + 1;
+        func_005CE820();
+        func_001B2C90();
+        break;
+    case 4:
+        if (func_008219A0() == (u8)(*D_0023BEA0)->unk62) {
+            (*D_0023BEA0)->step += 1;
+        } else {
+            (*D_0023BEA0)->unkA += 1;
+            if (!((*D_0023BEA0)->unkA & 0x1F)) {
+                func_005CE820();
+            }
+        }
+        break;
+    case 5:
+        func_005CE890();
+        (*D_0023BEA0)->step += 1;
+        break;
+    case 6:
+        if ((*D_0023BEA0)->step2 != 0) {
+            (*D_0023BEA0)->step = temp_a1 + 1;
+        }
+        break;
+    case 7:
+        func_008219F0((s32)(u8)(*D_0023BEA0)->unk62);
+        func_001B9140(3);
+        func_005CE710(0xE);
+        break;
+    }
+    temp_a0 = (*D_0023BEA0)->step;
+    if ((temp_a0 >= 2) && (temp_a0 < 7)) {
+        *D_0023BE9C += 1;
+        if (*D_0023BE9C >= 0xE10) {
+            D_0048BF60.unkCC[1] = -2;
+        }
+    }
+    if ((s8)D_0048BF60.unkCC[1] < 0) {
+        *D_0023C290 = 1;
+        D_0048BF60.unkCC[1] = -2;
+        func_001AEE30();
+        func_005CE710(0xC);
+    }
+}
+#endif
 #endif

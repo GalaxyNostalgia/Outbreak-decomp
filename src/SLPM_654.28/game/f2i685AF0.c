@@ -388,7 +388,7 @@ void F2_func_0069FA90(s32 arg0, u8 *arg1);
 void F2_func_0069FE70(Thing *arg0, s32 arg1, s64 arg2, f32 fparg0, f32 fparg1);
 void F2_func_006A0AB0(Npc *arg0);
 void F2_func_006B3030(u8 *arg0);
-void F2_func_006B53D0(void);
+s32 F2_func_006B53D0(void);
 void F2_func_006BB200(s32 arg0);
 void F2_func_006CA1C0(void);
 void F2_func_006E1880(Job *arg0);
@@ -512,7 +512,7 @@ void func_00686DF0(s32 a);
 void func_00686F80(DrawObjFull *p, void *e);
 void func_00687BD0(s32 kind, s32 id);
 void func_00687E60(s32 n, s32 on);
-void func_0068A0B0(Npc *n);
+s32 func_0068A0B0(Npc *n);
 void func_0068A6E0(Npc *n);
 void func_0068A780(Npc *n);
 void func_0068B630(Npc *n);
@@ -546,8 +546,8 @@ void func_006A0CC0(Thing *t);
 void func_006A11E0(Thing *t, s32 motion, f32 start);
 void func_006A3B60(void *arg_spA0, void *arg_spB0, Relation *arg_spC0, f32 *arg_spD0, u8 *arg_spE0, void *arg_spF0, void *arg_sp100, Relation *arg_sp110, f32 *arg_sp120, s16 *arg_sp130, void *arg_sp140, void *arg_sp150, void *arg_sp160, f32 *arg_sp170, s32 arg_sp18C, f32 arg_sp190, f32 arg_sp194, f32 arg_sp1A0, f32 arg_sp1A4);
 void func_006A4680(f32 *dist, s32 n, u8 *ids);
-void func_006A6140(s32 a, u8 *img, s32 count, s32 tbp);
-void func_006A69F0(s32 a, u8 *p, u16 tbp, void *m);
+u8 *func_006A6140(s32 a, u8 *img, s32 count, s32 tbp);
+u8 *func_006A69F0(s32 a, u8 *p, u16 tbp, void *m);
 void func_006A6D60(void *v);
 void func_006A7170(s32 x, s32 y);
 void func_006A7190(s32 clut);
@@ -1440,8 +1440,8 @@ loop_6:
 }
 
 
-void func_0068A0B0(Npc *n) {
-    func_0060EF30((Thing *) n);
+s32 func_0068A0B0(Npc *n) {
+    return func_0060EF30((Thing *) n);
 }
 
 

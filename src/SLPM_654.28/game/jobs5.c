@@ -2356,9 +2356,9 @@ void F2_func_0058F560(s64 arg0, s64 arg1);
 s32 F2_func_00713FD0(s32 *arg0, s32 *arg1);
 
 void func_00589FB0(void) {
-    s32 sp4C;
-    s32 sp48;
-    s32 sp44;
+    s32 sp4C[0x10];         /* (what is known: its address is handed on) */
+    s32 sp48[0x10];         /* (what is known: its address is handed on) */
+    s32 sp44[0x10];         /* (what is known: its address is handed on) */
     s16 temp_a1;
     s16 temp_a1_2;
     s16 var_v1;
@@ -2375,11 +2375,11 @@ void func_00589FB0(void) {
 
     temp_s0 = D_00387660;
     if ((temp_s0 != 0) && (D_0038765C != 0)) {
-        sp4C = func_001D04D0(0x2604);
+        sp4C[0] = func_001D04D0(0x2604);
         func_001AE9C0(0x6C, 1);
         func_001AE430(4, 5);
-        func_0019CD60(1, &sp4C);
-        func_001AE9C0(4, (u32)sp4C);
+        func_0019CD60(1, sp4C);
+        func_001AE9C0(4, (u32)sp4C[0]);
         func_001AE480(0);
         temp_v1 = FIELD(temp_s0, u32, 0x70);
         if (!((1 << (temp_v1 & 0x1F)) & FIELD(((u8 *)(u8 *)&D_0048AC10 + ((temp_v1 >> 5) * 4)), s32, 0))) {
@@ -2405,8 +2405,8 @@ void func_00589FB0(void) {
                 }
                 func_0058A350(0, 0xC, (temp_a1 << 0x18) | 0xFFFFFF);
                 if ((1 << D_00306590.unk1A) & 0x68000000) {
-                    F2_func_00713FD0(&sp48, &sp44);
-                    temp_s0_2 = sp48 - sp44;
+                    F2_func_00713FD0(sp48, sp44);
+                    temp_s0_2 = sp48[0] - sp44[0];
                     F2_func_0058F560(0, (s64)(s8)temp_s0_2 / 10);
                     F2_func_0058F560(1, (s64)(s8)temp_s0_2 % 10);
                     F2_func_0058F560(2, 0xA);
@@ -2461,8 +2461,8 @@ void func_00589FB0(void) {
                 func_0058A350(6, (s8)(s8)(s64)(var_s0_2 / 10), 0xC0FFFFFF);
                 func_0058A350(7, (s8)(s8)(s64)(var_s0_2 % 10), 0xC0FFFFFF);
                 if ((1 << D_00306590.unk1A) & 0x68000000) {
-                    F2_func_00713FD0(&sp48, &sp44);
-                    temp_s0_2 = sp48 - sp44;
+                    F2_func_00713FD0(sp48, sp44);
+                    temp_s0_2 = sp48[0] - sp44[0];
                     F2_func_0058F560(0, (s64)(s8)temp_s0_2 / 10);
                     F2_func_0058F560(1, (s64)(s8)temp_s0_2 % 10);
                     F2_func_0058F560(2, 0xA);
@@ -2492,8 +2492,8 @@ void func_00589FB0(void) {
             }
             func_0058A350(0, 0xB, (temp_a1_2 << 0x18) | 0xE01010);
             if ((1 << D_00306590.unk1A) & 0x68000000) {
-                F2_func_00713FD0(&sp48, &sp44);
-                temp_s0_2 = sp48 - sp44;
+                F2_func_00713FD0(sp48, sp44);
+                temp_s0_2 = sp48[0] - sp44[0];
                 F2_func_0058F560(0, (s64)(s8)temp_s0_2 / 10);
                 F2_func_0058F560(1, (s64)(s8)temp_s0_2 % 10);
                 F2_func_0058F560(2, 0xA);

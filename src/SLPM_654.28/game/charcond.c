@@ -406,6 +406,7 @@ void func_00635340(DrawObjFull *o) {
 }
 
 /* Character 1 blocking (0x41, or motion 0x1049): a hit from in front does nothing. */
+#ifndef VERSION_F2
 void func_00636F90(DrawObjFull *o) {
     extern f32 D_00239D30;          /* 2 pi */
     extern Vec3 D_006DEC78;
@@ -440,6 +441,74 @@ void func_00636F90(DrawObjFull *o) {
         }
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern f32 D_00239D30;
+extern Vec3 D_006DEC78;
+f32 func_00191A70(f32 x);
+
+void func_00636F90(DrawObjFull *o) {
+    Vec3 v;
+    s32 temp_a0_3;
+    u8 temp_a0_2;
+    u8 temp_v0;
+    u8 *var_s0;
+
+    u8 *var_v0;
+
+    FIELD(&v.x, s64, 0) = (s64)FIELD(&D_006DEC78, s64, 0);
+    FIELD(&v.x, f32, 8) = (f32)D_006DEC78.z;
+    if ((o->type == 0) && (o->unkB98 == 1) && ((o->unk54F == 0x41) || (o->unk520 == 0x1049))) {
+        if (o->unkF4[0x54] != 9) {
+            var_v0 = (u8 *)func_00631920(o->unkF4[0x54], o->unkF4[0x55]);
+            goto block_12;
+        }
+        temp_a0_2 = o->unkF4[0x56];
+        if ((temp_a0_2 != 1) && (temp_a0_2 != 0)) {
+            var_s0 = FIELD(o, u8 *, 0x11C);
+        } else {
+            var_v0 = (u8 *)func_00631920(temp_a0_2, o->unkF4[0x57]);
+block_12:
+            var_s0 = var_v0;
+        }
+        if ((o->unkF4[0x49] != 0xC) && (func_00191A70(FIELD(o, f32, 0x130)) < 1.0f)) {
+            if (var_s0 == NULL) {
+                FIELD(&v.x, f32, 0) = FIELD(o, f32, 0x12C);
+                FIELD(&v.x, f32, 4) = (f32)FIELD(o, f32, 0x130);
+                FIELD(&v.x, f32, 8) = (f32)FIELD(o, f32, 0x134);
+            } else {
+                temp_v0 = o->unkF4[0x58];
+                if (temp_v0 == 0) {
+                    v.x = o->unk38[0] - FIELD(var_s0, f32, 0x38);
+                    v.y = o->unk38[1] - FIELD(var_s0, f32, 0x3C);
+                    v.z = o->unk38[2] - FIELD(var_s0, f32, 0x40);
+                    func_00191750(&v.x);
+                } else {
+                    func_00191590(&v.x, (D_00239D30 * (f32)((FIELD(var_s0, s16, 0x92) + (((s16)(temp_v0)) << 8)) & 0xFFFF)) / 65536.0f);
+                }
+            }
+            if (func_001917C0((f32 *) &o->unkA8, &v.x) <= 0.0f) {
+                goto block_21;
+            }
+        } else {
+block_21:
+            temp_a0_3 = FIELD(o, s32, 0x138);
+            if (temp_a0_3 > 0) {
+                if (o->unk544 >= 2) {
+                    FIELD(o, s32, 0x138) = (s32)(temp_a0_3 / 3);
+                } else {
+                    FIELD(o, s32, 0x138) = 0;
+                }
+            }
+            if (o->unkF4[0x4C] == 2) {
+                o->unkF4[0x4C] = 1;
+                o->unkF4[0x49] = 0;
+                return;
+            }
+            o->unkF4[0x4F] |= 1;
+        }
+    }
+}
+#endif
 
 /* (The server's) character o, let go in another room, stands there. */
 void func_006373F0(DrawObjFull *o) {

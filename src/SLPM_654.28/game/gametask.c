@@ -456,6 +456,7 @@ extern u8 D_0048AEB0[];         /* per room: its area */
 /* State 3: into the next room (Options.unk20, unk22): the picture fades, the old room's things go, the
    new one's are loaded behind its title. */
 #ifdef NON_MATCHING   /* one filled delay slot */
+#ifndef VERSION_F2
 void func_005CE080(void) {
     GameState *g = &D_0048BF60;
 
@@ -526,6 +527,68 @@ void func_005CE080(void) {
         break;
     }
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+void F2_func_001B82A0(s32 arg0);
+
+void func_005CE080(void) {
+    switch (D_0048BF60.step) {
+    case 0:
+        func_001B3960();
+        func_00685470();
+        func_001B9BA0(0x20, 0xFF000000);
+        D_0048BF60.step += 1;
+        func_001AD680(0, 0, 0xA);
+        func_001AD680(0, 0, 0xA);
+    case 1:
+        if (func_001B9EB0() != 0) {
+            func_001AE8E0(0);
+            D_0048BF60.step += 1;
+            D_00306590.unk10[2] = 1;
+            return;
+        }
+        break;
+    case 2:
+        func_001AD190(0);
+        func_001AD190(0);
+        func_001AC210();
+        func_001B80D0();
+        F2_func_001B82A0(0);
+        func_005BAD50();
+        D_00306590.unk1A = D_00306590.unk20;
+        D_00306590.unk1C = D_00306590.unk22;
+        D_00306590.unk1E = (u16)D_0048AEB0[D_00306590.unk22];
+        D_0048BF60.step += 1;
+        break;
+    case 3:
+        func_006ABD70((u8)FIELD(&D_00306590, s8, 0x1C), 0, 0, 1);
+        func_005A74C0();
+        func_005BAB70();
+        D_0048BF60.step += 1;
+        break;
+    case 4:
+        func_005BAC20();
+        func_00345480();
+        func_0018D730();
+        D_0048BF60.step += 1;
+        D_00306590.unk10[2] = 0;
+        break;
+    case 5:
+        D_0048BF60.step += 1;
+    case 6:
+        D_0048BF60.step += 1;
+        break;
+    case 7:
+        F2_func_001B82A0(1);
+        func_001B9C30(0x78, 0xFF000000);
+        func_005CE710(2);
+        D_00306590.unk18 = 0;
+        func_00341AB0();
+        func_006ABBA0();
+        func_001B2C90();
+        break;
+    }
+}
+#endif
 #endif
 
 void func_005CD580(Task *t) {
@@ -2463,6 +2526,7 @@ s32 func_005BDA70(void) {
 /* The next queued message comes up: the players it's for (those near its item's owner, or
    all), the room, and its fade. */
 #ifdef NON_MATCHING   /* regalloc in the player loop (11 differ) */
+#ifndef VERSION_F2
 void func_005BC140(void) {
     s32 i;
     s32 n;
@@ -2543,6 +2607,105 @@ void func_005BC140(void) {
     func_001BA0B0(1, 0);
     func_001B2C90();
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+extern s8 D_0048C02A[];
+
+void func_005BC140(void) {
+    DrawObjFull *temp_a1;
+    s32 temp_a2;
+    s32 var_a0;
+    s32 var_a4;
+    s32 var_a5;
+    u8 *temp_a6;
+
+    u8 *temp_t7;
+
+    D_0048BF60.unk3A = 0;
+    D_0048BF60.unk1E[0] = 0;
+    D_0048BF60.skip = 0;
+    memset((u8 *)&D_0035FFD0, 0, 0xB10);
+    if (D_0023BD7C == D_0023BD78) {
+        D_0048BF60.unk28 = 0;
+        *D_0048C02A = 0;
+        return;
+    }
+    func_005BF6E0(D_0023BD7C);
+    D_0048BF60.unk28 = 1;
+    *D_0048C02A = 1;
+    func_005C05B0();
+    if (D_0035FFD0.item == 0) {
+        D_0035FFD0.owner = 0;
+    } else {
+        D_0035FFD0.owner = (s32)D_0048BBE0[D_0035FFD0.item];
+    }
+    D_0035FFD0.n = 0;
+    var_a5 = 0;
+    var_a4 = 0;
+    while (var_a5 < (s32)D_0023BE14) {
+        temp_a1 = &D_00476DD0[var_a5];
+        temp_a1->visible = 0;
+        temp_a2 = temp_a1->unkBA0;
+        if (!(temp_a2 & 0x1F0)) {
+            switch (D_0035FFD0.who2) {
+            case 4:
+            case 5:
+                if (D_0035FFD0.owner != 0) {
+                    if (FIELD(&D_00476DD0[D_0035FFD0.owner], u16, -0xF1E) != temp_a1->unk1E2) {
+                    } else {
+                    default:
+block_15:
+                        temp_t7 = (u8 *)&D_0035FFD0 + var_a4;
+                        temp_a6 = (u8 *)&D_0035FFD0 + (var_a4 * 4);
+                        var_a4 += 1;
+                        FIELD(temp_t7, u8, 0xF0) = (u8)temp_a1->unkB98;
+                        FIELD(temp_a6, s32, 0x48) = temp_a2;
+                        FIELD(temp_t7, u8, 0xE8) = (u8)temp_a1->kind;
+                        D_0035FFD0.n += 1;
+                    }
+                }
+                break;
+            case 6:
+                if (((D_0035FFD0.owner - 1) == var_a5) || (FIELD(((u8 *)(u8 *)&D_0048AC10 + (D_0035FFD0.owner * 3)), u8, 0x27E) == temp_a1->unk1E2)) {
+                    goto block_15;
+                }
+                break;
+            }
+        }
+        var_a5 += 1;
+    }
+    if (D_0035FFD0.owner != 0) {
+        var_a0 = 0;
+loop_23:
+        if (var_a0 < D_0035FFD0.n) {
+            if (D_0035FFD0.pl[var_a0] == (D_0035FFD0.owner - 1)) {
+                D_0035FFD0.owner = var_a0 + 1;
+            } else {
+                var_a0 += 1;
+                goto loop_23;
+            }
+        }
+    }
+    D_0035FFD0.room[0] = (u8)D_00306590.unk1A;
+    D_0035FFD0.room[1] = (u8)D_00306590.unk1C;
+    D_0035FFD0.room[2] = (u8)D_00306590.unk1E;
+    if (D_0035FFD0.kind != 1) {
+        func_005BAD50();
+        func_005BC690();
+        func_00341AB0();
+    } else {
+        func_00341B20();
+    }
+    *D_003AEF6C = 0;
+    *D_003AEF70 = -1;
+    if (func_005BC430() != 0) {
+        D_0048BF60.unk28 = 0;
+        *D_0048C02A = 0;
+    }
+    func_001B9C30(1, 0xFF000000);
+    func_001BA0B0(1, 0);
+    func_001B2C90();
+}
+#endif
 #endif
 
 /* State 4: changing rooms: (0) out with a fade (or straight to 2 for a cut), (1) until the
@@ -3980,10 +4143,10 @@ void func_005D2270(void) {
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
 void func_005D2270(void) {
-    s32 sp1C;
+    s32 sp1C[0x10];         /* (what is known: its address is handed on) */
 
-    sp1C = func_001D04D0(0x2600);
-    if (sp1C != 0) {
+    sp1C[0] = func_001D04D0(0x2600);
+    if (sp1C[0] != 0) {
         func_001AE8E0(0);
         func_001AE290();
         func_001AE9C0(0xD, 0);
@@ -3991,8 +4154,8 @@ void func_005D2270(void) {
         func_001AE9C0(0x60, 0);
         func_001AE9C0(0x63, 0);
         func_001AE9C0(0x6C, 0);
-        func_0019CD60(1, &sp1C);
-        func_001AE9C0(4, (u32)sp1C);
+        func_0019CD60(1, sp1C);
+        func_001AE9C0(4, (u32)sp1C[0]);
         func_001AE430(4, 5);
         func_001AAB10(D_006DA330);
         if ((func_001AF500() == 1) && ((D_0048BF60.unkA6 == 0) || (D_0048BF60.unkA7 == 0))) {

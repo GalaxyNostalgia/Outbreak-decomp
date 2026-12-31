@@ -2163,7 +2163,7 @@ void F2_func_00612870(u8 *arg0, s64 arg1) {
 
 
 void F2_func_00613180(Thing *arg0, f32 fparg1, f32 f1) {
-    s32 sp4C;
+    s32 sp4C[0x10];         /* (what is known: its address is handed on) */
     DrawObjFull *var_s0;
     f32 temp_f0;
 
@@ -2181,7 +2181,7 @@ loop_18:
                 var_s0 = var_s0->next;
                 goto loop_18;
             }
-            if (func_00549860(arg0->pos, var_s0->unk38, 0x4FFFF, 0, &sp4C) == 1) {
+            if (func_00549860(arg0->pos, var_s0->unk38, 0x4FFFF, 0, sp4C) == 1) {
                 var_s0 = var_s0->next;
                 goto loop_18;
             }
@@ -4321,7 +4321,7 @@ s32 func_006035C0(Thing *t, DrawObjFull *o, s32 angle, f32 r, u8 n) {
 
 
 s32 func_00603640(Thing *t, DrawObjFull *o, s32 a, f32 r) {
-    s32 sp5C;
+    s32 sp5C[0x10];         /* (what is known: its address is handed on) */
     f32 var_f0;
 
     f32 var_f20;
@@ -4373,7 +4373,7 @@ block_13:
                 return 1;
             }
             if (o->type != 0) {
-                return func_00549860(t->pos, o->unk38, 0x4FFFF, 0, &sp5C) != 1;
+                return func_00549860(t->pos, o->unk38, 0x4FFFF, 0, sp5C) != 1;
             }
             return (func_005797A0(t, (s8)o->kind) & 0xFF) == 0;
         }

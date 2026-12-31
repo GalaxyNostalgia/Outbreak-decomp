@@ -1109,12 +1109,21 @@ s32 func_0061A910(DrawObjFull *o) {
     return 0;
 }
 
+#ifndef VERSION_F2
 s32 func_0061ACA0(DrawObjFull *o) {
     if (o->type == 0 && func_0061E3E0(o) != 0) {
         return 1;
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s32 func_0061ACA0(DrawObjFull *o) {
+    if (o->type == 0 && func_0061D9A0(o) != 0) {
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 s32 func_0061ACE0(DrawObjFull *o) {
     switch (o->act[2]) {

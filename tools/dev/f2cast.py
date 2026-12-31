@@ -53,6 +53,7 @@ def left_of(z, a):
 
 
 added = set()
+inserted = []             # (what f2auto.py has to keep in the head of its file)
 
 
 def declared(n):
@@ -161,7 +162,7 @@ def main():
                 if q[1] not in added:
                     added.add(q[1])
                     at = max(i for i, l in enumerate(L) if l.startswith("#include")) + 1
-                    if x := declared(q[1]): L[at - 1] += "\n" + x; edits.setdefault(at - 1, []); moved.add(at - 1)
+                    if x := declared(q[1]): inserted.append(x); L[at - 1] += "\n" + x; edits.setdefault(at - 1, []); moved.add(at - 1)
                 continue
             if m["message"].startswith("comparison of distinct pointer types"):
                 f = m["locations"][0]; k = f["caret"]["line"] - 1; a = f["caret"]["byte-column"] - 1

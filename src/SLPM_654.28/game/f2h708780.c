@@ -427,7 +427,7 @@ s32 F2_func_00708A10(u8 *arg0) {
 
 s64 F2_func_00708A50(u8 *arg0, u8 *arg1) {
     Vec3 v;
-    s32 sp1C;
+    s32 sp1C[0x10];         /* (what is known: its address is handed on) */
 
     s64 var_v0;
 
@@ -436,9 +436,9 @@ s64 F2_func_00708A50(u8 *arg0, u8 *arg1) {
     FIELD(&v.x, f32, 8) = (f32)FIELD(arg0, f32, 0x40);
     v.y += 20.0f;
     if (FIELD(arg1, u8, 2) != 0) {
-        var_v0 = (s64)func_00549860(&v.x, (const f32 *)((u8 *)(u8 *)arg1 + 0x38), 0x20FFFF, 0, &sp1C) << 0x38;
+        var_v0 = (s64)func_00549860(&v.x, (const f32 *)((u8 *)(u8 *)arg1 + 0x38), 0x20FFFF, 0, sp1C) << 0x38;
     } else {
-        var_v0 = (s64)func_00549860(&v.x, (const f32 *)((u8 *)(u8 *)arg1 + 0x38), 0x20FFFF, 0, &sp1C) << 0x38;
+        var_v0 = (s64)func_00549860(&v.x, (const f32 *)((u8 *)(u8 *)arg1 + 0x38), 0x20FFFF, 0, sp1C) << 0x38;
     }
     return var_v0 >> 0x38;
 }
