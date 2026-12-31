@@ -1864,7 +1864,7 @@ s32 func_0067DB70(u8 slot, u8 side) {
 #endif
 
 /* Somebody gets on slot item's thing. */
-void func_0067D060(u8 item) {
+void func_0067D060(u8 item F2_ARG(s32 who)) {
     RoomExtraSlot *s = &D_00395720[item & 0x1F];
 
     if (s->used != 0 && s->on < D_00716000[s->kind].unk1) {
@@ -1873,7 +1873,7 @@ void func_0067D060(u8 item) {
 }
 
 /* Somebody gets off it. */
-void func_0067D0C0(u8 item) {
+void func_0067D0C0(u8 item F2_ARG(s32 who)) {
     RoomExtraSlot *s = &D_00395720[item & 0x1F];
 
     if (s->used != 0 && s->on > 0) {
@@ -1923,7 +1923,7 @@ s32 func_0067D590(u8 item, DrawObjFull *o) {
     return (s8)((s->d - LEVEL(o)) / 2);
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
-s64 F2_func_0068BDF0(u8 *arg0, s32 arg1);
+s32 F2_func_0068BDF0(u8 *arg0, s32 arg1);
 
 s32 func_0067D590(u8 item, DrawObjFull *o) {
     s32 temp_v1;

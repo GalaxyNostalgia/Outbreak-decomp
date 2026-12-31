@@ -48,7 +48,7 @@ u16 func_001ADEF0(s32 a);
 s32 func_001AF4D0(void);
 s32 func_001AF510(void);
 s32 func_001AF540(DrawObjFull *o);
-void func_001B7410(DrawObjFull *o, s32 a);
+void func_001B7410(DrawObjFull *o, s32 a F2_ARG(s32 bone));
 void func_0018FAB0(f32 *out, const void *m);
 void func_005405F0(u32 n, s32 on, u8 player);
 u16 func_0055CEF0(DrawObjFull *o, void *set, u16 m);
@@ -642,7 +642,7 @@ s32 func_00558E70(DrawObjFull *o) {
 s32 func_005F5540(DrawObjFull *o) {
     if (o->ctrl.pressed != 0) {
         o->unkD10[0] = 5;
-        func_001B7410(o, 0);
+        func_001B7410(o, 0 F2_ARG(0));
     } else {
         o->unkD10[0] = 1;
     }

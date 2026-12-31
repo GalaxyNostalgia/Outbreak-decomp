@@ -58,7 +58,7 @@ extern u16 D_0023BBA0;
 extern s32 D_0023BE14;          /* players */
 extern u8 D_00389650[];
 extern u8 D_003614F0[][0x78];
-extern u8 D_00395720[][0x3C];
+extern u8 D_00395720[][GAME(0x3C, 0x40)];
 extern u8 D_003967D0[][0x3C];
 extern s16 D_00470090[];
 extern DrawObjFull D_00476DD0[8];

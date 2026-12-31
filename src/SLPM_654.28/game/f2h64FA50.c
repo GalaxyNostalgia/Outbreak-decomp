@@ -195,7 +195,7 @@ s16 func_00579590(Thing *t, s8 who);
 s16 func_00583880(u8 a, u8 b);
 s16 func_005C1240(DrawObjFull *o);
 s16 func_00650890(s16 id);
-s32 F2_func_00586650(s32 arg0, s64 arg2, s32 a2);
+s32 F2_func_00586650(s32 arg0, s32 arg2, s32 a2);
 s32 F2_func_005A7530(DrawObjFull *arg0, f32 fparg0);
 s32 F2_func_005A8320(DrawObjFull *arg0);
 s32 F2_func_0063C250(void *arg0, f32 fparg0);
@@ -243,7 +243,7 @@ s32 func_006511E0(Npc *n);
 s32 func_00651EF0(void);
 s32 func_00652AC0(s32 i, s32 scenario);
 s32 func_00655FD0(Thing *t);
-s64 F2_func_0065AB10(u8 *arg0, u8 *arg1);
+s32 F2_func_0065AB10(u8 *arg0, u8 *arg1);
 s8 func_00581A00(u8 i, DrawObjFull *obj);
 s8 func_00581B30(u8 slot, DrawObjFull *obj);
 s8 func_005823A0(u8 ia, u8 ib);
@@ -340,9 +340,9 @@ void F2_func_006590A0(u8 *arg0, u8 arg1, u8 arg2);
 void F2_func_006590F0(u8 *arg0);
 void F2_func_00659200(u8 *arg0);
 void F2_func_00659C90(u8 *arg0);
-void F2_func_00659EA0(Thing *arg0, s64 arg1, f32 fparg0);
+void F2_func_00659EA0(Thing *arg0, s32 arg1, f32 fparg0);
 void F2_func_00659FD0(Thing *arg0);
-void F2_func_0065A670(u8 *arg0, s64 arg1);
+void F2_func_0065A670(u8 *arg0, s32 arg1);
 void F2_func_0065AA20(u8 *arg0);
 void F2_func_0065ACF0(u8 *arg0);
 void F2_func_0065B4E0(u8 *arg0);
@@ -3930,7 +3930,7 @@ block_15:
 }
 
 
-void F2_func_00659EA0(Thing *arg0, s64 arg1, f32 fparg0) {
+void F2_func_00659EA0(Thing *arg0, s32 arg1, f32 fparg0) {
     f32 var_f13;
 
     var_f13 = 0.0f;
@@ -4104,7 +4104,7 @@ s32 F2_func_0065A590(u8 *arg0) {
 }
 
 
-void F2_func_0065A670(u8 *arg0, s64 arg1) {
+void F2_func_0065A670(u8 *arg0, s32 arg1) {
     u8 frame[0x10];
     s32 temp_a2;
     s32 temp_v1;
@@ -4234,7 +4234,7 @@ loop_9:
 }
 
 
-s64 F2_func_0065AB10(u8 *arg0, u8 *arg1) {
+s32 F2_func_0065AB10(u8 *arg0, u8 *arg1) {
     f32 temp_f0;
     f32 var_f20;
     s64 temp_v0;

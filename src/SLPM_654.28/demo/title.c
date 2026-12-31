@@ -1917,12 +1917,12 @@ void func_00543050(TitleWork *w) {
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
 extern u8 D_002F88D0;
 void F2_func_00552C80(s32 arg0);
-s32 F2_func_00553C30();
-s32 F2_func_005562C0();
-s32 F2_func_005577A0();
-s32 F2_func_00558430();
-s32 F2_func_00558970();
-s32 F2_func_00559050();
+void F2_func_00553C30(void *, void *);
+void F2_func_005562C0(void *, void *);
+void F2_func_005577A0(void *, void *);
+void F2_func_00558430(void *, void *);
+void F2_func_00558970(void *, void *);
+void F2_func_00559050(void *, void *, s32, void *);
 
 void func_00543050(TitleWork *w) {
     s32 temp_s0;
@@ -2054,7 +2054,7 @@ block_36:
         F2_func_00558970(w, temp_s0);
         goto block_36;
     case 0xF:
-        F2_func_00559050(w, temp_s0);
+        F2_func_00559050(w, temp_s0, 0, NULL);
         goto block_36;
     case 0x14:
         FIELD(temp_s0, s8, 8) = (s8)(temp_a1 + 1);

@@ -79,7 +79,7 @@ s32 func_00826850(DrawObjFull *obj, f32 *pos, s32 room);
 s32 func_00826BD0(DrawObjFull *obj);
 s32 func_008270C0(f32 r, f32 *pos, f32 *to);
 void func_00827130(f32 *out, s32 id, s32 place);
-s8 func_00827180(f32 *pos, s32 id);
+s8 func_00827180(f32 *pos, s32 id F2_ARG(s32 third));
 s32 func_00829310(DrawObjFull *obj, SglLink *l);
 SglLink *func_00829350(s32 room, s32 variant, s32 place);
 u8 *func_00829480(s32 n);
@@ -2442,7 +2442,7 @@ s32 func_00832FE0(DrawObjFull *obj) {
     u8 found[0x10];
     f32 to[3];
     SglLink *l;
-    s8 place = func_00827180(obj->unk38, obj->unk1E2);
+    s8 place = func_00827180(obj->unk38, obj->unk1E2 F2_ARG(0));
 
     if (func_00832C20(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], place, found, NULL, NULL, NULL, NULL,
                       func_00829480(obj->kind), 0, 1) == 0) {

@@ -19,7 +19,7 @@
 #include "zone.h"
 
 ItemInfo *func_00583E30(u8 i);
-ItemObj *F2_func_00565220(s64 arg0, s64 arg1, s32 arg2);
+ItemObj *F2_func_00565220(s32 arg0, s32 arg1, s32 arg2);
 ItemObj *func_00560900(s32 at);
 Obj250L *func_00620B70(s16 id);
 Obj250L *func_00620DB0(f32 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
@@ -196,7 +196,7 @@ f32 func_00340100(s16 a);
 f32 func_005A40D0(DrawObjFull *o, s32 id, u16 which);
 f32 func_005A41B0(DrawObjFull *o, s32 id, u16 which);
 f32 func_006826A0(void *k, s32 frame, s32 n, s32 *end);
-s16 F2_func_00345610(u8 *arg0, s64 arg1);
+s16 F2_func_00345610(u8 *arg0, s32 arg1);
 s16 func_003426E0(s16 id);
 s32 F2_func_00192FC0(s32 arg1, s32 a1);
 s32 F2_func_00193210(s32 arg1, f32 fparg0, s32 a1);
@@ -260,7 +260,7 @@ void *func_005A3FB0(DrawObjFull *o, s8 set);
 void *func_00631920(u8 type, u8 n);
 void *memset(void *p, s32 c, u32 n);
 void F2_func_005440F0(u8 *arg0, u8 *arg1);
-void F2_func_00544E90(u8 *arg0, f32 *arg1, u8 *arg2, u8 arg3, s64 arg4);
+void F2_func_00544E90(u8 *arg0, f32 *arg1, u8 *arg2, u8 arg3, s32 arg4);
 void F2_func_00548E30(Thing *arg0, s32 arg1);
 void F2_func_00548E80(Thing *arg0, f32 fparg0);
 void F2_func_0054D2E0(u8 *arg0);
@@ -294,7 +294,7 @@ void F2_func_0057A1E0(Thing *arg0);
 void F2_func_0057A480(u8 *arg0, s32 arg1, s32 arg2);
 void F2_func_0057A6E0(Thing *arg0, s32 arg1);
 void F2_func_0057A850(Thing *arg0, f32 fparg0);
-void F2_func_0057B590(Thing *arg0, s64 arg1, s32 arg2, s32 arg3);
+void F2_func_0057B590(Thing *arg0, s32 arg1, s32 arg2, s32 arg3);
 void F2_func_00584E50(Thing *arg0);
 void F2_func_0058A9A0(s32 arg0);
 void F2_func_0058C570(u8 *arg0);
@@ -308,7 +308,7 @@ void F2_func_0058D260(u8 *arg0);
 void F2_func_0058D2D0(Thing *arg0);
 void F2_func_0058D5F0(u8 *arg0, u8 arg1, u8 arg2);
 void F2_func_0058D640(u8 *arg0);
-void F2_func_0058D9D0(Thing *arg0, s64 arg1, f32 fparg0);
+void F2_func_0058D9D0(Thing *arg0, s32 arg1, f32 fparg0);
 void F2_func_0058DBF0(u8 *arg0);
 void F2_func_005A00B0(DrawObjFull *arg0);
 void F2_func_005A0250(DrawObjFull *arg0);
@@ -886,7 +886,7 @@ void F2_func_005628D0(Thing *arg0, s32 arg1) {
 }
 
 
-ItemObj *F2_func_00565220(s64 arg0, s64 arg1, s32 arg2) {
+ItemObj *F2_func_00565220(s32 arg0, s32 arg1, s32 arg2) {
     ItemObj *temp_v0;
     s32 var_v0;
     s64 temp_v1;
@@ -1190,7 +1190,7 @@ void F2_func_0057A850(Thing *arg0, f32 fparg0) {
 }
 
 
-void F2_func_0057B590(Thing *arg0, s64 arg1, s32 arg2, s32 arg3) {
+void F2_func_0057B590(Thing *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 frame[0x70];
     EnemySet *temp_s1;
     s64 temp_s0;

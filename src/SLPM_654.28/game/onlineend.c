@@ -806,7 +806,7 @@ void func_005CFA30(void) {
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
 void F2_func_0034F0B0(s32 arg0);
 void F2_func_005D0E40(void);
-s32 F2_func_006BA8B0();
+s32 F2_func_006BA8B0(void);
 
 void func_005CFA30(void) {
     D_0023BEA4 = (OnlineResults *)((s32) D_00306590.script);

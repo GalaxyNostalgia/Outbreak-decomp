@@ -1702,7 +1702,7 @@ void func_006D1FC0(Thing *t) {
         return;
     }
     temp_a2 = D_00709290[(s8)((((s8)((((s8)(temp_v1)) - 1))) & 0xF))];
-    if ((temp_a2 != -1) || (FIELD((D_00394F20 + (temp_a2 << 6)), u8, 0) != 0)) {
+    if ((temp_a2 != -1) || (FIELD(((u8 *)D_00394F20 + (temp_a2 << 6)), u8, 0) != 0)) {
         temp_v1_2 = D_00394F24 + (temp_a2 << 6);
         t->unkC44[0] = FIELD(temp_v1_2, f32, 0);
         t->unkC44[1] = FIELD(temp_v1_2, f32, 4);

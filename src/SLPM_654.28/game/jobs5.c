@@ -2352,7 +2352,7 @@ void func_00589FB0(void) {
 extern s32 D_0038765C;
 extern s32 D_00387660;
 extern u8 D_0048BF00[];
-void F2_func_0058F560(s64 arg0, s64 arg1);
+void F2_func_0058F560(s32 arg0, s32 arg1);
 s32 F2_func_00713FD0(s32 *arg0, s32 *arg1);
 
 void func_00589FB0(void) {

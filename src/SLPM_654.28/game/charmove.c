@@ -4317,13 +4317,13 @@ void func_00634670(DrawObjFull *o) {
 loop_15:
                 temp_a2 = var_a3 & 0xFF;
                 if (temp_a2 >= 0xC) {
-                } else if (FIELD((D_006DD930 + ((var_a3 & 0xFF) * 2)), u16, 0x18) != o->act[1]) {
+                } else if (FIELD(((u8 *)D_006DD930 + ((var_a3 & 0xFF) * 2)), u16, 0x18) != o->act[1]) {
                     var_a3 = (var_a3 + 1) & 0xFF;
                     goto loop_15;
                 }
                 if (temp_a2 != 0xC) {
                     o->act[0] = 1;
-                    o->act[1] = (u8)FIELD((D_006DD930 + ((var_a3 & 0xFF) * 2)), u16, 0);
+                    o->act[1] = (u8)FIELD(((u8 *)D_006DD930 + ((var_a3 & 0xFF) * 2)), u16, 0);
                     o->act[2] = 0;
                     o->act[3] = 0;
                     func_00635920(o);
@@ -4337,7 +4337,7 @@ block_47:
 loop_22:
                 temp_a2_2 = var_a1 & 0xFF;
                 if (temp_a2_2 >= 0xC) {
-                } else if (o->act[1] != FIELD((D_006DD930 + ((var_a1 & 0xFF) * 2)), u16, 0)) {
+                } else if (o->act[1] != FIELD(((u8 *)D_006DD930 + ((var_a1 & 0xFF) * 2)), u16, 0)) {
                     var_a1 = (var_a1 + 1) & 0xFF;
                     goto loop_22;
                 }
@@ -4362,7 +4362,7 @@ loop_22:
 loop_35:
                 temp_a2_3 = var_a1_2 & 0xFF;
                 if (temp_a2_3 >= 0xC) {
-                } else if (FIELD((D_006DD930 + ((var_a1_2 & 0xFF) * 2)), u16, 0x18) != o->act[1]) {
+                } else if (FIELD(((u8 *)D_006DD930 + ((var_a1_2 & 0xFF) * 2)), u16, 0x18) != o->act[1]) {
                     var_a1_2 = (var_a1_2 + 1) & 0xFF;
                     goto loop_35;
                 }
@@ -4370,7 +4370,7 @@ loop_35:
                     var_a1_2 = 0;
                 }
                 o->act[0] = 1;
-                o->act[1] = (u8)FIELD((D_006DD930 + ((var_a1_2 & 0xFF) * 2)), u16, 0);
+                o->act[1] = (u8)FIELD(((u8 *)D_006DD930 + ((var_a1_2 & 0xFF) * 2)), u16, 0);
                 o->act[2] = 0;
                 o->act[3] = 0;
                 func_00635920(o);
@@ -4381,7 +4381,7 @@ loop_35:
 loop_43:
                 temp_a3 = var_a2 & 0xFF;
                 if (temp_a3 >= 0xC) {
-                } else if (o->act[1] != FIELD((D_006DD930 + ((var_a2 & 0xFF) * 2)), u16, 0)) {
+                } else if (o->act[1] != FIELD(((u8 *)D_006DD930 + ((var_a2 & 0xFF) * 2)), u16, 0)) {
                     var_a2 = (var_a2 + 1) & 0xFF;
                     goto loop_43;
                 }
@@ -9667,7 +9667,7 @@ s16 func_0062DBC0(DrawObjFull *o) {
         break;
     }
     if (temp_v1 != 0x80) {
-        temp_a2 = FIELD((D_006E5944 + ((u16)o->unkCA8 * 0x44)), u8, 0);
+        temp_a2 = FIELD(((u8 *)D_006E5944 + ((u16)o->unkCA8 * 0x44)), u8, 0);
         if (temp_a0 & 0x800000) {
             var_v0_2 = (s16)(var_a5);
             var_a1_2 = &D_006E7690[var_v0_2][(temp_a2 & 0xFF) + ((var_a1 & 0xFF) * 0xA)];
@@ -12431,7 +12431,7 @@ typedef struct {
     u8 unk14[0x24 - 0x14];
     s32 flags;          /* 0x24: 1 can be taken */
     s32 unk28;          /* 0x28 */
-    u8 unk2C[0x3C - 0x2C];
+    u8 unk2C[GAME(0x3C, 0x40) - 0x2C];
 } TakeSlot;
 
 extern TakeSlot D_00395720[];
@@ -16580,10 +16580,10 @@ void func_0063ECD0(DrawObjFull *o) {
         o->act[2]++;
         o->unkBA8 = 1.0f;
         if ((o->unk520 != 0x201C) && (o->unk520 != 0x201B)) {
-            func_005A4490(o, (s32)FIELD((D_006E78F0 + (o->unkAB9 * 0x10)), s16, 0), 0.0f, 2.0f);
+            func_005A4490(o, (s32)FIELD(((u8 *)D_006E78F0 + (o->unkAB9 * 0x10)), s16, 0), 0.0f, 2.0f);
             return;
         }
-        func_005A4490(o, (s32)FIELD((D_006E78F0 + (o->unkAB9 * 0x10)), s16, 0), 0.0f, -10.0f);
+        func_005A4490(o, (s32)FIELD(((u8 *)D_006E78F0 + (o->unkAB9 * 0x10)), s16, 0), 0.0f, -10.0f);
         break;
     case 3:
         switch (o->act[1]) {

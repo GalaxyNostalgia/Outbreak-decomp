@@ -171,8 +171,8 @@ void func_00639400(DrawObjFull *p) {
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
 extern u8 F2_D_00753370[];
-s32 F2_func_007D70C0();
-void func_001B2870(s8 *fmt, s64 arg1, s64 arg2, s64 arg3, s64 arg4, s64 arg5, s64 arg6, s64 arg7, ...);
+s32 F2_func_007D70C0(void *, s32, s32);
+void func_001B2870(s8 *fmt, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, ...);
 s32 func_00826850(DrawObjFull *obj, f32 *pos, s32 room);
 
 void func_00639400(DrawObjFull *p) {
@@ -580,7 +580,7 @@ void func_0062CD00(void *o);
 void func_0062CC50(void *o);
 void func_00346B90(void *o);
 s32 func_0067DA50(s8 *area, f32 *pos);
-void func_0067D7C0(s8 area, s8 prev);
+void func_0067D7C0(s8 area, s8 prev F2_ARG(s32 who));
 f32 func_0067DAF0(u8 area);
 void func_00633BC0(DrawObjFull *p);
 
@@ -662,14 +662,14 @@ void func_006383E0(void) {
         if (func_0067DA50(&area, p->unk38) != 0) {
             p->unkBA0 |= GAME(0x4000, 0x1000000);
             if (FIELD(p, u8, 0xCB0) != area) {
-                func_0067D7C0(area, FIELD(p, s8, 0xCB0));
+                func_0067D7C0(area, FIELD(p, s8, 0xCB0) F2_ARG(0));
                 FIELD(p, u8, 0xCB0) = area;
             }
             FIELD(p, f32, 0x170) += func_0067DAF0(FIELD(p, u8, 0xCB0));
             p->unk54A |= 1;
         } else {
             if ((p->unkBA0 & GAME(0x4000, 0x1000000)) && !(p->unk54A & 2)) {
-                func_0067D7C0(-1, FIELD(p, s8, 0xCB0));
+                func_0067D7C0(-1, FIELD(p, s8, 0xCB0) F2_ARG(0));
                 FIELD(p, u8, 0xCB0) = 0;
             }
             p->unkBA0 &= ~GAME(0x4000, 0x1000000);
@@ -691,7 +691,7 @@ void func_006383E0(void) {
     }
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
-extern u8 D_00395720[][0x3C];
+extern u8 D_00395720[][GAME(0x3C, 0x40)];
 void F2_func_0063E070(u8 *arg0, s32 arg1);
 s32 F2_func_0063E970(u8 *arg0);
 void F2_func_0068AA90(s32 arg0, s32 arg1);

@@ -142,7 +142,7 @@ void func_00639100(DrawObjFull *obj) {
 extern u32 D_006E6C70[];
 extern u8 F2_D_00308094;
 extern f32 F2_D_00728440[];
-s32 F2_func_007E9290();
+void F2_func_007E9290(void *);
 s32 func_001AF500(void);
 
 void func_00639100(DrawObjFull *obj) {

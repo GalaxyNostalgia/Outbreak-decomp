@@ -490,9 +490,9 @@ void func_0067C6E0(void) {
 #endif
 
 /* A character moved from the object (area) prev onto now: their counts. */
-void func_0067D7C0(s8 now, s8 prev);
+void func_0067D7C0(s8 now, s8 prev F2_ARG(s32 who));
 #ifdef NON_MATCHING   /* first draft */
-void func_0067D7C0(s8 now, s8 prev) {
+void func_0067D7C0(s8 now, s8 prev F2_ARG(s32 who)) {
     RoomObj *o;
 
     if (now == prev) {

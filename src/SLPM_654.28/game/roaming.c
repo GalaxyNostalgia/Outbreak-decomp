@@ -1121,7 +1121,7 @@ s32 func_006A2AB0(EnemySetRoom *e, Mark *m, s8 a) {
     return r;
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
-s64 F2_func_005CDEB0(s64 arg0, s64 arg1, s8 *arg2, s8 *arg3);
+s32 F2_func_005CDEB0(s32 arg0, s32 arg1, s8 *arg2, s8 *arg3);
 
 s32 func_006A2AB0(EnemySetRoom *e, Mark *m, s8 a) {
     u8 frame[0x70];

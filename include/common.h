@@ -37,11 +37,13 @@ static inline f32 bits_float(s32 x) {
 }
 
 #define F2_ONLY(x) x
+#define F2_ARG(x) , x        /* one more parameter or argument in File 2 */
 #define F1_ONLY(x)
 #else
 #define GAME(f1, f2) (f1)
 #define GAME_T(f1, f2) f1
 #define F2_ONLY(x)
+#define F2_ARG(x)
 #define F1_ONLY(x) x
 #endif
 

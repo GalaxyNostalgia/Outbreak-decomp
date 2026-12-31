@@ -56,7 +56,7 @@ void func_001AF240(s32 player);
 s32 func_001AF340(s32 player);
 s32 func_001AF510(void);
 s32 func_001AF540(DrawObjFull *o);
-void func_001B7410(DrawObjFull *o, s8 kind);
+void func_001B7410(DrawObjFull *o, s8 kind F2_ARG(s32 bone));
 void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void func_0034B7D0(s32 kind, s32 a, s32 b);
 void func_00540260(void *t, u8 a);
@@ -81,8 +81,8 @@ void func_0063ACD0(DrawObjFull *o);
 s32 func_0063C1B0(DrawObjFull *o, u8 how);
 void func_0064C620(DrawObjFull *o, u8 kind);
 void func_0064E360(DrawObjFull *o, u8 kind, u8 item);
-void func_0067D060(u8 item);
-void func_0067D0C0(u8 item);
+void func_0067D060(u8 item F2_ARG(s32 who));
+void func_0067D0C0(u8 item F2_ARG(s32 who));
 f32 func_0067DAF0(u8 i);
 /* A door's action (0x10 bytes each, by the message it gave: o->unkAB9). */
 typedef struct {
@@ -2147,7 +2147,7 @@ void func_00641F10(DrawObjFull *o) {
         o->unk54F = 0xB;
         o->unkBA0 |= GAME(0x4000, 0x1000000);
         if ((func_001AF510() == 1) && (func_001AF340(o->kind) == 0)) {
-            func_0067D060(o->unkCB0);
+            func_0067D060(o->unkCB0 F2_ARG(FIELD(o, u8, 3)));
         }
         switch ((u32)func_0067DAF0(o->unkCB0)) {
         case 0x64:
@@ -2193,7 +2193,7 @@ void func_006421F0(DrawObjFull *o) {
         o->act[2]++;
         o->unkBA0 &= ~GAME(0x4000, 0x1000000);
         if ((func_001AF510() == 1) && (func_001AF340(o->kind) == 0)) {
-            func_0067D0C0(o->unkCB0);
+            func_0067D0C0(o->unkCB0 F2_ARG(FIELD(o, u8, 3)));
         }
         switch ((u32)func_0067DAF0(o->unkCB0)) {
         case 0x64:
@@ -2645,7 +2645,7 @@ void func_00645500(DrawObjFull *o) {
             NO_STEP(o);
             o->unk38[1] = o->unk170;
             o->act[2]++;
-            func_001B7410(o, 2);
+            func_001B7410(o, 2 F2_ARG(0));
         }
         break;
     case 4:
@@ -2714,7 +2714,7 @@ void func_00645500(DrawObjFull *o) {
             NO_STEP(o);
             o->unk38[1] = o->unk170;
             o->act[2]++;
-            func_001B7410(o, 2);
+            func_001B7410(o, 2, 0);
         }
         break;
     case 4:

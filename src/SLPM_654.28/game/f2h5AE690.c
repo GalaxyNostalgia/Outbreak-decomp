@@ -285,7 +285,6 @@ s8 func_005C5D10(DrawObjFull *o, u8 how, u8 slot);
 s8 func_0060EF10(void *t);
 u8 func_0034A290(void);
 u8 func_005C14C0(DrawObjFull *o, u16 id);
-void *func_001115F8(f32 x);
 void *memset(void *p, s32 c, u32 n);
 void F2_func_001B82A0(s32 arg0);
 void F2_func_001C2920(void);
@@ -294,17 +293,17 @@ void F2_func_001DAD60(u8 *arg0, u8 *arg2);
 void F2_func_00344C40(void);
 void F2_func_0034C200(void);
 void F2_func_0034DBC0(s32 arg0);
-void F2_func_00544E90(u8 *arg0, f32 *arg1, u8 *arg2, u8 arg3, s64 arg4);
+void F2_func_00544E90(u8 *arg0, f32 *arg1, u8 *arg2, u8 arg3, s32 arg4);
 void F2_func_0055FC40(u8 *arg0);
 void F2_func_00561750(Obj250L *arg0);
 void F2_func_00563A60(Obj250L *arg0);
-void F2_func_0057CB50(DrawObjFull *arg0, s64 arg1, f32 fparg0, f32 fparg1);
+void F2_func_0057CB50(DrawObjFull *arg0, s32 arg1, f32 fparg0, f32 fparg1);
 void F2_func_005AF2E0(u8 *arg0, f32 *arg1, u8 *arg2, u32 arg3);
 void F2_func_005AFE00(f32 *arg0, s16 *arg1, u8 *arg2);
 void F2_func_005B0270(u8 *arg0);
-void F2_func_005B0DC0(u8 *arg0, s64 arg1, s32 arg2);
+void F2_func_005B0DC0(u8 *arg0, s32 arg1, s32 arg2);
 void F2_func_005B10D0(f32 *arg0, s16 arg1, f32 fparg0);
-void F2_func_005B1210(f32 *arg0, s64 arg1, s32 arg2, f32 fparg0);
+void F2_func_005B1210(f32 *arg0, s32 arg1, s32 arg2, f32 fparg0);
 void F2_func_005B14E0(s32 a0, s32 a1, s32 a2);
 void F2_func_005B27E0(s32 arg0, f32 *arg1, f32 *arg2, s16 arg3);
 void F2_func_005B27F0(s32 arg0, f32 *arg1, f32 *arg2, s16 arg3, f32 fparg0);
@@ -370,7 +369,7 @@ void F2_func_005D95D0(u8 *arg0);
 void F2_func_005D97B0(u8 *arg0);
 void F2_func_005D9860(u8 *arg0, u8 arg1, u8 arg2);
 void F2_func_005D98B0(u8 *arg0);
-void F2_func_005D9DB0(Thing *arg0, s64 arg1, f32 fparg0);
+void F2_func_005D9DB0(Thing *arg0, s32 arg1, f32 fparg0);
 void F2_func_005DA220(Thing *arg0, s32 arg1);
 void F2_func_005DAAA0(Thing *arg0, f32 fparg0);
 void F2_func_00615C90(s32 a0);
@@ -802,7 +801,7 @@ void F2_func_005B0270(u8 *arg0) {
 }
 
 
-void F2_func_005B0DC0(u8 *arg0, s64 arg1, s32 arg2) {
+void F2_func_005B0DC0(u8 *arg0, s32 arg1, s32 arg2) {
     Obj250L *temp_v0;
     f32 var_f0;
     f32 var_f20;

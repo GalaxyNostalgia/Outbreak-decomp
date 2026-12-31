@@ -680,7 +680,7 @@ ItemObj *func_00560E80(s32 id, s32 a) {
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
 extern u8 D_00716994[];
-s16 F2_func_00345610(u8 *arg0, s64 arg1);
+s16 F2_func_00345610(u8 *arg0, s32 arg1);
 
 ItemObj *func_00560E80(s32 id, s32 a) {
     ItemObj *temp_v0;
@@ -865,7 +865,7 @@ void *func_00561270(ItemSlot *e) {
             temp_s3 = func_00583E30(e->index)->unkC;
             temp_a1 = func_00583E30(e->index)->unkD;
             if (e->unk3 == 0) {
-                temp_v0_2 = FIELD(((((s8)(temp_s3)) * 4) + (D_006EF3A0 + ((s8) e->unk2D * 0x10))), u16, 0);
+                temp_v0_2 = FIELD(((((s8)(temp_s3)) * 4) + ((u8 *)D_006EF3A0 + ((s8) e->unk2D * 0x10))), u16, 0);
                 if (temp_v0_2 != 0) {
                     temp_v0->rot[2] = (s16) temp_v0_2;
                     var_s1 = 1;
@@ -1183,7 +1183,7 @@ ItemSlot *func_00562A10(s16 place, s32 on) {
     return e;
 }
 
-void *func_00561050(u16 id, s32 a);
+void *func_00561050(u16 id, s32 a F2_ARG(s32 third));
 
 /* The item at place is put (back) here: its thing made if it lies in this room. */
 ItemSlot *func_00562AB0(s16 place, s32 a);
@@ -1201,7 +1201,7 @@ ItemSlot *func_00562AB0(s16 place, s32 a) {
             if (e->obj == NULL) {
                 if (D_00306590.unk1C == (u8)e->unk1 && (u16)e->owner == 0) {
                     e->flags &= ~0x200000;
-                    o = func_00561050(e->unk6, a);
+                    o = func_00561050(e->unk6, a F2_ARG(0));
                     if (o != NULL) {
                         o[0x240] = e->index;
                         e->obj = o;
@@ -3164,7 +3164,7 @@ void func_00563170(ItemObj *o);
 void func_0018F7C0(f32 *m);
 
 /* The thing of an item (id) that is put down: shows after `wait` frames (func_00563170). */
-void *func_00561050(u16 id, s32 wait) {
+void *func_00561050(u16 id, s32 wait F2_ARG(s32 third)) {
     extern u8 D_00341EB0[];
     ItemObj *o;
 

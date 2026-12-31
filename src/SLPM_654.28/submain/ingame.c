@@ -1171,7 +1171,7 @@ void func_00345170(void *obj) {
     }
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
-s32 F2_func_00596B10(void *arg0, s64 arg1, s32 arg2);
+s32 F2_func_00596B10(void *arg0, s32 arg1, s32 arg2);
 
 void func_00345170(void *obj) {
     if ((obj != NULL) && (FIELD(obj, s8, 0) != 0) && (FIELD(obj, s8, 1) != 0) && (FIELD(obj, u8, 0x54F) != 0) && (*D_0048AEA2 == 0) && (F2_func_00596B10((u8 *)(u8 *)obj + 0x38, (s64)D_00357500[FIELD(obj, u8, 3)].defs[FIELD(obj, u8, 0x549)].unkC, FIELD(obj, s16, 0x540) > 0) == 0)) {
@@ -1971,7 +1971,7 @@ block_7:
 loop_14:
                     temp_v1 = (s16)((s64)var_s1);
                     if ((u32)temp_v1 < (u32)D_0023BCD4) {
-                        temp_v1_2 = (u8 *)(D_0035C8D0 + (temp_v1 * 0x10));
+                        temp_v1_2 = (u8 *)((u8 *)D_0035C8D0 + (temp_v1 * 0x10));
                         temp_a0_2 = FIELD(temp_v1_2, DrawObjFull *, 0);
                         var_v0 = var_s1 + 1;
                         if (temp_a0_2 != NULL) {

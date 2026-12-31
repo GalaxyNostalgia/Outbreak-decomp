@@ -1126,7 +1126,7 @@ void func_0066A080(Thing *t) {
     }
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
-s64 F2_func_00615C30(u8 *arg0, u8 *arg1, f32 fparg0);
+s32 F2_func_00615C30(u8 *arg0, u8 *arg1, f32 fparg0);
 
 void func_0066A080(Thing *t) {
     u8 frame[0x70];

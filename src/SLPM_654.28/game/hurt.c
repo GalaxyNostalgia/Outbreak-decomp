@@ -30,7 +30,7 @@ u16 func_001ADEF0(s32 n);
 s32 func_001AF540(DrawObjFull *o);
 void func_001B7250(DrawObjFull *o, s32 se);
 void func_001B7290(DrawObjFull *o);
-void func_001B7410(DrawObjFull *o, s8 kind);
+void func_001B7410(DrawObjFull *o, s8 kind F2_ARG(s32 bone));
 s16 func_00346C50(const f32 *a, const f32 *b);
 void func_00540260(Thing *t, u8 a);
 s32 func_00543460(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
@@ -39,7 +39,7 @@ void func_005AC3D0(void *t, f32 *m, f32 *pos, s32 kind);
 void func_005ADB20(DrawObjFull *o);
 void func_005AEF10(DrawObjFull *o, f32 *pos);
 void func_005AF390(u8 door);
-void func_005AF890(void *t);
+void func_005AF890(void *t F2_ARG(s32 third));
 void func_005B93A0(DrawObjFull *o);
 void func_005B93D0(DrawObjFull *o, s32 b);
 s8 func_005C5A90(DrawObjFull *o, u8 how);
@@ -51,7 +51,7 @@ s8 func_0062E5B0(DrawObjFull *o, s32 n, s8 how);
 void func_0062EBF0(DrawObjFull *o, u8 what);
 DrawObjFull *func_00631920(u8 a, u8 b);
 void func_00634260(DrawObjFull *o, u8 a);
-void func_00636AD0(DrawObjFull *o);
+void func_00636AD0(DrawObjFull *o F2_ARG(s32 how));
 s32 func_0063C1B0(DrawObjFull *o, u8 how);
 void func_0064C620(DrawObjFull *o, u8 kind);
 void func_006801A0(DrawObjFull *o, f32 *pos);u16 func_005A6840(DrawObjFull *o, u8 how);
@@ -164,7 +164,7 @@ void func_006319F0(DrawObjFull *o) {
     DrawObjFull *by;
 
     if (o->unkF4[0x4D] == 0xA) {
-        func_005AF890(o);
+        func_005AF890(o F2_ARG(0));
         return;
     }
     r = rnd() & 3;
@@ -304,16 +304,16 @@ void func_005961F0(DrawObjFull *o) {
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
 void F2_func_0059E430(DrawObjFull *arg0);
 void F2_func_0059F2C0(DrawObjFull *arg0);
-s32 F2_func_005A00B0();
-s32 F2_func_005A0250();
-s32 F2_func_005A0720();
-s32 F2_func_005A0960();
-s32 F2_func_005A11B0();
-s32 F2_func_005A1530();
-s32 F2_func_005A19E0();
-s32 F2_func_005A1C60();
-s32 F2_func_005A1EA0();
-s32 F2_func_005A2130();
+void F2_func_005A00B0(void *);
+void F2_func_005A0250(void *);
+void F2_func_005A0720(void *);
+void F2_func_005A0960(void *);
+void F2_func_005A11B0(void *);
+void F2_func_005A1530(void *);
+void F2_func_005A19E0(void *);
+void F2_func_005A1C60(void *);
+void F2_func_005A1EA0(void *);
+void F2_func_005A2130(void *);
 
 void func_005961F0(DrawObjFull *o) {
     f32 var_f0;
@@ -426,7 +426,7 @@ void func_005961F0(DrawObjFull *o) {
         func_00598E30(o);
         break;
     case 0x42:
-        F2_func_005A0960(o, var_a1);
+        F2_func_005A0960(o);
         break;
     case 0x43:
         func_00598730(o);
@@ -444,7 +444,7 @@ void func_005961F0(DrawObjFull *o) {
         func_00598B40(o);
         break;
     case 0x48:
-        F2_func_005A1530(o, var_a1);
+        F2_func_005A1530(o);
         break;
     case 0x49:
         func_00599B10(o);
@@ -453,34 +453,34 @@ void func_005961F0(DrawObjFull *o) {
         func_005988E0(o);
         break;
     case 0x4B:
-        F2_func_005A0720(o, var_a1);
+        F2_func_005A0720(o);
         break;
     case 0x4C:
         func_005998D0(o);
         break;
     case 0x4D:
-        F2_func_005A00B0(o, var_a1);
+        F2_func_005A00B0(o);
         break;
     case 0x4E:
-        F2_func_005A0250(o, var_a1);
+        F2_func_005A0250(o);
         break;
     case 0x4F:
         func_005984F0(o);
         break;
     case 0x50:
-        F2_func_005A19E0(o, var_a1);
+        F2_func_005A19E0(o);
         break;
     case 0x51:
-        F2_func_005A11B0(o, var_a1);
+        F2_func_005A11B0(o);
         break;
     case 0x52:
-        F2_func_005A1EA0(o, var_a1);
+        F2_func_005A1EA0(o);
         break;
     case 0x53:
-        F2_func_005A2130(o, var_a1);
+        F2_func_005A2130(o);
         break;
     case 0x54:
-        F2_func_005A1C60(o, var_a1);
+        F2_func_005A1C60(o);
         break;
     case 0x55:
         func_00596850(o);
@@ -752,7 +752,7 @@ void func_00596850(DrawObjFull *o) {
         }
         break;
     case 0xFF:
-        func_00636AD0(o);
+        func_00636AD0(o F2_ARG(0));
         break;
     }
     if (!(o->unkD8[2] <= 10.0f)) {
@@ -765,8 +765,8 @@ void func_00596850(DrawObjFull *o) {
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
 extern f32 D_00395EA4;
 extern u8 D_006D57D0[];
-s32 func_003400C0();
-s32 func_00340100();
+f32 func_003400C0(u16);
+f32 func_00340100(u16);
 f32 func_0067DAF0(u8 area);
 
 void func_00596850(DrawObjFull *o) {
@@ -1043,7 +1043,7 @@ block_90:
                                 } else {
                                     o->act[2] = temp_a0 + 1;
                                     var_f1_4 = FIELD(o, f32, 0x1EC);
-                                    temp_a0_5 = (u8 *)(D_006D6DB0 + (o->act[3] * 0x14));
+                                    temp_a0_5 = (u8 *)((u8 *)D_006D6DB0 + (o->act[3] * 0x14));
                                     if (var_f1_4 == 0.0f) {
                                         var_f1_4 = FIELD(o, f32, 0x1E8);
                                     }
@@ -1059,7 +1059,7 @@ block_90:
                             } else {
 block_112:
                                 o->unk54A |= 0xA;
-                                temp_s0_3 = (u8 *)(D_006D6DB0 + (o->act[3] * 0x14));
+                                temp_s0_3 = (u8 *)((u8 *)D_006D6DB0 + (o->act[3] * 0x14));
                                 func_0055C030((DrawObjFull *)o, 1.0f);
                                 if (!(o->unk1E4 < 4.0f)) {
                                     o->unkD8[0] = o->unkC0[0];
@@ -1131,7 +1131,7 @@ block_112:
                         } else {
                             o->act[2] = temp_a0 + 1;
                             temp_a3 = o->act[3];
-                            temp_s0_4 = (u8 *)(D_006D6DB0 + (temp_a3 * 0x14));
+                            temp_s0_4 = (u8 *)((u8 *)D_006D6DB0 + (temp_a3 * 0x14));
                             func_005A4490(o, (s16) ((s16)(((temp_a3 == 0) ? 0x1042 : 0x1040))), 0.0f, 10.0f);
                             if (D_00306590.unkC != 0) {
                                 var_f0_2 = FIELD(temp_s0_4, f32, 0x10) / 2.0f;
@@ -1203,7 +1203,7 @@ block_112:
             func_0064C620(o, 1U);
         }
     } else {
-        func_00636AD0(o);
+        func_00636AD0(o, 0);
     }
     if (!(o->unkD8[2] <= 10.0f)) {
         o->unkD8[2] = 10.0f;
@@ -1458,7 +1458,7 @@ void func_005976D0(DrawObjFull *o) {
         break;
     case 6:
     case 0xFF:
-        func_00636AD0(o);
+        func_00636AD0(o F2_ARG(0));
         o->unk54A &= 0xFFFD;
         break;
     }
@@ -1544,7 +1544,7 @@ block_12:
             goto block_24;
         }
     } else {
-        func_00636AD0(o);
+        func_00636AD0(o, 0);
         var_v1 = o->unk54A & 0xFFFD;
 block_24:
         o->unk54A = var_v1;
@@ -1793,7 +1793,7 @@ void func_00597DD0(DrawObjFull *o) {
             NO_STEP(o);
             o->unk38[1] = o->unk184;
             o->act[2]++;
-            func_001B7410(o, 2);
+            func_001B7410(o, 2 F2_ARG(0));
         }
         break;
     case 0xD:
@@ -1831,7 +1831,7 @@ void func_00597DD0(DrawObjFull *o) {
         o->unk54A &= 0xFFFD;
         break;
     case 0x17:
-        func_00636AD0(o);
+        func_00636AD0(o F2_ARG(0));
         o->unk54A &= 0xFFFD;
         break;
     case 0x1E:
@@ -2215,7 +2215,7 @@ void func_00598E30(DrawObjFull *o) {
             o->unk92 -= 0x4000;
             func_0018FB70(D_00239CDC, (f32 *)((u8 *)o->model->unk824 + 0x40));
         }
-        func_00636AD0(o);
+        func_00636AD0(o F2_ARG(0));
         break;
     }
 }
@@ -2415,7 +2415,7 @@ void func_005990B0(DrawObjFull *o) {
         }
         break;
     case 5:
-        func_00636AD0(o);
+        func_00636AD0(o F2_ARG(0));
         break;
     }
 }
@@ -2522,7 +2522,7 @@ void func_00599B10(DrawObjFull *o) {
             o->unk92 += 0x4000;
             func_0018FB70(D_00239DD8, (f32 *)((u8 *)o->model->unk824 + 0x40));
         }
-        func_00636AD0(o);
+        func_00636AD0(o F2_ARG(0));
         break;
     }
 }

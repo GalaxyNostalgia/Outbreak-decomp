@@ -248,7 +248,7 @@ f32 func_00191950(u32 a);
 f32 func_00191BD0(f32 x);
 f32 func_00341850(f32 x);
 f32 func_00636540(DrawObjFull *o);
-s16 F2_func_00345610(u8 *arg0, s64 arg1);
+s16 F2_func_00345610(u8 *arg0, s32 arg1);
 s16 func_00342450(s16 id);
 s16 func_005C1240(DrawObjFull *o);
 s32 F2_func_00344340(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, u8 *arg4);
@@ -256,7 +256,7 @@ s32 F2_func_0034E530(s32 arg0);
 s32 F2_func_0034FDF0(s32 arg0);
 s32 F2_func_003501F0(s32 arg0);
 s32 F2_func_00351260(u8 *arg0, s32 arg1);
-s32 F2_func_00596B10(void *arg0, s64 arg1, s32 arg2);
+s32 F2_func_00596B10(void *arg0, s32 arg1, s32 arg2);
 s32 F2_func_007D4ED0();
 s32 F2_func_007D6B80();
 s32 func_0018BC50(u32 n, s32 unused);
@@ -288,7 +288,7 @@ s32 func_0034D4C0(s32 arg0);
 s32 func_008264C0(s32 a, s32 b);
 s32 sprintf(char *s, const char *f, ...);
 s32 strcmp(const char *a, const char *b);
-s64 F2_func_00350660(s32 arg0);
+s32 F2_func_00350660(s32 arg0);
 s8 func_00583D60(s16 id);
 u32 func_0019BF60(u32 size);
 u8 F2_func_001B0420(void);
@@ -327,7 +327,7 @@ void func_0017F878(void *m, void *light, f32 a, f32 b, f32 c, s32 mode);
 void func_0018F7C0(f32 *m);
 void func_0018F830(f32 x, f32 y, f32 z, f32 *m);
 void func_0018FAB0(f32 *out, const Mat44 *m);
-void func_00190210(f32 *arg0, f32 fparg0, f32 fparg1, f32 fparg2);
+void func_00190210(f32 rx, f32 ry, f32 rz, f32 *m);
 void func_00190C50(f32 *out, const f32 *a, const f32 *b);
 void func_00190CD0(f32 *a, const f32 *b);
 void func_00190D50(f32 *out, const f32 *a, const f32 *b);
@@ -449,7 +449,7 @@ void func_00340390(s32 arg0, s32 arg1, s32 arg2, f32 *arg3) {
 
     temp_f21 = func_00191950(arg0 & 0xFFFF);
     temp_f20 = func_00191950(arg1 & 0xFFFF);
-    func_00190210(arg3, temp_f21, temp_f20, func_00191950(arg2 & 0xFFFF));
+    func_00190210(temp_f21, temp_f20, func_00191950(arg2 & 0xFFFF), arg3);
 }
 
 
@@ -458,7 +458,7 @@ void func_003419E0(u8 *arg0) {
 }
 
 
-s16 F2_func_00345610(u8 *arg0, s64 arg1) {
+s16 F2_func_00345610(u8 *arg0, s32 arg1) {
     s16 temp_v0;
     s32 temp_a1;
     s32 temp_a4;
@@ -1314,7 +1314,7 @@ block_9:
 }
 
 
-s64 F2_func_00350660(s32 arg0) {
+s32 F2_func_00350660(s32 arg0) {
     s32 var_a0;
     s32 var_a5;
     s32 var_a6;

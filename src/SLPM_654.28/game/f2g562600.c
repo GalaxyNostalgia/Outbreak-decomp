@@ -16,7 +16,7 @@
 #include "weapon.h"
 
 ItemInfo *func_00583E30(u8 i);
-ItemObj *F2_func_00565220(s64 arg0, s64 arg1, s32 arg2);
+ItemObj *F2_func_00565220(s32 arg0, s32 arg1, s32 arg2);
 ItemObj *func_00560900(s32 at);
 ItemObj *func_00560E80(s32 id, s32 a);
 ItemSlot *func_00561720(s8 a, s16 place, s16 id);
@@ -136,7 +136,7 @@ f32 func_00191950(u32 a);
 f32 func_005794A0(Thing *t, s8 i);
 f32 func_00579870(Thing *t, s8 i);
 f32 func_005E5B80(const f32 *p, u8 *sub, s32 want);
-s16 F2_func_00345610(u8 *arg0, s64 arg1);
+s16 F2_func_00345610(u8 *arg0, s32 arg1);
 s16 func_00579590(Thing *t, s8 who);
 s32 F2_func_00543FD0(s32 arg0, s32 arg1);
 s32 F2_func_00562710(Thing *arg0);
@@ -192,7 +192,7 @@ s32 func_0057ED50(Thing *t);
 s32 func_005808B0(Thing *t);
 s32 func_00583EA0(u8 i, s32 mask);
 s32 func_005C1C50(DrawObjFull *o);
-s32 func_005CD370();
+s8 func_005CD370(void *, s8, s8);
 s32 func_0061D9A0(DrawObjFull *o);
 s32 func_00620530(Obj250L *p);
 s32 func_00635970(DrawObjFull *o);
@@ -259,8 +259,8 @@ void F2_func_0057A6E0(Thing *arg0, s32 arg1);
 void F2_func_0057A730(Thing *arg0);
 void F2_func_0057A790(u8 *arg0, s32 arg1);
 void F2_func_0057A850(Thing *arg0, f32 fparg0);
-void F2_func_0057B590(Thing *arg0, s64 arg1, u8 arg2, u8 arg3);
-void F2_func_0057CB50(DrawObjFull *arg0, s64 arg1, f32 fparg0, f32 fparg1);
+void F2_func_0057B590(Thing *arg0, s32 arg1, u8 arg2, u8 arg3);
+void F2_func_0057CB50(DrawObjFull *arg0, s32 arg1, f32 fparg0, f32 fparg1);
 void F2_func_0057D6F0(s32 arg0, s32 arg1, s32 arg2);
 void F2_func_00581A00(Thing *arg0);
 void F2_func_00581D90(Thing *arg0);
@@ -272,7 +272,7 @@ void F2_func_005B3D10(void *arg0, void *arg1);
 void F2_func_00631CE0(DrawObjFull *arg0);
 void func_0018F9F0(f32 *m, const f32 *s);
 void func_0018FAB0(f32 *out, const Mat44 *m);
-void func_0018FC10(s32 arg0, f32 f0);
+void func_0018FC10(f32 a, f32 *m);
 void func_0018FCA0(f32 rx, f32 ry, f32 rz, Mat44 *m);
 void func_0018FE70(f32 rx, f32 ry, f32 rz, f32 *m);
 void func_00190F00(Mat44 *dst, Mat44 *src);
@@ -1744,7 +1744,7 @@ void F2_func_0057A790(u8 *arg0, s32 arg1) {
         } else {
             var_f1 = 2.0f * (f32) ((temp_a1 >> 1) | (temp_a1 & 1));
         }
-        func_0018FC10(FIELD(FIELD(arg0, u8 *, 0x34), s32, 0x82C) + 0x40, D_00239D44 * var_f1);
+        func_0018FC10(D_00239D44 * var_f1, (f32 *)(FIELD(FIELD(arg0, u8 *, 0x34), s32, 0x82C) + 0x40));
     }
 }
 
@@ -1785,7 +1785,7 @@ block_14:
 }
 
 
-void F2_func_0057CB50(DrawObjFull *arg0, s64 arg1, f32 fparg0, f32 fparg1) {
+void F2_func_0057CB50(DrawObjFull *arg0, s32 arg1, f32 fparg0, f32 fparg1) {
     u8 frame[0x70];
     s32 var_s1;
     s32 var_s3;

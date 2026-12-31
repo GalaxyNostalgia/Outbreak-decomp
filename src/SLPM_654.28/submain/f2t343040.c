@@ -103,7 +103,7 @@ void *memcpy(void *d, const void *s, u32 n);
 void *memset(void *p, s32 c, u32 n);
 void F2_func_003512D0(s32 arg0);
 void F2_func_006BACD0(u8 *arg0);
-void F2_func_007E97D0(u8 *arg0, u8 arg1, u32 arg5, s32 a3, s32 a4, s32 a5);
+void F2_func_007E97D0(u8 *arg0, u8 arg1);
 void func_00191750(f32 *v);
 void func_00191820(f32 *out, const f32 *a, const f32 *b);
 void func_001AE8E0(s32 i);
@@ -227,7 +227,7 @@ void func_0034F050(void) {
         var_s1->unk100C = FIELD(var_s0, s8, 0x3B);
         var_s1->unk10A8 = (s8)FIELD(var_s0, u8, 0x1D);
         var_s1->mode = (s8)FIELD(var_s0, u8, 0x1E);
-        F2_func_007E97D0((u8 *) var_s1, (u8)var_s1->mode, 0, 0, 0, 0);
+        F2_func_007E97D0((u8 *) var_s1, (u8)var_s1->mode);
         var_s2 += 1;
         var_s1->unkFF1 = FIELD(var_s0, u8, 0x1F);
         FIELD(var_s1, s32, 0x10C4) = (s32)FIELD(var_s0, s32, 0x100);

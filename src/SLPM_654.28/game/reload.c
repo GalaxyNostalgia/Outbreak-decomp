@@ -89,7 +89,7 @@ s32 func_00583450(ItemSlot *a, ItemSlot *b, s16 n) {
 #endif
 
 /* A magazine: a and b change what they hold (when a isn't full and b isn't empty). */
-s32 func_005833D0(ItemSlot *a, ItemSlot *b) {
+GAME_T(s32, ret_s8) func_005833D0(ItemSlot *a, ItemSlot *b) {
     s32 r = 0;
     s16 n = a->unk24;
 

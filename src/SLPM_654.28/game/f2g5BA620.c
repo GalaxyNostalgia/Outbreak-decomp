@@ -322,27 +322,27 @@ s32 F2_func_005CDC80(u8 *arg0);
 s32 F2_func_005CDCE0(u8 *arg0, u8 *arg1);
 s32 F2_func_005CDD50(u8 *arg0);
 s32 F2_func_005D35A0(s32 arg0);
-s32 F2_func_005D8C20();
-s32 F2_func_005D8CF0();
-s32 F2_func_005D8FC0();
-s32 F2_func_005D9860();
-s32 F2_func_005D98B0();
-s32 F2_func_005D99E0();
-s32 F2_func_005D9DB0();
-s32 F2_func_005D9E40();
+void F2_func_005D8C20(void *);
+void F2_func_005D8CF0(void *);
+s32 F2_func_005D8FC0(void *);
+void F2_func_005D9860(void *, u8, u8);
+void F2_func_005D98B0(void *);
+s32 F2_func_005D99E0(void *);
+void F2_func_005D9DB0(void *, s32, f32);
+void F2_func_005D9E40(void *);
 s32 F2_func_005D9EA0(void *arg0, f32 fparg0);
-s32 F2_func_005DA220();
-s32 F2_func_005DA470();
-s32 F2_func_005DA620();
-s32 F2_func_005DA710();
-s32 F2_func_00688AE0();
-s32 F2_func_0068B8E0();
-s32 F2_func_006965E0();
-s32 F2_func_006B4BC0();
-s32 F2_func_006BA8B0();
-s32 F2_func_006BAD50();
-s32 F2_func_006BBCB0();
-s32 F2_func_006BBD10();
+void F2_func_005DA220(void *, s32);
+f32 F2_func_005DA470(void *, void *, s32);
+void F2_func_005DA620(void *);
+s32 F2_func_005DA710(void *, s32);
+void F2_func_00688AE0(void);
+void F2_func_0068B8E0(void);
+void F2_func_006965E0(void);
+s32 F2_func_006B4BC0(s32, void *);
+s32 F2_func_006BA8B0(void);
+void F2_func_006BAD50(void);
+s16 F2_func_006BBCB0(void);
+s32 F2_func_006BBD10(void);
 s32 F2_func_007D4240(void);
 s32 F2_func_007D6A40();
 s32 func_00191F70(s32 handle);
@@ -354,11 +354,11 @@ s32 func_001AB8E0(void);
 s32 func_001AD190(s32 n);
 s32 func_001AD1E0(s32 n);
 s32 func_001ADBA0(s32 n);
-s32 func_001AECB0();
+void func_001AECB0(void *);
 s32 func_001AF4D0(void);
 s32 func_001AF500(void);
 s32 func_001AF540(DrawObjFull *o);
-s32 func_001B67A0();
+void func_001B67A0(s16, void *);
 s32 func_001B87F0(s32 n, s32 bgm, s32 c);
 s32 func_001B9BA0(s16 frames, u32 color);
 s32 func_001B9C30(s16 frames, u32 color);
@@ -368,7 +368,7 @@ s32 func_001D04D0(s32 id);
 s32 func_001D3500(u32 addr);
 s32 func_00347340(DrawObjFull *o, s8 table, s32 index);
 s32 func_0034A2F0(void);
-s32 func_0034A970();
+void func_0034A970(void);
 s32 func_0034B080(s32 x);
 s32 func_0034CA70(void);
 s32 func_005561A0(DrawObjFull *o, s32 slot);
@@ -420,7 +420,7 @@ s32 func_006AC490(void);
 s32 func_008243B0(void);
 s32 func_008243F0(char *id, char *name);
 s32 sprintf(char *s, const char *f, ...);
-s64 F2_func_005CDEB0(s64 arg0, s64 arg1, s8 *arg2, s8 *arg3);
+s32 F2_func_005CDEB0(s32 arg0, s32 arg1, s8 *arg2, s8 *arg3);
 s8 *func_001C02F0(s32 arg0);
 s8 *func_005C1150(u8 i);
 s8 *func_005CD060(s8 a, s8 **lists);
@@ -1017,7 +1017,7 @@ s32 F2_func_005CDD50(u8 *arg0) {
 }
 
 
-s64 F2_func_005CDEB0(s64 arg0, s64 arg1, s8 *arg2, s8 *arg3) {
+s32 F2_func_005CDEB0(s32 arg0, s32 arg1, s8 *arg2, s8 *arg3) {
     s32 sp8C[0x10];         /* (what is known: its address is handed on) */
     s64 temp_s0;
     s64 temp_s0_2;
@@ -1511,7 +1511,7 @@ block_54:
                 arg0->act[1] = 0;
                 arg0->act[2] = 0;
                 arg0->act[3] = 0;
-                F2_func_005D98B0(arg0, temp_a1);
+                F2_func_005D98B0(arg0);
 block_55:
                 arg0->unkC36 = 1;
             }
@@ -1589,14 +1589,14 @@ void F2_func_005D5DC0(Thing *arg0) {
         temp_a1 = arg0->set;
         temp_a2 = arg0->scenario;
         if (temp_a2 == FIELD((D_0071A052 + (temp_a1 * 0x60)), u8, 0)) {
-            F2_func_005DA620(arg0, temp_a1, temp_a2);
+            F2_func_005DA620(arg0);
         }
     }
     temp_a0 = arg0->act[2];
     switch (temp_a0) {
     case 0:
         arg0->act[2] = temp_a0 + 1;
-        arg0->unkBAC[1] = F2_func_005DA710(arg0, arg0->pos);
+        arg0->unkBAC[1] = F2_func_005DA710(arg0, (s32)arg0->pos);
         arg0->rot[1] = FIELD((F2_D_007530B2 + (arg0->unkBAC[1] * 0x10)), s16, 0);
         F2_func_005D9DB0(arg0, 9, 0);
         func_006050D0(arg0);
@@ -1712,7 +1712,7 @@ void F2_func_005D6DD0(Thing *arg0) {
 
     case 0:
         arg0->act[2] += 1;
-        F2_func_005D9DB0(arg0, 2, temp_a2, 0);
+        F2_func_005D9DB0(arg0, 2, 0.0f);
         func_0055C4E0(arg0);
         return;
     case 1:

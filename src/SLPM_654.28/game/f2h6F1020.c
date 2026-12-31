@@ -102,7 +102,7 @@ s32 F2_func_006F1DD0(Thing *arg0);
 s32 F2_func_006F2270(u8 *arg0, u8 *arg1);
 s32 F2_func_006F23F0(EnemySet *arg0, u8 *arg1);
 s32 F2_func_006F71B0(Thing *arg0);
-s32 F2_func_006F78F0(u8 *arg0, u8 *arg1, u8 *arg2, s64 arg3, f32 fparg0);
+s32 F2_func_006F78F0(u8 *arg0, u8 *arg1, u8 *arg2, s32 arg3, f32 fparg0);
 s32 F2_func_006FA680(u8 *arg0, u8 *arg1);
 s32 func_001AF4D0(void);
 s32 func_005519C0(u8 id, u8 *on, u8 *room, u8 *door);
@@ -122,8 +122,8 @@ s32 func_0068B1B0(Npc *n);
 s32 func_0069C9C0(void *e, void *m, s32 a, s32 b);
 s32 func_006A2330(void *e, void *m);
 s32 func_006A23D0(void *e, void *m);
-s64 F2_func_005DA960(s32 arg0, s32 arg1);
-s64 F2_func_00615C30(u8 *arg0, u8 *arg1, f32 fparg0);
+s32 F2_func_005DA960(s32 arg0, s32 arg1);
+s32 F2_func_00615C30(u8 *arg0, u8 *arg1, f32 fparg0);
 s8 func_00574F30(Job *j, s8 yes, s8 no);
 s8 func_005CD130(f32 *out, s8 a, s8 b, s8 c, s8 d);
 s8 func_005CD370(f32 *out, s8 a, s8 b);
@@ -134,9 +134,9 @@ u8 *F2_func_005ABAA0(s32 arg0);
 u8 func_00551690(u8 model);
 u8 func_0068AF60(Npc *n);
 void *memset(void *p, s32 c, u32 n);
-void F2_func_0057CB50(DrawObjFull *arg0, s64 arg1, f32 fparg0, f32 fparg1);
+void F2_func_0057CB50(DrawObjFull *arg0, s32 arg1, f32 fparg0, f32 fparg1);
 void F2_func_005AAE20(u8 *arg0);
-void F2_func_005B0DC0(u8 *arg0, s64 arg1, s32 arg2);
+void F2_func_005B0DC0(u8 *arg0, s32 arg1, s32 arg2);
 void F2_func_005B29C0(u8 *arg0);
 void F2_func_00615C90(u8 *arg0);
 void F2_func_006F1020(Thing *arg0);
@@ -150,11 +150,11 @@ void F2_func_006F1C10(u8 *arg0);
 void F2_func_006F1CB0(u8 *arg0, u8 arg1, u8 arg2);
 void F2_func_006F1D00(u8 *arg0);
 void F2_func_006F1D20(u8 *arg0);
-void F2_func_006F1F50(DrawObjFull *arg0, s64 arg1);
+void F2_func_006F1F50(DrawObjFull *arg0, s32 arg1);
 void F2_func_006F1FE0(u8 *arg0);
 void F2_func_006F2010(u8 *arg0);
 void F2_func_006F20D0(u8 *arg0);
-void F2_func_006F21E0(DrawObjFull *arg0, s64 arg1);
+void F2_func_006F21E0(DrawObjFull *arg0, s32 arg1);
 void F2_func_006F2810(Thing *arg0, f32 fparg0);
 void F2_func_006F2B70(Thing *arg0);
 void F2_func_006F2D10(Thing *arg0);
@@ -211,7 +211,7 @@ void F2_func_006F70A0(u8 *arg0);
 void F2_func_006F70D0(u8 *arg0);
 void F2_func_006F7430(u8 *arg0, s32 arg1);
 void F2_func_006F74C0(u8 *arg0);
-void F2_func_006F7500(DrawObjFull *arg0, s64 arg1, f32 fparg0);
+void F2_func_006F7500(DrawObjFull *arg0, s32 arg1, f32 fparg0);
 void F2_func_006F75E0(u8 *arg0);
 void F2_func_006F76E0(u8 *arg0, f32 fparg0, f32 fparg1, f32 fparg2);
 void F2_func_006F77F0(u8 *arg0);
@@ -238,7 +238,7 @@ void F2_func_006F9E30(Obj250L *arg0);
 void F2_func_006FA100(Obj250L *arg0);
 void F2_func_006FA230(u8 *arg0);
 void F2_func_006FA250(Job *arg0);
-void F2_func_006FA6E0(u8 *arg0, s64 arg1, s8 arg2, s32 arg3);
+void F2_func_006FA6E0(u8 *arg0, s32 arg1, s8 arg2, s32 arg3);
 void F2_func_006FA8A0(u8 *arg0);
 void F2_func_006FA960(Job *arg0);
 void F2_func_006FABB0(Job *arg0);
@@ -541,7 +541,7 @@ s32 F2_func_006F1DD0(Thing *arg0) {
 }
 
 
-void F2_func_006F1F50(DrawObjFull *arg0, s64 arg1) {
+void F2_func_006F1F50(DrawObjFull *arg0, s32 arg1) {
     f32 var_f0;
 
     f32 var_f13;
@@ -635,7 +635,7 @@ void F2_func_006F20D0(u8 *arg0) {
 }
 
 
-void F2_func_006F21E0(DrawObjFull *arg0, s64 arg1) {
+void F2_func_006F21E0(DrawObjFull *arg0, s32 arg1) {
     f32 var_f0;
 
     f32 var_f13;
@@ -2968,7 +2968,7 @@ void F2_func_006F74C0(u8 *arg0) {
 }
 
 
-void F2_func_006F7500(DrawObjFull *arg0, s64 arg1, f32 fparg0) {
+void F2_func_006F7500(DrawObjFull *arg0, s32 arg1, f32 fparg0) {
     f32 var_f0;
     f32 var_f0_2;
 
@@ -3076,7 +3076,7 @@ void F2_func_006F77F0(u8 *arg0) {
 }
 
 
-s32 F2_func_006F78F0(u8 *arg0, u8 *arg1, u8 *arg2, s64 arg3, f32 fparg0) {
+s32 F2_func_006F78F0(u8 *arg0, u8 *arg1, u8 *arg2, s32 arg3, f32 fparg0) {
     u8 frame[0xD0];
     s16 temp_s0;
 
@@ -4049,7 +4049,7 @@ s32 F2_func_006FA680(u8 *arg0, u8 *arg1) {
 }
 
 
-void F2_func_006FA6E0(u8 *arg0, s64 arg1, s8 arg2, s32 arg3) {
+void F2_func_006FA6E0(u8 *arg0, s32 arg1, s8 arg2, s32 arg3) {
     s16 temp_v1_2;
     s16 temp_v1_3;
     s16 temp_v1_4;

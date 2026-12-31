@@ -55,7 +55,7 @@ void func_00688010(void) {
     }
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
-s32 F2_func_00596B10(u8 *arg0, s64 arg1, s32 arg2);
+s32 F2_func_00596B10(u8 *arg0, s32 arg1, s32 arg2);
 
 void func_00688010(void) {
     DrawObjFull *var_s0;

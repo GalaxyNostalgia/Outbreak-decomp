@@ -2435,7 +2435,7 @@ s32 func_00604000(Thing *t, s32 a) {
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
 extern u8 D_003E8233[];
 extern Thing D_003FFCA0[];
-void F2_func_00612870(u8 *arg0, s64 arg1);
+void F2_func_00612870(u8 *arg0, s32 arg1);
 
 s32 func_00604000(Thing *t, s32 a) {
     s32 temp_a1;
@@ -5044,7 +5044,7 @@ void func_0066D890(Thing *t) {
 }
 #endif
 
-void func_00679960(Thing *t, s8 n);
+void func_00679960(Thing *t, s8 n F2_ARG(s32 third));
 
 void func_0066D970(Thing *t) {
     switch (t->act[2]) {
@@ -5082,7 +5082,7 @@ void func_0066DA20(Thing *t) {
                 func_00678180(t, 4, 2);
             }
         } else if (t->unkD45 != 0 && t->layers[0].unk0 > 100.0f) {
-            func_00679960(t, 1);
+            func_00679960(t, 1 F2_ARG(0));
         }
         break;
     }
@@ -5109,7 +5109,7 @@ void func_0066DA20(Thing *t) {
             return;
         }
         if ((t->unkD45 != 0) && !(t->layers[0].unk0 <= 100.0f)) {
-            func_00679960(t, 1);
+            func_00679960(t, 1, 0);
         }
         break;
     }
@@ -5142,7 +5142,7 @@ void func_0066DB40(Thing *t) {
                 func_00678180(t, 4, 2);
             }
         } else if (t->unkD45 != 0 && t->layers[0].unk0 > 100.0f) {
-            func_00679960(t, 1);
+            func_00679960(t, 1 F2_ARG(0));
         }
         break;
     }
@@ -5176,7 +5176,7 @@ void func_0066DCD0(Thing *t) {
                 }
             }
         } else if (t->unkD45 != 0 && t->layers[0].unk0 > 100.0f) {
-            func_00679960(t, t->act[3] & 1);
+            func_00679960(t, t->act[3] & 1 F2_ARG(0));
         }
         break;
     }
@@ -5547,7 +5547,7 @@ void func_00677320(Thing *t) {
     }
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
-s64 F2_func_00615C30(u8 *arg0, u8 *arg1, f32 fparg0);
+s32 F2_func_00615C30(u8 *arg0, u8 *arg1, f32 fparg0);
 
 void func_00677320(Thing *t) {
     u8 frame[0x70];
@@ -6357,7 +6357,7 @@ void func_00668B00(Thing *t) {
     }
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
-s64 F2_func_00615C30(u8 *arg0, u8 *arg1, f32 fparg0);
+s32 F2_func_00615C30(u8 *arg0, u8 *arg1, f32 fparg0);
 
 void func_00668B00(Thing *t) {
     t->unkC44[0] = t->unkD6C[0];

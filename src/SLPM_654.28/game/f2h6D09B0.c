@@ -318,7 +318,7 @@ void *func_00551820(u8 id);
 void *memset(void *p, s32 c, u32 n);
 void F2_func_005521B0(s32 a0, s32 a1, s32 a2, s32 a3);
 void F2_func_005B10D0(f32 *arg0, s16 arg1, f32 fparg0);
-void F2_func_005B1210(f32 *arg0, s64 arg1, s32 arg2, f32 fparg0);
+void F2_func_005B1210(f32 *arg0, s32 arg1, s32 arg2, f32 fparg0);
 void F2_func_005B14E0(s32 a0, s32 a1, s32 a2);
 void F2_func_005B27E0(s32 arg0, f32 *arg1, f32 *arg2, s16 arg3);
 void F2_func_005B2C80(f32 *arg0, s32 arg1, u32 arg2, s32 arg3);

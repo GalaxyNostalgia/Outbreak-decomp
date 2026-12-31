@@ -66,7 +66,7 @@ extern s32 D_003063E8[];
 extern s16 D_0030640A;
 extern u8 F2_D_00249F68[];
 extern u8 F2_D_00249F70[];
-s32 F2_func_006BBCB0(void);
+ret_s16 F2_func_006BBCB0(void);
 s32 F2_func_006BBD10(void);
 
 s32 func_006859A0(DrawObjFull *p) {

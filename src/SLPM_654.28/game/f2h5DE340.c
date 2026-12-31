@@ -191,22 +191,22 @@ s32 F2_func_00615D30(s32 a0, s32 a1);
 s32 F2_func_00615DB0(s32 a0, s32 a1, s32 a2, f32 f0);
 s32 F2_func_0063DF80(void *arg0);
 s32 F2_func_0068BC10(s32 arg0);
-s32 func_00111AF0(s64 arg0, s64 arg1);
+s32 func_00111AF0(s32 arg0, s32 arg1);
 s32 func_00191F90(f32 t0, f32 t1, f32 *out, FlBone *b);
 s32 func_001AF0A0(void);
 s32 func_001AF4D0(void);
 s32 func_001AF540(DrawObjFull *o);
 s32 func_00340630(const f32 *a, const f32 *b, const f32 *p, f32 *out);
-s32 func_00540260();
+void func_00540260(void *, u8);
 s32 func_00543460(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
-s32 func_005519C0();
+s32 func_005519C0(u8, void *, void *, void *);
 
-s32 func_00551C20();
+s32 func_00551C20(s32);
 s32 func_00579240(s32 frame, Thing *t, s8 mode, s32 sound, f32 speed);
 
 
 s32 func_005E43C0(Thing *t);
-s32 func_005E5AF0();
+void func_005E5AF0(void *, void *, s32);
 
 s32 func_005E6200(Thing *t, f32 *ofs, s16 ang, f32 *hit, f32 *n);
 s32 func_005E9EE0(f32 *p, void *c, f32 *out, f32 r);
@@ -236,12 +236,12 @@ s32 func_00635970(DrawObjFull *o);
 
 s32 func_00636F60(DrawObjFull *o);
 s32 func_0063C1B0(DrawObjFull *o, u8 how);
-s32 func_00679E60();
-s32 func_00679ED0();
+u8 func_00679E60(void *, s16, s16);
+void func_00679ED0(void *, void *, s16);
 s32 func_0067E360(u8 slot, void *o);
-s32 func_00683590();
-s64 F2_func_005EB980(u8 *arg0, s32 arg1);
-s64 F2_func_00611600(s64 arg0, s32 arg1, s64 arg2);
+void func_00683590(void *, u8);
+s32 F2_func_005EB980(u8 *arg0, s32 arg1);
+s32 F2_func_00611600(s32 arg0, s32 arg1, s32 arg2);
 s8 func_005E8180(void *s, f32 *out, s8 k);
 s8 func_006022B0(const f32 *pos, s8 group, s16 ang, s32 flags);
 
@@ -263,7 +263,7 @@ void *memset(void *p, s32 c, u32 n);
 
 
 void F2_func_005DFD50(Thing *arg0, f32 fparg0);
-void F2_func_005E04D0(s32 arg0, DrawObjFull *arg1, s64 arg2, f32 fparg0);
+void F2_func_005E04D0(s32 arg0, DrawObjFull *arg1, s32 arg2, f32 fparg0);
 
 void F2_func_005E5380(DrawObjFull *arg0);
 void F2_func_005E57A0(Thing *arg0);
@@ -298,15 +298,15 @@ void F2_func_005E8E70(Thing *arg0);
 void F2_func_005E8EF0(Thing *arg0);
 void F2_func_005E90D0(u8 *arg0, u8 arg1, u8 arg2);
 void F2_func_005E9140(u8 *arg0);
-void F2_func_005E94F0(DrawObjFull *arg0, s64 arg1, s64 arg2);
-void F2_func_005E9730(Thing *arg0, s64 arg1, u8 arg2);
+void F2_func_005E94F0(DrawObjFull *arg0, s32 arg1, s32 arg2);
+void F2_func_005E9730(Thing *arg0, s32 arg1, u8 arg2);
 void F2_func_005E9C10(u8 *arg0);
 void F2_func_005E9C40(u8 *arg0, s32 arg1);
 void F2_func_005EA0E0(Thing *arg0);
 void F2_func_005EF370(Thing *arg0);
 void F2_func_005EFB90(Thing *arg0);
 void F2_func_005F19D0(Thing *arg0);
-void F2_func_005F1A50(u8 *arg0, s64 arg1, s32 arg2);
+void F2_func_005F1A50(u8 *arg0, s32 arg1, s32 arg2);
 void F2_func_0060ABC0(DrawObjFull *arg0);
 void F2_func_0060E340(DrawObjFull *arg0);
 void F2_func_0060E6C0(DrawObjFull *arg0);
@@ -316,13 +316,13 @@ void F2_func_0060EF00(DrawObjFull *arg0);
 void F2_func_0060F7C0(u8 *arg0);
 void F2_func_0060FB40(DrawObjFull *arg0);
 void F2_func_00611EC0(Thing *arg0);
-void F2_func_00612870(u8 *arg0, s64 arg1);
+void F2_func_00612870(u8 *arg0, s32 arg1);
 void F2_func_00612E00(Thing *arg0, u32 arg1, s32 arg2, f32 fparg0, f32 fparg1);
 void F2_func_00612FE0(Thing *arg0, u32 arg1, s32 arg2, f32 fparg0, f32 fparg1);
 void F2_func_00613180(Thing *arg0, f32 fparg1, f32 f1);
 void F2_func_00613330(void);
 void F2_func_0068AA40(u8 item, s32 a1);
-void F2_func_0068AA90(s32 arg0, s32 arg1);
+void F2_func_0068AA90(u8 arg0, s32 arg1);
 void F2_func_0068BA70(s32 arg0, void *arg1);
 void F2_func_0068BB30(s32 arg0, void *arg1);
 void F2_func_007101B0(Thing *arg0);
@@ -1281,7 +1281,7 @@ void F2_func_005EFB90(Thing *arg0) {
 }
 
 
-void F2_func_005F1A50(u8 *arg0, s64 arg1, s32 arg2) {
+void F2_func_005F1A50(u8 *arg0, s32 arg1, s32 arg2) {
     u8 frame[0xB0];
     Vec3 v2;
     Vec3 v;
@@ -2154,7 +2154,7 @@ block_38:
 }
 
 
-void F2_func_00612870(u8 *arg0, s64 arg1) {
+void F2_func_00612870(u8 *arg0, s32 arg1) {
     if ((s16)arg1 < FIELD(arg0, s16, 0xC28)) {
         D_0023BEEC = 2;
         D_0023BEF0 = FIELD((F2_D_00760631 + (FIELD(arg0, u8, 0xC43) * 0x60)), u8, 0);

@@ -172,7 +172,7 @@ void func_00596660(DrawObjFull *o) {
     }
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
-s32 F2_func_005A33A0();
+void F2_func_005A33A0(void *);
 
 void func_00596660(DrawObjFull *o) {
     o->unkBA0 |= 0x04000000;

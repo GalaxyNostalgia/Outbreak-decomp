@@ -132,7 +132,7 @@ extern u8 F2_D_00760669[];
 extern u8 F2_D_00760670[];
 f32 F2_func_0070E4B0(DrawObjFull *arg0, s16 arg1, u16 arg2, f32 fparg0);
 f32 F2_func_0070F800(u8 *arg0);
-f32 F2_func_0070FAC0(u8 *arg0, s64 arg1);
+f32 F2_func_0070FAC0(u8 *arg0, s32 arg1);
 f32 func_00191950(u32 a);
 f32 func_00191B60(f32 x);
 f32 func_00634380(DrawObjFull *o, f32 *pos);
@@ -155,7 +155,7 @@ s32 F2_func_0070EFD0(Thing *arg0);
 s32 F2_func_0070F1C0(Thing *arg0);
 s32 F2_func_0070F8F0(u8 *arg0);
 s32 F2_func_0070F9B0(u8 *arg0);
-s32 F2_func_0070FC40(u8 *arg0, s32 arg1, s64 arg2);
+s32 F2_func_0070FC40(u8 *arg0, s32 arg1, s32 arg2);
 s32 F2_func_007100D0(u8 *arg0);
 s32 func_001AF4D0(void);
 s32 func_00543460(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
@@ -171,10 +171,10 @@ s32 func_0064FD50(s32 type, s32 id);
 s32 func_0065CD90(u32 *args);
 s32 func_006A2330(void *e, void *m);
 s32 func_006A23D0(void *e, void *m);
-s64 F2_func_00708A50(u8 *arg0, u8 *arg1);
-s64 F2_func_00709E40(DrawObjFull *arg0, f32 fparg0);
-s64 F2_func_0070E890(DrawObjFull *arg0, f32 fparg0);
-s64 F2_func_0070FA20(u8 *arg0);
+s32 F2_func_00708A50(u8 *arg0, u8 *arg1);
+s32 F2_func_00709E40(DrawObjFull *arg0, f32 fparg0);
+s32 F2_func_0070E890(DrawObjFull *arg0, f32 fparg0);
+s32 F2_func_0070FA20(u8 *arg0);
 s8 func_00574F30(Job *j, s8 yes, s8 no);
 u8 *F2_func_005ABAA0(s32 arg0);
 u8 func_005797A0(Thing *t, s8 i);
@@ -183,7 +183,7 @@ void *memset(void *p, s32 c, u32 n);
 void F2_func_005AAE20(u8 *arg0);
 void F2_func_005B2850(s32 arg0, f32 *arg1, f32 *arg2, s16 arg3, u8 *arg4, f32 fparg0);
 void F2_func_005B36D0(u8 *arg0, f32 *arg1, s32 arg2);
-void F2_func_00708360(Thing *arg0, s64 arg1, s32 arg2, f32 fparg0, f32 fparg1);
+void F2_func_00708360(Thing *arg0, s32 arg1, s32 arg2, f32 fparg0, f32 fparg1);
 void F2_func_00708780(Thing *arg0);
 void F2_func_00708D80(u8 *arg0);
 void F2_func_00708DA0(Thing *arg0);
@@ -425,7 +425,7 @@ s32 F2_func_00708A10(u8 *arg0) {
 }
 
 
-s64 F2_func_00708A50(u8 *arg0, u8 *arg1) {
+s32 F2_func_00708A50(u8 *arg0, u8 *arg1) {
     Vec3 v;
     s32 sp1C[0x10];         /* (what is known: its address is handed on) */
 
@@ -2813,7 +2813,7 @@ block_25:
 }
 
 
-s64 F2_func_0070E890(DrawObjFull *arg0, f32 fparg0) {
+s32 F2_func_0070E890(DrawObjFull *arg0, f32 fparg0) {
     s32 var_s1;
     s64 temp_s0;
 
@@ -3354,7 +3354,7 @@ s32 F2_func_0070F9B0(u8 *arg0) {
 }
 
 
-s64 F2_func_0070FA20(u8 *arg0) {
+s32 F2_func_0070FA20(u8 *arg0) {
     f32 temp_f1;
 
     f32 temp_f1_2;
@@ -3374,7 +3374,7 @@ s64 F2_func_0070FA20(u8 *arg0) {
 }
 
 
-s32 F2_func_0070FC40(u8 *arg0, s32 arg1, s64 arg2) {
+s32 F2_func_0070FC40(u8 *arg0, s32 arg1, s32 arg2) {
     Thing *temp_s1;
     s16 temp_s0;
     s32 temp_lo;

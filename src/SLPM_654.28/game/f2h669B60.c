@@ -167,16 +167,16 @@ s32 F2_func_00674190(void);
 s32 F2_func_006741B0(u8 *arg0);
 s32 F2_func_00674260(u8 *arg0);
 s32 F2_func_00687AD0(Thing *arg0);
-s32 func_001A8580(s64 arg3, s64 arg4, s64 arg5, s64 arg6, s64 arg7);
+s32 func_001A8580(s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
 s32 func_001AF4D0(void);
 s32 func_001AF540(DrawObjFull *o);
-s32 func_00554600();
+void func_00554600(void *, s32);
 s32 func_00583EA0(u8 i, s32 mask);
 s32 func_005A36E0(DrawObjFull *o);
-s32 func_005E6200();
+s32 func_005E6200(void *, void *, s16, void *, void *);
 
 
-s32 func_0060E5B0();
+s32 func_0060E5B0(void *, void *, void *, void *);
 s32 func_006598D0(Thing *t);
 s32 func_0065B490(void);
 s32 func_0065BB60(u32 *args);
@@ -195,29 +195,28 @@ s32 func_00660B40(u32 *args);
 s32 func_00661040(u32 *args);
 s32 func_00661E90(u32 *args);
 s32 func_00662990(u32 *args);
-s32 func_00676B70();
-s32 func_00677190();
-s32 func_00677260();
-s32 func_00678180();
-s32 func_006782F0();
+void func_00676B70(void *);
+void func_00677190(void *);
+void func_00677260(void *);
+void func_00678180(void *, u8, u8);
+void func_006782F0(void *);
 s32 func_00678750(Thing *t, s32 n);
-s32 func_00678E60();
-s32 func_00679280();
-s32 func_00679370();
-s32 func_00679430();
+void func_00678E60(void *, s32, s8);
+void func_00679280(void *, s32, s8, f32);
+void func_00679370(void *, s32, s8);
+s32 func_00679430(void *);
 s32 func_00679460(Thing *t);
-s32 func_006798B0();
-s32 func_00679E60();
-s32 func_00679ED0();
-s32 func_0067A370();
-s32 func_0067AB10();
-s64 F2_func_00615C30(u8 *arg0, u8 *arg1, f32 fparg0);
+s32 func_006798B0(void *);
+u8 func_00679E60(void *, s16, s16);
+void func_00679ED0(void *, void *, s16);
+void func_0067A370(void *, s8);
+void func_0067AB10(void *);
+s32 F2_func_00615C30(u8 *arg0, u8 *arg1, f32 fparg0);
 u32 func_006038B0(Thing *t, u8 *o);
 u32 func_00603900(Thing *t, u8 *o);
 u8 func_00585920(u8 room, u16 id);
 u8 func_00659F10(Thing *t);
 
-void *func_001115F8(f32 x);
 void *func_00551820(u8 id);
 void *memset(void *p, s32 c, u32 n);
 void F2_func_00566D90(void);
@@ -973,12 +972,7 @@ void func_00663560(void) {
         if (D_0023BF38 >= D_0023BF40) {
             D_0023BF38 = 0;
         }
-        func_001A8580(2, 0x2B, (s64) D_0070BBD0, (s64) D_0023BF38, 0);
-        temp_s0 = D_0023BF38 * 0xC;
-        temp_s2 = func_001115F8(D_00710A80[D_0023BF38].x);
-        temp_s1 = func_001115F8(FIELD(((u8 *)D_00710A84 + temp_s0), f32, 0));
-        func_001115F8(FIELD(((u8 *)D_00710A88 + temp_s0), f32, 0));
-        func_001A8580(2, 0x2C, (s64) D_0070BBE0, (s64) temp_s2, (s64) temp_s1);
+        /* (a debug text with the three numbers: left out) */
     }
 }
 

@@ -6,7 +6,7 @@
 /* What the players' and the NPCs' own motions (set 0xFF: unkCE1 the character) set off at certain
    frames: steps, sounds, blood (objmot.c func_005654D0). unk212 is the motion, 0x32 more its twin. */
 
-void func_00565790(s32 frame, DrawObjFull *o, s32 se, f32 speed);
+void func_00565790(s32 frame, DrawObjFull *o, s32 se, f32 speed F2_ARG(s32 bone));
 void func_005658B0(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
 void func_00565C80(s32 frame, DrawObjFull *o, s32 what, s32 b, f32 speed);
 void func_00565DA0(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
@@ -213,7 +213,7 @@ void func_0056F280(DrawObjFull *o, f32 speed) {
         break;
     case 6:
     case 0x38:
-        func_00565790(0x4C, o, 2, speed);
+        func_00565790(0x4C, o, 2, speed F2_ARG(0));
         break;
     case 7:
     case 0x39:
@@ -241,7 +241,7 @@ void func_0056F280(DrawObjFull *o, f32 speed) {
         break;
     case 0xD:
     case 0x3F:
-        func_00565790(0x90, o, 2, speed);
+        func_00565790(0x90, o, 2, speed F2_ARG(0));
         break;
     case 0x10:
     case 0x42:
@@ -391,11 +391,11 @@ void func_0056FB50(DrawObjFull *o, f32 speed) {
         func_00565DA0(0x3C, o, 0, 0xA, 1, speed);
         func_00565DA0(0x50, o, 0, 0xA, 1, speed);
         func_00565DA0(0x64, o, 0, 0xB, 1, speed);
-        func_00565790(0x28, o, 0, speed);
-        func_00565790(0x3C, o, 0, speed);
-        func_00565790(0x50, o, 0, speed);
-        func_00565790(0xD8, o, 2, speed);
-        func_00565790(0x104, o, 2, speed);
+        func_00565790(0x28, o, 0, speed F2_ARG(0));
+        func_00565790(0x3C, o, 0, speed F2_ARG(0));
+        func_00565790(0x50, o, 0, speed F2_ARG(0));
+        func_00565790(0xD8, o, 2, speed F2_ARG(0));
+        func_00565790(0x104, o, 2, speed F2_ARG(0));
         func_00566170(0xD8, o, 0, speed);
         break;
     case 2:
@@ -407,11 +407,11 @@ void func_0056FB50(DrawObjFull *o, f32 speed) {
         func_00565DA0(0x3C, o, 0, 0xA, 1, speed);
         func_00565DA0(0x50, o, 0, 0xA, 1, speed);
         func_00565DA0(0x64, o, 0, 0xB, 1, speed);
-        func_00565790(0x2C, o, 0, speed);
-        func_00565790(0x44, o, 0, speed);
-        func_00565790(0x58, o, 0, speed);
-        func_00565790(0xD4, o, 2, speed);
-        func_00565790(0xFE, o, 2, speed);
+        func_00565790(0x2C, o, 0, speed F2_ARG(0));
+        func_00565790(0x44, o, 0, speed F2_ARG(0));
+        func_00565790(0x58, o, 0, speed F2_ARG(0));
+        func_00565790(0xD4, o, 2, speed F2_ARG(0));
+        func_00565790(0xFE, o, 2, speed F2_ARG(0));
         func_00566170(0xD4, o, 0, speed);
         break;
     }
@@ -421,11 +421,11 @@ void func_0056FE30(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 1:
     case 0x33:
-        func_00565790(0x24, o, 2, speed);
+        func_00565790(0x24, o, 2, speed F2_ARG(0));
         break;
     case 2:
     case 0x34:
-        func_00565790(0x28, o, 2, speed);
+        func_00565790(0x28, o, 2, speed F2_ARG(0));
         break;
     }
 }
@@ -465,12 +465,12 @@ void func_00570040(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 1:
     case 2:
-        func_00565790(0x16, o, 2, speed);
+        func_00565790(0x16, o, 2, speed F2_ARG(0));
         func_00566170(0x16, o, 0, speed);
         break;
     case 0x33:
     case 0x34:
-        func_00565790(0x18, o, 2, speed);
+        func_00565790(0x18, o, 2, speed F2_ARG(0));
         func_00566170(0x18, o, 0, speed);
         break;
     }
@@ -504,21 +504,21 @@ void func_005701F0(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 1:
     case 0x33:
-        func_00565790(0x106, o, 2, speed);
-        func_00565790(0x13E, o, 2, speed);
+        func_00565790(0x106, o, 2, speed F2_ARG(0));
+        func_00565790(0x13E, o, 2, speed F2_ARG(0));
         break;
     case 2:
     case 0x34:
-        func_00565790(0xF2, o, 2, speed);
-        func_00565790(0x154, o, 2, speed);
+        func_00565790(0xF2, o, 2, speed F2_ARG(0));
+        func_00565790(0x154, o, 2, speed F2_ARG(0));
         break;
     case 3:
     case 0x35:
-        func_00565790(0x16, o, 2, speed);
+        func_00565790(0x16, o, 2, speed F2_ARG(0));
         break;
     case 4:
     case 0x36:
-        func_00565790(0x16, o, 2, speed);
+        func_00565790(0x16, o, 2, speed F2_ARG(0));
         break;
     }
 }

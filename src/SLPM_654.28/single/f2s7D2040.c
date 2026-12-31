@@ -169,7 +169,7 @@ s32 F2_func_007E8870(DrawObjFull *arg0, u8 *arg1, s32 arg2);
 s32 F2_func_007E8930(s32 arg1, s32 a1);
 s32 F2_func_007E8AD0(DrawObjFull *arg0, s32 arg1);
 s32 F2_func_007E8BA0(u8 *arg0, s32 arg1, u8 *arg2);
-s32 F2_func_007E9040(DrawObjFull *arg0, u8 arg1, s64 arg2);
+s32 F2_func_007E9040(DrawObjFull *arg0, u8 arg1, s32 arg2);
 s32 F2_func_007EA580(u8 *arg0, u8 *arg1, s32 arg2);
 s32 F2_func_007EC750(DrawObjFull *arg0);
 s32 F2_func_007EC8F0(DrawObjFull *arg0);
@@ -182,8 +182,8 @@ s32 func_001B87F0(s32 n, s32 bgm, s32 c);
 s32 func_001CFBB0(const char *name, void *buf, s32 flags, s32 byNumber);
 s32 func_001D04D0(s32 id);
 s32 func_0034B080(s32 x);
-s32 func_00549860();
-s32 func_00551C20();
+s8 func_00549860(void *, void *, s32, s32, void *);
+s32 func_00551C20(s32);
 s32 func_00583EA0(u8 i, s32 mask);
 s32 func_005C13D0(DrawObjFull *o, u8 slot);
 s32 func_005C1430(DrawObjFull *o, u8 slot);
@@ -268,9 +268,9 @@ s32 func_008356E0(DrawObjFull *obj, u8 *item);
 s32 func_008359A0(DrawObjFull *obj, u8 *item, u8 *at);
 s32 func_00835BD0(DrawObjFull *obj, u8 item);
 s32 sprintf(char *s, const char *f, ...);
-s64 F2_func_007E74C0(DrawObjFull *arg0, u8 arg1, u8 *arg2);
-s64 F2_func_007E85E0(DrawObjFull *arg0, s32 arg1, s32 arg2);
-s64 F2_func_007E8790(DrawObjFull *arg0, s32 arg1, s32 arg2);
+s32 F2_func_007E74C0(DrawObjFull *arg0, u8 arg1, u8 *arg2);
+s32 F2_func_007E85E0(DrawObjFull *arg0, s32 arg1, s32 arg2);
+s32 F2_func_007E8790(DrawObjFull *arg0, s32 arg1, s32 arg2);
 s8 *func_001C02F0(s32 arg0);
 s8 func_0034CF90(void);
 s8 func_00581230(u8 i, u16 who);
@@ -332,8 +332,8 @@ void F2_func_007E5A60(DrawObjFull *arg0);
 void F2_func_007E9290(DrawObjFull *arg0);
 void F2_func_007E94E0(DrawObjFull *arg0, s32 arg1);
 void F2_func_007E9620(void);
-void F2_func_007E97D0(u8 *arg0, u8 arg1, u32 arg5, s32 a3, s32 a4, s32 a5);
-void F2_func_007E98E0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
+void F2_func_007E97D0(u8 *arg0, u8 arg1);
+void F2_func_007E98E0(void);
 void F2_func_007E99D0(DrawObjFull *arg0);
 void F2_func_007E9AD0(DrawObjFull *arg0);
 void F2_func_007EDED0(u8 *arg0, s32 arg1);
@@ -1809,7 +1809,7 @@ loop_64:
 }
 
 
-s64 F2_func_007E85E0(DrawObjFull *arg0, s32 arg1, s32 arg2) {
+s32 F2_func_007E85E0(DrawObjFull *arg0, s32 arg1, s32 arg2) {
     s32 temp_v1_2;
     s32 var_s0;
     s64 var_s1;
@@ -1836,7 +1836,7 @@ s64 F2_func_007E85E0(DrawObjFull *arg0, s32 arg1, s32 arg2) {
 }
 
 
-s64 F2_func_007E8790(DrawObjFull *arg0, s32 arg1, s32 arg2) {
+s32 F2_func_007E8790(DrawObjFull *arg0, s32 arg1, s32 arg2) {
     s32 temp_v1_2;
     s32 var_s0;
     s64 var_s1;
@@ -2158,7 +2158,7 @@ block_72:
 }
 
 
-s32 F2_func_007E9040(DrawObjFull *arg0, u8 arg1, s64 arg2) {
+s32 F2_func_007E9040(DrawObjFull *arg0, u8 arg1, s32 arg2) {
     DrawObjFull *var_v0_2;
     DrawObjFull *var_v0_4;
     s32 var_s5;
@@ -2309,7 +2309,7 @@ void F2_func_007E9290(DrawObjFull *arg0) {
         FIELD(arg0, s16, 0x106E) = (s16)var_v1_3;
         func_00823340(arg0, 0);
         func_0082A690(arg0, 0);
-        F2_func_007E97D0((u8 *)arg0, 0, 0, 0, 0, 0);
+        F2_func_007E97D0((u8 *)arg0, 0);
     }
 }
 
@@ -2409,7 +2409,7 @@ void F2_func_007E9620(void) {
 }
 
 
-void F2_func_007E97D0(u8 *arg0, u8 arg1, u32 arg5, s32 a3, s32 a4, s32 a5) {
+void F2_func_007E97D0(u8 *arg0, u8 arg1) {
     s32 temp_v1;
     s32 var_a3;
     s32 var_a5;
@@ -2419,7 +2419,7 @@ void F2_func_007E97D0(u8 *arg0, u8 arg1, u32 arg5, s32 a3, s32 a4, s32 a5) {
 
     u8 *temp_a1;
 
-    var_a5 = a5;
+    var_a5 = 0;
     var_a6 = 0x309;
     var_a4 = F2_D_007F23C0;
     var_a3 = 0;
@@ -2458,7 +2458,7 @@ loop_4:
 }
 
 
-void F2_func_007E98E0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
+void F2_func_007E98E0(void) {
     s32 temp_v1;
     s32 var_v1;
     u32 var_s1;
@@ -2497,7 +2497,7 @@ loop_11:
     }
     var_v1 = 0 * 0x10;
     do {
-        F2_func_007E97D0((u8 *)D_00476DD0 + ((var_v1 + var_s1) << 8), var_s0, 0, 0, 0, 0);
+        F2_func_007E97D0((u8 *)D_00476DD0 + ((var_v1 + var_s1) << 8), var_s0);
         var_s1 += 1;
         var_v1 = var_s1 * 0x10;
     } while (var_s1 < 3);

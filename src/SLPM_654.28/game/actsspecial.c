@@ -522,7 +522,7 @@ void func_0054F340(DrawObjFull *o) {
     case 6:
         o->act[2]++;
         func_0055C520((DrawObjFull *)o);
-        func_005A4880(o, 0.0f, 4.0f, (MotRef *)((s16 *)(D_006D54D0 + (((o->act[3] == 0) ? 1 : 2) * 8))));
+        func_005A4880(o, 0.0f, 4.0f, (MotRef *)((s16 *)((u8 *)D_006D54D0 + (((o->act[3] == 0) ? 1 : 2) * 8))));
         func_0055C4E0((DrawObjFull *)o);
         if ((s32)o->unkAD6 < 0x200) {
             if (o->kind == D_0048BF60.unk1D) {

@@ -324,7 +324,7 @@ s32 func_00650200(s16 id, f32 *m, f32 *pos, s16 *rot) {
         var_s7 = 0;
     }
     FIELD(frame, s32, 0xA0) = (s32)var_s5;
-    var_s2 = (u8 *)(D_006DFAB0 - 6);
+    var_s2 = (u8 *)((u8 *)D_006DFAB0 - 6);
 loop_4:
     var_s2 += 6;
     temp_a0 = FIELD(var_s2, s16, 0);
@@ -695,6 +695,7 @@ void func_006214C0(Obj250L *p, EffectPart *e, f32 f);
 
 /* Moves part e (number n + 1 of them) of effect p to its frame's place (flags: unused). */
 #ifdef NON_MATCHING   /* register allocation */
+#ifndef VERSION_F2
 s8 func_00650AE0(Obj250L *p, EffectPart *e, s16 n, s16 flags) {
     EffectPose pose;
     Vec3 v;
@@ -760,4 +761,97 @@ s8 func_00650AE0(Obj250L *p, EffectPart *e, s16 n, s16 flags) {
     }
     return 1;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s8 func_00650AE0(Obj250L *p, EffectPart *e, s16 n, s16 flags) {
+    u8 frame[0xF0];
+    Vec3 v2;
+    Vec3 v;
+    s32 temp_fp;
+    u32 var_s2;
+    u8 *temp_a0;
+    u8 *temp_a1;
+    u8 *temp_s1;
+    u8 *temp_s7;
+
+    u8 *temp_v1;
+
+    FIELD(frame, s32, 0xBC) = (s32)flags;
+    if (n != 0) {
+        if (e != NULL) {
+            v.z = 0.0f;
+            v.y = 0.0f;
+            v.x = 0.0f;
+            FIELD(frame, f32, 0xD4) = 1.0f;
+            FIELD(frame, f32, 0xD0) = 1.0f;
+            FIELD((frame + 0xCC), f32, 0) = 1.0f;
+            FIELD(frame, s16, 0xDC) = 0;
+            FIELD(frame, s16, 0xDA) = 0;
+            FIELD((frame + 0xD8), s16, 0) = 0;
+            func_00560080(p, (EffectPose *)&v.x, (u16)p->unk206, n - 1);
+            temp_a0 = p->unk1F4;
+            var_s2 = 0;
+            temp_s7 = FIELD(temp_a0, u8 *, 0x18);
+            temp_s1 = FIELD(temp_a0, u8 *, 0x1C);
+            FIELD(frame, s32, 0xA0) = FIELD(((e->unk1 * 2) + (((u16)e->unk2 << 5) + (u8 *)temp_s7)), s16, 0x1024) * 0x98;
+loop_7:
+            temp_v1 = (u8 *)(FIELD(frame, s32, 0xA0) + FIELD(temp_s7, s32, 0x808));
+            temp_fp = var_s2 * 4;
+            if (var_s2 < (u32)FIELD(temp_v1, u32, 4)) {
+                temp_a1 = (u8 *)temp_s1 + FIELD(temp_s1, s32, 4) + (FIELD(((u8 *)temp_v1 + temp_fp), s32, 8) * 8);
+                if (FIELD(temp_a1, s16, 6) == 0xB) {
+                    FIELD(((u8 *)e + temp_fp), f32, 0x50) = (f32)(1.0f - (func_005607B0((u8 *)temp_s1 + FIELD(temp_a1, s32, 0), (s32)p->unk10, (s32)FIELD(temp_a1, s16, 4)) / 16.0f));
+                }
+                var_s2 += 1;
+                goto loop_7;
+            }
+            if (p->unk23C & 0x200) {
+                func_00560680(p, e, (u16)p->unk206, n - 1);
+            } else {
+                FIELD(e, s32, 0x20) = 0;
+                FIELD(e, s32, 0x1C) = 0;
+            }
+            if (FIELD(frame, s32, 0xBC) & 4) {
+                v.x *= p->unkB4[0];
+                v.y *= p->unkB4[1];
+                v.z *= p->unkB4[2];
+                FIELD((frame + 0xCC), f32, 0) = (f32)(FIELD((frame + 0xCC), f32, 0) * p->unkB4[0]);
+                FIELD(frame, f32, 0xD0) *= p->unkB4[1];
+                FIELD(frame, f32, 0xD4) *= p->unkB4[2];
+            }
+            if (p->mtx != NULL) {
+                func_001913A0(&v2.x, &v.x, p->mtx->m[0]);
+            } else {
+                FIELD(&v2.x, s64, 0) = (s64)FIELD(&v.x, s64, 0);
+                FIELD(&v2.x, f32, 8) = (f32)FIELD(&v.x, f32, 8);
+            }
+            e->pos[0] = p->ofs[0] + v2.x;
+            e->pos[1] = p->ofs[1] + v2.y;
+            e->pos[2] = p->ofs[2] + v2.z;
+            e->rot[0] = FIELD((frame + 0xD8), s16, 0);
+            e->rot[1] = FIELD((frame + 0xD8), s16, 2);
+            e->rot[2] = FIELD((frame + 0xD8), s16, 4);
+            e->rot[3] = FIELD((frame + 0xD8), s16, 6);
+            e->scale[0] = FIELD((frame + 0xCC), f32, 0);
+            e->scale[1] = FIELD((frame + 0xCC), f32, 4);
+            e->scale[2] = FIELD((frame + 0xCC), f32, 8);
+            e->colour[2] = 1.0f;
+            e->colour[1] = 1.0f;
+            e->colour[0] = 1.0f;
+            if (p->unk23C & 0x400) {
+                e->pos[0] += p->unk50.m[3][0];
+                e->pos[1] += p->unk50.m[3][1];
+                e->pos[2] += p->unk50.m[3][2];
+                func_006214C0(p, e, (f32)p->unk12);
+                e->pos[0] -= p->unk50.m[3][0];
+                e->pos[1] -= p->unk50.m[3][1];
+                e->pos[2] -= p->unk50.m[3][2];
+            }
+            return 1;
+        }
+
+        return 0;
+    }
+    return 0;
+}
+#endif
 #endif

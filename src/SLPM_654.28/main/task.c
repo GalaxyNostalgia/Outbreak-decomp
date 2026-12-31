@@ -78,10 +78,10 @@ void func_001B67C0(s8 ovl, s8 ovl2) {
 /* Overlays (index into the file table D_002136C0): 0 SUBMAIN, 1 DEMO, 2 GAME, 3 NETWK (at 0x540000),
    4 NETDNAS, 5 NETHTTP (0x6C0000), 6 EDITOR, 7 NETAQ, 8 SINGLE (0x820000).
    Each overlay's entry tasks, by their PS2 address inside it: */
-void D_540080(Task *t);          /* DEMO.BIN */
-void D_5CD580(Task *t);          /* GAME.BIN */
-void D_599570(Task *t);          /* NETWK.BIN */
-void D_599730(Task *t);          /* NETWK.BIN */
+extern void D_540080(Task *t);          /* DEMO.BIN */
+extern void D_5CD580(Task *t);          /* GAME.BIN */
+extern void D_599570(Task *t);          /* NETWK.BIN */
+extern void D_599730(Task *t);          /* NETWK.BIN */
 
 void func_001B6820(void) {
     func_001B6630(D_540080, 4);

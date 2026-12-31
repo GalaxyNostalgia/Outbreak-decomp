@@ -31,7 +31,7 @@ typedef struct {
 extern s32 D_0023C264;
 extern Zone *D_0084E0A0[];      /* the zones by the partner (func_00829B70) */
 f32 func_001916E0(const f32 *a, const f32 *b);
-s8 func_00827180(f32 *pos, s32 id);
+s8 func_00827180(f32 *pos, s32 id F2_ARG(s32 third));
 s8 func_00827190(f32 *pos, s32 id);
 s8 func_00827D60(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
                  f32 *e, s16 *link, s32 mode);
@@ -1511,6 +1511,9 @@ s16 func_008363A0(DrawObjFull *obj, u8 slot);
    0x135 or 0x20) into *item: 1 to change to it, 2 an empty one it keeps in hand at the range of its
    enemy (D_0083A290), 0 none. */
 s32 func_00835300(DrawObjFull *obj, u8 *item);
+#ifdef VERSION_F2
+s32 F2_func_007E8930(s32 o, s32 slot);
+#endif
 #ifdef NON_MATCHING   /* registers and stack slots differ (244 vs 245) */
 s32 func_00835300(DrawObjFull *obj, u8 *item) {
     u8 slots[8];
@@ -1528,6 +1531,14 @@ s32 func_00835300(DrawObjFull *obj, u8 *item) {
     rank = 0xFF;
     r = 0;
     best = 0;
+#ifdef VERSION_F2
+    if (obj->unkBA4 & 0x2000000) {
+        return 0;
+    }
+    if (*(u16 *)((u8 *)obj + 0x10BA) & 4) {
+        return 0;
+    }
+#endif
     *item = obj->unkC7C;
     if ((s8)func_008356E0(obj, item) != 0) {
         return 1;
@@ -1552,8 +1563,12 @@ s32 func_00835300(DrawObjFull *obj, u8 *item) {
         u8 *p = &slots[i];
         if (*p != 0 && func_00583EA0(*p, 1) != 0) {
             u16 id = D_003967D0[*p].unk6;
-            if (id != 0x135 && id != 0x20) {
+            if (id != 0x135 && id != GAME(0x20, 0x13) F2_ONLY(&& id != 0x6C)) {
+#ifdef VERSION_F2        /* (the kinds 0xF to 0x12 have a rank of their own) */
+                s32 v = (id >= 0xF && id < 0x13 ? F2_func_007E8930((s32)obj, *p) : func_00836150(obj, *p)) & 0xFF;
+#else
                 s32 v = func_00836150(obj, *p) & 0xFF;
+#endif
                 if (v < (rank & 0xFF)) {
                     best = *p;
                     rank = v;
@@ -1747,7 +1762,7 @@ s32 func_00823780(DrawObjFull *obj) {
     return 0;
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
-s64 F2_func_007E74C0(DrawObjFull *arg0, u8 arg1, u8 *arg2);
+s32 F2_func_007E74C0(DrawObjFull *arg0, u8 arg1, u8 *arg2);
 void func_00823090(DrawObjFull *obj, u32 what);
 
 s32 func_00823780(DrawObjFull *obj) {
@@ -4650,7 +4665,7 @@ loop_25:
 #endif
 #endif
 
-s8 func_00827180(f32 *pos, s32 id) {
+s8 func_00827180(f32 *pos, s32 id F2_ARG(s32 third)) {
     return func_008271A0(pos, 0, id, 1);
 }
 
@@ -4868,7 +4883,7 @@ s8 func_00825B80(DrawObjFull *obj, f32 *pos, s32 mode) {
     }
     switch (m) {
     default:
-        r = func_00827180(pos, obj->unk1E2);
+        r = func_00827180(pos, obj->unk1E2 F2_ARG(0));
         if (r < 0) {
             r = func_00827190(pos, obj->unk1E2);
         }
@@ -4876,11 +4891,11 @@ s8 func_00825B80(DrawObjFull *obj, f32 *pos, s32 mode) {
     case 1:
         r = func_00827190(pos, obj->unk1E2);
         if (r < 0) {
-            obj->unk100C = func_00827180(pos, obj->unk1E2);
+            obj->unk100C = func_00827180(pos, obj->unk1E2 F2_ARG(0));
         }
         break;
     case 2:
-        r = func_00827180(pos, obj->unk1E2);
+        r = func_00827180(pos, obj->unk1E2 F2_ARG(0));
         break;
     }
     return r;

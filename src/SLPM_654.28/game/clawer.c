@@ -134,7 +134,7 @@ ret_u8 func_00604000(Thing *t, s32 a);
 void func_00604750(Thing *t, f32 a, f32 b, s32 c, u8 d);
 void func_006050D0(Thing *t);
 DrawObjFull *func_00605D80(Thing *t);
-s32 func_00606430(Thing *t, s16 d, s16 step);
+GAME_T(s32, ret_u8) func_00606430(Thing *t, s16 d, s16 step);
 s32 func_006064A0(Thing *t, const f32 *to, s16 step);
 void func_0060E190(Thing *t, s32 a, s8 node);
 void func_0060E2D0(Thing *t, s32 a);
@@ -430,7 +430,7 @@ void func_005DEB60(Thing *t) {
     }
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
-s32 func_00679ED0();
+void func_00679ED0(void *, void *, s16);
 
 void func_005DEB60(Thing *t) {
     t->unkBA5 = 0;
@@ -1127,8 +1127,8 @@ void func_005E02B0(Thing *t) {
     }
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
-s64 F2_func_005EB980(u8 *arg0, s32 arg1);
-s32 func_00679E60(Thing *t, s16 d, s16 step);
+s32 F2_func_005EB980(u8 *arg0, s32 arg1);
+ret_u8 func_00679E60(Thing *t, s16 d, s16 step);
 
 void func_005E02B0(Thing *t) {
     u8 frame[0x30];
@@ -1497,7 +1497,7 @@ void func_005E0F00(Thing *t) {
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
 extern u8 D_0071A074[][0x60];
-void F2_func_005F1A50(u8 *arg0, s64 arg1, s32 arg2);
+void F2_func_005F1A50(u8 *arg0, s32 arg1, s32 arg2);
 
 void func_005E0F00(Thing *t) {
     t->unkC94 |= 0x201;
@@ -2968,7 +2968,7 @@ void func_005E3ED0(Thing *t, s32 motion) {
     }
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
-void F2_func_0057CB50(DrawObjFull *arg0, s64 arg1, f32 fparg0, f32 fparg1);
+void F2_func_0057CB50(DrawObjFull *arg0, s32 arg1, f32 fparg0, f32 fparg1);
 
 void func_005E3ED0(Thing *t, s32 motion) {
     f32 var_f0;

@@ -2757,7 +2757,7 @@ void func_005B4600(Thing *t, s32 motion, f32 start) {
     func_00578150(t, motion, start, blend);
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
-void F2_func_0057CB50(DrawObjFull *arg0, s64 arg1, f32 fparg0, f32 fparg1);
+void F2_func_0057CB50(DrawObjFull *arg0, s32 arg1, f32 fparg0, f32 fparg1);
 
 void func_005B4600(Thing *t, s32 motion, f32 start) {
     f32 var_f0;

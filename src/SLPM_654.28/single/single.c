@@ -1242,11 +1242,11 @@ s32 func_00821C30(s32 player);
 s32 func_00581140(u8 item, u8 who);
 void func_005810A0(u8 item, u8 who);
 void func_005810E0(u8 item, u8 who);
-s8 func_0067E0F0(u8 item, u16 dir);
+s8 func_0067E0F0(u8 item, u16 dir F2_ARG(s32 who));
 void func_0067E290(u8 item);
-s32 func_0067D110(u8 item);
-void func_0067D060(u8 item);
-void func_0067D0C0(u8 item);
+s32 func_0067D110(u8 item F2_ARG(s32 who));
+void func_0067D060(u8 item F2_ARG(s32 who));
+void func_0067D0C0(u8 item F2_ARG(s32 who));
 
 /* (Offline, standing in for the server) an item request from player to (func_0064E360's kinds),
    answered (func_00820FD0: 1 yes, 2 no); with c, ours is only granted when func_00821C30 says. */
@@ -1287,7 +1287,7 @@ void func_00821D60(FwdMsg *f, s32 to, s32 c) {
         break;
     case 3:
         r = 2;
-        if (func_0067E0F0(item, f->data[7] << 8) != 0 && ok != 0) {
+        if (func_0067E0F0(item, f->data[7] << 8 F2_ARG(to)) != 0 && ok != 0) {
             r = 1;
         }
         func_00820FD0(to, r, req);
@@ -1298,14 +1298,14 @@ void func_00821D60(FwdMsg *f, s32 to, s32 c) {
         break;
     case 5:
         r = 2;
-        if (func_0067D110(item) != 0 && ok != 0) {
-            func_0067D060(item);
+        if (func_0067D110(item F2_ARG(to)) != 0 && ok != 0) {
+            func_0067D060(item F2_ARG(to));
             r = 1;
         }
         func_00820FD0(to, r, req);
         break;
     case 6:
-        func_0067D0C0(item);
+        func_0067D0C0(item F2_ARG(to));
         break;
     }
 }

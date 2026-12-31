@@ -190,20 +190,20 @@ extern void *D_0023BFB8;
 extern void *D_003967EC[][15];
 f32 F2_func_0070E4B0(DrawObjFull *arg0, s16 arg1, u16 arg2, f32 fparg0);
 f32 F2_func_0070F800(u8 *arg0);
-f32 F2_func_0070FAC0(u8 *arg0, s64 arg1);
+f32 F2_func_0070FAC0(u8 *arg0, s32 arg1);
 f32 func_00192740(s32 motion);
 f32 func_005A40D0(DrawObjFull *o, s32 id, u16 which);
 f32 func_006A89C0(s32 n);
 s16 func_00583880(u8 a, u8 b);
 s16 func_005C1240(DrawObjFull *o);
 s32 F2_func_001C2E20(void);
-s32 F2_func_00586650(s32 arg0, s64 arg2, s32 a2);
+s32 F2_func_00586650(s32 arg0, s32 arg2, s32 a2);
 s32 F2_func_00611900(Thing *arg0, DrawObjFull *arg1, u32 arg2, s32 arg3, f32 fparg0);
 s32 F2_func_0069E4E0(Npc *arg0);
 s32 F2_func_0069E7B0(Npc *arg0);
 s32 F2_func_0069ED00(Npc *arg0);
 s32 F2_func_0069F590(Npc *arg0);
-s32 F2_func_0069F630(Npc *arg0, s64 arg1);
+s32 F2_func_0069F630(Npc *arg0, s32 arg1);
 s32 F2_func_0069F940(u8 *arg0, s32 arg1);
 s32 F2_func_006B3710(u8 *arg0, s32 arg1);
 s32 F2_func_006B5440(void);
@@ -241,7 +241,7 @@ s32 func_006B5B30(MapSprite *s);
 s32 func_006C3270(Thing *t, f32 *to, u16 heading, u16 frames);
 s32 printf(const char *f, ...);
 s32 sprintf(char *s, const char *f, ...);
-s64 F2_func_0070E890(DrawObjFull *arg0, f32 fparg0);
+s32 F2_func_0070E890(DrawObjFull *arg0, f32 fparg0);
 s8 func_00581A00(u8 i, DrawObjFull *obj);
 s8 func_00581B30(u8 slot, DrawObjFull *obj);
 s8 func_005823A0(u8 ia, u8 ib);
@@ -267,7 +267,7 @@ void F2_func_00351EF0(void);
 void F2_func_0058CCC0(Thing *arg0);
 void F2_func_0058D2D0(Thing *arg0);
 void F2_func_0058D5F0(u8 *arg0, u8 arg1, u8 arg2);
-void F2_func_0058D9D0(Thing *arg0, s64 arg1, f32 fparg0);
+void F2_func_0058D9D0(Thing *arg0, s32 arg1, f32 fparg0);
 void F2_func_0058FD10(s32 arg0);
 void F2_func_005B27F0(s32 arg0, f32 *arg1, f32 *arg2, s16 arg3, f32 fparg0);
 void F2_func_005B2850(s32 arg0, f32 *arg1, f32 *arg2, s16 arg3, u8 *arg4, f32 fparg0);
@@ -279,9 +279,9 @@ void F2_func_00659200(u8 *arg0);
 void F2_func_0069BB50(Npc *arg0);
 void F2_func_0069E9E0(Npc *arg0, s32 arg1);
 void F2_func_0069EDF0(u8 *arg0, s32 arg1);
-void F2_func_0069F480(Thing *arg0, s64 arg1, s32 arg2, f32 fparg0, f32 fparg1);
+void F2_func_0069F480(Thing *arg0, s32 arg1, s32 arg2, f32 fparg0, f32 fparg1);
 void F2_func_0069FA90(s32 arg0, u8 *arg1);
-void F2_func_0069FE70(Thing *arg0, s32 arg1, s64 arg2, f32 fparg0, f32 fparg1);
+void F2_func_0069FE70(Thing *arg0, s32 arg1, s32 arg2, f32 fparg0, f32 fparg1);
 s32 F2_func_006B53D0(void);
 void F2_func_006BB200(s32 arg0);
 void F2_func_006CA1C0(void);
@@ -297,7 +297,7 @@ void F2_func_006F8DF0(DrawObjFull *arg0);
 void F2_func_006F91F0(Npc *arg0);
 void F2_func_006F92F0(u8 *arg0);
 void F2_func_006F93C0(DrawObjFull *arg0);
-void F2_func_00702C10(Thing *arg0, s64 arg1, s32 arg2, f32 fparg0, f32 fparg1);
+void F2_func_00702C10(Thing *arg0, s32 arg1, s32 arg2, f32 fparg0, f32 fparg1);
 void F2_func_0070D2D0(u8 *arg0);
 void F2_func_0070DE40(u8 *arg0, u8 arg1, u8 arg2);
 void F2_func_0070E6D0(u8 *arg0, s8 arg1, s32 arg2);
@@ -361,7 +361,7 @@ void func_00622590(Obj250L *p);
 void func_00626880(Thing *arg0);
 void func_006289C0(u8 *arg0);
 void func_006290E0(u8 *arg0, u8 arg1, u8 arg2);
-void func_0062BAA0(Thing *arg0, s64 arg1);
+void func_0062BAA0(Thing *arg0, s32 arg1);
 void func_0062CDA0(DrawObjFull *o);
 void func_0062F740(DrawObjFull *o, u8 b, f32 *out);
 void func_0062F790(DrawObjFull *o, s16 *ang);
@@ -1073,7 +1073,7 @@ void F2_func_00658C20(u8 *arg0) {
 
 
 
-void F2_func_0069FE70(Thing *arg0, s32 arg1, s64 arg2, f32 fparg0, f32 fparg1) {
+void F2_func_0069FE70(Thing *arg0, s32 arg1, s32 arg2, f32 fparg0, f32 fparg1) {
     u8 frame[0xD0];
     f32 var_f12;
     f32 var_f20;
@@ -1528,7 +1528,7 @@ block_38:
 }
 
 
-void F2_func_00702C10(Thing *arg0, s64 arg1, s32 arg2, f32 fparg0, f32 fparg1) {
+void F2_func_00702C10(Thing *arg0, s32 arg1, s32 arg2, f32 fparg0, f32 fparg1) {
     u8 frame[0xE0];
     Vec3 v2;
     Vec3 v;
@@ -1761,7 +1761,7 @@ void F2_func_0070D2D0(u8 *arg0) {
 }
 
 
-f32 F2_func_0070FAC0(u8 *arg0, s64 arg1) {
+f32 F2_func_0070FAC0(u8 *arg0, s32 arg1) {
     Thing *temp_s1;
     f32 var_f0;
     s16 temp_s0;

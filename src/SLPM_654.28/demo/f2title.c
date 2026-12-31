@@ -556,7 +556,7 @@ s32 func_001ADBA0(s32 n);
 s32 func_001AECB0(s32 arg0);
 s32 func_001B6980(s32 a);
 s32 func_001B87F0(s32 n, s32 bgm, s32 c);
-s32 func_001B89E0();
+s32 func_001B89E0(s32, s32);
 s32 func_001BBA60(void);
 s32 func_001BBCC0(f32 *arg0);
 s32 func_001BF5B0(void);
@@ -5527,7 +5527,7 @@ void F2_func_0054CCB0(u8 *arg0, s32 arg1) {
                 FIELD(arg0, s32, 0xC) += 1;
                 temp_v0_2 = (FIELD(arg0, s32, 0x60) * 4) + (u8 *)arg0;
                 temp_v1_9 = F2_D_00568440[FIELD(temp_v0_2, s16, 0xAD8)];
-                func_001B89E0(FIELD(temp_v1_9, s16, 2), FIELD((temp_v1_9 + ((FIELD(temp_v0_2, s16, 0xADA) + 2) * 2)), s16, 0), F2_D_0056BFC0, temp_a3);
+                func_001B89E0(FIELD(temp_v1_9, s16, 2), FIELD((temp_v1_9 + ((FIELD(temp_v0_2, s16, 0xADA) + 2) * 2)), s16, 0));
                 return;
             }
             break;
@@ -5557,7 +5557,7 @@ void F2_func_0054CCB0(u8 *arg0, s32 arg1) {
             FIELD(arg0, u32, 8) = (u32)(FIELD(arg0, u32, 8) + 1);
             FIELD(arg0, s32, 0xC) = 0;
             if (FIELD(arg0, s32, 0x7C) != 0) {
-                func_001B89E0(-1, 0, F2_D_0056BFC0, temp_a3);
+                func_001B89E0(-1, 0);
             }
         }
         break;

@@ -906,7 +906,7 @@ typedef struct {
     s8 w;               /* 0x1F: in steps of 50 */
     u8 unk20;
     s8 d;               /* 0x21 */
-    u8 unk22[0x3C - 0x22];
+    u8 unk22[GAME(0x3C, 0x40) - 0x22];
 } RoomThing;
 
 extern RoomThing D_00395720[];

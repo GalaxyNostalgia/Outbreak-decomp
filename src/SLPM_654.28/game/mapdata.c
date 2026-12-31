@@ -6807,7 +6807,7 @@ block_5:
             D_007209B8 = 0x17;
             D_007209D0 = (s32)(func_001B4290(6, (u8 *)(F2_D_0031388C + 0x2000)));
             if (kind == 0) {
-                temp_a0 = D_0023BFC8 + 8;
+                temp_a0 = (u8 *)D_0023BFC8 + 8;
                 FIELD((u8 *)&D_007209B0, s32, 4) = (s32)FIELD(D_0023BFC8, s32, 4);
                 FIELD((u8 *)&D_007209B0, s32 *, 0x10) = temp_a0;
                 temp_a0_2 = (u8 *)temp_a0 + FIELD((u8 *)&D_007209B0, s32, 4);
@@ -6837,7 +6837,7 @@ loop_13:
                 }
             } else {
                 var_a2 = 0;
-                var_s0 = (u8 *)(D_0023BFC8 + FIELD(D_0023BFC8, s32, 8));
+                var_s0 = (u8 *)((u8 *)D_0023BFC8 + FIELD(D_0023BFC8, s32, 8));
 loop_19:
                 if (FIELD(var_s0, u8, 1) == (a & 0xFF)) {
                     var_v1 = 0;
@@ -7411,7 +7411,7 @@ loop_34:
         if (var_s1 < 2) {
             var_a1 = (s16 *)(frame + 0x140);
             var_a0 = 6;
-            var_a2 = (u8 *)(D_006FFE60 + (var_s1 * 0x18));
+            var_a2 = (u8 *)((u8 *)D_006FFE60 + (var_s1 * 0x18));
             do {
                 var_a0 -= 1;
                 temp_v0 = FIELD(var_a2, s16, 2);
@@ -8821,7 +8821,7 @@ void func_001AF240(s32 player);
 void func_005811E0(u8 player);
 void func_0067ECE0(u8 slot);
 s32 func_0067DA50(s8 *item, f32 *p);
-void func_0067D0C0(u8 item);
+void func_0067D0C0(u8 item F2_ARG(s32 who));
 void func_0062EBF0(DrawObjFull *o, u8 what);
 void func_005C5A90(DrawObjFull *o, s32 a);
 void func_00635920(DrawObjFull *o);
@@ -8853,7 +8853,7 @@ void func_00637ED0(DrawObjFull *o) {
             o->unkBA0 &= ~GAME(0x4000, 0x1000000);
             FIELD(o, u8, 0xCB0) = 0;
             if (o->unk1E2 == D_00306590.unk1C && func_0067DA50(&item, o->unk38) != 0) {
-                func_0067D0C0(item);
+                func_0067D0C0(item F2_ARG(FIELD(o, u8, 3)));
             }
         }
     }

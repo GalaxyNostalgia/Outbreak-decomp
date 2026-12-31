@@ -196,14 +196,14 @@ extern u8 F2_D_00753B68[];
 extern u8 F2_D_007604F4[];
 extern u8 F2_D_00760672[];
 f32 F2_func_0063BCD0(void *arg0);
-f32 F2_func_0069F480(Thing *arg0, s64 arg1, s32 arg2, f32 fparg0, f32 f1);
+f32 F2_func_0069F480(Thing *arg0, s32 arg1, s32 arg2, f32 fparg0, f32 f1);
 f32 func_005E5B80(const f32 *p, u8 *sub, s32 want);
 f32 func_00634380(DrawObjFull *o, f32 *pos);
 f32 func_0067DAF0(u8 area);
 s16 func_005C6480(u8 *c, DrawObjFull *p);
 s32 *func_00687CA0(void *l, s32 rank);
 s32 F2_func_0057E6D0(s32 arg0);
-s32 F2_func_00596B10(u8 *arg0, s64 arg1, s32 arg2);
+s32 F2_func_00596B10(u8 *arg0, s32 arg1, s32 arg2);
 s32 F2_func_005F54D0(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4);
 s32 F2_func_00611900(Thing *arg0, DrawObjFull *arg1, s32 arg2, s32 arg3, f32 fparg0);
 s32 F2_func_00613D80(u8 *arg0, f32 *arg1, f32 *arg2, u32 arg3);
@@ -212,8 +212,8 @@ s32 F2_func_0068ABA0(s32 arg0, f32 *arg1, s32 arg2);
 s32 F2_func_0068ACB0(f32 *arg0, s32 arg1);
 s32 F2_func_0068B650(u8 *arg0);
 s32 F2_func_0068BC10(s32 arg0);
-s32 F2_func_0068BCE0(u8 *arg0, s64 arg1);
-s32 F2_func_0068BD80(u8 *arg0, s64 arg1);
+s32 F2_func_0068BCE0(u8 *arg0, s32 arg1);
+s32 F2_func_0068BD80(u8 *arg0, s32 arg1);
 s32 F2_func_00697B70(s32 arg0);
 s32 F2_func_0069AE70(u8 *arg0);
 s32 F2_func_0069C390(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3);
@@ -227,11 +227,11 @@ s32 F2_func_0069ED00(Npc *arg0);
 s32 F2_func_0069EFE0(void *arg0);
 s32 F2_func_0069F0D0(s32 arg0);
 s32 F2_func_0069F590(Npc *arg0);
-s32 F2_func_0069F630(Npc *arg0, s64 arg1);
+s32 F2_func_0069F630(Npc *arg0, s32 arg1);
 s32 F2_func_0069F7A0(void *arg0, f32 fparg0);
 s32 F2_func_0069F850(void *arg0);
 s32 F2_func_0069F940(void *arg0, s32 arg1);
-s32 F2_func_006BBCB0(void);
+ret_s16 F2_func_006BBCB0(void);
 s32 F2_func_006BBD10(void);
 s32 F2_func_006BCF00(void);
 s32 func_001A96E0(const char *name, void *buf);
@@ -269,8 +269,8 @@ s32 func_006873E0(u8 *line);
 s32 func_00687A80(u8 c);
 s32 func_006AC490(void);
 s32 sprintf(char *s, const char *f, ...);
-s64 F2_func_0068B700(s32 arg0, s32 arg1, s32 arg2);
-s64 F2_func_0068BDF0(u8 *arg0, s32 arg1);
+s32 F2_func_0068B700(s32 arg0, s32 arg1, s32 arg2);
+s32 F2_func_0068BDF0(u8 *arg0, s32 arg1);
 s8 F2_func_00692D90(u8 *arg0, s32 arg1, s32 arg2);
 s8 func_001B7980(Thing *t);
 s8 func_00602B40(void *t, u8 who, f32 *out, const f32 *to, const f32 *from);
@@ -301,8 +301,8 @@ void F2_func_00688AE0(void);
 void F2_func_006899A0(void);
 void F2_func_00689F20(u8 *arg0);
 void F2_func_0068A170(u8 *arg0, u8 *arg1);
-void F2_func_0068AA40(s32 arg0, s32 arg1);
-void F2_func_0068AA90(s32 arg0, s32 arg1);
+void F2_func_0068AA40(u8 arg0, s32 arg1);
+void F2_func_0068AA90(u8 arg0, s32 arg1);
 void F2_func_0068B880(s32 arg0, s32 arg1);
 void F2_func_0068B8E0(void);
 void F2_func_0068BA70(s32 arg0, u8 *arg1);
@@ -344,7 +344,7 @@ void F2_func_0069F110(Thing *arg0, s32 arg1);
 void F2_func_0069F6D0(void *arg0);
 void F2_func_0069FA50(Thing *arg0);
 void F2_func_0069FB20(void *arg0);
-void F2_func_0069FE70(Thing *arg0, s32 arg1, s64 arg2, f32 fparg0, f32 fparg1);
+void F2_func_0069FE70(Thing *arg0, s32 arg1, s32 arg2, f32 fparg0, f32 fparg1);
 void func_001AE9C0(s32 cmd, u32 arg);
 void func_001B1DE0(void);
 void func_001B3720(s32 prio, s32 x, s32 y, s32 timer, s32 size, u8 *text);
@@ -579,7 +579,7 @@ void F2_func_0068A170(u8 *arg0, u8 *arg1) {
 }
 
 
-void F2_func_0068AA40(s32 arg0, s32 arg1) {
+void F2_func_0068AA40(u8 arg0, s32 arg1) {
     u8 *temp_a2;
 
     temp_a2 = (u8 *)D_00395720 + ((arg0 & 0xFF & 0x1F) << 6);
@@ -589,7 +589,7 @@ void F2_func_0068AA40(s32 arg0, s32 arg1) {
 }
 
 
-void F2_func_0068AA90(s32 arg0, s32 arg1) {
+void F2_func_0068AA90(u8 arg0, s32 arg1) {
     u8 *temp_a2;
 
     temp_a2 = (u8 *)D_00395720 + ((arg0 & 0xFF & 0x1F) << 6);
@@ -652,7 +652,7 @@ loop_10:
 }
 
 
-s64 F2_func_0068B700(s32 arg0, s32 arg1, s32 arg2) {
+s32 F2_func_0068B700(s32 arg0, s32 arg1, s32 arg2) {
     s32 temp_a0;
     s32 var_a3;
     s64 var_s0;
@@ -794,7 +794,7 @@ s32 F2_func_0068BC10(s32 arg0) {
 }
 
 
-s32 F2_func_0068BCE0(u8 *arg0, s64 arg1) {
+s32 F2_func_0068BCE0(u8 *arg0, s32 arg1) {
     s32 var_a4;
     s32 var_a5;
 
@@ -820,7 +820,7 @@ s32 F2_func_0068BCE0(u8 *arg0, s64 arg1) {
 }
 
 
-s32 F2_func_0068BD80(u8 *arg0, s64 arg1) {
+s32 F2_func_0068BD80(u8 *arg0, s32 arg1) {
     s32 var_a3;
 
     s32 var_a4;
@@ -840,7 +840,7 @@ s32 F2_func_0068BD80(u8 *arg0, s64 arg1) {
 }
 
 
-s64 F2_func_0068BDF0(u8 *arg0, s32 arg1) {
+s32 F2_func_0068BDF0(u8 *arg0, s32 arg1) {
     s32 var_a3;
 
     s64 var_a2;

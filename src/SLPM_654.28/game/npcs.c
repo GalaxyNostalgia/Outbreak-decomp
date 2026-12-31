@@ -499,7 +499,7 @@ void func_0062CA30(void *o);
 void func_0062CD00(void *o);
 void func_0062CC50(void *o);
 s32 func_0067DA50(s8 *area, f32 *pos);
-void func_0067D7C0(s8 area, s8 prev);
+void func_0067D7C0(s8 area, s8 prev F2_ARG(s32 who));
 f32 func_0067DAF0(u8 area);
 
 /* Once a frame: the NPCs (only those in our scenario do anything). */
@@ -577,14 +577,14 @@ void func_00651340(void) {
         if (func_0067DA50(&area, n->unk38) != 0) {
             n->unkBA0 |= GAME(0x4000, 0x1000000);
             if (FIELD(n, u8, 0xCB0) != area) {
-                func_0067D7C0(area, FIELD(n, s8, 0xCB0));
+                func_0067D7C0(area, FIELD(n, s8, 0xCB0) F2_ARG(FIELD(n, u8, 3)));
                 FIELD(n, u8, 0xCB0) = area;
             }
             FIELD(n, f32, 0x170) += func_0067DAF0(FIELD(n, u8, 0xCB0));
             n->unk54A |= 1;
         } else {
             if ((n->unkBA0 & GAME(0x4000, 0x1000000)) && !(n->unk54A & 2)) {
-                func_0067D7C0(-1, FIELD(n, s8, 0xCB0));
+                func_0067D7C0(-1, FIELD(n, s8, 0xCB0) F2_ARG(FIELD(n, u8, 3)));
                 FIELD(n, u8, 0xCB0) = 0;
             }
             n->unkBA0 &= ~GAME(0x4000, 0x1000000);

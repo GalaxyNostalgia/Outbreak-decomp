@@ -253,7 +253,7 @@ f32 func_005849B0(u16 id);
 f32 func_00584BA0(u16 id);
 f32 func_00634380(DrawObjFull *o, f32 *pos);
 f32 func_006A89C0(s32 n);
-s16 F2_func_00345610(u8 *arg0, s64 arg1);
+s16 F2_func_00345610(u8 *arg0, s32 arg1);
 s16 F2_func_006BBCB0(void);
 s16 func_006A2040(void *e);
 s16 func_006A2060(void *e);
@@ -264,7 +264,7 @@ s32 F2_func_0034E530(s32 arg0);
 s32 F2_func_006B3500(DrawObjFull *arg0);
 s32 F2_func_006B3710(u8 *arg0, s32 arg1);
 s32 F2_func_006B37F0(Thing *arg0);
-s32 F2_func_006B4BC0(s8 *arg1, s32 a1);
+s32 F2_func_006B4BC0(s32 arg1, u8 *a1);
 s32 F2_func_006B5440(void);
 s32 F2_func_006B5E40(u8 *arg0);
 s32 F2_func_006B6A80(void);
@@ -322,7 +322,7 @@ s32 func_006C3270(Thing *t, const f32 *to, u16 heading, u16 frames);
 s32 func_006C4EE0(Thing *t);
 s32 sprintf(char *s, const char *f, ...);
 s32 strcmp(const char *a, const char *b);
-s64 F2_func_005CDEB0(s64 arg0, s64 arg1, s8 *arg2, s8 *arg3);
+s32 F2_func_005CDEB0(s32 arg0, s32 arg1, s8 *arg2, s8 *arg3);
 s8 *func_001C02F0(s32 arg0);
 s8 *func_006AB9D0(s32 id);
 s8 *func_006ABA20(s32 id);
@@ -355,7 +355,7 @@ void F2_func_001A09A0(void);
 void F2_func_001C6870(void);
 void F2_func_001C6940(void);
 void F2_func_00351EF0(void);
-void F2_func_0057CB50(DrawObjFull *arg0, s64 arg1, f32 fparg0, f32 fparg1);
+void F2_func_0057CB50(DrawObjFull *arg0, s32 arg1, f32 fparg0, f32 fparg1);
 void F2_func_0058FD10(s32 arg0);
 void F2_func_005AF2E0(u8 *arg0, f32 *arg1, u8 *arg2, u32 arg3);
 void F2_func_005B27E0(s32 arg0, f32 *arg1, f32 *arg2, s16 arg3);
@@ -694,7 +694,7 @@ s32 F2_func_006B37F0(Thing *arg0) {
 
 
 
-s32 F2_func_006B4BC0(s8 *arg1, s32 a1) {
+s32 F2_func_006B4BC0(s32 arg1, u8 *a1) {
     u8 frame[0x50];
     s32 temp_v0;
     s32 var_s1;

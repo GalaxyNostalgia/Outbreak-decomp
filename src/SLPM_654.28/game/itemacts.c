@@ -732,7 +732,7 @@ s8 func_00582330(ItemSlot *e) {
     return 1;
 }
 
-s8 func_00582340(ItemSlot *e) {
+s8 func_00582340(ItemSlot *e F2_ARG(DrawObjFull *o)) {
     if (e->unk6 == 0x3201) {
         if ((s8)func_005855A0() > 10) {
             return 0;
@@ -760,7 +760,7 @@ s32 func_00582220(u8 i, DrawObjFull *o) {
         } else if (fl & 1) {
             r = (s8)func_00582330(e);
         } else if (fl & 8) {
-            r = (s8)func_00582340(e);
+            r = (s8)func_00582340(e F2_ARG(o));
         } else if (fl & 0x40) {
             r = (s8)func_00582390(e);
         }

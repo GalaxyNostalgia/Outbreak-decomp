@@ -372,7 +372,7 @@ void func_00677EF0(Thing *t) {
     func_0067A370(t, 0);
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
-s64 F2_func_00615C30(u8 *arg0, u8 *arg1, f32 fparg0);
+s32 F2_func_00615C30(u8 *arg0, u8 *arg1, f32 fparg0);
 s32 F2_func_00687AD0(Thing *arg0);
 
 void func_00677EF0(Thing *t) {
@@ -499,7 +499,7 @@ void func_006797D0(Thing *t) {
 }
 
 #ifndef VERSION_F2
-void func_00679960(Thing *t, s8 back) {
+void func_00679960(Thing *t, s8 back F2_ARG(s32 third)) {
     typedef struct {
         f32 y;
         u8 unk4[0x10];

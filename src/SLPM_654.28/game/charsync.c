@@ -2133,6 +2133,7 @@ s16 func_005C7090(u8 *c, DrawObjFull *p) {
 
 /* Whether the NPC it talks to is c[4]. */
 #ifdef NON_MATCHING   /* a branch's target */
+#ifndef VERSION_F2
 s16 func_005C7420(u8 *c, DrawObjFull *p) {
     extern DrawObjFull *D_0023BE04;
     DrawObjFull *o;
@@ -2161,6 +2162,41 @@ s16 func_005C7420(u8 *c, DrawObjFull *p) {
     }
     return 0;
 }
+#else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
+s16 func_005C7420(u8 *c, DrawObjFull *p) {
+    DrawObjFull *var_a1;
+
+    if (p->unkDC7 < 0) {
+        return 0;
+    }
+    if (p->unkDC2 < 0) {
+        return 0;
+    }
+    var_a1 = D_0023BE04;
+loop_8:
+    if (var_a1 != NULL) {
+        if (var_a1->active != 0) {
+            if (var_a1->unkBB4 != p->unkDC2) {
+                var_a1 = var_a1->next;
+                goto loop_8;
+            }
+        } else {
+            goto loop_8;
+        }
+    }
+    if (var_a1 == NULL) {
+        return 0;
+    }
+    switch (FIELD(c, u8, 1)) {
+    case 0:
+        return FIELD(c, s32, 4) == var_a1->unkBB4;
+    case 1:
+        return FIELD(c, s32, 4) != var_a1->unkBB4;
+    default:
+        return 0;
+    }
+}
+#endif
 #endif
 
 /* How many play. */

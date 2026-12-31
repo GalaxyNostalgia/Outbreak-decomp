@@ -167,16 +167,16 @@ s32 F2_func_00708A10(void *arg0);
 s32 F2_func_00708AF0(s32 a0);
 s32 F2_func_00708B20(Thing *arg0, f32 fparg0);
 s32 F2_func_00708FE0(Thing *arg0);
-s32 func_00111D78(s64 arg0, s64 arg1);
+s32 func_00111D78(s32 arg0, s32 arg1);
 s32 func_001AF4D0(void);
 s32 func_005519C0(u8 id, u8 *on, u8 *room, u8 *door);
 s32 func_00551C20(s32 id);
 s32 func_00589C20(void);
 s32 func_005F4080(Npc *n);
 s32 func_008264C0(s32 a, s32 b);
-s64 F2_func_00613F90(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3, s64 arg4, s64 arg5);
-s64 F2_func_007025B0(u8 *arg0, u8 *arg1);
-s64 F2_func_00708A50(void *arg0, void *arg1);
+s32 F2_func_00613F90(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3, s32 arg4, s32 arg5);
+s32 F2_func_007025B0(u8 *arg0, u8 *arg1);
+s32 F2_func_00708A50(void *arg0, void *arg1);
 s8 *func_006A1ED0(EnemySet *e);
 s8 F2_func_007024A0(Thing *arg0);
 s8 func_00574F30(Job *j, s8 yes, s8 no);
@@ -187,12 +187,11 @@ u8 F2_func_00705B40(u8 *arg0);
 u8 func_00551690(u8 model);
 u8 func_005797A0(Thing *t, s8 i);
 u8 func_00634640(DrawObjFull *p, s32 a);
-void *func_001115F8(f32 x);
 void *memset(void *p, s32 c, u32 n);
 void F2_func_005AAE20(u8 *arg0);
-void F2_func_005B1210(f32 *arg0, s64 arg1, s32 arg2, f32 fparg0);
+void F2_func_005B1210(f32 *arg0, s32 arg1, s32 arg2, f32 fparg0);
 void F2_func_005B27E0(s32 arg0, f32 *arg1, f32 *arg2, s16 arg3);
-void F2_func_006FA6E0(u8 *arg0, s64 arg1, s8 arg2, s32 arg3);
+void F2_func_006FA6E0(u8 *arg0, s32 arg1, s8 arg2, s32 arg3);
 void F2_func_006FA8A0(u8 *arg0);
 void F2_func_006FC580(u8 *arg0, s32 arg1);
 void F2_func_006FC910(Job *arg0);
@@ -226,7 +225,7 @@ void F2_func_006FF070(Thing *arg0);
 void F2_func_006FF110(Thing *arg0);
 void F2_func_006FF230(u8 *arg0);
 void F2_func_006FF250(Thing *arg0);
-void F2_func_006FF600(u8 *arg0, u8 *arg1, s64 arg2);
+void F2_func_006FF600(u8 *arg0, u8 *arg1, s32 arg2);
 void F2_func_006FF6E0(Thing *arg0);
 void F2_func_006FF7F0(Thing *arg0);
 void F2_func_006FFD50(Thing *arg0);
@@ -238,19 +237,19 @@ void F2_func_00700430(Thing *arg0);
 void F2_func_00700B80(Thing *arg0);
 void F2_func_00700D00(Thing *arg0);
 void F2_func_00701450(Thing *arg0);
-void F2_func_00701590(Thing *arg0, s64 arg1, u8 arg2);
+void F2_func_00701590(Thing *arg0, s32 arg1, u8 arg2);
 void F2_func_00701600(u8 *arg0, u8 *arg1);
 void F2_func_00701870(Thing *arg0);
 void F2_func_00701A70(u8 *arg0);
 void F2_func_00701AC0(Thing *arg0);
 void F2_func_00701BC0(u8 *arg0);
 void F2_func_00701BF0(Thing *arg0);
-void F2_func_00701F10(Thing *arg0, s64 arg1, s32 arg2, f32 fparg0, f32 fparg1);
+void F2_func_00701F10(Thing *arg0, s32 arg1, s32 arg2, f32 fparg0, f32 fparg1);
 void F2_func_007020D0(u8 *arg0);
 void F2_func_00702220(u8 *arg0);
 void F2_func_007027C0(Thing *arg0);
 void F2_func_00702B90(Thing *arg0);
-void F2_func_00702C10(Thing *arg0, s64 arg1, s32 arg2, f32 fparg0, f32 fparg1);
+void F2_func_00702C10(Thing *arg0, s32 arg1, s32 arg2, f32 fparg0, f32 fparg1);
 void F2_func_007031F0(Thing *arg0, s32 arg1);
 void F2_func_00703840(u8 *arg0);
 void F2_func_00703AB0(Thing *arg0);
@@ -269,7 +268,7 @@ void F2_func_00704F40(Thing *arg0);
 void F2_func_00705060(u8 *arg0);
 void F2_func_00705080(Thing *arg0);
 void F2_func_00705370(Thing *arg0);
-void F2_func_00705530(u8 *arg0, u8 *arg1, s64 arg2);
+void F2_func_00705530(u8 *arg0, u8 *arg1, s32 arg2);
 void F2_func_00705610(Thing *arg0);
 void F2_func_007056D0(Thing *arg0);
 void F2_func_00705BD0(Thing *arg0);
@@ -280,14 +279,14 @@ void F2_func_007062D0(Thing *arg0);
 void F2_func_00706A10(Thing *arg0);
 void F2_func_00706EC0(Thing *arg0);
 void F2_func_00707600(Thing *arg0);
-void F2_func_00707740(Thing *arg0, s64 arg1, u8 arg2);
+void F2_func_00707740(Thing *arg0, s32 arg1, u8 arg2);
 void F2_func_00707800(u8 *arg0, u8 *arg1);
 void F2_func_00707A70(Thing *arg0);
 void F2_func_00707EC0(u8 *arg0);
 void F2_func_00707F10(Thing *arg0);
 void F2_func_00708010(u8 *arg0);
 void F2_func_00708040(Thing *arg0);
-void F2_func_00708360(Thing *arg0, s64 arg1, s32 arg2, f32 fparg0, f32 fparg1);
+void F2_func_00708360(Thing *arg0, s32 arg1, s32 arg2, f32 fparg0, f32 fparg1);
 void F2_func_00708430(Thing *arg0);
 void F2_func_00708550(Thing *arg0);
 void F2_func_007086A0(u8 *arg0);
@@ -1710,7 +1709,7 @@ s32 F2_func_006FF560(u8 *arg0) {
 }
 
 
-void F2_func_006FF600(u8 *arg0, u8 *arg1, s64 arg2) {
+void F2_func_006FF600(u8 *arg0, u8 *arg1, s32 arg2) {
     u8 frame[0x40];
     u16 temp_a0;
     u32 temp_a0_2;
@@ -2373,7 +2372,7 @@ void F2_func_00701450(Thing *arg0) {
 }
 
 
-void F2_func_00701590(Thing *arg0, s64 arg1, u8 arg2) {
+void F2_func_00701590(Thing *arg0, s32 arg1, u8 arg2) {
     u8 frame[0x40];
 
     func_005CD370((f32 *)(frame + 0x30), (s8)((s8)(arg1)), FIELD(arg0, s8, 0x1E2));
@@ -2667,7 +2666,7 @@ s32 F2_func_00701F00(Thing *arg0) {
 }
 
 
-void F2_func_00701F10(Thing *arg0, s64 arg1, s32 arg2, f32 fparg0, f32 fparg1) {
+void F2_func_00701F10(Thing *arg0, s32 arg1, s32 arg2, f32 fparg0, f32 fparg1) {
     if ((u16)arg0->layers[0].frame != FIELD(((u8 *)F2_D_0071A0A4 + (arg1 * 6)), s16, 0)) {
         FIELD(F2_D_0024B2D0, s16, 0) = 0;
         while (FIELD(F2_D_0024B2D0, s16, 0) < (s32)arg0->anims->per) {
@@ -2844,7 +2843,7 @@ s32 F2_func_00702570(u8 *arg0) {
 }
 
 
-s64 F2_func_007025B0(u8 *arg0, u8 *arg1) {
+s32 F2_func_007025B0(u8 *arg0, u8 *arg1) {
     Vec3 v;
     s32 sp1C[0x10];         /* (what is known: its address is handed on) */
 
@@ -3893,7 +3892,7 @@ s32 F2_func_00705410(u8 *arg0) {
 }
 
 
-void F2_func_00705530(u8 *arg0, u8 *arg1, s64 arg2) {
+void F2_func_00705530(u8 *arg0, u8 *arg1, s32 arg2) {
     u8 frame[0x40];
     u16 temp_a0;
     u32 temp_a0_2;
@@ -4776,7 +4775,7 @@ void F2_func_00707600(Thing *arg0) {
 }
 
 
-void F2_func_00707740(Thing *arg0, s64 arg1, u8 arg2) {
+void F2_func_00707740(Thing *arg0, s32 arg1, u8 arg2) {
     u8 frame[0x50];
 
     s8 *temp_v0;
@@ -5140,7 +5139,7 @@ s32 F2_func_00708350(Thing *arg0) {
 }
 
 
-void F2_func_00708360(Thing *arg0, s64 arg1, s32 arg2, f32 fparg0, f32 fparg1) {
+void F2_func_00708360(Thing *arg0, s32 arg1, s32 arg2, f32 fparg0, f32 fparg1) {
     if ((u16)arg0->layers[0].frame != FIELD(((u8 *)F2_D_0071A0A4 + (arg1 * 6)), s16, 0)) {
         F2_D_0024B2F8 = 0;
         while (F2_D_0024B2F8 < (s32)arg0->anims->per) {

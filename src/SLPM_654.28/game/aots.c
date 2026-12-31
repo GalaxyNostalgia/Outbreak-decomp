@@ -912,7 +912,7 @@ void func_00593FE0(ZoneMsg *z) {
             }
             if (temp_a0 & 0x4000) {
                 if ((s32) *D_0048AEA9 < 8) {
-                    func_00588D30(8, 8, (void *)D_006D67C0, (s32)temp_s3->kind);
+                    func_00588D30(8, 8, (void *)D_006D67C0[0], (s32)temp_s3->kind);
                     temp_a2 = var_s0 * 0xAA0;
                     FIELD(((u8 *)D_00387F50 + temp_a2), s32, 0) = FIELD(z, u16, 0x52) & 0x1FFF;
                     FIELD((D_00387F54 + temp_a2), u8 *, 0) = (u8 *)z;
@@ -925,7 +925,7 @@ void func_00593FE0(ZoneMsg *z) {
                         var_s2 = FIELD(z, u16, 0x54);
                         goto block_24;
                     }
-                    func_00588D30(8, 0xB, (void *)D_006D67BC, (s32)temp_s3->kind);
+                    func_00588D30(8, 0xB, (void *)D_006D67BC[0], (s32)temp_s3->kind);
                     temp_a2_2 = var_s0 * 0xAA0;
                     FIELD(((u8 *)D_00387F50 + temp_a2_2), s32, 0) = FIELD(z, u16, 0x52) & 0x1FFF;
                     FIELD((D_00387F54 + temp_a2_2), s32, 0) = var_s2 & 0xFFFF;

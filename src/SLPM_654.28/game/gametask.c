@@ -1512,8 +1512,8 @@ void func_005BAC20(void) {
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
 void F2_func_001B2B20(void);
 s32 F2_func_001B8E30(void);
-s32 F2_func_00688AE0();
-s32 F2_func_006965E0();
+void F2_func_00688AE0(void);
+void F2_func_006965E0(void);
 void func_001D6C30(DrawObjFull *obj);
 
 void func_005BAC20(void) {
@@ -3567,7 +3567,7 @@ void func_005C0CF0(u8 player, u16 *m) {
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
 extern u8 F2_D_00751F90[];
 extern u8 F2_D_00755BA0[];
-s32 F2_func_006B4BC0();
+s32 F2_func_006B4BC0(s32, void *);
 s32 sprintf(char *s, const char *f, ...);
 
 void func_005C0CF0(u8 player, u16 *m) {

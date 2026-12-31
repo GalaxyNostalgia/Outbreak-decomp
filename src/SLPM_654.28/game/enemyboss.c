@@ -443,7 +443,7 @@ s16 func_00605690(Thing *t, f32 *pos, s32 a, u32 wide, s8 n) {
 }
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
 extern f32 F2_D_002492C0;
-s64 F2_func_00611600(s64 arg0, s32 arg1, s64 arg2);
+s32 F2_func_00611600(s32 arg0, s32 arg1, s32 arg2);
 
 s16 func_00605690(Thing *t, f32 *pos, s32 a, u32 wide, s8 n) {
     u8 frame[0x60];

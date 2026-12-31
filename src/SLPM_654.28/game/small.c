@@ -953,9 +953,9 @@ static inline u16 rnd_small(void) {
 }
 
 /* Turns t by d, but no more than step; whether that was all of it. */
-s32 func_00606430(Thing *t, s16 d, s16 step);
+GAME_T(s32, ret_u8) func_00606430(Thing *t, s16 d, s16 step);
 #ifdef NON_MATCHING   /* first draft */
-s32 func_00606430(Thing *t, s16 d, s16 step) {
+GAME_T(s32, ret_u8) func_00606430(Thing *t, s16 d, s16 step) {
     if (d <= step && -step <= d) {
         t->rot[1] += d;
         return 1;

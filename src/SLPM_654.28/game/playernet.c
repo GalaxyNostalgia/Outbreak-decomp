@@ -18,7 +18,7 @@ typedef struct {
 
 extern DrawObjFull D_00476DD0[];
 extern u8 D_003967D0[][0x3C];   /* the items */
-extern u8 D_00395720[][0x3C];
+extern u8 D_00395720[][GAME(0x3C, 0x40)];
 extern MapMarks *D_0023BFB8[];
 extern f32 D_00239D30;
 
@@ -631,7 +631,7 @@ extern u8 F2_D_0047B8BA[];
 extern u8 F2_D_00753730[];
 extern u8 F2_D_00753760[];
 extern u8 F2_D_00753770[];
-s32 F2_func_00586650(s32 arg0, s64 arg2, s32 a2);
+s32 F2_func_00586650(s32 arg0, s32 arg2, s32 a2);
 f32 func_001916E0(const f32 *a, const f32 *b);
 s32 func_001AF540(DrawObjFull *o);
 void func_00540970(u32 n);

@@ -44,7 +44,7 @@ void *func_00680D00(void *def, u8 group, u8 kind);
 
 void func_005AC7D0(f32 *m, f32 *pos, u8 a);
 void func_005ADBA0(Thing *t);
-void func_005AF890(Thing *t);
+void func_005AF890(Thing *t F2_ARG(s32 third));
 void func_006804C0(f32 *pos);
 
 static inline u16 rnd(void) {
@@ -96,7 +96,7 @@ void func_005AC3D0(Thing *t, f32 *m, f32 *pos, s32 kind) {
         }
         break;
     case 10:
-        func_005AF890(t);
+        func_005AF890(t F2_ARG(0));
         break;
     case 12:
         for (i = 0; i < 3; i++) {
@@ -309,7 +309,7 @@ static inline u32 next(u32 r) {
 /* A burst from the middle of a player (bone 0xA) or of one of a few enemies (D_006D7E10: kind,
    bone, how many), as large as D_006D7E60 has it, with small ones around it and a light. */
 #ifdef NON_MATCHING   /* registers */
-void func_005AF890(Thing *t) {
+void func_005AF890(Thing *t F2_ARG(s32 third)) {
     typedef struct {
         f32 size[6][2];
     } Sizes;

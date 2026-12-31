@@ -234,9 +234,9 @@ s32 F2_func_0063E600(u8 *arg0, u8 *arg1);
 s32 F2_func_0063E650(u8 *arg0, u8 *arg1, f32 *arg2);
 s32 F2_func_0063E970(u8 *arg0);
 s32 F2_func_0068B8E0(void);
-s32 F2_func_007D70C0();
-s32 F2_func_007E9290();
-s32 F2_func_007E98E0();
+s32 F2_func_007D70C0(void *, s32, s32);
+void F2_func_007E9290(void *);
+void F2_func_007E98E0(void);
 s32 func_00191F90(f32 t0, f32 t1, f32 *out, FlBone *b);
 s32 func_001924A0(FlBone *n);
 s32 func_001AF0A0(void);
@@ -256,8 +256,8 @@ s32 func_0061D7A0(DrawObjFull *o, u8 b);
 s32 func_0061D9A0(DrawObjFull *o);
 s32 func_0061DF00(DrawObjFull *o);
 s32 func_0061E020(DrawObjFull *o);
-s32 func_0062B380(u8 *arg0, s64 arg1, s64 arg2);
-s32 func_0062B4F0(u8 *arg0, s64 arg1, s64 arg2, u8 *arg3);
+s32 func_0062B380(u8 *arg0, s32 arg1, s32 arg2);
+s32 func_0062B4F0(u8 *arg0, s32 arg1, s32 arg2, u8 *arg3);
 s32 func_0062C0E0(u8 *arg0, f32 *arg1);
 s32 func_0062D6A0(DrawObjFull *o);
 s32 func_0062DA50(DrawObjFull *o, DrawObjFull *p, s8 mode);
@@ -281,7 +281,7 @@ s32 func_006AC490(void);
 s32 func_006AC4F0(DrawObjFull *o);
 s32 func_00826850(DrawObjFull *obj, f32 *pos, s32 room);
 s32 func_008340C0(DrawObjFull *obj, u8 item, u8 at, s8 how);
-s64 func_0062ABA0(u8 *arg0, u8 *arg1, u8 *arg2);
+s32 func_0062ABA0(u8 *arg0, u8 *arg1, u8 *arg2);
 s8 func_0062CDE0(DrawObjFull *o, u8 item);
 s8 func_0062E4F0(DrawObjFull *o, s32 n, s8 how);
 s8 func_0062E5B0(DrawObjFull *o, s32 n, s8 how);
@@ -321,8 +321,8 @@ void F2_func_0064E090(DrawObjFull *arg0);
 void F2_func_00650B80(DrawObjFull *arg0);
 void F2_func_00658A80(u8 *arg0);
 void F2_func_00659200(u8 *arg0);
-void F2_func_0068AA40(s32 arg0, s32 arg1);
-void F2_func_0068AA90(s32 arg0, s32 arg1);
+void F2_func_0068AA40(u8 arg0, s32 arg1);
+void F2_func_0068AA90(u8 arg0, s32 arg1);
 void F2_func_0068BF70(u8 *arg0, s32 arg1);
 void F2_func_0068FCB0(u8 *arg0, s32 arg1);
 void F2_func_007E94E0(DrawObjFull *o, s32 a);
@@ -340,7 +340,7 @@ void func_001912D0(f32 *out, const f32 *a, const f32 *b, f32 s, f32 u);
 void func_001AF1C0(u8 player);
 void func_001AF240(s32 player);
 void func_001AFC60(DrawObjFull *p);
-void func_001B2870(s8 *fmt, s64 arg1, s64 arg2, s64 arg3, s64 arg4, s64 arg5, s64 arg6, s64 arg7, ...);
+void func_001B2870(s8 *fmt, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, ...);
 void func_001B7250(DrawObjFull *o, s32 se);
 void func_001B7310(DrawObjFull *o, s32 se);
 void func_001B7410(DrawObjFull *o, s8 kind, s32 a2);
@@ -391,9 +391,9 @@ void func_0062AE20(u8 *arg0);
 void func_0062B090(Thing *arg0);
 void func_0062B880(u8 *arg0);
 void func_0062B9F0(u8 *arg0, f32 fparg0, f32 fparg1);
-void func_0062BAA0(Thing *arg0, s64 arg1);
+void func_0062BAA0(Thing *arg0, s32 arg1);
 void func_0062BC30(Thing *arg0);
-void func_0062BD10(Thing *arg0, s64 arg1);
+void func_0062BD10(Thing *arg0, s32 arg1);
 void func_0062BDC0(Thing *arg0);
 void func_0062C1D0(Actor *a);
 void func_0062CB30(DrawObjFull *o);
@@ -1018,7 +1018,7 @@ block_28:
 }
 
 
-s64 func_0062ABA0(u8 *arg0, u8 *arg1, u8 *arg2) {
+s32 func_0062ABA0(u8 *arg0, u8 *arg1, u8 *arg2) {
     u8 frame[0x170];
     Vec3 *temp_s0;
     Vec3 *temp_s6;
@@ -1206,7 +1206,7 @@ block_5:
 }
 
 
-s32 func_0062B380(u8 *arg0, s64 arg1, s64 arg2) {
+s32 func_0062B380(u8 *arg0, s32 arg1, s32 arg2) {
     u8 frame[0x70];
     s64 temp_s0;
     s64 var_v0;
@@ -1243,7 +1243,7 @@ block_8:
 }
 
 
-s32 func_0062B4F0(u8 *arg0, s64 arg1, s64 arg2, u8 *arg3) {
+s32 func_0062B4F0(u8 *arg0, s32 arg1, s32 arg2, u8 *arg3) {
     u8 frame[0xE0];
     Vec3 v2;
     Vec3 v;
@@ -1360,7 +1360,7 @@ void func_0062B9F0(u8 *arg0, f32 fparg0, f32 fparg1) {
 }
 
 
-void func_0062BAA0(Thing *arg0, s64 arg1) {
+void func_0062BAA0(Thing *arg0, s32 arg1) {
     f32 var_f12;
 
     f32 var_f13;
@@ -1416,7 +1416,7 @@ void func_0062BC30(Thing *arg0) {
 }
 
 
-void func_0062BD10(Thing *arg0, s64 arg1) {
+void func_0062BD10(Thing *arg0, s32 arg1) {
     switch (((s8)(arg1))) {
     case 2:
     case 6:
