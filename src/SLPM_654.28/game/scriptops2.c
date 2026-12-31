@@ -2979,8 +2979,8 @@ s32 func_00660F70(u32 *args) {
                 func_00593FA0(z);
                 z->on = 1;
                 z->unk50 = c;
-                z->unk6A = d;
-                FIELD(z, s16, 0x6C) = 0;
+                GAME(z->unk6A, FIELD(z, s16, 0x68)) = d;
+                FIELD(z, s16, GAME(0x6C, 0x6A)) = 0;
                 z->unk74 = a;
                 ZS32(z, 0x70) = b;
             }

@@ -1274,7 +1274,7 @@ void func_00591160(DoorZone *z) {
         } else {
             o->unkAB9 = D_0023A8F0[z->type] + 1;
             ((u8 *)o)[0x102D] = z->id2;
-            ((u8 *)o)[0x115C] = z->room2;
+            ((u8 *)o)[GAME(0x115C, 0x1171)] = z->room2;
             o->unkABA = 1;
         }
         func_0018FAB0(v, D_00470090.mats[z->model]);

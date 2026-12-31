@@ -2093,7 +2093,7 @@ void func_005F4380(Npc *n) {
             n->unkFB7 = 0;
             n->visible = 1;
         }
-        func_00551AB0(n->unk1156[2], (Npc *)n);
+        func_00551AB0(n->unk1154, (Npc *)n);
         n->unk38[0] = n->unkABC[0];
         n->unk38[1] = n->unkABC[1];
         n->unk38[2] = n->unkABC[2];

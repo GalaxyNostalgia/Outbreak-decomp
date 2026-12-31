@@ -39,6 +39,7 @@ typedef struct {
     s16 unk7A;
     s16 stuck;          /* 0x7C: frames it runs without getting on */
     s16 unk7E;
+    F2_ONLY(s16 unk80_[2];)
     f32 vel[3];         /* 0x80: in a jump */
     u8 unk8C;
     u8 sure;            /* 0x8D: it goes through with this one, whoever it sees */

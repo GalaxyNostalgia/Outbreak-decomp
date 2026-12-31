@@ -537,7 +537,7 @@ void func_0082B710(DrawObjFull *obj) {
     case 1:
         break;
     case 0:
-        func_00637740(obj, obj->unk1090_);
+        func_00637740(obj, obj->unk108C);
         if (obj->unk54F == 0x15) {
             obj->unk1008[0] += 1;
         }

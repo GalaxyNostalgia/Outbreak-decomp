@@ -166,7 +166,7 @@ block_12:
                 FIELD(arg0, s32, 0x1178) = 0;
                 arg0->unkFD4 = 0x65E;
                 FIELD(arg0, s16, 0xFF2) = 0;
-                arg0->unk113D[0x12] = 1;
+                arg0->unk1155 = 1;
                 arg0->unkFCC = 1;
                 if (!(arg0->unkBA0 & 0x08000000)) {
                     if (arg0->unkFB7 != 8) {

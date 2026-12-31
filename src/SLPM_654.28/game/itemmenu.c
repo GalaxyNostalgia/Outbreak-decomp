@@ -1076,8 +1076,8 @@ void func_0064F470(s32 me, s32 player, u16 id, s32 index, u8 what) {
             temp_a2 = player * 0x1100;
             if ((FIELD(((u8 *)&D_00476DD0->isNpc + temp_a2), u8, 0) != 0) && (FIELD(((u8 *)&D_00476DD0->unk1E2 + (me * 0x1100)), u16, 0) == FIELD(((u8 *)&D_00476DD0->unk1E2 + temp_a2), u16, 0))) {
                 if (what == 0) {
-                    FIELD(((u8 *)&D_00476DD0->unk108C[2] + temp_a2), s16, 0) = 0x96;
-                    var_v1 = (s8 *)((u8 *)&D_00476DD0->unk1090_ + temp_a2);
+                    FIELD(((u8 *)&D_00476DD0->unk108A + temp_a2), s16, 0) = 0x96;
+                    var_v1 = (s8 *)((u8 *)&D_00476DD0->unk108C + temp_a2);
                 } else {
                     FIELD(((u8 *)&D_00476DD0->unk109A + temp_a2), s16, 0) = 0x96;
                     var_v1 = (s8 *)((u8 *)&FIELD(D_00476DD0, u8, 0x10B6) + temp_a2);

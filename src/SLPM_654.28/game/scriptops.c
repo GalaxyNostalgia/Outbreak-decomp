@@ -2283,12 +2283,12 @@ s32 func_0065C570(u32 *args) {
         if (z->kind == 0) {
             if (z->u.id == id) {
                 z->unk73 = 1;
-                *(u16 *)&z->unk74 = (a << 12) | b;
+                GAME(*(u16 *)&z->unk74, FIELD(z, u16, 0x6A)) = (a << 12) | b;
             }
         } else if (z->kind == 2) {
             if (z->u.id == id) {
                 z->unk72 = 1;
-                *(u16 *)&z->unk74 = (a << 12) | b;
+                GAME(*(u16 *)&z->unk74, FIELD(z, u16, 0x6A)) = (a << 12) | b;
             }
         }
     }
@@ -2648,8 +2648,8 @@ s32 func_0065CA10(u32 *args) {
                 func_00593FA0(z);
                 z->on = 1;
                 z->unk50 = v;
-                z->unk6A = w;
-                *(s16 *)&z->unk6C = 0;
+                GAME(z->unk6A, FIELD(z, s16, 0x68)) = w;
+                GAME(*(s16 *)&z->unk6C, FIELD(z, s16, 0x6A)) = 0;
                 z->unk74 = -1;
             }
             z = z->next;
@@ -2681,8 +2681,8 @@ s32 func_00660A70(u32 *args) {
                 slot &= 7;
                 z->on = 1;
                 z->unk50 = v;
-                z->unk59 |= 1 << slot;
-                z->unk5A[slot] = v;
+                GAME(z->unk59, FIELD(z, u8, 0x6D)) |= 1 << slot;
+                GAME(z->unk5A[slot], FIELD(z, u16, 0x58 + slot * 2)) = v;
             }
             z = z->next;
         } else {

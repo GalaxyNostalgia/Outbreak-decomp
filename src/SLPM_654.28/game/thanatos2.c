@@ -2256,7 +2256,7 @@ u32 func_006D2B30(Thing *t) {
 /* Whether the run ends here: sooner with someone who lies or crawls. */
 #ifdef NON_MATCHING   /* first draft */
 s32 func_006D2C20(Thing *t) {
-    if (((u32)(FIELD(TARGET, u8, 0xB9B) - 2) < 2 || WORK(t)->near != 0) && t->unkBD4 <= 200.0f) {
+    if (((u32)(FIELD(TARGET, u8, GAME(0xB9B, 0xBB2)) - 2) < 2 || WORK(t)->near != 0) && t->unkBD4 <= 200.0f) {
         return 1;
     }
     if (t->unkBD4 <= 150.0f) {

@@ -765,7 +765,6 @@ s8 func_00650AE0(Obj250L *p, EffectPart *e, s16 n, s16 flags) {
 s8 func_00650AE0(Obj250L *p, EffectPart *e, s16 n, s16 flags) {
     u8 frame[0xF0];
     Vec3 v2;
-    Vec3 v;
     s32 temp_fp;
     u32 var_s2;
     u8 *temp_a0;
@@ -778,16 +777,16 @@ s8 func_00650AE0(Obj250L *p, EffectPart *e, s16 n, s16 flags) {
     FIELD(frame, s32, 0xBC) = (s32)flags;
     if (n != 0) {
         if (e != NULL) {
-            v.z = 0.0f;
-            v.y = 0.0f;
-            v.x = 0.0f;
+            FIELD(frame, f32, 0xC8) = 0.0f;
+            FIELD(frame, f32, 0xC4) = 0.0f;
+            FIELD(frame, f32, 0xC0) = 0.0f;
             FIELD(frame, f32, 0xD4) = 1.0f;
             FIELD(frame, f32, 0xD0) = 1.0f;
             FIELD((frame + 0xCC), f32, 0) = 1.0f;
             FIELD(frame, s16, 0xDC) = 0;
             FIELD(frame, s16, 0xDA) = 0;
             FIELD((frame + 0xD8), s16, 0) = 0;
-            func_00560080(p, (EffectPose *)&v.x, (u16)p->unk206, n - 1);
+            func_00560080(p, (EffectPose *)(f32 *)(frame + 0xC0), (u16)p->unk206, n - 1);
             temp_a0 = p->unk1F4;
             var_s2 = 0;
             temp_s7 = FIELD(temp_a0, u8 *, 0x18);
@@ -811,18 +810,18 @@ loop_7:
                 FIELD(e, s32, 0x1C) = 0;
             }
             if (FIELD(frame, s32, 0xBC) & 4) {
-                v.x *= p->unkB4[0];
-                v.y *= p->unkB4[1];
-                v.z *= p->unkB4[2];
+                FIELD(frame, f32, 0xC0) *= p->unkB4[0];
+                FIELD(frame, f32, 0xC4) *= p->unkB4[1];
+                FIELD(frame, f32, 0xC8) *= p->unkB4[2];
                 FIELD((frame + 0xCC), f32, 0) = (f32)(FIELD((frame + 0xCC), f32, 0) * p->unkB4[0]);
                 FIELD(frame, f32, 0xD0) *= p->unkB4[1];
                 FIELD(frame, f32, 0xD4) *= p->unkB4[2];
             }
             if (p->mtx != NULL) {
-                func_001913A0(&v2.x, &v.x, p->mtx->m[0]);
+                func_001913A0(&v2.x, (f32 *)(frame + 0xC0), p->mtx->m[0]);
             } else {
-                FIELD(&v2.x, s64, 0) = (s64)FIELD(&v.x, s64, 0);
-                FIELD(&v2.x, f32, 8) = (f32)FIELD(&v.x, f32, 8);
+                FIELD(&v2.x, s64, 0) = (s64)FIELD((f32 *)(frame + 0xC0), s64, 0);
+                FIELD(&v2.x, f32, 8) = (f32)FIELD((f32 *)(frame + 0xC0), f32, 8);
             }
             e->pos[0] = p->ofs[0] + v2.x;
             e->pos[1] = p->ofs[1] + v2.y;

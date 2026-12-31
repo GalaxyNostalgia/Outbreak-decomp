@@ -779,8 +779,7 @@ s32 func_00194610(u8 *arg0) {
 
 
 s32 func_00194960(void *l) {
-    Vec3 v;
-    f32 spAC[0x10];         /* (what is known: its address is handed on) */
+    f32 v[4];               /* (with its w) */
     f32 sp60[0x10];         /* (what is known: its address is handed on) */
     f32 temp_f0;
     f32 temp_f0_2;
@@ -800,13 +799,13 @@ s32 func_00194960(void *l) {
     func_00189618((u128 *)D_00212590, (u128 *)PS2_SPR(0x70000000), 3);
     func_00190C50(sp60, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
     func_00190C50(sp60, sp60, D_002771E0.m[0]);
-    func_00191480(&v.x, (f32 *) l, sp60);
-    spAC[0] = 1.0f / spAC[0];
+    func_00191480(v, (f32 *) l, sp60);
+    v[3] = 1.0f / v[3];
     temp_v0 = func_001982C0(FIELD(l, u32, 0x18), 1);
-    (*(s64 *)PS2_SPR(0x70000028)) = ((s64)(*(u32 *)spAC) << 0x20) | ((((temp_v0 >> 0x18) & 0xFF) << 0x18) | (((temp_v0 & 0xFF) << 0x10) | (((temp_v0 >> 0x10) & 0xFF) | (((temp_v0 >> 8) & 0xFF) << 8))));
-    temp_f21 = func_00198230(v.x);
-    temp_f20 = func_00198250(v.y);
-    temp_f0 = func_00198290(v.z);
+    (*(s64 *)PS2_SPR(0x70000028)) = ((s64)(*(u32 *)&v[3]) << 0x20) | ((((temp_v0 >> 0x18) & 0xFF) << 0x18) | (((temp_v0 & 0xFF) << 0x10) | (((temp_v0 >> 0x10) & 0xFF) | (((temp_v0 >> 8) & 0xFF) << 8))));
+    temp_f21 = func_00198230(v[0]);
+    temp_f20 = func_00198250(v[1]);
+    temp_f0 = func_00198290(v[2]);
     if (func_00193860(temp_f21, temp_f20, temp_f0) == 0) {
         return 0;
     }
@@ -816,13 +815,13 @@ s32 func_00194960(void *l) {
         var_v1 = (s32)(temp_f0 - 2.1474836e9f) | 0x80000000;
     }
     (*(s64 *)PS2_SPR(0x70000030)) = (((u64)((s64)(s64)var_v1 << 0x20) >> 0x20) << 0x20) | (((s32)((f32)D_00282154 + temp_f21) * 0x10) | (((s32)((f32)D_00282158 + temp_f20) * 0x10) << 0x10));
-    func_00191480(&v.x, (const f32 *)((u8 *)(u8 *)l + 0xC), sp60);
-    spAC[0] = 1.0f / spAC[0];
+    func_00191480(v, (const f32 *)((u8 *)(u8 *)l + 0xC), sp60);
+    v[3] = 1.0f / v[3];
     temp_v0_2 = func_001982C0(FIELD(l, u32, 0x1C), 1);
-    (*(s64 *)PS2_SPR(0x70000038)) = ((s64)(*(u32 *)spAC) << 0x20) | ((((temp_v0_2 >> 0x18) & 0xFF) << 0x18) | (((temp_v0_2 & 0xFF) << 0x10) | (((temp_v0_2 >> 0x10) & 0xFF) | (((temp_v0_2 >> 8) & 0xFF) << 8))));
-    temp_f21_2 = func_00198230(v.x);
-    temp_f20_2 = func_00198250(v.y);
-    temp_f0_2 = func_00198290(v.z);
+    (*(s64 *)PS2_SPR(0x70000038)) = ((s64)(*(u32 *)&v[3]) << 0x20) | ((((temp_v0_2 >> 0x18) & 0xFF) << 0x18) | (((temp_v0_2 & 0xFF) << 0x10) | (((temp_v0_2 >> 0x10) & 0xFF) | (((temp_v0_2 >> 8) & 0xFF) << 8))));
+    temp_f21_2 = func_00198230(v[0]);
+    temp_f20_2 = func_00198250(v[1]);
+    temp_f0_2 = func_00198290(v[2]);
     if (func_00193860(temp_f21_2, temp_f20_2, temp_f0_2) == 0) {
         return 0;
     }
@@ -838,8 +837,7 @@ s32 func_00194960(void *l) {
 
 
 s32 func_00194CC0(u8 *arg0) {
-    Vec3 v;
-    f32 spAC[0x10];         /* (what is known: its address is handed on) */
+    f32 v[4];               /* (with its w) */
     f32 sp60[0x10];         /* (what is known: its address is handed on) */
     f32 temp_f0;
     f32 temp_f0_2;
@@ -856,24 +854,24 @@ s32 func_00194CC0(u8 *arg0) {
         func_00189618((u128 *)D_002125E0, (u128 *)PS2_SPR(0x70000000), 3);
         func_00190C50(sp60, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
         func_00190C50(sp60, sp60, D_002771E0.m[0]);
-        func_00191480(&v.x, (f32 *) arg0, sp60);
-        spAC[0] = 1.0f / spAC[0];
+        func_00191480(v, (f32 *) arg0, sp60);
+        v[3] = 1.0f / v[3];
         temp_v0 = func_001982C0(FIELD(arg0, u32, 0x18), 1);
-        (*(s64 *)PS2_SPR(0x70000028)) = ((s64)(*(u32 *)spAC) << 0x20) | ((((temp_v0 >> 0x18) & 0xFF) << 0x18) | (((temp_v0 & 0xFF) << 0x10) | (((temp_v0 >> 0x10) & 0xFF) | (((temp_v0 >> 8) & 0xFF) << 8))));
-        temp_f21 = func_00198230(v.x);
-        temp_f20 = func_00198250(v.y);
-        temp_f0 = func_00198290(v.z);
+        (*(s64 *)PS2_SPR(0x70000028)) = ((s64)(*(u32 *)&v[3]) << 0x20) | ((((temp_v0 >> 0x18) & 0xFF) << 0x18) | (((temp_v0 & 0xFF) << 0x10) | (((temp_v0 >> 0x10) & 0xFF) | (((temp_v0 >> 8) & 0xFF) << 8))));
+        temp_f21 = func_00198230(v[0]);
+        temp_f20 = func_00198250(v[1]);
+        temp_f0 = func_00198290(v[2]);
         if (!(temp_f0 >= 2.1474836e9f)) {
             var_v1 = (s32)temp_f0;
         } else {
             var_v1 = (s32)(temp_f0 - 2.1474836e9f) | 0x80000000;
         }
         (*(s64 *)PS2_SPR(0x70000030)) = (((u64)((s64)(s64)var_v1 << 0x20) >> 0x20) << 0x20) | (((s32)((f32)D_00282154 + temp_f21) * 0x10) | (((s32)((f32)D_00282158 + temp_f20) * 0x10) << 0x10));
-        func_00191480(&v.x, (const f32 *)((u8 *)(u8 *)arg0 + 0xC), sp60);
-        spAC[0] = 1.0f / spAC[0];
-        temp_f21_2 = func_00198230(v.x);
-        temp_f20_2 = func_00198250(v.y);
-        temp_f0_2 = func_00198290(v.z);
+        func_00191480(v, (const f32 *)((u8 *)(u8 *)arg0 + 0xC), sp60);
+        v[3] = 1.0f / v[3];
+        temp_f21_2 = func_00198230(v[0]);
+        temp_f20_2 = func_00198250(v[1]);
+        temp_f0_2 = func_00198290(v[2]);
         if (!(temp_f0_2 >= 2.1474836e9f)) {
             var_v1_2 = (s32)temp_f0_2;
         } else {
@@ -887,10 +885,9 @@ s32 func_00194CC0(u8 *arg0) {
 
 
 s32 func_00194F90(u8 *arg0) {
-    Vec3 v;
+    f32 v[4];               /* (with its w) */
     f32 spBC[0x10];         /* (what is known: its address is handed on) */
     f32 spB8[0x10];         /* (what is known: its address is handed on) */
-    f32 spAC[0x10];         /* (what is known: its address is handed on) */
     f32 sp60[0x10];         /* (what is known: its address is handed on) */
     f32 temp_f0;
     f32 temp_f0_2;
@@ -910,31 +907,31 @@ s32 func_00194F90(u8 *arg0) {
         func_00190C50(sp60, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
         func_00190C50(sp60, sp60, D_002771E0.m[0]);
         temp_s0 = func_001982C0(FIELD(arg0, u32, 0x18), 0);
-        func_00191480(&v.x, (f32 *) arg0, sp60);
-        spAC[0] = 1.0f / spAC[0];
-        (*(s64 *)PS2_SPR(0x70000028)) = ((s64)(*(u32 *)spAC) << 0x20) | ((((temp_s0 >> 0x18) & 0xFF) << 0x18) | (((temp_s0 & 0xFF) << 0x10) | (((temp_s0 >> 0x10) & 0xFF) | (((temp_s0 >> 8) & 0xFF) << 8))));
-        temp_f1 = spAC[0];
+        func_00191480(v, (f32 *) arg0, sp60);
+        v[3] = 1.0f / v[3];
+        (*(s64 *)PS2_SPR(0x70000028)) = ((s64)(*(u32 *)&v[3]) << 0x20) | ((((temp_s0 >> 0x18) & 0xFF) << 0x18) | (((temp_s0 & 0xFF) << 0x10) | (((temp_s0 >> 0x10) & 0xFF) | (((temp_s0 >> 8) & 0xFF) << 8))));
+        temp_f1 = v[3];
         spBC[0] = FIELD(arg0, f32, 0x1C) * temp_f1;
         spB8[0] = FIELD(arg0, f32, 0x20) * temp_f1;
         (*(s64 *)PS2_SPR(0x70000030)) = (*(u32 *)spBC) | ((s64)(*(u32 *)spB8) << 0x20);
-        temp_f21 = func_00198230(v.x);
-        temp_f20 = func_00198250(v.y);
-        temp_f0 = func_00198290(v.z);
+        temp_f21 = func_00198230(v[0]);
+        temp_f20 = func_00198250(v[1]);
+        temp_f0 = func_00198290(v[2]);
         if (!(temp_f0 >= 2.1474836e9f)) {
             var_v1 = (s32)temp_f0;
         } else {
             var_v1 = (s32)(temp_f0 - 2.1474836e9f) | 0x80000000;
         }
         (*(s64 *)PS2_SPR(0x70000038)) = (((u64)((s64)(s64)var_v1 << 0x20) >> 0x20) << 0x20) | (((s32)((f32)D_00282154 + temp_f21) * 0x10) | (((s32)((f32)D_00282158 + temp_f20) * 0x10) << 0x10));
-        func_00191480(&v.x, (const f32 *)((u8 *)(u8 *)arg0 + 0xC), sp60);
-        temp_f1_2 = 1.0f / spAC[0];
-        spAC[0] = temp_f1_2;
+        func_00191480(v, (const f32 *)((u8 *)(u8 *)arg0 + 0xC), sp60);
+        temp_f1_2 = 1.0f / v[3];
+        v[3] = temp_f1_2;
         spBC[0] = FIELD(arg0, f32, 0x24) * temp_f1_2;
         spB8[0] = FIELD(arg0, f32, 0x28) * temp_f1_2;
         (*(s64 *)PS2_SPR(0x70000040)) = (*(u32 *)spBC) | ((s64)(*(u32 *)spB8) << 0x20);
-        temp_f21_2 = func_00198230(v.x);
-        temp_f20_2 = func_00198250(v.y);
-        temp_f0_2 = func_00198290(v.z);
+        temp_f21_2 = func_00198230(v[0]);
+        temp_f20_2 = func_00198250(v[1]);
+        temp_f0_2 = func_00198290(v[2]);
         if (!(temp_f0_2 >= 2.1474836e9f)) {
             var_v1_2 = (s32)temp_f0_2;
         } else {
@@ -948,10 +945,9 @@ s32 func_00194F90(u8 *arg0) {
 
 
 s32 func_001952C0(u8 *arg0) {
-    Vec3 v;
+    f32 v[4];               /* (with its w) */
     f32 spCC[0x10];         /* (what is known: its address is handed on) */
     f32 spC8[0x10];         /* (what is known: its address is handed on) */
-    f32 spBC[0x10];         /* (what is known: its address is handed on) */
     f32 sp70[0x10];         /* (what is known: its address is handed on) */
     f32 temp_f0;
     f32 temp_f0_2;
@@ -978,16 +974,16 @@ s32 func_001952C0(u8 *arg0) {
         func_00190C50(sp70, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
         func_00190C50(sp70, sp70, D_002771E0.m[0]);
         temp_s1 = func_001982C0(FIELD(arg0, u32, 0x24), 0);
-        func_00191480(&v.x, (f32 *) arg0, sp70);
-        spBC[0] = 1.0f / spBC[0];
-        (*(s64 *)PS2_SPR(0x70000028)) = ((s64)(*(u32 *)spBC) << 0x20) | ((((temp_s1 >> 0x18) & 0xFF) << 0x18) | (((temp_s1 & 0xFF) << 0x10) | (((temp_s1 >> 0x10) & 0xFF) | (((temp_s1 >> 8) & 0xFF) << 8))));
-        temp_f1 = spBC[0];
+        func_00191480(v, (f32 *) arg0, sp70);
+        v[3] = 1.0f / v[3];
+        (*(s64 *)PS2_SPR(0x70000028)) = ((s64)(*(u32 *)&v[3]) << 0x20) | ((((temp_s1 >> 0x18) & 0xFF) << 0x18) | (((temp_s1 & 0xFF) << 0x10) | (((temp_s1 >> 0x10) & 0xFF) | (((temp_s1 >> 8) & 0xFF) << 8))));
+        temp_f1 = v[3];
         spCC[0] = FIELD(arg0, f32, 0x30) * temp_f1;
         spC8[0] = FIELD(arg0, f32, 0x34) * temp_f1;
         (*(s64 *)PS2_SPR(0x70000030)) = (*(u32 *)spCC) | ((s64)(*(u32 *)spC8) << 0x20);
-        temp_f21 = func_00198230(v.x);
-        temp_f20 = func_00198250(v.y);
-        temp_f0 = func_00198290(v.z);
+        temp_f21 = func_00198230(v[0]);
+        temp_f20 = func_00198250(v[1]);
+        temp_f0 = func_00198290(v[2]);
         if (!(temp_f0 >= 2.1474836e9f)) {
             var_v1 = (s32)temp_f0;
         } else {
@@ -995,16 +991,16 @@ s32 func_001952C0(u8 *arg0) {
         }
         (*(s64 *)PS2_SPR(0x70000038)) = (((u64)((s64)(s64)var_v1 << 0x20) >> 0x20) << 0x20) | (((s32)((f32)D_00282154 + temp_f21) * 0x10) | (((s32)((f32)D_00282158 + temp_f20) * 0x10) << 0x10));
         temp_s1_2 = func_001982C0(FIELD(arg0, u32, 0x28), 0);
-        func_00191480(&v.x, (const f32 *)((u8 *)(u8 *)arg0 + 0xC), sp70);
-        spBC[0] = 1.0f / spBC[0];
-        (*(s64 *)PS2_SPR(0x70000040)) = ((s64)(*(u32 *)spBC) << 0x20) | ((((temp_s1_2 >> 0x18) & 0xFF) << 0x18) | (((temp_s1_2 & 0xFF) << 0x10) | (((temp_s1_2 >> 0x10) & 0xFF) | (((temp_s1_2 >> 8) & 0xFF) << 8))));
-        temp_f1_2 = spBC[0];
+        func_00191480(v, (const f32 *)((u8 *)(u8 *)arg0 + 0xC), sp70);
+        v[3] = 1.0f / v[3];
+        (*(s64 *)PS2_SPR(0x70000040)) = ((s64)(*(u32 *)&v[3]) << 0x20) | ((((temp_s1_2 >> 0x18) & 0xFF) << 0x18) | (((temp_s1_2 & 0xFF) << 0x10) | (((temp_s1_2 >> 0x10) & 0xFF) | (((temp_s1_2 >> 8) & 0xFF) << 8))));
+        temp_f1_2 = v[3];
         spCC[0] = FIELD(arg0, f32, 0x38) * temp_f1_2;
         spC8[0] = FIELD(arg0, f32, 0x3C) * temp_f1_2;
         (*(s64 *)PS2_SPR(0x70000048)) = (*(u32 *)spCC) | ((s64)(*(u32 *)spC8) << 0x20);
-        temp_f21_2 = func_00198230(v.x);
-        temp_f20_2 = func_00198250(v.y);
-        temp_f0_2 = func_00198290(v.z);
+        temp_f21_2 = func_00198230(v[0]);
+        temp_f20_2 = func_00198250(v[1]);
+        temp_f0_2 = func_00198290(v[2]);
         if (!(temp_f0_2 >= 2.1474836e9f)) {
             var_v1_2 = (s32)temp_f0_2;
         } else {
@@ -1012,16 +1008,16 @@ s32 func_001952C0(u8 *arg0) {
         }
         (*(s64 *)PS2_SPR(0x70000050)) = (((u64)((s64)(s64)var_v1_2 << 0x20) >> 0x20) << 0x20) | (((s32)((f32)D_00282154 + temp_f21_2) * 0x10) | (((s32)((f32)D_00282158 + temp_f20_2) * 0x10) << 0x10));
         temp_s1_3 = func_001982C0(FIELD(arg0, u32, 0x2C), 0);
-        func_00191480(&v.x, (const f32 *)((u8 *)(u8 *)arg0 + 0x18), sp70);
-        spBC[0] = 1.0f / spBC[0];
-        (*(s64 *)PS2_SPR(0x70000058)) = ((s64)(*(u32 *)spBC) << 0x20) | ((((temp_s1_3 >> 0x18) & 0xFF) << 0x18) | (((temp_s1_3 & 0xFF) << 0x10) | (((temp_s1_3 >> 0x10) & 0xFF) | (((temp_s1_3 >> 8) & 0xFF) << 8))));
-        temp_f1_3 = spBC[0];
+        func_00191480(v, (const f32 *)((u8 *)(u8 *)arg0 + 0x18), sp70);
+        v[3] = 1.0f / v[3];
+        (*(s64 *)PS2_SPR(0x70000058)) = ((s64)(*(u32 *)&v[3]) << 0x20) | ((((temp_s1_3 >> 0x18) & 0xFF) << 0x18) | (((temp_s1_3 & 0xFF) << 0x10) | (((temp_s1_3 >> 0x10) & 0xFF) | (((temp_s1_3 >> 8) & 0xFF) << 8))));
+        temp_f1_3 = v[3];
         spCC[0] = FIELD(arg0, f32, 0x40) * temp_f1_3;
         spC8[0] = FIELD(arg0, f32, 0x44) * temp_f1_3;
         (*(s64 *)PS2_SPR(0x70000060)) = (*(u32 *)spCC) | ((s64)(*(u32 *)spC8) << 0x20);
-        temp_f21_3 = func_00198230(v.x);
-        temp_f20_3 = func_00198250(v.y);
-        temp_f0_3 = func_00198290(v.z);
+        temp_f21_3 = func_00198230(v[0]);
+        temp_f20_3 = func_00198250(v[1]);
+        temp_f0_3 = func_00198290(v[2]);
         if (!(temp_f0_3 >= 2.1474836e9f)) {
             var_v1_3 = (s32)temp_f0_3;
         } else {
@@ -1040,16 +1036,7 @@ s32 func_00196C10(void) {
 
 
 void func_0019A410(u8 *arg0, s32 arg1, s32 arg2) {
-    Vec3 v;
-    s32 sp6C;
-    f32 sp68;
-    f32 sp64;
-    f32 sp60;
-    s32 sp5C;
-    f32 sp58;
-    f32 sp54;
-    f32 sp50;
-    s32 sp4C;
+    f32 v[12];              /* three points with their w */
     Mat44 *var_a3;
     Mat44 *var_a3_2;
     f32 temp_v1;
@@ -1109,19 +1096,19 @@ void func_0019A410(u8 *arg0, s32 arg1, s32 arg2) {
         }
         var_a4 += 1;
     } while (var_a4 < 0x20);
-    sp4C = 0x3F800000;
-    sp5C = 0x3F800000;
-    sp6C = 0x3F800000;
-    v.x = -*D_00276694;
-    v.y = -D_00276698;
-    v.z = -D_0027669C;
-    sp50 = *D_00276708;
-    sp54 = D_0027670C;
-    sp58 = D_00276710;
-    sp60 = *D_00276770;
-    sp64 = D_00276774;
-    sp68 = D_00276778;
-    func_00198FD0((f32 *)((u8 *)temp_v0 + 0xC0), (f32 *)((u8 *)temp_v0 + 0xF0), (f32 *)PS2_SPR(0x70003F40), &v.x);
+    v[3] = 1.0f;
+    v[7] = 1.0f;
+    v[11] = 1.0f;
+    v[0] = -*D_00276694;
+    v[1] = -D_00276698;
+    v[2] = -D_0027669C;
+    v[4] = *D_00276708;
+    v[5] = D_0027670C;
+    v[6] = D_00276710;
+    v[8] = *D_00276770;
+    v[9] = D_00276774;
+    v[10] = D_00276778;
+    func_00198FD0((f32 *)((u8 *)temp_v0 + 0xC0), (f32 *)((u8 *)temp_v0 + 0xF0), (f32 *)PS2_SPR(0x70003F40), v);
     func_001991F0((f32 *)((u8 *)temp_v0 + 0x100), FIELD(FIELD(arg0, u8 *, 0x4C), f32, 0x24));
     FIELD(temp_v0, s32, 0xF60) = (s32)(arg1 | 0x15000000);
     FIELD(temp_v0, s32, 0xF64) = 0;
@@ -1131,16 +1118,7 @@ void func_0019A410(u8 *arg0, s32 arg1, s32 arg2) {
 
 
 void func_0019ADA0(u8 *arg0, s32 arg1, s32 arg2) {
-    Vec3 v;
-    s32 sp6C;
-    f32 sp68;
-    f32 sp64;
-    f32 sp60;
-    s32 sp5C;
-    f32 sp58;
-    f32 sp54;
-    f32 sp50;
-    s32 sp4C;
+    f32 v[12];              /* three points with their w */
     Mat44 *var_a3;
     Mat44 *var_a3_2;
     f32 temp_v1;
@@ -1204,19 +1182,19 @@ void func_0019ADA0(u8 *arg0, s32 arg1, s32 arg2) {
         }
         var_a4 += 1;
     } while (var_a4 < 0x20);
-    sp4C = 0x3F800000;
-    sp5C = 0x3F800000;
-    sp6C = 0x3F800000;
-    v.x = -*D_00276694;
-    v.y = -D_00276698;
-    v.z = -D_0027669C;
-    sp50 = *D_00276708;
-    sp54 = D_0027670C;
-    sp58 = D_00276710;
-    sp60 = *D_00276770;
-    sp64 = D_00276774;
-    sp68 = D_00276778;
-    func_00198FD0((f32 *)((u8 *)temp_v0 + 0xD0), (f32 *)((u8 *)temp_v0 + 0x100), (f32 *)PS2_SPR(0x70003F40), &v.x);
+    v[3] = 1.0f;
+    v[7] = 1.0f;
+    v[11] = 1.0f;
+    v[0] = -*D_00276694;
+    v[1] = -D_00276698;
+    v[2] = -D_0027669C;
+    v[4] = *D_00276708;
+    v[5] = D_0027670C;
+    v[6] = D_00276710;
+    v[8] = *D_00276770;
+    v[9] = D_00276774;
+    v[10] = D_00276778;
+    func_00198FD0((f32 *)((u8 *)temp_v0 + 0xD0), (f32 *)((u8 *)temp_v0 + 0x100), (f32 *)PS2_SPR(0x70003F40), v);
     func_001991F0((f32 *)((u8 *)temp_v0 + 0x110), FIELD(FIELD(arg0, u8 *, 0x4C), f32, 0x24));
     FIELD(temp_v0, s32, 0xF70) = (s32)(arg1 | 0x15000000);
     FIELD(temp_v0, s32, 0xF74) = 0;
@@ -1226,16 +1204,7 @@ void func_0019ADA0(u8 *arg0, s32 arg1, s32 arg2) {
 
 
 void func_0019BB50(u8 *arg0, s32 arg1, s32 arg2) {
-    Vec3 v;
-    s32 sp6C;
-    f32 sp68;
-    f32 sp64;
-    f32 sp60;
-    s32 sp5C;
-    f32 sp58;
-    f32 sp54;
-    f32 sp50;
-    s32 sp4C;
+    f32 v[12];              /* three points with their w */
     Mat44 *var_a3;
     Mat44 *var_a3_2;
     f32 temp_v1;
@@ -1296,19 +1265,19 @@ void func_0019BB50(u8 *arg0, s32 arg1, s32 arg2) {
         var_a4 += 1;
     } while (var_a4 < 0x20);
     func_00199430((f32 *)((u8 *)temp_v0 + 0xC0));
-    sp4C = 0x3F800000;
-    sp5C = 0x3F800000;
-    sp6C = 0x3F800000;
-    v.x = -*D_00276694;
-    v.y = -D_00276698;
-    v.z = -D_0027669C;
-    sp50 = *D_00276708;
-    sp54 = D_0027670C;
-    sp58 = D_00276710;
-    sp60 = *D_00276770;
-    sp64 = D_00276774;
-    sp68 = D_00276778;
-    func_00198FD0((f32 *)((u8 *)temp_v0 + 0xF0), (f32 *)((u8 *)temp_v0 + 0x120), (f32 *)PS2_SPR(0x70003F40), &v.x);
+    v[3] = 1.0f;
+    v[7] = 1.0f;
+    v[11] = 1.0f;
+    v[0] = -*D_00276694;
+    v[1] = -D_00276698;
+    v[2] = -D_0027669C;
+    v[4] = *D_00276708;
+    v[5] = D_0027670C;
+    v[6] = D_00276710;
+    v[8] = *D_00276770;
+    v[9] = D_00276774;
+    v[10] = D_00276778;
+    func_00198FD0((f32 *)((u8 *)temp_v0 + 0xF0), (f32 *)((u8 *)temp_v0 + 0x120), (f32 *)PS2_SPR(0x70003F40), v);
     func_001991F0((f32 *)((u8 *)temp_v0 + 0x130), FIELD(FIELD(arg0, u8 *, 0x4C), f32, 0x24));
     FIELD(temp_v0, s32, 0xF90) = (s32)(arg1 | 0x15000000);
     FIELD(temp_v0, s32, 0xF94) = 0;

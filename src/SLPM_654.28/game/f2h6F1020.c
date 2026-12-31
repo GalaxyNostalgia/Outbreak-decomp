@@ -3492,7 +3492,7 @@ void F2_func_006F8C80(Npc *arg0) {
         func_005403E0(0x5D, 1);
         arg0->unkFD4 = 0x65C;
         FIELD(arg0, s16, 0xFF2) = 0;
-        arg0->unk113D[0x12] = 1;
+        arg0->unk1155 = 1;
         arg0->unkFCC = 1;
         arg0->unkFB7 = 0xFF;
         if (!(arg0->unkBA0 & 0x08000000)) {
@@ -4976,16 +4976,16 @@ s32 func_0068B1B0(Npc *n) {
 
     FIELD(frame, u8, 0x7F) = 0;
     temp_s0 = &D_00476DD0[n->unk1020 - 1];
-    n->unk1156[2] = (u8)temp_s0->unkAD0;
-    if (func_005519C0(n->unk1156[2], (frame + 0x7F), (frame + 0x7E), (frame + 0x7D)) == 1) {
+    n->unk1154 = (u8)temp_s0->unkAD0;
+    if (func_005519C0(n->unk1154, (frame + 0x7F), (frame + 0x7E), (frame + 0x7D)) == 1) {
         if (FIELD(frame, u8, 0x7F) != 0) {
-            if ((func_00652AC0((s32)n->slot, (s32)FIELD(frame, u8, 0x7E)) >= 0) && (func_005CD0B0(FIELD(n, s8, 0x1E2), (s8)n->unk1156[2]) == 1)) {
+            if ((func_00652AC0((s32)n->slot, (s32)FIELD(frame, u8, 0x7E)) >= 0) && (func_005CD0B0(FIELD(n, s8, 0x1E2), (s8)n->unk1154) == 1)) {
                 n->unkFCF = 6;
                 n->unk31[1] = 0xFF;
                 n->unkFDC[0] = temp_s0->unk38[0];
                 n->unkFDC[1] = temp_s0->unk38[1];
                 n->unkFDC[2] = temp_s0->unk38[2];
-                func_00551550(n->unk1156[2], (Thing *) n, n->unkFDC, (s32 *)(frame + 0x78), 0);
+                func_00551550(n->unk1154, (Thing *) n, n->unkFDC, (s32 *)(frame + 0x78), 0);
                 n->unkFF4 = (u16)FIELD(frame, s32, 0x78);
                 if (FIELD(frame, u8, 0x7F) != 0) {
                     func_005F4B70(n->slot, FIELD(frame, u8, 0x7E), 0);
@@ -5012,12 +5012,12 @@ s32 func_0068B1B0(Npc *n) {
         n->unkFDC[0] = temp_s0->unk38[0];
         n->unkFDC[1] = temp_s0->unk38[1];
         n->unkFDC[2] = temp_s0->unk38[2];
-        func_00551550(n->unk1156[2], (Thing *) n, n->unkFDC, (s32 *)(frame + 0x74), (s32)temp_s0->unkAD1);
+        func_00551550(n->unk1154, (Thing *) n, n->unkFDC, (s32 *)(frame + 0x74), (s32)temp_s0->unkAD1);
         n->unkFF4 = (u16)FIELD(frame, s32, 0x74);
         FIELD((frame + 0x68), f32, 0) = temp_s0->unk38[0];
         FIELD((frame + 0x68), f32, 4) = (f32)temp_s0->unk38[1];
         FIELD((frame + 0x68), f32, 8) = (f32)temp_s0->unk38[2];
-        func_00551550(n->unk1156[2], (Thing *) n, (f32 *)(frame + 0x68), (s32 *)(frame + 0x74), (s32)temp_s0->unkAD1);
+        func_00551550(n->unk1154, (Thing *) n, (f32 *)(frame + 0x68), (s32 *)(frame + 0x74), (s32)temp_s0->unkAD1);
         FIELD((frame + 0x58), s64, 0) = FIELD((frame + 0x68), s64, 0);
         FIELD((frame + 0x58), f32, 8) = (f32)FIELD((frame + 0x68), f32, 8);
         func_00347240((f32 *)(frame + 0x58), n->unkFF4, 160.0f);

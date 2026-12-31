@@ -790,12 +790,12 @@ void func_00690910(Npc *n) {
             n->visible = 1;
         }
         n->unkFD0[2] += 1;
-        n->unk1156[9] = 1;
+        n->unk1163[0] = 1;
         break;
     case 1:
         temp_a1 = n->unk4[1] + 0x1A;
         if ((1 << (temp_a1 & 0x1F)) & FIELD(((u8 *)(u8 *)&D_0048AC10 + ((temp_a1 >> 5) * 4)), s32, 0)) {
-            n->unk1156[9] = 0;
+            n->unk1163[0] = 0;
             if (n->unkBB4 == 0x65) {
                 var_v1 = n->unkFD0[2] + 1;
 block_33:
@@ -805,7 +805,7 @@ block_33:
                 n->unkFD4 = (s16)FIELD(temp_v1, u16, 0x54);
                 FIELD(n, u16, 0xFF2) = (u16)FIELD(temp_v1, u16, 0x56);
                 FIELD(n, u16, 0xFF2) = 0;
-                n->unk113D[0x12] = 1;
+                n->unk1155 = 1;
                 n->unkFCC = 1;
                 n->unkFB7 = 0xFF;
                 if (!(n->unkBA0 & 0x08000000)) {
@@ -864,7 +864,7 @@ block_33:
             n->unkFB7 = 0;
             n->visible = 1;
         }
-        n->unk1156[9] = 1;
+        n->unk1163[0] = 1;
         break;
     case 4:
         var_v1 = 3;
@@ -1103,7 +1103,7 @@ void func_00692480(Npc *n) {
     n->unk31[1] = 0xFF;
     n->unkFD4 = 0x65B;
     FIELD(n, s16, 0xFF2) = 0;
-    n->unk113D[0x12] = 1;
+    n->unk1155 = 1;
     n->unkFCC = 1;
     n->unkFB7 = 0xFF;
     if (!(n->unkBA0 & 0x08000000)) {
@@ -1406,7 +1406,7 @@ void func_00693040(Npc *n) {
     case 0:
         n->unkFD4 = 0x64D;
         FIELD(n, s16, 0xFF2) = 0;
-        n->unk113D[0x12] = 1;
+        n->unk1155 = 1;
         n->unkFCC = 1;
         n->unkFB7 = 0xFF;
         if (!(n->unkBA0 & 0x08000000)) {
@@ -1429,7 +1429,7 @@ void func_00693040(Npc *n) {
         if ((s8)n->unkFCC == 0) {
             n->unkFD4 = 0x64D;
             FIELD(n, s16, 0xFF2) = 0;
-            n->unk113D[0x12] = 1;
+            n->unk1155 = 1;
             n->unkFCC = 1;
             n->unkFB7 = 0xFF;
             if (!(n->unkBA0 & 0x08000000)) {

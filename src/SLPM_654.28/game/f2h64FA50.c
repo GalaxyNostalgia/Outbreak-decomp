@@ -5932,7 +5932,7 @@ s32 func_00651EF0(void) {
             temp_s3->unkFB7 = 0x10;
             func_0018D630((s8 *) temp_s3->unkC84, (s8 *) var_s2->unk4C, 4);
             func_00635390((DrawObjFull *) temp_s3, var_s2->item);
-            temp_s3->unk1156[8] = 0;
+            temp_s3->unk1162 = 0;
             if (var_s2->flags2 & 0x10) {
                 var_s2->flags |= 0x10;
             }
@@ -5956,7 +5956,7 @@ s32 func_00651EF0(void) {
             temp_s3->unk1134[2] = var_s2->unk48[2];
             temp_s3->unk1134[3] = var_s2->unk48[3];
             temp_s3->unk1020 = (u8)var_s2->unk24;
-            temp_s3->unk1156[2] = var_s2->unk21;
+            temp_s3->unk1154 = var_s2->unk21;
             if (temp_s3->unk1E2 == D_00306590.unk1C) {
                 temp_s3->visible = 1;
             } else {
@@ -6046,7 +6046,7 @@ block_63:
             if (temp_s3->unk544 > 0) {
                 if (var_s2->state == 2) {
                     var_v0_2 = 5;
-                    temp_s3->unk1156[2] = var_s2->unk21;
+                    temp_s3->unk1154 = var_s2->unk21;
                     temp_s3->visible = 0;
                     goto block_71;
                 }

@@ -88,7 +88,7 @@ void func_005BDFF0(DrawObjFull *o, MsgSetMove *m) {
             } else if (o->type == 1) {
                 o->unkB4[0] = o->unkB4[1] = o->unkB4[2] = D_006E2498[o->unkBB4].scale;
             } else {
-                o->unkB4[0] = o->unkB4[1] = o->unkB4[2] = D_00357500[o->kind].defs[GAME(o->unk54D, FIELD(o, u16, 0xBD2))].scale;
+                o->unkB4[0] = o->unkB4[1] = o->unkB4[2] = D_00357500[o->kind].defs[GAME(o->unk54D, FIELD((u8 *)o, u16, 0xBD2))].scale;
             }
             func_005A5FC0(o);
         }

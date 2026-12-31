@@ -2615,10 +2615,10 @@ s32 func_00832A70(DrawObjFull *obj) {
     }
     var_v0 = D_00476DD0->unk1075 == 5;
     if (var_v0 != 0) {
-        var_v0 = obj->unk1088 != 0;
+        var_v0 = obj->unk1084 != 0;
     }
     var_f20 = 0.0f;
-    if (((f32)F2_D_007F1EB9[obj->unk1077] + (f32)var_v0) != 0.0f) {
+    if (((f32)F2_D_007F1EB9[obj->unk1077_] + (f32)var_v0) != 0.0f) {
         var_f20 = 30.0f;
     }
     if ((f32)((s32)(func_001ADEF0(1) & 0xFFFF) % 100) < var_f20) {

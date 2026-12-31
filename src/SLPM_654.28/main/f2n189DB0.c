@@ -226,7 +226,6 @@ void func_001A96D0(void) {
 
 void func_001B2400(u32 arg0, f32 fparg0) {
     u8 frame[0xE0];
-    Vec3 v;
     s32 var_v0;
     s32 var_v0_2;
     u32 var_s5;
@@ -240,12 +239,12 @@ void func_001B2400(u32 arg0, f32 fparg0) {
     var_v0 = 0 * 2;
     do {
         temp_a0 = D_00216930 + ((var_v0 + var_s5) * 8);
-        FIELD(&v.x, f32, 0) = FIELD(temp_a0, f32, 0);
-        FIELD(&v.x, f32, 4) = (f32)FIELD(temp_a0, f32, 4);
-        FIELD(&v.x, f32, 8) = (f32)FIELD(temp_a0, f32, 8);
-        v.x *= fparg0;
-        v.y *= fparg0;
-        v.z *= fparg0;
+        FIELD((f32 *)(frame + 0xC0), f32, 0) = FIELD(temp_a0, f32, 0);
+        FIELD((f32 *)(frame + 0xC0), f32, 4) = (f32)FIELD(temp_a0, f32, 4);
+        FIELD((f32 *)(frame + 0xC0), f32, 8) = (f32)FIELD(temp_a0, f32, 8);
+        FIELD(frame, f32, 0xC0) *= fparg0;
+        FIELD(frame, f32, 0xC4) *= fparg0;
+        FIELD(frame, f32, 0xC8) *= fparg0;
         FIELD((frame + 0xCC), f32, 0) = (f32)FIELD(temp_a0, f32, 0xC);
         FIELD((frame + 0xCC), f32, 4) = (f32)FIELD(temp_a0, f32, 0x10);
         FIELD((frame + 0xCC), f32, 8) = (f32)FIELD(temp_a0, f32, 0x14);
@@ -270,7 +269,7 @@ void func_001B2400(u32 arg0, f32 fparg0) {
             break;
         }
         FIELD(frame, s32, 0xDC) |= 0x7F7F7F;
-        func_00194960(&v.x);
+        func_00194960((f32 *)(frame + 0xC0));
         var_s5 += 1;
         var_v0 = var_s5 * 2;
     } while (var_s5 < 3);

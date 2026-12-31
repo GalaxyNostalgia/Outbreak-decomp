@@ -192,9 +192,9 @@ typedef struct Thing {
 #endif
     s8 unkC20; /* 0xC20 */
     s8 unkC21; /* 0xC21 */
+    F2_ONLY(u8 unkC22_;)
     s8 unkC22; /* 0xC22 */
     s8 unkC23; /* 0xC23 */
-    F2_ONLY(u8 unkC24_;)
     u8 unkC24; /* 0xC24 */
     s8 unkC25; /* 0xC25 */
     u8 unkC26; /* 0xC26 */

@@ -311,14 +311,14 @@ block_33:
                     var_s1 = 0;
                 }
                 if (var_s1 != 0) {
-                    if ((D_00476DD0->unk1075 == 5) && (obj->unk1088 != 0)) {
+                    if ((D_00476DD0->unk1075 == 5) && (obj->unk1084 != 0)) {
                         func_00823340(obj, 0xA);
                         obj->unkFFC[3] = (var_s1 & 0xFF) - 1;
                         return;
                     }
                     if (FIELD(obj, u16, 0x10D4) == 0) {
                         temp_s0 = var_s1 & 0xFF;
-                        if ((f32)((s32)(func_001ADEF0(1) & 0xFFFF) % 100) < (f32)FIELD((((((temp_s0 != 1) ? 0 : 1) & 0xFF & 0xFF) * 3) + &F2_D_007F1EB0[obj->unk1077]), s8, 0)) {
+                        if ((f32)((s32)(func_001ADEF0(1) & 0xFFFF) % 100) < (f32)FIELD((((((temp_s0 != 1) ? 0 : 1) & 0xFF & 0xFF) * 3) + &F2_D_007F1EB0[obj->unk1077_]), s8, 0)) {
                             func_00823340(obj, 0xA);
                             obj->unkFFC[3] = temp_s0 - 1;
                             return;
@@ -362,9 +362,9 @@ block_63:
                 }
             }
             if ((obj->unk109A == 0) || (obj->unk1E2 != D_00476DD0->unk1E2) || (obj->unk109A = 0, obj->unk1096 = 0x20, (func_00823780(obj) == 0))) {
-                if ((FIELD(obj, u16, 0x10B2) == 0) && (obj->unk1E2 == D_00476DD0->unk1E2) && ((f32)((s32)(func_001ADEF0(1) & 0xFFFF) % 100) < (f32)F2_D_007F1EB6[obj->unk1077])) {
+                if ((FIELD(obj, u16, 0x10B2) == 0) && (obj->unk1E2 == D_00476DD0->unk1E2) && ((f32)((s32)(func_001ADEF0(1) & 0xFFFF) % 100) < (f32)F2_D_007F1EB6[obj->unk1077_])) {
                     FIELD(obj, u16, 0x10AA) = 0;
-                    obj->unk1090_ = F2_func_007E6EF0(obj);
+                    obj->unk108C = F2_func_007E6EF0(obj);
                     func_00823340(obj, 0xC);
                     return;
                 }
@@ -2553,7 +2553,7 @@ block_31:
         if (FIELD(D_00476DD0, u8, 0x1098) != FIELD(D_00476DD0, u8, 0x1099)) {
             return 1;
         }
-        if (D_00476DD0->unk107E != D_00476DD0->unk107F) {
+        if (D_00476DD0->unk107A != D_00476DD0->unk107B) {
             return 1;
         }
         var_v0_5 = mask & 4;
@@ -2565,7 +2565,7 @@ block_37:
         if (FIELD(obj, u8, 0x1098) != FIELD(obj, u8, 0x1099)) {
             return 1;
         }
-        if (obj->unk107E != obj->unk107F) {
+        if (obj->unk107A != obj->unk107B) {
             return 1;
         }
         var_v0_6 = mask & 8;
@@ -2574,7 +2574,7 @@ block_37:
 block_43:
     var_v0_7 = mask & 0x10;
     if (var_v0_6 != 0) {
-        if ((obj->unk1083 == 0) && (obj->unk1082 != 0)) {
+        if ((obj->unk107F == 0) && (obj->unk107E != 0)) {
             return 1;
         }
         var_v0_7 = mask & 0x10;

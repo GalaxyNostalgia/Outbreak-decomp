@@ -133,7 +133,7 @@ s32 func_006B4A00(u32 flags, s32 id) {
         if (flags & 0xC02) {
             return 1;
         }
-        if (id >= 0x9C && id < 0xA0) {
+        if (id >= GAME(0x9C, 0x9B) && id < 0xA0) {
             return 1;
         }
         if (id == 0x72) {
@@ -229,7 +229,7 @@ s32 func_006B4AE0(s32 id) {
     if ((id >= 0x198 && id < 0x19B) || id == 0x136 || id == 0x137 || (id >= 0x13A && id < 0x13E)) {
         return 1;
     }
-    if (id >= 0x9C && id < 0xA0) {
+    if (id >= GAME(0x9C, 0x9B) && id < 0xA0) {
         return 1;
     }
     if (id == 0x72) {

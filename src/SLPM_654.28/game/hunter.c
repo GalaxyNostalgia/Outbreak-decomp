@@ -1282,6 +1282,7 @@ void func_0057B4E0(Thing *t) {
         if (ENDED(t, 1.0f)) { \
             func_0057D650(t, 1, 3); \
         } else if ((t)->unkB1E == 1 && func_00579C10(t) != 0) { \
+            F2_ONLY((t)->unkC94 |= 0x2000;) \
             func_0057D650(t, 2, held); \
         } \
         break; \
@@ -2926,7 +2927,6 @@ s32 func_0057E3E0(Thing *t) {
 #else       /* (File 2: a first draft, made and tested by tools/dev/f2auto.py) */
 s32 func_0057E3E0(Thing *t) {
     s32 sp3C[0x10];         /* (what is known: its address is handed on) */
-    f32 sp34;
     f32 sp30[0x10];         /* (what is known: its address is handed on) */
     f32 temp_f1;
     s32 temp_a2;
@@ -2988,7 +2988,7 @@ s32 func_0057E3E0(Thing *t) {
             FIELD(sp30, f32, 0) = FIELD(temp_a3, f32, 0x38);
             FIELD(sp30, f32, 4) = (f32) FIELD(temp_a3, f32, 0x3C);
             FIELD(sp30, f32, 8) = (f32) FIELD(temp_a3, f32, 0x40);
-            sp34 = t->pos[1];
+            sp30[1] = t->pos[1];
             func_00549860(t->pos, sp30, 0x20FFFF, 0, sp3C);
             if (sp3C[0] & 0x48) {
                 func_0057D650(t, 1U, 6U);

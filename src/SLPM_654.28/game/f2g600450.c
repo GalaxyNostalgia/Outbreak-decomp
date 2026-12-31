@@ -130,10 +130,10 @@ void func_005F46A0(Npc *n) {
         n->unkFDC[0] = n->unk38[0];
         n->unkFDC[1] = n->unk38[1];
         n->unkFDC[2] = n->unk38[2];
-        func_00551550(n->unk1156[2], (Thing *) n, n->unkFDC, (s32 *)(frame + 0x38), 0);
+        func_00551550(n->unk1154, (Thing *) n, n->unkFDC, (s32 *)(frame + 0x38), 0);
         n->unkFF4 = (u16)FIELD(frame, s32, 0x38);
         n->unkFD0[0] += 1;
-        if ((s32)n->unk1156[2] >= 0x10) {
+        if ((s32)n->unk1154 >= 0x10) {
             temp_v0 = &D_00476DD0[n->unk1020 - 1];
             n->unkFDC[0] = temp_v0->unk38[0];
             n->unkFDC[1] = temp_v0->unk38[1];
@@ -147,7 +147,7 @@ void func_005F46A0(Npc *n) {
             return;
         }
         n->unkBA0 &= 0xF7FFFFFF;
-        if ((s32)n->unk1156[2] < 0x10) {
+        if ((s32)n->unk1154 < 0x10) {
             if (!(func_00634380((DrawObjFull *) n, n->unkFDC) >= 20.0f) || (n->unk1E2 != D_00476DD0[n->unk1020 - 1].unk1E2)) {
                 if (n->unkFB7 != 1) {
                     if (!(n->unkBA0 & 0x08000000)) {
@@ -232,10 +232,10 @@ void func_005F46A0(Npc *n) {
     case 3:
         if ((func_001AF510() != 1) || (func_0064FD50(1, (s32)n->slot) != 0)) {
             FIELD(frame, u8, 0x3F) = 0;
-            if (func_005519C0(n->unk1156[2], (frame + 0x3F), (frame + 0x3E), (frame + 0x3D)) == 1) {
+            if (func_005519C0(n->unk1154, (frame + 0x3F), (frame + 0x3E), (frame + 0x3D)) == 1) {
                 if (FIELD(frame, u8, 0x3F) != 0) {
                     n->unkFD0[0] = 3;
-                    n->unk1156[2] = FIELD(frame, u8, 0x3D);
+                    n->unk1154 = FIELD(frame, u8, 0x3D);
                     n->unk1E2 = (u16)FIELD(frame, u8, 0x3E);
                     func_005F4B70(n->slot, FIELD(frame, u8, 0x3E), 4);
                     func_005F4BD0(n, 2);

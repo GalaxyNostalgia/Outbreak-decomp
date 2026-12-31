@@ -3864,8 +3864,8 @@ void func_00689980(Thing *t, EnemySet *e) {
     t->unkBDC = D_006F7960[e->unk54][func_001ADEF0(0) & 0xFFFF & 7];
     t->unkC20 = 1;
     t->unkC21 = 1;
+    t->unkC22 = 0;
     t->unkC23 = 0;
-    t->unkC24_ = 0;
     t->unkC24 = D_006F7AE0[t->kind];
     t->unkC27 = e->unk55;
     t->unkC28 = e->unk56;

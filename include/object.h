@@ -435,7 +435,9 @@ typedef struct DrawObjFull {
     s8 unk1074;         /* 0x1074 */
     u8 unk1075;         /* 0x1075 */
     u8 unk1076;         /* 0x1076: unk1075 last frame */
+    F2_ONLY(u8 unk1077_;)
     u8 unk1077;         /* 0x1077: in danger (by D_00838CD0) */
+    F2_ONLY(u8 unk1078_[3];)
     u8 unk1078;         /* 0x1078: func_005C6170's */
     u8 unk1079;         /* 0x1079: unk1078 last frame */
     u8 unk107A;         /* 0x107A: func_005C6240's */
@@ -451,11 +453,11 @@ typedef struct DrawObjFull {
     u16 unk1086;        /* 0x1086 */
     u16 unk1088;        /* 0x1088 */
     u16 unk108A;        /* 0x108A */
-    u8 unk108C[4];
 #ifdef VERSION_F2
-    u8 unk1090_;
+    u8 unk108C;
     u8 unk1090;
 #else
+    u8 unk108C[4];
     s32 unk1090;        /* 0x1090: (partners) an item (func_00835C50's, or ours in hand) */
 #endif
     u8 unk1094;         /* 0x1094: (partners) where the item is */
@@ -525,13 +527,23 @@ typedef struct Npc {
     u8 unk1139;         /* 0x1139: its argument */
     u8 unk113A[2];
     u8 unk113C;         /* 0x113C */
-    u8 unk113D[0x1150 - 0x113D];
+    u8 unk113D[0x1150 - 0x113D - GAME(0, 1)];
+    F2_ONLY(u8 unk1155;)
     s32 unk1150;        /* 0x1150 */
+    F2_ONLY(s32 unk1154_;)
     u8 unk1154;         /* 0x1154 */
+#ifndef VERSION_F2
     u8 unk1155;         /* 0x1155 */
-    u8 unk1156[0x1162 - 0x1156];
+    u8 unk1156[6];
+#endif
+    u8 unk115C;         /* 0x115C */
+#ifndef VERSION_F2
+    u8 unk115D;
+#endif
+    s16 unk115E;        /* 0x115E */
+    u8 unk1160[2];
     s8 unk1162;         /* 0x1162 */
-    u8 unk1163[0x1170 - 0x1163 - GAME(0, 8)];
+    u8 unk1163[0x1170 - 0x1163 - GAME(0, 4)];
 } Npc;                  /* 0x1170 */
 
 #endif

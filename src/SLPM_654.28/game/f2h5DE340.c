@@ -3447,7 +3447,7 @@ void func_005F3B60(Npc *n) {
             if (temp_v0_3 != 0) {
                 n->unkFD4 = (s16)temp_v0_3;
                 FIELD(n, u16, 0xFF2) = (u16)FIELD(temp_s0, u16, 0x56);
-                n->unk113D[0x12] = 1;
+                n->unk1155 = 1;
                 n->unkFCC = 1;
                 n->unkFB7 = 0xFF;
                 if (!(n->unkBA0 & 0x08000000)) {
@@ -3479,7 +3479,7 @@ block_19:
             if ((s8)n->unkFCC == 0) {
                 n->unkFD4 = (s16)FIELD(temp_s0, u16, 0x54);
                 FIELD(n, u16, 0xFF2) = (u16)FIELD(temp_s0, u16, 0x56);
-                n->unk113D[0x12] = 1;
+                n->unk1155 = 1;
                 n->unkFCC = 1;
                 n->unkFB7 = 0xFF;
                 if (!(n->unkBA0 & 0x08000000)) {

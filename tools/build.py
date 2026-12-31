@@ -121,6 +121,8 @@ def moved_(text):
                 MOVED.setdefault(kind, []).append((int(a, 16), int(b, 16)))
     def at(kind, off):
         d = 0
+        if kind == "char" and off >= 0x10E0:                            # (longer than a player: an NPC under a character's type)
+            kind = "npc"
         for start, by in MOVED[kind]:
             if off >= start:
                 d = by

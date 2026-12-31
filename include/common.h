@@ -15,7 +15,11 @@ typedef float f32;
    128-bit integer; 32-bit x86 doesn't, so on PC a quadword is a 16-byte struct and code that
    clears one writes U128_ZERO. */
 #ifdef PLATFORM_PC
+#ifdef VERSION_F2
+typedef struct { u64 lo, hi; } __attribute__((packed, aligned(4), may_alias)) u128;     /* (the drafts copy with it from anywhere) */
+#else
 typedef struct { u64 lo, hi; } __attribute__((aligned(16))) u128;
+#endif
 #define U128_ZERO ((u128){0, 0})
 #else
 typedef unsigned __int128 u128;

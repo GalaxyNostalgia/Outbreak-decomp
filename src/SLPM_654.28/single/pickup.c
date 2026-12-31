@@ -192,7 +192,7 @@ s8 func_00833530(DrawObjFull *obj, u8 item, u8 *out) {
     if (obj->unkB98 == 6) {
         for (i = 0; i < 4; i++) {
             if (obj->unkC84[i] != 0) {
-                u8 *p = &FIELD(obj, u8, 0xC89 + i);
+                u8 *p = &FIELD(obj, u8, GAME(0xC89, 0xC99) + i);
                 if (func_00583E30(*p)->unk15[0] <= 0) {
                     if (bag + SIZE(*p) >= size) {
                         return 2;

@@ -1905,7 +1905,7 @@ void func_00605140(Thing *t, DrawObjFull *o, u32 d, u8 c, u8 npc, u8 i, f32 k) {
     s32 v;
     f32 like, whose;
     u8 f;
-    s16 *sum = (s16 *)((u8 *)t + 0xBF8) + npc * 10 + i;
+    s16 *sum = (s16 *)((u8 *)t + GAME(0xBF8, 0xC00)) + npc * 10 + i;
 
     if (base < 0) {
         base = 1;
@@ -2041,7 +2041,7 @@ void func_00604D40(Thing *t, DrawObjFull *o, u32 c, f32 *pos, s32 npc, u8 i, f32
                         var_a2 = (s32)(temp_f0 - 2.1474836e9f) | 0x80000000;
                     }
                     func_00605140(t, o, (u32)var_a2, t->unkC89, (u8)npc, i, 1.0f);
-                    if (t->unkC24_ & ((npc & 0xFF) + 1)) {
+                    if (t->unkC23 & ((npc & 0xFF) + 1)) {
                         if (D_0023BF08 < o->unk544) {
                             D_0023BF00 = (s8)npc;
                             D_0023BEFC = (s8)i;
@@ -6728,8 +6728,8 @@ block_13:
                         func_0034B7D0(8, (((temp_s1->unkB98 & 0xF) << 0xC) | (temp_s1->unkBB4 & 0xFFF)) & 0xFFFF, 0);
                     }
                     if (temp_s1->type == 0) {
-                        temp_s1->unk107B = 0;
-                        temp_s1->unk107A = 0;
+                        temp_s1->unk1078_[2] = 0;
+                        temp_s1->unk1078_[1] = 0;
                     }
                     if (FIELD(temp_s0, u8, 2) == 0) {
                         FIELD(temp_s0, s8, 0x1097) = 0;
@@ -6739,7 +6739,7 @@ block_13:
                         if (FIELD(temp_s0, u8, 2) != 0) {
                             return;
                         }
-                        temp_s1->unk107A = FIELD(temp_s0, u8, 3) + 1;
+                        temp_s1->unk1078_[1] = FIELD(temp_s0, u8, 3) + 1;
                         FIELD(temp_s0, s8, 0x1097) = (s8)(temp_s1->kind + 1);
                     }
                 }

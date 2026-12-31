@@ -3546,6 +3546,16 @@ void func_005AFD60(s32 id, f32 *m, f32 *ofs, s16 ang) {
     wound(id, m, ofs, ang);
 }
 
+/* The same in a size. */
+void F2_func_005B27F0(s32 id, f32 *m, f32 *ofs, s16 ang, f32 size) {
+    Obj250L *p = wound(id, m, ofs, ang);
+
+    if (p != NULL && size != 1.0f) {
+        p->unkB4[0] = p->unkB4[1] = p->unkB4[2] = size;
+        p->unk23E = 4;
+    }
+}
+
 /* The same in a size and a colour (rgb and how much of it). */
 void F2_func_005B2850(s32 id, f32 *m, f32 *ofs, s16 ang, u8 *colour, f32 size) {
     Obj250L *p = wound(id, m, ofs, ang);
@@ -3702,11 +3712,11 @@ block_10:
             func_005859B0((s8)o->kind, o->unkC88, 0x20);
         }
         if (o->isNpc != 0) {
-            func_005810E0(o->unk1090_, o->kind);
+            func_005810E0(o->unk108C, o->kind);
             func_005810E0(o->unk1090, o->kind);
             func_005810E0(o->unk1094, o->kind);
             func_005810E0(FIELD(o, u8, 0x10B6), o->kind);
-            o->unk1090_ = 0;
+            o->unk108C = 0;
             o->unk1090 = 0;
             o->unk1094 = 0;
             FIELD(o, u8, 0x10B6) = 0;

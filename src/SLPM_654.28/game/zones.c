@@ -322,7 +322,7 @@ void func_005921B0(Zone *z) {
         o->unkAB9 = D_006D6D70[z->u.climb.kind];
         o->unkABA = 1;
         ((u8 *)o)[0x102D] = z->u.climb.id2;
-        ((u8 *)o)[0x115C] = z->u.climb.room2;
+        ((u8 *)o)[GAME(0x115C, 0x1171)] = z->u.climb.room2;
         break;
     case 2:
         o->unkAD0 = z->u.climb.id;

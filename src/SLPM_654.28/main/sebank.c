@@ -1418,7 +1418,7 @@ F2_ONLY(extern u8 F2_D_00724131[];)
 
 #ifndef VERSION_F2
 void func_001B71C0(DrawObjFull *o, s32 se) {
-    if (o->type == 1 F2_ONLY(&& FIELD(o, u8, 0x1177) == 0)) {
+    if (o->type == 1 F2_ONLY(&& FIELD((u8 *)o, u8, 0x1177) == 0)) {
         func_001B7A70(0xD, se, 9 - o->kind, o->unk38, 1, 0, GAME(0, F2_D_00724131[o->unkBB4 * 0x14]));
     }
 }

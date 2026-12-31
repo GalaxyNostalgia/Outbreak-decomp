@@ -1625,7 +1625,7 @@ loop_8:
         goto loop_8;
     }
     var_v0_2 = 0 & 0xFF;
-    if (arg0->unk1077 == 2) {
+    if (arg0->unk1077_ == 2) {
         var_s4 = F2_func_007E7060(arg0, (s32) (frame + 0x78), temp_s3) & 0xFF;
         var_v0_2 = var_s4 & 0xFF;
     }
@@ -2277,7 +2277,7 @@ void F2_func_007E9290(DrawObjFull *arg0) {
         arg0->unk1034 = 0;
         FIELD(arg0, s32, 0x10C4) = -1;
         FIELD(arg0, s16, 0x10BA) = 0;
-        arg0->unk1077 = FIELD((D_00476DD0->unkB98 + (F2_D_007F1E70 + (arg0->unkB98 * 8))), u8, 0);
+        arg0->unk1077_ = FIELD((D_00476DD0->unkB98 + (F2_D_007F1E70 + (arg0->unkB98 * 8))), u8, 0);
         if (D_00306590.unkC != 0) {
             temp_v0 = ((s32)(func_001ADEF0(1) & 0xFFFF) % 7200) + 0x1C20;
             var_v1 = temp_v0 >> 1;
@@ -2387,7 +2387,7 @@ void F2_func_007E9620(void) {
         if (temp_a1[FIELD(D_00476DD0, u8, 0x1098)] != 0) {
             FIELD(temp_s1, s8, 0x1094) = 1;
         }
-        if (FIELD(&temp_a1[D_00476DD0->unk107E], u8, 4) != 0) {
+        if (FIELD(&temp_a1[D_00476DD0->unk107A], u8, 4) != 0) {
             FIELD(temp_s1, s8, 0x1094) = 1;
         }
         if (((D_00476DD0->unkBA0 & 1) || (D_00476DD0->unkBA0 & 2)) && (FIELD(temp_a1, u8, 8) != 0)) {
@@ -2636,12 +2636,12 @@ block_18:
             FIELD(arg0, u8, 0x10A1) = var_v0;
         }
     }
-    if (arg0->unk1078 == 0) {
+    if (arg0->unk1077 == 0) {
         memset((frame + 0x80), 0, 8U);
     } else {
         memcpy((frame + 0x80), (const void *)(FIELD(arg0, s32, 0x10D8) + 0x28), 8U);
     }
-    if (arg0->unk1079 == 0) {
+    if (arg0->unk1078_[0] == 0) {
         memset((frame + 0x88), 0, 8U);
     } else {
         memcpy((frame + 0x88), (const void *)(FIELD(arg0, s32, 0x10D8) + 0x30), 8U);
@@ -2663,7 +2663,7 @@ block_18:
         arg0->unk10C0[4] = 0x32;
     }
     temp_a1 = arg0->kind;
-    if ((D_00386110[temp_a1][D_00476DD0->kind].dist < (f32) 0x5DC) && (arg0->unk108A == 0) && (FIELD(D_00476DD0, u8, 0x10A2) != 0)) {
+    if ((D_00386110[temp_a1][D_00476DD0->kind].dist < (f32) 0x5DC) && (arg0->unk1086 == 0) && (FIELD(D_00476DD0, u8, 0x10A2) != 0)) {
         switch (D_00476DD0->unk1075) {
         case 1:
             if (!(arg0->unkBA0 & 8)) {
@@ -2690,13 +2690,13 @@ block_18:
                         var_s1 = 5;
                     }
                     if (F2_func_007EA580((u8 *)arg0, (u8 *)D_00476DD0, 0) != 0) {
-                        arg0->unk1088 = F2_D_007F1310[arg0->unkB98];
+                        arg0->unk1084 = F2_D_007F1310[arg0->unkB98];
                         FIELD(arg0, s8, 0x10A3) = 1;
                         memcpy(&arg0->unk10B8[4], (const void *)(FIELD(arg0, s32, 0x10D8) + 8), 8U);
                     }
                 }
 block_70:
-                arg0->unk108A = 0x5A;
+                arg0->unk1086 = 0x5A;
             }
             break;
         case 4:
@@ -2705,7 +2705,7 @@ block_70:
                 if (temp_v0 == 0) {
                     var_s1 = 6;
                     if (F2_func_007EA580((u8 *)arg0, (u8 *)D_00476DD0, 2) != 0) {
-                        arg0->unk1088 = F2_D_007F1310[arg0->unkB98];
+                        arg0->unk1084 = F2_D_007F1310[arg0->unkB98];
                         FIELD(arg0, s8, 0x10A3) = 1;
                         memcpy(&arg0->unk10B8[4], (const void *)(FIELD(arg0, s32, 0x10D8) + 0x18), 8U);
                     }
@@ -2719,7 +2719,7 @@ block_70:
                     var_s1 = 7;
                 }
                 if (F2_func_007EA580((u8 *)arg0, (u8 *)D_00476DD0, 1) != 0) {
-                    arg0->unk1088 = F2_D_007F1310[arg0->unkB98];
+                    arg0->unk1084 = F2_D_007F1310[arg0->unkB98];
                     FIELD(arg0, s8, 0x10A3) = 1;
                     memcpy(&arg0->unk10B8[4], (const void *)(FIELD(arg0, s32, 0x10D8) + 0x10), 8U);
                 }
@@ -2734,7 +2734,7 @@ block_70:
                         var_s1 = 8;
                     }
                     if (F2_func_007EA580((u8 *)arg0, (u8 *)D_00476DD0, 3) != 0) {
-                        arg0->unk1088 = F2_D_007F1310[arg0->unkB98];
+                        arg0->unk1084 = F2_D_007F1310[arg0->unkB98];
                         FIELD(arg0, s8, 0x10A3) = 1;
                         memcpy(&arg0->unk10B8[4], (const void *)(FIELD(arg0, s32, 0x10D8) + 0x20), 8U);
                     }
@@ -2744,7 +2744,7 @@ block_70:
             break;
         }
     }
-    if (arg0->unk1088 == 0) {
+    if (arg0->unk1084 == 0) {
         memset(&arg0->unk10B8[4], 0, 8U);
     }
     var_t6 = 0;
@@ -2756,8 +2756,8 @@ block_70:
     }
     var_t5 = 3;
     var_a4 = 0;
-    arg0->unk1083 = arg0->unk1082;
-    arg0->unk1082 = var_t6;
+    arg0->unk107F = arg0->unk107E;
+    arg0->unk107E = var_t6;
     while (var_a4 < (s32) var_t6) {
         temp_a6 = arg0->kind;
         temp_a5 = D_003840E0[temp_a6][var_a4];
@@ -2838,7 +2838,7 @@ block_106:
         var_s1 = 1;
     }
     if (arg0->unk54F == 0xB0) {
-        if ((arg0->unkB1E == 6) && (arg0->unk107B == 1)) {
+        if ((arg0->unkB1E == 6) && (arg0->unk1078_[2] == 1)) {
             var_s1 = 0x13;
         }
     }
@@ -2856,15 +2856,15 @@ block_106:
             FIELD(arg0, u16, 0x10C2) = 0U;
         }
     }
-    temp_v1_6 = arg0->unk1088;
+    temp_v1_6 = arg0->unk1084;
     if (temp_v1_6 != 0) {
-        arg0->unk1088 = temp_v1_6 - 1;
+        arg0->unk1084 = temp_v1_6 - 1;
     } else {
         FIELD(arg0, s8, 0x10A3) = 0;
     }
-    temp_v1_7 = arg0->unk108A;
+    temp_v1_7 = arg0->unk1086;
     if (temp_v1_7 != 0) {
-        arg0->unk108A = temp_v1_7 - 1;
+        arg0->unk1086 = temp_v1_7 - 1;
     }
     temp_v1_8 = FIELD(arg0, u16, 0x10A8);
     if (temp_v1_8 != 0) {
@@ -3152,7 +3152,7 @@ s32 F2_func_007ECFC0(DrawObjFull *arg0) {
     if (D_00476DD0->unk1E2 != arg0->unk1E2) {
         var_s1 = 1;
     }
-    if ((func_005C1570(arg0, arg0->unk1090_) & 0xFF) == 0xFF) {
+    if ((func_005C1570(arg0, arg0->unk108C) & 0xFF) == 0xFF) {
         var_s1 = 1;
     }
     if (var_s1 != 0) {
