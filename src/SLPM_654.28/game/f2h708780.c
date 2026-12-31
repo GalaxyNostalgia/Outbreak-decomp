@@ -4924,14 +4924,14 @@ void F2_func_007131C0(Npc *arg0) {
 
 
 void F2_func_00713260(Npc *arg0) {
-    Vec3 v;
+    Vec3 v_[2];
 
-    FIELD(&v.x, u128, 0) = (u128)FIELD(F2_D_00750E90, u128, 0);
-    FIELD(&v.x, s64, 0x10) = (s64)FIELD(F2_D_00750E90, s64, 0x10);
+    FIELD(&v_[0].x, u128, 0) = (u128)FIELD(F2_D_00750E90, u128, 0);
+    FIELD(&v_[0].x, s64, 0x10) = (s64)FIELD(F2_D_00750E90, s64, 0x10);
     arg0->unk54A |= 1;
-    arg0->goal[0] = v.x;
-    arg0->goal[1] = v.y;
-    arg0->goal[2] = v.z;
+    arg0->goal[0] = v_[0].x;
+    arg0->goal[1] = v_[0].y;
+    arg0->goal[2] = v_[0].z;
     func_0068AE50(arg0, arg0->goal);
     if (!(arg0->unkBA0 & 0x08000000)) {
         if (arg0->unkFB7 != 2) {

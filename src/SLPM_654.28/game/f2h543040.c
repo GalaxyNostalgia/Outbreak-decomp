@@ -519,7 +519,7 @@ block_4:
     FIELD(arg0, f32, 0x38) = (f32) FIELD(temp_a4, f32, 0x200);
     FIELD(arg0, f32, 0x3C) = (f32) FIELD(temp_a4, f32, 0x204);
     FIELD(arg0, f32, 0x40) = (f32) FIELD(temp_a4, f32, 0x208);
-    var_a3 = (u8 *)(*(u8 *)D_003967EC[FIELD(arg0, u8, 3)] + 0x1C0);
+    var_a3 = (u8 *)(*(u8 **)D_003967EC[FIELD(arg0, u8, 3)] + 0x1C0);
     do {
         var_a1 -= 1;
         temp_v1_2 = FIELD(var_a3, s32, 4);

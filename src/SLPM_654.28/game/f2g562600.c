@@ -1596,7 +1596,7 @@ void F2_func_00579D40(Thing *arg0) {
 void F2_func_00579FA0(u8 *arg0) {
     FIELD(arg0, s8, 0x32) = 0xFF;
     FIELD(arg0, s32, 0xCB0) = (s32) (FIELD(arg0, s32, 0xCB0) | 0x201);
-    ((s16 (*)()) F2_D_00717E68[FIELD(arg0, u8, 9)])();
+    ((void (*)(void *)) F2_D_00717E68[FIELD(arg0, u8, 9)])(arg0);
     F2_func_0057A790(arg0, 0);
 }
 

@@ -2587,7 +2587,7 @@ void F2_func_005E6890(s32 a0) {
 
 
 void F2_func_005E6C50(u8 *arg0) {
-    ((s16 (*)()) F2_D_0071CDE0[FIELD(arg0, u8, 0xA)])();
+    ((void (*)(void *)) F2_D_0071CDE0[FIELD(arg0, u8, 0xA)])(arg0);
     FIELD(arg0, s16, 0x546) = 0xF;
     FIELD(arg0, s8, 0x32) = 0xFF;
     FIELD(arg0, s32, 0xCB0) = (s32)(FIELD(arg0, s32, 0xCB0) | 0x200);
@@ -2614,7 +2614,7 @@ void F2_func_005E73F0(u8 *arg0) {
 
 
 void F2_func_005E7400(u8 *arg0) {
-    ((s16 (*)()) F2_D_0071CD00[FIELD(arg0, u8, 9)])();
+    ((void (*)(void *)) F2_D_0071CD00[FIELD(arg0, u8, 9)])(arg0);
     FIELD(arg0, s32, 0xCB0) = (s32)(FIELD(arg0, s32, 0xCB0) | 0x100);
 }
 

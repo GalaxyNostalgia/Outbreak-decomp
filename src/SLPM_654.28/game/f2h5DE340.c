@@ -2998,7 +2998,7 @@ void func_005EF540(Thing *t) {
         t->color[3] = 0xFF;
         t->parts[t->unkBAC[0]] = 0;
     }
-    ((s16 (*)()) D_006DBC80[t->act[1]])();
+    ((void (*)(void *)) D_006DBC80[t->act[1]])(t);
 }
 
 

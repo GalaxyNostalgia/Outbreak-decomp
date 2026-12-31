@@ -2037,7 +2037,7 @@ loop_5:
 void F2_func_0069D9D0(u8 *arg0) {
     *(D_0071A075 + (FIELD(arg0, u8, 0xBB0) * 0x60)) |= 0x10;
     F2_D_0024B1F0 = FIELD(arg0, s32, 0x11C);
-    F2_D_0073C660[FIELD(arg0, u8, 9)]();
+    ((void (*)(u8 *))F2_D_0073C660[FIELD(arg0, u8, 9)])(arg0);
 }
 
 
