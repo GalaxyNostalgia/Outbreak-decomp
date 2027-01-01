@@ -3857,7 +3857,7 @@ void F2_func_0034DBC0(s32 arg0);
 s32 F2_func_0034E530(s32 arg0);
 void func_001AEC40(s32 arg0);
 void func_001AECB0(void *);
-void func_0034A970(void);
+void F2_func_0034DFD0(void);
 s32 func_0034B080(s32 x);
 
 void func_005CECA0(void) {
@@ -3947,7 +3947,7 @@ block_72:
         break;
     case 6:
         if (F2_func_0034E530((s32)D_00306590.unk1A) != 0) {
-            func_0034A970();
+            F2_func_0034DFD0();
         } else {
             func_0034A6F0();
         }

@@ -483,11 +483,19 @@ void func_00541240(void) {
 void func_00541FA0(void) {
 }
 
+#ifdef VERSION_F2
+s32 F2_func_00550AD0(u8 *w);       /* (buttons pressed in a certain order) */
+s32 F2_func_001ADB80(s32 stream);
+void func_001ADA60(s32 stream, s32 a, const char *name, s32 b);
+void func_001ADC30(s32 stream);
+extern u8 F2_D_0056C070[];
+#endif
 void func_00540F30(TitleWork *w) {
     switch (w->step) {
     case 0:
         func_00541240();
-        w->unk8 = 0x14;
+        F2_ONLY(func_001ADA60(0, 0, (const char *)F2_D_0056C070, 0);)      /* (its own music from here on) */
+        w->unk8 = GAME(0x14, 0x96);
         w->step++;
         break;
     case 1:
@@ -498,6 +506,7 @@ void func_00540F30(TitleWork *w) {
                 w->step++;
             }
         } else if (func_0034A290() == 2 || w->unk8 <= 0) {
+            F2_ONLY(func_001ADC30(0);)
             w->unk8 = 0x14;
             w->step++;
         }
@@ -510,10 +519,11 @@ void func_00540F30(TitleWork *w) {
         }
         break;
     case 3:
+        F2_ONLY(if (F2_func_00550AD0((u8 *)w) != 0) { w->unk8 = 0xA0; })
         if (w->skip != 0) {
             if (w->unk8 > 0x14) {
                 w->unk8 = 0x14;
-                func_001AD680(1, 0, 0x14);
+                func_001AD680(GAME(1, 0), 0, 0x14);
                 func_001BA7A0(7);
             } else if (w->unk8 < 2) {
                 w->unk8 = 1;
@@ -525,9 +535,10 @@ void func_00540F30(TitleWork *w) {
         if (w->unk8 <= 1 || func_00540CB0(w) == 0) {
             if (--w->unk8 <= 0) {
                 func_005411F0(w);
+                F2_ONLY(F2_func_001ADB80(0);)
                 w->step++;
             } else if (w->unk8 == 0x14) {
-                func_001AD680(1, 0, 0x14);
+                func_001AD680(GAME(1, 0), 0, 0x14);
                 func_001BA7A0(7);
             }
         }
@@ -843,7 +854,7 @@ void func_00540450(TitleWork *w) {
 #endif
         } else if (w->pressed & 0x20) {
             w->unk64 = w->unkC;
-            if (w->unkC == 0) {
+            if (w->unkC == 0 F2_ONLY(|| w->unkC == 2)) {
                 w->unk68 = 0;
                 w->state = 2;
                 w->sub = 0;
@@ -868,18 +879,18 @@ void func_00540450(TitleWork *w) {
                 func_001B6EF0(4);
                 break;
             }
-            if (w->unkC == 0) {
+            if (w->unkC == 0 F2_ONLY(|| w->unkC == 2)) {
                 return;
             }
         } else {
             if (w->held != 0) {
                 w->unk8 = 0;
             }
-            if (w->unkC < w->unk20C - 1 && (nav & 2)) {
+            if (w->unkC < w->unk20C - 1 F2_ONLY(&& w->sel == w->unkC) && (nav & 2)) {
                 func_001B6EF0(2);
                 func_005403E0(w);
                 w->unkC++;
-            } else if (w->unkC > 0 && (nav & 1)) {
+            } else if (w->unkC > 0 F2_ONLY(&& w->sel == w->unkC) && (nav & 1)) {
                 func_005403E0(w);
                 w->unkC--;
                 func_001B6EF0(2);
@@ -926,7 +937,7 @@ void func_00540450(TitleWork *w) {
             func_001B9140(3);
             func_001BA870();
             w->state = 0;
-            w->sub = 2;
+            w->sub = GAME(2, 1);
             w->step = 0;
             w->unk8 = 0;
             w->unk6 = 0;
@@ -2039,22 +2050,22 @@ block_36:
         func_005482F0(w, (SelectWork *)temp_s0);
         goto block_36;
     case 9:
-        F2_func_00553C30(w, temp_s0);
+        F2_func_00553C30(w, (void *)temp_s0);
         goto block_36;
     case 0xA:
-        F2_func_005562C0(w, temp_s0);
+        F2_func_005562C0(w, (void *)temp_s0);
         goto block_36;
     case 0xB:
-        F2_func_005577A0(w, temp_s0);
+        F2_func_005577A0(w, (void *)temp_s0);
         goto block_36;
     case 0xC:
-        F2_func_00558430(w, temp_s0);
+        F2_func_00558430(w, (void *)temp_s0);
         goto block_36;
     case 0xD:
-        F2_func_00558970(w, temp_s0);
+        F2_func_00558970(w, (void *)temp_s0);
         goto block_36;
     case 0xF:
-        F2_func_00559050(w, temp_s0, 0, NULL);
+        F2_func_00559050(w, (void *)temp_s0, 0, NULL);
         goto block_36;
     case 0x14:
         FIELD(temp_s0, s8, 8) = (s8)(temp_a1 + 1);

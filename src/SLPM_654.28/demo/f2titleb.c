@@ -17,7 +17,6 @@
 #include "system.h"
 #include "task.h"
 
-typedef struct { u8 kind, unk1, unk2, unk3; s32 unk4; } F2_Placed;     /* (kind 0x80: an object, its kind in the rest; 0xFF: none) */
 
 extern s32 D_0023A448;
 extern s32 D_0023A44C;
@@ -27,13 +26,14 @@ extern u8 D_00301D60[];
 extern f32 F2_D_0024921C;
 extern f32 F2_D_00249220;
 extern u8 F2_D_002496D0[];
+extern u8 *F2_D_0024B074;
+extern f32 F2_D_00249148;
 extern s32 F2_D_0028FCB8;
+extern s32 F2_D_0028FF74;
+extern s32 F2_D_0028FF7C;
+extern s32 F2_D_0028FF80;
 extern u8 F2_D_00311E10[];
 extern u8 F2_D_00311E14[];
-extern u8 F2_D_00365090[];
-extern s32 F2_D_0036511C[];
-extern u8 F2_D_0038AE40[];
-extern u8 F2_D_004C4290[];
 extern u8 F2_D_00565540[];
 extern u8 F2_D_00565B60[];
 extern u8 F2_D_00565BDE[];
@@ -73,7 +73,6 @@ extern u8 F2_D_0056D190[];
 extern u8 F2_D_0056D290[];
 extern u8 F2_D_0056D390[];
 s32 F2_func_001B6150(char *s);
-s32 F2_func_00344B00(s32 a0);
 void F2_func_00350920(s32 arg0, void *arg1);
 void F2_func_00546870(u8 *arg0, s32 arg1);
 s32 F2_func_00546DB0(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, f32 fparg0, f32 fparg1);
@@ -95,7 +94,6 @@ s32 F2_func_00561C30(s32 arg0, s32 arg1);
 s32 F2_func_00561E20(s32 arg0);
 s32 F2_func_005620F0(s32 arg0);
 void F2_func_00562550(u8 *arg0, s32 arg1, s32 arg2);
-u8 *F2_func_00626FB0(s32 a0, void (*fn)(void), s32 a2, s32 a3);
 s32 func_00114F10(s32 arg0);
 void func_001168E0(void);
 void func_0011DA00(s32 arg1, s32 a1, s32 a2);
@@ -125,7 +123,6 @@ void func_001B6310(void *arg0, void *arg1);
 void func_001BAB90(void);
 void func_001BBAD0(void);
 void func_001BF860(void);
-s32 func_001D04D0(s32 id);
 void func_00340210(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void func_00340310(s16 rx, s16 ry, s16 rz, f32 *m);
 void func_0034D120(u8 who, u8 *p);
@@ -762,36 +759,65 @@ void F2_func_0055F650(void) {
     func_0011DA00((s32)F2_D_0056C6F0, 2, (s32)F2_D_002496D0);
 }
 
-/* The things put down in this place (another list than File 1's: 8 bytes each). */
-void F2_func_00546870(u8 *arg0, s32 arg1) {
-    F2_Placed *p = (F2_Placed *)F2_D_00365090;
-    s32 done = 0;
-    s32 i;
+/* log2, rounded up */
+static s32 tex_log2(s32 n) {
+    s32 odd = 0;
+    s32 k = 0;
 
-    for (i = 0; i < F2_D_0036511C[0]; i++, p++) {
-        if (p->kind == 0xFF) {
-            continue;
-        }
-        if (p->kind & 0x80) {
-            u8 *o = F2_func_00626FB0(0, (void (*)(void))0x00546EF0, 0, 1);        /* (both are the game's, not the title's: its list has none of these) */
-
-            if (o != NULL) {
-                o[0x13B] = p->kind & 0x7F;
-                o[0x13F] = o[0x13D] = p->unk1;
-                o[0x13E] = p->unk2;
-                o[0x13C] = p->unk3;
-                *(s16 *)(o + 0x10) = p->unk4;
-            }
-        } else {
-            F2_func_00344B00(1);
-            if (done == 0) {
-                u8 *t = F2_D_004C4290 + *(u16 *)(F2_D_0038AE40 + p->kind * 2 + 0x502C) * 0x4C;
-
-                *(s32 *)(t + 0x44) = func_001D04D0(0xFF0);
-                done++;
-            }
+    for (; n >= 2; n /= 2, k++) {
+        if (odd == 0) {
+            odd = n & 1;
         }
     }
+    return (odd != 0) ? k + 1 : k;
+}
+
+/* The collection's pictures: the packet that draws the one shown (place, size and zoom from the work), in the given colour. */
+void F2_func_00546870(u8 *arg0, s32 arg1) {
+    u8 *wk = F2_D_0024B074;
+    u64 *p = (u64 *)arg0;
+    f32 wide = (f32)F2_D_0028FF7C / 640.0f;
+    s32 left = ((0x1000 - F2_D_0028FF7C) / 2) << 4;
+    s32 top = ((0x1000 - F2_D_0028FF80) / 2) << 4;
+    u32 w = FIELD(wk + FIELD(wk, s32, 0x54) * 2, u16, 0x68);
+    u32 h = FIELD(wk + FIELD(wk, s32, 0x54) * 2, u16, 0x78);
+    f32 zoom = FIELD(wk, f32, 0x94);
+    s32 y = (u32)FIELD(wk, f32, 0x8C) << 4;
+    u32 high = (u32)(F2_D_00249148 * ((f32)h * zoom)) << 4;
+    s32 x = (s32)((f32)(s32)((u32)FIELD(wk, f32, 0x88) << 4) * wide);
+    u32 broad = (u32)((f32)((u32)((f32)w * zoom) << 4) * wide);
+
+    if (F2_D_0028FF74 == 0) {
+        y >>= 1;
+        high >>= 1;
+    }
+    x += left;
+    y += top;
+    ((u32 *)p)[0] = 0x10000008;
+    ((u32 *)p)[1] = 0;
+    ((u32 *)p)[2] = 0;
+    ((u32 *)p)[3] = 0x51000008;
+    p[2] = 3 | ((u64)0x10000000 << 32);
+    p[3] = 0xE;
+    p[4] = 0;
+    p[5] = 0x3F;
+    p[6] = FIELD(wk, u32, 0x221C) | ((u64)(w >> 6) << 14) | 0x1300000 | ((u64)tex_log2(w) << 26) | ((u64)tex_log2(h) << 30)
+         | ((u64)4 << 32) | ((u64)FIELD(wk, u32, 0x2220) << 37) | ((u64)0x20000000 << 32);
+    p[7] = 6;
+    p[8] = 0x60;
+    p[9] = 0x14;
+    p[10] = 0x8001 | ((u64)0x64000000 << 32);
+    p[11] = 0x535310;
+    p[12] = 0x156;
+    p[13] = (u32)arg1;
+    p[14] = 0;
+    p[15] = (s64)x | ((s64)y << 16) | ((u64)0xFFFFFFF0 << 32);
+    p[16] = (w * 16 - 8) | ((u64)(h * 16 - 8) << 16);
+    p[17] = (s64)(s32)(x + broad) | ((s64)(s32)(y + high) << 16) | ((u64)0xFFFFFFF0 << 32);
+    ((u32 *)p)[36] = 0xF0000000;
+    ((u32 *)p)[37] = 0;
+    ((u32 *)p)[38] = 0;
+    ((u32 *)p)[39] = 0;
 }
 
 /* A model's blend from one motion to the next: its share goes up; the way of the root (bone 0) is mixed by hand. What is left of its time. */

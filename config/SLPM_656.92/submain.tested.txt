@@ -59,7 +59,6 @@ func_0034A480 func_0034DCB0 right 60 0.94
 func_0034A600 func_0034DDF0 right 60 0.88
 func_0034A6F0 func_0034DEE0 right 60 0.88
 func_0034A7E0 func_0034E0C0 right 60 0.94
-func_0034AB10 func_0034E220 wrong {'2': 15} (File 1: {})
 func_0034AFB0 func_0034E3E0 right 60 0.9
 func_0034B330 func_0034E7D0 right 60 0.84
 func_0034B410 func_0034E8B0 right 60 0.27

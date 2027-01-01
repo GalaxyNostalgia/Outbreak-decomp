@@ -138,8 +138,7 @@ func_0034A480 func_0034DCB0 changed 0.62
 func_0034A600 func_0034DDF0 changed 0.96
 func_0034A6F0 func_0034DEE0 changed 0.96
 func_0034A7E0 func_0034E0C0 changed 0.94
-func_0034A970 func_0034DFD0 changed 0.76
-func_0034AB10 func_0034E220 numbers 3>2 E0>1C0 100>200
+func_0034A970 func_0034E220 changed 0.94
 func_0034AFB0 func_0034E3E0 same
 func_0034B080 func_0034E4B0 same
 func_0034B0C0 func_0034E4F0 same

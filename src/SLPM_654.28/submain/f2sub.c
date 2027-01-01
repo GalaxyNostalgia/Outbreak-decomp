@@ -2810,27 +2810,27 @@ void func_00345960(u8 *arg0, u8 *arg1, s32 arg2, u8 *arg3, s32 arg4) {
 
 
 
-void func_0034AB10(void) {
+/* "You Survived" behind the results (PS2ys.sfd), once, and its music. */
+extern u8 F2_D_0035F8C8[];
+extern u8 F2_D_0035F8E0[];
+s32 func_001ACDD0(s32 n, const char *name);
+
+void F2_func_0034DFD0(void) {
     s32 temp_v0;
 
-    if (func_001B6980(0xE) == 0) {
-        D_0023BC70 = D_003209B0;
-        D_00306590.unk3C = 2;
-        if (FIELD(D_0023BC70, s32, 0) == 0) {
-            func_003498B0(0x200, 0x1C0);
-            if (FIELD(D_0023BC70, s32, 0) == 0) {
-                D_00306590.unk3C = 0;
-                return;
-            }
-        }
-        temp_v0 = func_001AA5C0((const char *)D_0035BC38);
+    if ((func_001B6980(0xE) == 0) && ((D_0023BC70 = D_003209B0, D_00306590.unk3C = 2, (FIELD(D_0023BC70, s32, 0) != 0)) || (func_003498B0(0x200, 0x1C0), (FIELD(D_0023BC70, s32, 0) != 0)))) {
+        temp_v0 = func_001AA5C0((const char *)F2_D_0035F8C8);
         if (temp_v0 == -1) {
             func_00349E20();
-            return;
+        } else {
+            mwPlyEntryAfs((MwPly *)FIELD(D_0023BC70, s32, 0), 3, temp_v0);
+            mwPlySetLpFlg((MwPly *)FIELD(D_0023BC70, s32, 0), 0);
+            mwPlyStartSeamless((MwPly *)FIELD(D_0023BC70, s32, 0));
+            mwPlyReleaseSeamless((MwPly *)FIELD(D_0023BC70, s32, 0));
         }
-        mwPlyEntryAfs((MwPly *)FIELD(D_0023BC70, s32, 0), 3, temp_v0);
-        mwPlySetLpFlg((MwPly *)FIELD(D_0023BC70, s32, 0), 1);
-        mwPlyStartSeamless((MwPly *)FIELD(D_0023BC70, s32, 0));
+        func_001ACDD0(0, (const char *)F2_D_0035F8E0);
+        func_001AD190(0);
+        func_001AE8E0(0);
     }
 }
 

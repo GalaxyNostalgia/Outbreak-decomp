@@ -5580,6 +5580,11 @@ void func_006B38E0(void) {
                                         } else {
                                             var_s1 += 1;
                                         }
+ #ifdef PLATFORM_PC   /* (round once and no other floor: the original would look for one forever; only where its own rules hide the floor he is on) */
+                                        if (var_s1 == FIELD(D_0023BFB8, u8, 0x14)) {
+                                            goto block_41;
+                                        }
+ #endif
                                         if (F2_func_006B8070((s32)var_s1) != 0) {
                                             goto loop_33;
                                         }
@@ -5602,6 +5607,11 @@ void func_006B38E0(void) {
                                         } else {
                                             var_s1_2 -= 1;
                                         }
+ #ifdef PLATFORM_PC   /* (round once and no other floor: the original would look for one forever; only where its own rules hide the floor he is on) */
+                                        if (var_s1_2 == FIELD(D_0023BFB8, u8, 0x14)) {
+                                            goto block_52;
+                                        }
+ #endif
                                         if (F2_func_006B8070((s32)var_s1_2) != 0) {
                                             goto loop_44;
                                         }
